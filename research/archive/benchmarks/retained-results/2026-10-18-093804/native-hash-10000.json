@@ -1,0 +1,3738 @@
+{
+  "empty_memory": {
+    "main_bytes": 18153472,
+    "main_limit_bytes": 6442450944,
+    "main_remaining_to_platform_limit": 6424297472,
+    "stable_bytes": 1376256,
+    "stable_limit_bytes": 536870912000,
+    "stable_remaining_to_platform_limit": 536869535744,
+    "state": {
+      "counters": [
+        [
+          "allocated_block_bytes",
+          29184
+        ],
+        [
+          "allocated_blocks",
+          50
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          14
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "store_high_water_bytes",
+          2655232
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_exposed_bytes",
+          1376256
+        ]
+      ],
+      "length": 0,
+      "revision": 1
+    }
+  },
+  "kind": "native-hash",
+  "populated_memory": {
+    "main_bytes": 18153472,
+    "main_limit_bytes": 6442450944,
+    "main_remaining_to_platform_limit": 6424297472,
+    "stable_bytes": 1376256,
+    "stable_limit_bytes": 536870912000,
+    "stable_remaining_to_platform_limit": 536869535744,
+    "state": {
+      "counters": [
+        [
+          "allocated_block_bytes",
+          553216
+        ],
+        [
+          "allocated_blocks",
+          51
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          14
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "store_high_water_bytes",
+          2655232
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_exposed_bytes",
+          1376256
+        ]
+      ],
+      "length": 10000,
+      "revision": 1
+    }
+  },
+  "population": {
+    "body": 19101775,
+    "hot": 10051568,
+    "steps": [
+      {
+        "body": 924431,
+        "hot": 326630,
+        "outcome": {
+          "checksum": 149583432,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1496369,
+        "hot": 343582,
+        "outcome": {
+          "checksum": 152691508,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 984371,
+        "hot": 886790,
+        "outcome": {
+          "checksum": 164913318,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 2606419,
+        "hot": 363498,
+        "outcome": {
+          "checksum": 174980752,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1234691,
+        "hot": 1137110,
+        "outcome": {
+          "checksum": 181640978,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1386115,
+        "hot": 1288534,
+        "outcome": {
+          "checksum": 185042338,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1982711,
+        "hot": 1885130,
+        "outcome": {
+          "checksum": 187225444,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 4840777,
+        "hot": 369582,
+        "outcome": {
+          "checksum": 189784046,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1853371,
+        "hot": 1755790,
+        "outcome": {
+          "checksum": 181762494,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1792520,
+        "hot": 1694922,
+        "outcome": {
+          "checksum": 132435690,
+          "found": 784,
+          "operations": 784
+        },
+        "warmup": 0
+      }
+    ]
+  },
+  "samples": [
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335985,
+        "hot": 246431,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 176701,
+        "hot": 87147,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 658940,
+        "hot": 573395,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1517552,
+        "hot": 1420022,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1084297,
+        "hot": 988974,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 215
+      },
+      "trial": 1
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1967324,
+        "hot": 1872203,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 6647541,
+        "hot": 5579879,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 972554
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335985,
+        "hot": 246431,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 176701,
+        "hot": 87147,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 658940,
+        "hot": 573395,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1517552,
+        "hot": 1420022,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1084297,
+        "hot": 988974,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 215
+      },
+      "trial": 2
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1967324,
+        "hot": 1872203,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 6647541,
+        "hot": 5579879,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 972554
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335934,
+        "hot": 246380,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 335985,
+        "hot": 246431,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 176701,
+        "hot": 87147,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 658940,
+        "hot": 573395,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1517552,
+        "hot": 1420022,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1084297,
+        "hot": 988974,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 215
+      },
+      "trial": 3
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1967324,
+        "hot": 1872203,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              553216
+            ],
+            [
+              "allocated_blocks",
+              51
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 6647541,
+        "hot": 5579879,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 972554
+      },
+      "trial": 3
+    }
+  ],
+  "size": 10000
+}

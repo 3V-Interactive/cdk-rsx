@@ -1,0 +1,59 @@
+{
+  "artifact_sha256": "93ec1e2cc0ca9df1a63fad507ff7cf612929499da8837bf48f6fdb47a0422e55  target/ic/memory-demo-v1.wasm\n9a50b61bd9bfe11eb8a0ddde81e9a4bf1b2b6165d4af75969188112445879ba4  target/ic/memory-demo-v2.wasm\nece4856a13393e8cac97c09e118fee3ecea311d81bcf065518c705e9a66d743f  target/ic/memory-demo-stable.wasm\n",
+  "configuration": "PocketIC application subnet default; wasm32; same kernel/map format, same custom transient allocator; backend changes retained vs public stable64 byte access",
+  "journal_limits": {
+    "max_bytes": 4194304,
+    "max_entries": 16384
+  },
+  "memory_profile": {
+    "active_data_segments": 1,
+    "address_limit": 2147483648,
+    "durable_begin": 16777216,
+    "heap_base": 1052784,
+    "profile": "icrustmem-retained-wasm32-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep"
+  },
+  "metric": "ic0.performance_counter(0) difference from entrypoint body start through kernel/root reopen and operation loop; excludes final reply and any post-return accounting; not a cycles or full replicated-cost measurement",
+  "repetitions": 1,
+  "rust_toolchain": "rustc 1.91.1 (ed61e7d7e 2025-11-07)\nbinary: rustc\ncommit-hash: ed61e7d7e242494fb7057f2657300d9e77bb4fcb\ncommit-date: 2025-11-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.91.1\nLLVM version: 21.1.2\n",
+  "samples": [
+    {
+      "operations": 256,
+      "retained_instructions": 19526440,
+      "stable64_instructions": 22023797,
+      "workload": "ordered_insert_empty_map"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 10918073,
+      "stable64_instructions": 10898132,
+      "workload": "bench_read_hot"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 11644691,
+      "stable64_instructions": 11639870,
+      "workload": "bench_read_varied"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 65783179,
+      "stable64_instructions": 75276769,
+      "workload": "bench_update_hot"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 68385250,
+      "stable64_instructions": 77878840,
+      "workload": "bench_update_varied"
+    }
+  ],
+  "schema": "icrustmem.ic-instruction-samples.v1",
+  "server": "pocket-ic-server 16.0.0",
+  "workload": "u64 keys/values; empty map initialized during install; insert keys0..255 with value3*key; hot repeats key199; varied key=(i*73)%256; updates replace with same value; independent transaction per put; no application cache"
+}

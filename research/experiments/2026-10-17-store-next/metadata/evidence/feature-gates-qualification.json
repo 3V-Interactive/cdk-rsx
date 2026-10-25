@@ -1,0 +1,162 @@
+{
+  "sdk_base_commit": "3eb4eb5f7a42207397caeecd6f1710d0a04e68d6",
+  "source_edit": "crate-level derive cfg in collections/tests/raw_updates.rs only",
+  "original_failure": {
+    "path": "research/artifacts/2026-10-17-store-next/qualification/native.log",
+    "sha256": "efc848544cf6618e0265f39890f7ab40b32b615a1c3191e6286e573e2f77db2f",
+    "first_error_line": 2342,
+    "kind": "E0432 unresolved optional derive import"
+  },
+  "environment": {
+    "toolchain": "[toolchain]\nchannel = \"nightly-2026-10-15\"\nprofile = \"minimal\"\ncomponents = [\"rust-src\", \"rustfmt\", \"clippy\"]\n",
+    "native_flags": "RUSTFLAGS and CARGO_ENCODED_RUSTFLAGS unset",
+    "CARGO_BUILD_JOBS": 6,
+    "CARGO_INCREMENTAL": 0,
+    "CARGO_PROFILE_DEV_DEBUG": 0,
+    "CARGO_PROFILE_TEST_DEBUG": 0,
+    "target": "x86_64-unknown-linux-gnu"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "cdk-rsx-collections",
+        "--no-default-features",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 320,
+      "failed": 0,
+      "ignored": 0,
+      "receipt": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-collections-no-default.log"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "cdk-rsx-collections",
+        "--no-default-features",
+        "--features",
+        "principal",
+        "--test",
+        "principal_map",
+        "--test",
+        "raw_updates",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "receipt": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-collections-principal-only.log"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "cdk-rsx-collections",
+        "--no-default-features",
+        "--features",
+        "derive",
+        "--test",
+        "raw_updates",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "receipt": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-raw-updates-derive.log"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "cdk-rsx-store",
+        "--no-default-features",
+        "--features",
+        "principal",
+        "--test",
+        "principal_layout",
+        "--test",
+        "principal_fields",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "receipt": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-store-principal-only.log"
+    }
+  ],
+  "text_encoding": "Original error excerpt; successful logs unchanged except trailing blank lines normalized.",
+  "files": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/raw_updates.rs",
+      "sha256": "653e2474dc134d5ed8bac31e0eaa8e3e24004ed3744a2f32c7f2b1df829b9f17",
+      "bytes": 2376
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/principal_map.rs",
+      "sha256": "6427dfc0be11b128998934bf5d9062ab883048ec86f42158833b78f92e0ae096",
+      "bytes": 12858
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/principal_fields.rs",
+      "sha256": "dca147eb37bcd99b6e8af13468360bee5e61f128c6614f66c43d665bdeaf13b1",
+      "bytes": 5833
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/principal_layout.rs",
+      "sha256": "8aabdf57f91d06b3c1150449920befc1f96869206107310c4bb6b4496058fcd7",
+      "bytes": 5089
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-collections-no-default.log",
+      "sha256": "0a7d54b0db1f252e3d78554e9500d89a6c886ea6ae4446d19fb9c2855846b2cd",
+      "bytes": 44626
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-collections-principal-only.log",
+      "sha256": "85eec8de9d2ffa7fd05c36c50d06a3aff0edaf31c3c198b5e2464b68173a435f",
+      "bytes": 1026
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-raw-updates-derive.log",
+      "sha256": "86670afae045b166f7f3d2a0b0a1da1770781cc2cbfb857eb77016348f920969",
+      "bytes": 788
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-store-principal-only.log",
+      "sha256": "09900f3fe809ec9175d8ab7c87cab6e0f1a548a25f7d3c400386f4f9062cfccb",
+      "bytes": 683
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/feature-gates-original-error.txt",
+      "sha256": "7402195cd7d4e2dcaff7077db8925acd28a97baee62551e1556bbe6fd9bf79d2",
+      "bytes": 2191
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/feature-gates-report.md",
+      "sha256": "b2f4a0ea9e87ecc2381fc5d6163d27587417dac43c6db2bc1a04b8f26d7f2b82",
+      "bytes": 3017
+    }
+  ]
+}

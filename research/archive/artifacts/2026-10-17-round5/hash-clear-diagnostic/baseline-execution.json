@@ -1,0 +1,28 @@
+{
+  "status": "complete",
+  "baseline_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "diagnostic": "research/experiments/2026-10-17-round5/hash-clear/diagnostic/hash_clear_diagnostic.rs",
+  "diagnostic_sha256": "0b59817da49e2489abb3015935668df0e01db543505a0ae2de1a55cab2b2c99e",
+  "counting_source": "ver1/crates/cdk-rsx-bench/src/counting.rs",
+  "counting_sha256": "1fcf787eb23cd8d2e9e595192e5100e15f759a8ac2a4c0f5a0c69af40250c1ad",
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\ncargo test --locked -p cdk-rsx-collections --test hash_clear_diagnostic --target-dir target clear_diagnostic -- --nocapture"
+  ],
+  "cwd": "ver1",
+  "exit_code": 0,
+  "elapsed_seconds": 6.3602941036224365,
+  "before": {
+    "inputs": 414,
+    "manifest_sha256": "1fdd55f4a7fab32ee177b1089875e999ae9dbfc65e9403e4eed222270653ebb8"
+  },
+  "after": {
+    "inputs": 414,
+    "manifest_sha256": "1fdd55f4a7fab32ee177b1089875e999ae9dbfc65e9403e4eed222270653ebb8"
+  },
+  "transient_test_removed": true,
+  "log": "research/artifacts/2026-10-17-round5/hash-clear-diagnostic/baseline.log",
+  "log_sha256": "f42aa7e83cb6cfe8893807bd808824768f990a1bd40b36a4c4a9deb1ca16fbee",
+  "scope": "Native delegated key hash/decode/equality and successful backing read/write requests across one Store write scope, including its finalization. Not IC instructions, physical regions or latency; untimed survivor checks occur after counters are captured."
+}

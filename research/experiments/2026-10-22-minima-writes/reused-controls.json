@@ -1,0 +1,179 @@
+{
+  "format": "minima-write-round-reused-controls-v1",
+  "status": "PASS_HASHED_REFERENCES",
+  "qualifiedSourceCommit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "oldRoundFourPacket": {
+    "path": "research/experiments/2026-10-22-minima-round-four/evidence/minima-round4-2026-10-22.tar.xz",
+    "bytes": 9323788,
+    "sha256": "276f50356266c4d43b59bdf12ad638350905ef8c86b5e460ce21f8f97e22df2c"
+  },
+  "oldRoundFourVerification": {
+    "path": "research/experiments/2026-10-22-minima-round-four/evidence/verification.json",
+    "bytes": 618,
+    "sha256": "00d3ab42b7448fdc0fbc118f8683f300b6435b6613793b4c83efb7b5958687c3"
+  },
+  "existing426": {
+    "lanes": {
+      "core": {
+        "rows": 159,
+        "result": {
+          "path": "playground/minima-r4-20261022/results/main/core-run/results.json",
+          "bytes": 1406483,
+          "sha256": "073c86dea59a921c2cb3709dbe86eac8c65dba9ae45bbea5dbd291f27b241721"
+        },
+        "artifactReferences": [
+          "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+          "playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.manifest.json"
+        ]
+      },
+      "sketches": {
+        "rows": 150,
+        "result": {
+          "path": "playground/minima-r4-20261022/results/main/sketches-run/results.json",
+          "bytes": 1347955,
+          "sha256": "42679a3558d3f56ba228cc97da9bd18169e59841b9a19b8675e8c48c4403367b"
+        },
+        "artifactReferences": [
+          "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+          "playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.manifest.json"
+        ]
+      },
+      "papers": {
+        "rows": 32,
+        "result": {
+          "path": "playground/minima-r4-20261022/results/main/papers-run/result.json",
+          "bytes": 2648663,
+          "sha256": "5189edb3007829415cc7e9eb1c2aebc5ffb9aa7d1a77f309af6f93d4936e8722"
+        },
+        "artifactReferences": [
+          "playground/minima-r4-20261022/results/main/papers/minima-papers-canister.manifest.json",
+          "playground/minima-r4-20261022/results/main/papers-io/minima-papers-canister.manifest.json",
+          "playground/minima-r4-20261022/results/main/papers-reject/minima-papers-canister.manifest.json"
+        ]
+      },
+      "operations": {
+        "rows": 37,
+        "result": {
+          "path": "playground/minima-r4-20261022/results/main/operations-run/results.json",
+          "bytes": 557099,
+          "sha256": "7a9e33b3fab838b803c77193cac8943d68bf7e7fac902e3e770906bbbd9e3622"
+        },
+        "artifactReferences": [
+          "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json"
+        ]
+      },
+      "batches": {
+        "rows": 48,
+        "result": {
+          "path": "playground/minima-r4-20261022/results/main/batches-run/results.json",
+          "bytes": 536124,
+          "sha256": "7a18eea126118aab76215379f2c73554c139602ecf1d50ab7aec466d29c1bd2b"
+        },
+        "artifactReferences": [
+          "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json"
+        ]
+      }
+    },
+    "rows": 426,
+    "projectSourceInputCount": 459,
+    "projectSourceMapCanonicalSha256": "1f8bbf7ed57cc2512c553966c51a597a2cdbe80e9288db80489eb65336fb4317",
+    "artifacts": {
+      "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json": {
+        "manifest": {
+          "path": "playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+          "bytes": 2282214,
+          "sha256": "1ad2ee693407caf252366a63d151cf8073448d18ec0eec9c8c705f33753e2c67"
+        },
+        "commit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+        "installedWasm": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wasm",
+          "sha256": "db29d0fb312eb0935a3f8489194a3d903e12d157c613c6c04b6cd90bae22fa36"
+        },
+        "publicWire": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wire.json",
+          "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+        }
+      },
+      "playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.manifest.json": {
+        "manifest": {
+          "path": "playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.manifest.json",
+          "bytes": 2282434,
+          "sha256": "7ada07a2e2c2cd3893ebd11409f56494bcf0f9567d42b7a4a83774ec3f09779b"
+        },
+        "commit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+        "installedWasm": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.wasm",
+          "sha256": "8e3ace9912ba227455b1563dc530f0f78a6ee4ed89f427975ed56378c672bf77"
+        },
+        "publicWire": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core-reject/minima-bench-canister.wire.json",
+          "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+        }
+      },
+      "playground/minima-r4-20261022/results/main/papers/minima-papers-canister.manifest.json": {
+        "manifest": {
+          "path": "playground/minima-r4-20261022/results/main/papers/minima-papers-canister.manifest.json",
+          "bytes": 2280578,
+          "sha256": "f2bac3d07d0ac5ae139dd7499128503eb36acc050376bb03c5476ee3120ed152"
+        },
+        "commit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+        "installedWasm": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers/minima-papers-canister.wasm",
+          "sha256": "37b1ddfc4c73c7f0b35f67ceb7cd584a6a07d0ac55b76fbb16277fa3cc91c038"
+        },
+        "publicWire": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers/minima-papers-canister.wire.json",
+          "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029"
+        }
+      },
+      "playground/minima-r4-20261022/results/main/papers-io/minima-papers-canister.manifest.json": {
+        "manifest": {
+          "path": "playground/minima-r4-20261022/results/main/papers-io/minima-papers-canister.manifest.json",
+          "bytes": 2280714,
+          "sha256": "757622939d2b2bfc961613289b13abd16b504545a9020b2eb685c3cda4e9c005"
+        },
+        "commit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+        "installedWasm": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers-io/minima-papers-canister.wasm",
+          "sha256": "d8bddbefd7779b2e3174ca43c692aae9fc8e009e9a2a4e343c688555ce5d59f8"
+        },
+        "publicWire": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers-io/minima-papers-canister.wire.json",
+          "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029"
+        }
+      },
+      "playground/minima-r4-20261022/results/main/papers-reject/minima-papers-canister.manifest.json": {
+        "manifest": {
+          "path": "playground/minima-r4-20261022/results/main/papers-reject/minima-papers-canister.manifest.json",
+          "bytes": 2280800,
+          "sha256": "42fc6e67e8b3b4be94aa7c0ef8ff3c980d727a55bb7732cbf2c01c7ddb5610bf"
+        },
+        "commit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+        "installedWasm": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers-reject/minima-papers-canister.wasm",
+          "sha256": "0f51d2d50d28b64d13a711944e8fc91ba9bf306171311deab1f866bcb4875544"
+        },
+        "publicWire": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/papers-reject/minima-papers-canister.wire.json",
+          "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029"
+        }
+      }
+    }
+  },
+  "runtimeReuseProof": {
+    "path": "playground/minima-writes-20261022/results/papers/final-main-v3-runtime-protection.json",
+    "bytes": 12051,
+    "sha256": "514737a541d26eda3074804f9a8ac170e2ab91f9ec09e56539b5564416debc0d"
+  },
+  "comparisonTool": {
+    "path": "playground/minima-r4-20261022/tools/compare-round.py",
+    "bytes": 20663,
+    "sha256": "dd525707a7bcd4da30fecbcb72310aed946424cf55c1b149b39f6efee3b10577"
+  },
+  "matchedHelper": {
+    "path": "research/experiments/2026-10-22-minima-all-collections/tooling/compare-matched.py",
+    "bytes": 23645,
+    "sha256": "ee704839625ebfc1dbd91357056a32e7472e363e3bb560a8b1a50fa6e2e0e150"
+  },
+  "scope": "Old426 controls and unchanged qualified RRT artifacts are referenced, not repackaged or rerun. New comparison output contains before metrics/pins, but no duplicate old raw trace corpus."
+}

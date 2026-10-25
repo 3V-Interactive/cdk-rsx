@@ -1,0 +1,32 @@
+2026-10-19T04:21:37.304716Z  INFO pocket_ic_server: The PocketIC server is listening on port 37003
+node-store-stable n=100 trial=1 len: 13127 body / 8882 inner, verified
+node-store-stable n=100 trial=1 is-empty: 13118 body / 8873 inner, verified
+node-store-stable n=100 trial=1 get-single: 26715 body / 22304 inner, verified
+node-store-stable n=100 trial=1 get-batch: 369724 body / 365445 inner, verified
+node-store-stable n=100 trial=1 contains-single: 26113 body / 21702 inner, verified
+node-store-stable n=100 trial=1 contains-batch: 351111 body / 346832 inner, verified
+node-store-stable n=100 trial=1 get-missing: 26166 body / 21755 inner, verified
+node-store-stable n=100 trial=1 contains-missing: 26061 body / 21650 inner, verified
+node-store-stable n=100 trial=1 remove-missing: 127824 body / 43878 inner, verified
+node-store-stable n=100 trial=1 scan-zero: 10277 body / 5900 inner, verified
+node-store-stable n=100 trial=1 scan-prefix: 248103 body / 243455 inner, verified
+node-store-stable n=100 trial=1 scan-middle: 259385 body / 254737 inner, verified
+node-store-stable n=100 trial=1 scan-after-last: 37110 body / 32699 inner, verified
+node-store-stable n=100 trial=1 scan-after-removed: 265800 body / 261152 inner, verified
+node-store-stable n=100 trial=1 scan-pages-32: 292735 body / 288324 inner, verified
+node-store-stable n=100 trial=1 scan-pages-256: 236734 body / 232323 inner, verified
+node-store-stable n=100 trial=1 iter-full: 197837 body / 193426 inner, verified
+node-store-stable n=100 trial=1 iter-from-middle: 150413 body / 146002 inner, verified
+node-store-stable n=100 trial=1 iter-from-after-last: 38504 body / 34093 inner, verified
+node-store-stable n=100 trial=1 iter-try-next: 196482 body / 192071 inner, verified
+node-store-stable n=100 trial=1 ids-full: 250031 body / 245620 inner, verified
+node-store-stable n=100 trial=1 iter-ids-full: 250092 body / 245681 inner, verified
+node-store-stable n=100 trial=1 iter-try-next-id: 248612 body / 244201 inner, verified
+node-store-stable n=100 trial=1 ids-try-next: 248638 body / 244227 inner, verified
+node-store-stable n=100 trial=1 insert-single: 357331 body / 273141 inner, verified
+node-store-stable n=100 trial=1 insert-batch: 1234380 body / 1150070 inner, verified
+node-store-stable n=100 trial=1 edit-single: 344923 body / 260977 inner, verified
+node-store-stable n=100 trial=1 edit-batch: 682849 body / 599055 inner, verified
+node-store-stable n=100 trial=1 remove-single: 496798 body / 412852 inner, verified
+node-store-stable n=100 trial=1 remove-batch: 2898516 body / 2814722 inner, verified
+PASS: 31 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0012/api.json

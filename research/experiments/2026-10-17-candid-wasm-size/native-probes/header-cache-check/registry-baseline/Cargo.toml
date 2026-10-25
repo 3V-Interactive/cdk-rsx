@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "candid-header-cache-registry-baseline"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+cache-api = []
+
+[lib]
+path = "../src/lib.rs"
+
+[dev-dependencies]
+candid = { version = "=0.10.38", features = ["value"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.dev]
+debug = 0
+incremental = false

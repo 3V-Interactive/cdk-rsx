@@ -1,0 +1,268 @@
+{
+  "status": "PASS complete accounting; coordinated admission parity source lowers instructions and ordinary completion rounds",
+  "reviewer": "perf_ic",
+  "source": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
+  "rawPins": {
+    "ordinary": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a8711d20.json",
+      "bytes": 302662,
+      "sha256": "021635c0239e5fdc0165144c6644ef3cf19157cf62f81fe6a9d9be4c708832b0"
+    },
+    "observer": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-56fc4b2d.json",
+      "bytes": 709340,
+      "sha256": "2490b0f158c0221381025a8840f1d140f89a8f35a0411b67ba0e2ef3b0318975"
+    },
+    "selectedOrdinary": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-87285fc4.json",
+      "bytes": 306000,
+      "sha256": "38639b3d2118079c25e3061a7318c083e851af5037ba8b16eb0e10c84226d1f9"
+    },
+    "selectedObserver": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5830672f.json",
+      "bytes": 712753,
+      "sha256": "0ef9455b426f19b67527a00431486db963aa88115903dcb8bd1611f2a765c2f8"
+    }
+  },
+  "audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-driver/rrt-independent-audit.py",
+    "bytes": 8876,
+    "sha256": "3cc125b9ec9a651969c9c6d1d455cf16898ee526e6e638431ebbfdf3a2ef9c15"
+  },
+  "artifactSourceProof": {
+    "build": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans-canonical/process-receipt.json",
+      "bytes": 1927,
+      "sha256": "6e6bb4c7983302875731270bfe27728cece0ac0d6947aaa0c715187052d4e23e"
+    },
+    "frozenInputs": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans-canonical/frozen-inputs.json",
+      "bytes": 70597,
+      "sha256": "cf4327b7aad4ee4a7b4967e20368610b5cbee8e14ad33d76791052a57ed8a337"
+    },
+    "sourceInputs": 565,
+    "currentGitSnapshotEqual": true,
+    "originalBodyCount": 4502,
+    "observerBodyCount": 4518
+  },
+  "sourceNativeReceipt": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-native/focused-02/receipt.json",
+    "bytes": 229636,
+    "sha256": "2a4d007bf12cdb56bc22e08f6769075a21aa04638fcba994ee14ae8f0760c245"
+  },
+  "work": {
+    "canisters": 16,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": "202800",
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "complete": {
+    "primaryInstructions": 527213517811,
+    "tailInstructions": 6777872,
+    "combinedInstructions": 527220295683,
+    "controlCombinedInstructions": 534809567869,
+    "ordinaryPrimaryRounds": 80,
+    "observerPrimaryRounds": 80,
+    "ordinaryCombinedRounds": 81,
+    "observerCombinedRounds": 81,
+    "controlCombinedRounds": 86,
+    "ordinaryBatches": "2337",
+    "observerBatches": "2337",
+    "ordinaryTailRounds": 1,
+    "observerTailRounds": 1,
+    "ordinaryCycles": 1238549531877,
+    "controlOrdinaryCycles": 1257442104838,
+    "ordinaryLatency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 30600,
+      "p95": 40800,
+      "maximum": 45600
+    },
+    "observerLatency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 30600,
+      "p95": 40800,
+      "maximum": 45600
+    },
+    "controlLatency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 32400,
+      "p95": 44400,
+      "maximum": 47400
+    },
+    "ordinaryPrimaryCertifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1190",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1364",
+      "1724"
+    ],
+    "observerPrimaryCertifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1190",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1364",
+      "1724"
+    ],
+    "finalCertifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724"
+    ]
+  },
+  "ratios": {
+    "instructionsVersusSelected": 0.9858093933954095,
+    "ordinaryCyclesVersusSelected": 0.9849753933892376,
+    "ordinaryCompleteTimeVersusSelected": 0.9418604651162791
+  },
+  "callbackClosure": {
+    "receives": 2337,
+    "turns": 723,
+    "sdkCallbacks": 3060,
+    "timerExecutors": 185,
+    "timerReplies": 185,
+    "globalTimers": 397
+  },
+  "entries": [
+    {
+      "label": "canister_update reactor_receive",
+      "primaryInstructions": 27523073873,
+      "primaryCount": 2337,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 28245223041,
+      "combinedDeltaInstructions": -722149168
+    },
+    {
+      "label": "canister_update reactor_turn",
+      "primaryInstructions": 357872822105,
+      "primaryCount": 723,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 386891610129,
+      "combinedDeltaInstructions": -29018788024
+    },
+    {
+      "label": "canister_update start",
+      "primaryInstructions": 110436156440,
+      "primaryCount": 18000,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 92135097616,
+      "combinedDeltaInstructions": 18301058824
+    },
+    {
+      "label": "canister_global_timer",
+      "primaryInstructions": 347175523,
+      "primaryCount": 395,
+      "tailInstructions": 2191538,
+      "tailCount": 2,
+      "controlCombinedInstructions": 414884916,
+      "combinedDeltaInstructions": -65517855
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "primaryInstructions": 19839861998,
+      "primaryCount": 183,
+      "tailInstructions": 3059852,
+      "tailCount": 2,
+      "controlCombinedInstructions": 15463296298,
+      "combinedDeltaInstructions": 4379625552
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "primaryInstructions": 11037506581,
+      "primaryCount": 3060,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 11466530334,
+      "combinedDeltaInstructions": -429023753
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "primaryInstructions": 156921291,
+      "primaryCount": 183,
+      "tailInstructions": 1526482,
+      "tailCount": 2,
+      "controlCombinedInstructions": 192925535,
+      "combinedDeltaInstructions": -34477762
+    }
+  ],
+  "memory": {
+    "ordinary": {
+      "initialLogicalWasmBytes": 17235443712,
+      "postTailAdministrativeLogicalWasmBytes": 17844666368,
+      "growthBytes": 609222656,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    },
+    "observer": {
+      "initialLogicalWasmBytes": 17235443712,
+      "postTailAdministrativeLogicalWasmBytes": 17844666368,
+      "growthBytes": 609222656,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    },
+    "selected": {
+      "initialLogicalWasmBytes": 17235443712,
+      "postTailAdministrativeLogicalWasmBytes": 17829986304,
+      "growthBytes": 594542592,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    }
+  },
+  "scope": [
+    "Candidate ordinary/observer primary80+tail1,81combined rounds versus selected85+tail1,86combined. Candidate per-canister state,roundsSeries,packing,latency and certification placement match exactly.",
+    "All domain work,1024host deterministic-output checks,all16certifiedfinaltips1724,allRRTtailszero and callbackclosure across primary+normalpublicationtail verified.",
+    "No forcedGC and no directStore retiredbacklog observation. Logical Wasm is sampled after measuredtail,not RSS/livepayload.",
+    "Fresh170 coordinated-admission source only: eligible new coordinated requests begin within unchanged inline admission budgets,after request publication. Exact logical/physical accounting,old FIFO,mapper,retry/address identity and synchronous failure behavior covered by focusednative tests; no Candid/region/scheduler policy composition."
+  ]
+}

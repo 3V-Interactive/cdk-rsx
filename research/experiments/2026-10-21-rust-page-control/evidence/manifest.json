@@ -1,0 +1,373 @@
+{
+  "format": "rust-page-control-evidence-v1",
+  "serverSha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+  "baseCommit": "95dc786efb730dc840a4419c5ee408dbe7b82cee",
+  "limitations": [
+    "Only retained packet members are portable evidence; hash-only objects are not retained bytes.",
+    "Trace JSON is retained as exact decoded bytes. Original trace gzip wrappers are hash-only; their hashes/sizes were checked against receipts at publication.",
+    "Compiler/server binaries, target directories, caches, full SDK trees and full debug/stdlib archives are excluded. Exact identities remain in receipts/manifests.",
+    "Successful selected endpoint series, diagnostic profiles, expected invalid-input rejections, superseded support runs and rejected cache/trap exposures have distinct statuses.",
+    "Offline checks establish internal integrity and recorded provenance, not an independent rebuild or a rerun, nor complete source equivalence of the PocketIC binary."
+  ],
+  "packets": [
+    {
+      "area": "allocator",
+      "file": "allocator.tar.xz",
+      "sha256": "b1940917b9f2dbec87580513b2b4724af4de89dc9156a8b6594835a8ed647a22",
+      "bytes": 2849524,
+      "manifest": "allocator.manifest.json",
+      "manifestSha256": "22645f8dc3c7aac41e47d467f0456b257a0fe0613acb0337ae98a1f4621e9942",
+      "files": 1024,
+      "traceCount": 216,
+      "traceExecutions": 3532,
+      "notes": {
+        "file": "allocator-notes.md",
+        "sha256": "7774c7341181a154f652863a52b44302767cdf343294fee9758aea97228d4f1b",
+        "bytes": 13386,
+        "originalSha256": "1fc833aca3e84fd9f1f7f6b8fd154ddaa6eb448633b4fd25267086994981d7cb",
+        "originalBytes": 12998,
+        "originalMember": "allocator/notes.md",
+        "editorialLinkRemaps": []
+      }
+    },
+    {
+      "area": "allocator-v2",
+      "file": "allocator-v2.tar.xz",
+      "sha256": "c75bcb65f4dba31794301626a3a717d2aada8f789eaa02f2869066b6fd9481aa",
+      "bytes": 2591516,
+      "manifest": "allocator-v2.manifest.json",
+      "manifestSha256": "20219155fff9b3767a1ee335905fc101d429c900f4036bb04af1431d2a26b6fb",
+      "files": 346,
+      "traceCount": 72,
+      "traceExecutions": 816,
+      "notes": {
+        "file": "allocator-v2-notes.md",
+        "sha256": "224f8fec4a52ffc0be6866cd2b579341db2144d0d2aa3342f0e483fc0dc986f1",
+        "bytes": 659,
+        "originalSha256": "3003dd79e412d5edebeff0d741c448aee6f52295023ac2cc20f187f96ad4df4c",
+        "originalBytes": 257,
+        "originalMember": "allocator-v2/notes.md",
+        "editorialLinkRemaps": [
+          {
+            "original": "../allocator/notes.md",
+            "presentation": "allocator-v2.manifest.json"
+          }
+        ]
+      }
+    },
+    {
+      "area": "collections",
+      "file": "collections.tar.xz",
+      "sha256": "c538578948f1f6337bead87d8dac5bef18b5dea840215c5ba434ed6cc0257212",
+      "bytes": 2783108,
+      "manifest": "collections.manifest.json",
+      "manifestSha256": "e0626bbe8ce45d72e76898d046416ea5a437b2ac2572e0ba95841c954305f80f",
+      "files": 1198,
+      "traceCount": 253,
+      "traceExecutions": 6608,
+      "notes": {
+        "file": "collections-notes.md",
+        "sha256": "02667095ea99a3b888569e9f349ccbfc036577d4dc2a3124b60ce6d9b4642151",
+        "bytes": 17596,
+        "originalSha256": "086b0945bb0506446281867e0bad5ed075fa6e37827c0b9876ff2fbce75c4784",
+        "originalBytes": 17202,
+        "originalMember": "collections/notes.md",
+        "editorialLinkRemaps": []
+      },
+      "additionalNotes": [
+        {
+          "file": "collections-crossover-notes.md",
+          "sha256": "908a78a9327dc24824dd66e0afc1ec053f786a316bd7873d9a94a8e8c40184e9",
+          "bytes": 8337,
+          "originalSha256": "6eee5235165bb4de9f59208203be8a04fec634a27be30031907d56c8884040c1",
+          "originalBytes": 7933,
+          "originalMember": "collections/crossover/notes.md",
+          "editorialLinkRemaps": []
+        }
+      ]
+    },
+    {
+      "area": "copy-review",
+      "file": "copy-review.tar.xz",
+      "sha256": "1e97e8dccd8ded8caf8b30a7a4aa561a1e585c4a93d2cf843a22004f2b861849",
+      "bytes": 235460,
+      "manifest": "copy-review.manifest.json",
+      "manifestSha256": "ce5dabe2906e8930ca5b0629363a3cdbcb194e87739f588ca287a74ff5e255b0",
+      "files": 219,
+      "traceCount": 50,
+      "traceExecutions": 794,
+      "notes": {
+        "file": "copy-review-notes.md",
+        "sha256": "39948715ed918bb7bafe11c99ff9d6d95b2cdeb61d3042911f7ab7b1535bc126",
+        "bytes": 9310,
+        "originalSha256": "664f9c64a7d7e03b7661e1fa5955eabda555e5944fda4b7ae08f0c2c2545a25b",
+        "originalBytes": 8916,
+        "originalMember": "copy-review/notes.md",
+        "editorialLinkRemaps": []
+      }
+    },
+    {
+      "area": "gaps",
+      "file": "gaps.tar.xz",
+      "sha256": "c959da77ff1d16d979aaa69991380a412d87f191c67168d02815a052ae0884db",
+      "bytes": 347740,
+      "manifest": "gaps.manifest.json",
+      "manifestSha256": "e97ca8efb5894e51fc9f1762fe9499da6668102e395ddbb99525a3c61ad25e3d",
+      "files": 76,
+      "traceCount": 11,
+      "traceExecutions": 232,
+      "notes": {
+        "file": "gaps-notes.md",
+        "sha256": "d9a7b61ec9c2b92a7e1c5e9d837b76df3c520a22c52ff0b44cf748d018f2d300",
+        "bytes": 11152,
+        "originalSha256": "58f5cbe8093e4ff064c8c3d277152720b8d993b6f26f6ae3677a247ffbbf0d42",
+        "originalBytes": 10796,
+        "originalMember": "gaps/review.md",
+        "editorialLinkRemaps": [
+          {
+            "original": "trace-audit.json",
+            "presentation": "gaps.manifest.json"
+          },
+          {
+            "original": "rollback/artifact/build.json",
+            "presentation": "gaps.manifest.json"
+          },
+          {
+            "original": "rollback/run2/results.json",
+            "presentation": "gaps.manifest.json"
+          },
+          {
+            "original": "rollback/run1/results.json",
+            "presentation": "gaps.manifest.json"
+          },
+          {
+            "original": "receipt.json",
+            "presentation": "gaps.manifest.json"
+          }
+        ]
+      }
+    },
+    {
+      "area": "ic-review",
+      "file": "ic-review.tar.xz",
+      "sha256": "50f4e4245c9981cebe1764e439f155634b5f53792ae1fb15ffdaebc531471c6d",
+      "bytes": 516356,
+      "manifest": "ic-review.manifest.json",
+      "manifestSha256": "04bdabf8a731d5c8c00fb318e732b1d89b4f1c325772c1006ca2275e497767b0",
+      "files": 56,
+      "traceCount": 0,
+      "traceExecutions": 0,
+      "notes": {
+        "file": "ic-review-notes.md",
+        "sha256": "881f5af295482b2ea05559f5707ea860d874e484dcf2d19d19b9994b7f3d2924",
+        "bytes": 13625,
+        "originalSha256": "553bc2ebadd3a8fc37afedc03ea90a981faa032ebd0ca8dc732dd92207e7d833",
+        "originalBytes": 13981,
+        "originalMember": "ic-review/research.md",
+        "editorialLinkRemaps": [
+          {
+            "original": "compiled-catalog.json",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "source-receipt.json",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "../../../../research/experiments/page-profiling/heap-charge-recheck.md",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "../../../../research/experiments/page-profiling/stable-charge-recheck.md",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "../../../../research/experiments/page-profiling/host-effects.md",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/memory_tracker/src/deterministic.rs:341",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/memory_tracker/src/conversions.rs:84",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/config/src/subnet_config.rs:142",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/sys/src/lib.rs:31",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/linker.rs:495",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api.rs:2654",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api.rs:2817",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api.rs:2838",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/profiling.rs:296",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasm_executor.rs:931",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder.rs:926",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/canister_sandbox/src/dts.rs:325",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api.rs:711",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/execution_environment/src/execution/nonreplicated_query.rs:72",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/host_memory.rs:235",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/signal_handler.rs:108",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "../collections/api-probes/results.json",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "audit-traces.py",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "trace-review.json",
+            "presentation": "ic-review.manifest.json"
+          },
+          {
+            "original": "../raw/artifacts/minimal64k/probe.wat",
+            "presentation": "ic-review.manifest.json"
+          }
+        ]
+      }
+    },
+    {
+      "area": "paper-review",
+      "file": "paper-review.tar.xz",
+      "sha256": "a526f4e213b74dbc5f736c23df1c1dc77987e04810e54faf18ac654d69049e59",
+      "bytes": 5516,
+      "manifest": "paper-review.manifest.json",
+      "manifestSha256": "5d7146d789e27fcc487de0ae3a50518342def35f40a86407b4731f35efc178b1",
+      "files": 2,
+      "traceCount": 0,
+      "traceExecutions": 0,
+      "notes": {
+        "file": "paper-review-notes.md",
+        "sha256": "b659b405998b2cc1ef422407be41cb11d8f9df297036650e6e7f7e4243952f1c",
+        "bytes": 7788,
+        "originalSha256": "0df82eaa090e139c341d188cbb07970a7a52cbe0f7918624da23f7f71c99c679",
+        "originalBytes": 7390,
+        "originalMember": "paper-review/review.md",
+        "editorialLinkRemaps": []
+      }
+    },
+    {
+      "area": "raw",
+      "file": "raw.tar.xz",
+      "sha256": "c5b57a8508efc03064b819cd89b76189140fcec5c89c4153fa1b89b945bbfe8e",
+      "bytes": 561912,
+      "manifest": "raw.manifest.json",
+      "manifestSha256": "975a1f08ac999d976bffdbd8ca7e6cb78dec91e7e85af24e5f05394127a9f95b",
+      "files": 788,
+      "traceCount": 137,
+      "traceExecutions": 2121,
+      "notes": {
+        "file": "raw-notes.md",
+        "sha256": "a9f5ea88740428706f70596b9c3316162377c975431b027cfa2e60666a5455ea",
+        "bytes": 11851,
+        "originalSha256": "1e04d7c6305d72943d3607b0ab18023f54bfae8f95657b0ae9d938b7b51365e3",
+        "originalBytes": 11481,
+        "originalMember": "raw/notes.md",
+        "editorialLinkRemaps": []
+      }
+    },
+    {
+      "area": "rsx",
+      "file": "rsx.tar.xz",
+      "sha256": "67959086a5b592230a28c5c1418fd13903b24eb8874a0c5eca1813ac982d788a",
+      "bytes": 6554336,
+      "manifest": "rsx.manifest.json",
+      "manifestSha256": "6e45f7f09d2e9fb9c6cde2f9dbccf134a36c2dc47b83727a2db945b72e29847a",
+      "files": 1157,
+      "traceCount": 237,
+      "traceExecutions": 3617,
+      "notes": {
+        "file": "rsx-notes.md",
+        "sha256": "44da88bec34410e34cd04752b4dc1b280ea392f2a5b18edc090707392a463a15",
+        "bytes": 14435,
+        "originalSha256": "c166d2aa5608c78f3bb21b426f099d6a86e4e298abe4e91b8c7046e50ff418c1",
+        "originalBytes": 14065,
+        "originalMember": "rsx/notes.md",
+        "editorialLinkRemaps": []
+      }
+    }
+  ],
+  "summary": {
+    "areas": 9,
+    "retainedLogicalFiles": 4866,
+    "traceExports": 976,
+    "physicalRowsAcrossRetainedExports": 17720,
+    "packetBytes": 16445468,
+    "frozenSourceChecks": 162,
+    "countsQualification": "Export counts include superseded/support and expected failures; reused crossover control references are not fresh calls."
+  },
+  "publicationFiles": [
+    {
+      "file": "README.md",
+      "sha256": "28468c9eb7785f41a93aab10249c05c03291de8e922b827d5512ff2a95692930",
+      "bytes": 2468
+    },
+    {
+      "file": "publication-errata.md",
+      "sha256": "2153627b6a8398ee70bfd5b98892ae9ab37dfe49f40f7524112fe00d1dd473e6",
+      "bytes": 2772
+    },
+    {
+      "file": "verification.json",
+      "sha256": "13505e18a273b1b1b3761af494bb4251ade278922779a5afcfba93bb32d10171",
+      "bytes": 4147
+    },
+    {
+      "file": "verifier-checks.json",
+      "sha256": "7a50ec547445c18050b9285e2e6ce20be1ae1c89b0505f6365db38f364ebca83",
+      "bytes": 881
+    },
+    {
+      "file": "pack.py",
+      "sha256": "7cbab718f883f1fca03e7de229cf640e769ad1855d25b6ed5e392c8e9f2d396e",
+      "bytes": 20790
+    }
+  ],
+  "verifier": {
+    "file": "../verify.py",
+    "sha256": "90ffbc5164fedb390139cd8e09cc1af9358810bee8c1544b674ac0c8b41fbd04",
+    "bytes": 32239
+  }
+}

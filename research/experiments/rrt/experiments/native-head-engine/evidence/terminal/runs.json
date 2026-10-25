@@ -1,0 +1,1115 @@
+[
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 0,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 0,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 0,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 0,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 1,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 1,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 1,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 1,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 2,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 2,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 2,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 2,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 3,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 3,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 3,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 3,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 4,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 4,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 4,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 4,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 5,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 5,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  },
+  {
+    "pair": 5,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 5,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 1,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 1,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 1,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "1",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 16,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 16,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 16,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "16",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 128,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "dfd64c3810732a1c27525fb7c9c013ce8236ffd64b2d15a35e7e5358c7ee8d94"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 128,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "6d538e065b7b65a301269ea9631090231215490e5227913ba437c4135a8d3534"
+  },
+  {
+    "pair": 6,
+    "kind": "workflows",
+    "count": 128,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-workflows.bin",
+      "128",
+      "8",
+      "1"
+    ],
+    "exit": 0,
+    "binary_sha256": "4b7f0a55bebca13046e9db9be5ab74de0e5bbdc9bcd3890386cda80031c388f6"
+  },
+  {
+    "pair": 6,
+    "kind": "parallel",
+    "count": 4,
+    "model": "cell",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-cell-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "3332d5539f2efdea4d761d84b39db427f3c3a0b24f30da2949fe9db013b71017"
+  },
+  {
+    "pair": 6,
+    "kind": "parallel",
+    "count": 4,
+    "model": "indirect",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-indirect-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "dd2686c1f9dfa82537171391fb026e7ea7964aa4ab1ccd39bba333446c06203c"
+  },
+  {
+    "pair": 6,
+    "kind": "parallel",
+    "count": 4,
+    "model": "terminal",
+    "args": [
+      "rrt/tmp/takt-head-slots/artifacts/takt-terminal-parallel.bin"
+    ],
+    "exit": 0,
+    "binary_sha256": "c3895c4e488e04cc039d490c2475d72dd633ac0fc8425e10d048b29852f36db1"
+  }
+]

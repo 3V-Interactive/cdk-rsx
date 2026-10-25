@@ -1,0 +1,190 @@
+{
+  "format": "minima-all-portable-evidence-map-v1",
+  "status": "PRESERVED_SMALL_TOOLS_AND_RECEIPTS",
+  "recordedRepositoryRoot": "/srv/shared/code/icrustmem",
+  "repositoryRootRelativeToManifest": "../../..",
+  "frozenExistingIndexesChanged": false,
+  "toolCopies": [
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/compare-matched.py",
+        "bytes": 23817,
+        "sha256": "116cb50aa30147a848ec5b25654c195313a639a0f71b74c584d92fa3d4977476"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/compare-matched.py",
+        "bytes": 23817,
+        "sha256": "116cb50aa30147a848ec5b25654c195313a639a0f71b74c584d92fa3d4977476"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/check-comparison.py",
+        "bytes": 4861,
+        "sha256": "af98f8332c725b21ff4e91d10f9f4db0ec7f79864f7fcbbea20057daccc478d5"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/check-comparison.py",
+        "bytes": 4861,
+        "sha256": "af98f8332c725b21ff4e91d10f9f4db0ec7f79864f7fcbbea20057daccc478d5"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/original9ede-to-dd.json",
+        "bytes": 2157,
+        "sha256": "68f8a780a57abea37af670bec62d9de5edd940493096c624f23cea0ede7a79ac"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/original9ede-to-dd.json",
+        "bytes": 2157,
+        "sha256": "68f8a780a57abea37af670bec62d9de5edd940493096c624f23cea0ede7a79ac"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/original9ede-to-candidate-a.json",
+        "bytes": 1383,
+        "sha256": "d92caa25333245c5212bbe0efa1f0a0f157af67d867fe2cb96e4d616c82fd440"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/original9ede-to-candidate-a.json",
+        "bytes": 1383,
+        "sha256": "d92caa25333245c5212bbe0efa1f0a0f157af67d867fe2cb96e4d616c82fd440"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/checkpoint-dd-to-candidate-a.json",
+        "bytes": 1480,
+        "sha256": "18e4ecd22a8eedb3902bb6a58e9bfad6f361583e5e413e868015b43990c3537d"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/checkpoint-dd-to-candidate-a.json",
+        "bytes": 1480,
+        "sha256": "18e4ecd22a8eedb3902bb6a58e9bfad6f361583e5e413e868015b43990c3537d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/audit/cohort-common.mjs",
+        "bytes": 9824,
+        "sha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/audit/cohort-common.mjs",
+        "bytes": 9824,
+        "sha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/audit/cohort-core-audit.mjs",
+        "bytes": 10924,
+        "sha256": "32a5df42caa3df5fc80b3c35d0c722d63e70b2e7a490ddafd4956d694d3d6ab3"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/audit/cohort-core-audit.mjs",
+        "bytes": 10924,
+        "sha256": "32a5df42caa3df5fc80b3c35d0c722d63e70b2e7a490ddafd4956d694d3d6ab3"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/audit/cohort-sketches-audit.mjs",
+        "bytes": 11095,
+        "sha256": "b38e1e09d3277481267b1514471ce038195136f4ebcc31628a4ef7ca7474972a"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/audit/cohort-sketches-audit.mjs",
+        "bytes": 11095,
+        "sha256": "b38e1e09d3277481267b1514471ce038195136f4ebcc31628a4ef7ca7474972a"
+      },
+      "byteIdentical": true
+    },
+    {
+      "recorded": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/audit/adaptation-receipt.json",
+        "bytes": 6055,
+        "sha256": "9bfb67f70cb26b19df104c5272861980447c1069ca050132c44ae4d4a8e60e76"
+      },
+      "preserved": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/frozen-v1/audit/adaptation-receipt.json",
+        "bytes": 6055,
+        "sha256": "9bfb67f70cb26b19df104c5272861980447c1069ca050132c44ae4d4a8e60e76"
+      },
+      "byteIdentical": true
+    }
+  ],
+  "generalPublisher": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/compare-matched.py",
+    "bytes": 23645,
+    "sha256": "ee704839625ebfc1dbd91357056a32e7472e363e3bb560a8b1a50fa6e2e0e150"
+  },
+  "checker": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/check-comparison.py",
+    "bytes": 4861,
+    "sha256": "af98f8332c725b21ff4e91d10f9f4db0ec7f79864f7fcbbea20057daccc478d5"
+  },
+  "canonicalBaselineIndex": {
+    "recorded": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/index.json",
+      "bytes": 6706,
+      "sha256": "a3ed3f6a8c0ac5002918441704216b268e5a6507166b9c17becea3dbc2ddbd50"
+    },
+    "preserved": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/baseline-evidence/canonical-index.json",
+      "bytes": 6706,
+      "sha256": "a3ed3f6a8c0ac5002918441704216b268e5a6507166b9c17becea3dbc2ddbd50"
+    },
+    "byteIdentical": true
+  },
+  "candidateAOperatorIndex": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/index.json",
+    "bytes": 7131,
+    "sha256": "a31b80e2cdc651a7356869b56243eed5ae6bd40bb8c9cbb8dde655e4ad0c31c1"
+  },
+  "pathMappings": [
+    {
+      "recordedPrefix": "/srv/shared/code/icrustmem",
+      "retainedRepositoryRelativePrefix": "."
+    }
+  ],
+  "retainedEvidenceRoots": [
+    {
+      "relativePath": "playground/minima-all-20261022/results/baseline",
+      "purpose": "Original9ede artifacts, raw core/sketch traces, all reply/source/profile/lifecycle/memory/session/audit receipts",
+      "mayDeleteDuringTemporaryCleanup": false
+    },
+    {
+      "relativePath": "playground/minima-all-20261022/results/a",
+      "purpose": "Candidate A artifacts, raw core/sketch traces, all reply/source/profile/lifecycle/memory/session/audit receipts and comparisons",
+      "mayDeleteDuringTemporaryCleanup": false
+    },
+    {
+      "relativePath": "playground/minima-opt-20261021/results",
+      "purpose": "Frozen checkpoint and matched paper evidence referenced by the baseline packet",
+      "mayDeleteDuringTemporaryCleanup": false
+    },
+    {
+      "relativePath": "playground/minima-papers-20261021/results/artifacts/good-v1",
+      "purpose": "Original paper artifact referenced by frozen matched trial",
+      "mayDeleteDuringTemporaryCleanup": false
+    }
+  ],
+  "portabilityRules": [
+    "Resolve a captured absolute path by replacing recordedRepositoryRoot with the current repository root; preserve recorded JSON bytes and hashes.",
+    "These data directories are retained evidence, separate from disposable worktrees, targets and ended-session temporary state. No large archive is duplicated by this capsule.",
+    "Before moving any retained evidence root, update this separate path map and verify all indexed hashes. Never rewrite a frozen artifact/source/result index.",
+    "The preserved publisher/checker are ordinary offline Python programs; configuration paths and artifact receipts locate the retained evidence. Apply the separate path map after a repository relocation.",
+    "Auditor source snapshots preserve their exact original imports and dependency hashes; replay from their recorded layout or resolve imports from the exact source archives. No source or client is recreated by hand.",
+    "A new bulk API needs its own equivalent-work lane including preparation/sorting; no missing function is claimed as matched."
+  ]
+}

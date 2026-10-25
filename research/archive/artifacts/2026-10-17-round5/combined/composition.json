@@ -1,0 +1,58 @@
+{
+  "baseline_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "baseline_measurement": "2026-10-17-041451",
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round5/baseline.json",
+    "sha256": "8003f39865cafd2ae2f45aeee2846f538bee6fc6f199a70e5b74e3dcec5a260f"
+  },
+  "selected": [
+    "Write cold fixed-object fusion",
+    "Structural HashMap/HashSet bounded clear",
+    "Batched ordered Map/Set prefix-clear rebalance",
+    "Direct coalesced grouped allocation return"
+  ],
+  "patch_order": [
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/allocator.patch",
+      "sha256": "bff3e78ba38fa0f4815e8afb340359559d04f5c7920e35566d68f5c606e390a3",
+      "author_source": "research/experiments/2026-10-17-round5/allocator/source.patch"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/allocator-tests.patch",
+      "sha256": "1e82058587474bf753ad7a618c5a5b577e7fc0a73607e0bf9d974d4623c37f3e",
+      "author_source": "research/experiments/2026-10-17-round5/allocator/tests.patch"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/access.patch",
+      "sha256": "0ff3563300564ee3ef73f4ed7d4bc12a810cf065d044e960b77db613afbdeb9a",
+      "author_source": "research/experiments/2026-10-17-round5/access/source.patch"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/access-tests.patch",
+      "sha256": "9a6b6cca970af68d253256d798f49c6dc52cdd75570bb3f65854b2488b50db61",
+      "author_source": "research/experiments/2026-10-17-round5/access/tests.patch"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/map-clear.patch",
+      "sha256": "73be14dff9afe461062b7cab41445882fbe60cafd226afe7b293f89d82f67924",
+      "author_source": "research/experiments/2026-10-17-round5/collection/candidate.patch"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/combined/hash-clear.patch",
+      "sha256": "7a6e5fb4f7ef271589744fe55076f0548bc780c78c6cc30e191c378959db4a86",
+      "author_source": "research/experiments/2026-10-17-round5/hash-clear/candidate.patch"
+    }
+  ],
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "be4dd0532e35ab187729ecdbc2dd63356f0f9ee8f54eced75f9e096f5ffd8ff3",
+    "ver1/crates/cdk-rsx-collections/src/map.rs": "9bbf4688cdebc90f7bcaf48d8e013680b146276e28bc168c6c1e0cbd5a64c7ab",
+    "ver1/crates/cdk-rsx-collections/src/map/tests.rs": "56771d2dc479f4d1d4b6416084e2165fa62a36bf08ec8b756cbda1c9059e15d5",
+    "ver1/crates/cdk-rsx-collections/tests/hash_clear.rs": "115320c2c8665761f4229a2d238b049b37340b78d935ff16f9c0ed5657846164",
+    "ver1/crates/cdk-rsx-collections/tests/map_bulk.rs": "47e71cb8e4d2b33e6fd0ece4a512548bb9ffbeb14fc3e571539bf35bbc49961b",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "5df51dcdf9fa572a9d66b4e4d3b0487e04ba01602082ab51540320c612ea5add",
+    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "f6cc81e537afe6826cd1127790d998d12240b9f6d10b2eda0c18ab611265adc5",
+    "ver1/crates/cdk-rsx-store/tests/group_allocation.rs": "628d168d1bbf0d602cdb629b47d6ca0af0e5479a3b4c9da0f58c2dd047b84d81",
+    "ver1/crates/cdk-rsx-store/tests/object_preflight.rs": "06c9d387dc4a7de3e2d2f5a12ef98e1252ed6afc6f0e479f7344a23a4c368000"
+  },
+  "scope": "Exact approved constituents; no manual overlap edits or benchmark workload changes. Final qualification pending."
+}

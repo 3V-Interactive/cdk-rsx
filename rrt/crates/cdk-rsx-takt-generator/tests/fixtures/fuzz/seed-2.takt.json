@@ -1,0 +1,382 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "checks.fuzz.generated.2",
+    "Version": 1
+  },
+  "Tracing": true,
+  "Modules": {
+    "B": "./Payloads",
+    "D": "./Rules",
+    "P": "./Operations"
+  },
+  "Types": {
+    "Data": "B.Progress",
+    "Error": "B.Error",
+    "Memory": "B.Memory",
+    "Operations": "P.Operations"
+  },
+  "Progress": {
+    "Input": "B.Input",
+    "Stage": "B.Stage",
+    "Finished": "B.Finished"
+  },
+  "Defaults": {
+    "TimeoutMillis": 10000,
+    "CallTimeoutMillis": 10000
+  },
+  "StartAt": "N041",
+  "States": {
+    "N000": {
+      "Type": "Succeed",
+      "Input": "Finished"
+    },
+    "N001": {
+      "Type": "Transform",
+      "Operation": "ops.finish",
+      "Next": "N000"
+    },
+    "N002": {
+      "Type": "Local",
+      "Handler": "ops.local4",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "N001"
+    },
+    "N003": {
+      "Type": "Transform",
+      "Operation": "ops.add5",
+      "Next": "N002"
+    },
+    "N004": {
+      "Type": "Remote",
+      "Handler": "ops.remote",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Contract": "P.contract",
+      "Next": "N002",
+      "Retry": [
+        {
+          "When": "D.all",
+          "Backoff": {
+            "IntervalMillis": 7,
+            "Backoff": 1,
+            "MaxDelayMillis": 7,
+            "MaxRetries": 2
+          }
+        }
+      ],
+      "Catch": [
+        {
+          "When": "D.all",
+          "Map": "D.caught",
+          "Next": "N003",
+          "Recovery": true,
+          "Label": "Confirmed rejection"
+        }
+      ]
+    },
+    "N005": {
+      "Type": "Wait",
+      "Input": "Stage",
+      "Delay": "D.delay",
+      "Next": "N004"
+    },
+    "N006": {
+      "Type": "Choice",
+      "Input": "Stage",
+      "Routes": [
+        {
+          "Select": "D.again",
+          "Next": "N007"
+        },
+        {
+          "Select": "D.other",
+          "Next": "N005"
+        }
+      ]
+    },
+    "N007": {
+      "Type": "Transform",
+      "Operation": "ops.decrement",
+      "Next": "N006"
+    },
+    "N008": {
+      "Type": "Transform",
+      "Operation": "ops.loop1",
+      "Next": "N006"
+    },
+    "N009": {
+      "Type": "Transform",
+      "Operation": "ops.add2",
+      "Next": "N008"
+    },
+    "N010": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N011": {
+      "Type": "Local",
+      "Handler": "ops.local1",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "N010"
+    },
+    "N012": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N011"
+    },
+    "N013": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N014": {
+      "Type": "Wait",
+      "Input": "Stage",
+      "Delay": "D.delay",
+      "Next": "N013"
+    },
+    "N015": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N014"
+    },
+    "N016": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N017": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N018": {
+      "Type": "Choice",
+      "Input": "Stage",
+      "Routes": [
+        {
+          "Select": "D.again",
+          "Next": "N019"
+        },
+        {
+          "Select": "D.other",
+          "Next": "N017"
+        }
+      ]
+    },
+    "N019": {
+      "Type": "Transform",
+      "Operation": "ops.decrement",
+      "Next": "N018"
+    },
+    "N020": {
+      "Type": "Transform",
+      "Operation": "ops.loop1",
+      "Next": "N018"
+    },
+    "N021": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N020"
+    },
+    "N022": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N023": {
+      "Type": "Succeed",
+      "Input": "Stage"
+    },
+    "N024": {
+      "Type": "Local",
+      "Handler": "ops.local1",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "N023"
+    },
+    "N025": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N024"
+    },
+    "N026": {
+      "Type": "Parallel",
+      "Input": "Stage",
+      "Next": "N022",
+      "Branches": [
+        {
+          "StartAt": "N025",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        }
+      ]
+    },
+    "N027": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N026"
+    },
+    "N028": {
+      "Type": "Parallel",
+      "Input": "Stage",
+      "Next": "N016",
+      "Branches": [
+        {
+          "StartAt": "N021",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        },
+        {
+          "StartAt": "N027",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        }
+      ]
+    },
+    "N029": {
+      "Type": "Transform",
+      "Operation": "ops.mark",
+      "Next": "N028"
+    },
+    "N030": {
+      "Type": "Parallel",
+      "Input": "Stage",
+      "Next": "N009",
+      "Branches": [
+        {
+          "StartAt": "N012",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        },
+        {
+          "StartAt": "N015",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        },
+        {
+          "StartAt": "N029",
+          "Result": "Stage",
+          "Merge": "D.merge"
+        }
+      ]
+    },
+    "N031": {
+      "Type": "Read",
+      "Handler": "ops.read2",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "Read"
+      ],
+      "Next": "N030"
+    },
+    "N032": {
+      "Type": "Choice",
+      "Input": "Stage",
+      "Routes": [
+        {
+          "Select": "D.again",
+          "Next": "N033"
+        },
+        {
+          "Select": "D.other",
+          "Next": "N031"
+        }
+      ]
+    },
+    "N033": {
+      "Type": "Transform",
+      "Operation": "ops.decrement",
+      "Next": "N032"
+    },
+    "N034": {
+      "Type": "Transform",
+      "Operation": "ops.loop1",
+      "Next": "N032"
+    },
+    "N035": {
+      "Type": "Local",
+      "Handler": "ops.local4",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "N034"
+    },
+    "N036": {
+      "Type": "Read",
+      "Handler": "ops.read2",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "Read"
+      ],
+      "Next": "N035"
+    },
+    "N037": {
+      "Type": "Local",
+      "Handler": "ops.local4",
+      "Input": "Stage",
+      "Output": "Stage",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "N031"
+    },
+    "N038": {
+      "Type": "Choice",
+      "Input": "Stage",
+      "Routes": [
+        {
+          "Select": "D.even",
+          "Next": "N036",
+          "Label": "Even"
+        },
+        {
+          "Select": "D.other",
+          "Next": "N037",
+          "Label": "Other"
+        }
+      ]
+    },
+    "N039": {
+      "Type": "Read",
+      "Handler": "ops.initialize",
+      "Input": "Input",
+      "Output": "Stage",
+      "Capabilities": [
+        "Read"
+      ],
+      "Next": "N038"
+    },
+    "N040": {
+      "Type": "Fail",
+      "Input": "Input",
+      "Error": "D.failure"
+    },
+    "N041": {
+      "Type": "Choice",
+      "Input": "Input",
+      "Routes": [
+        {
+          "Select": "D.reject",
+          "Next": "N040"
+        },
+        {
+          "Select": "D.accept",
+          "Next": "N039"
+        }
+      ]
+    }
+  }
+}

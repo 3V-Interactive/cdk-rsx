@@ -1,0 +1,44 @@
+[
+  {
+    "label": "baseline-retained",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mutation-gates/inputs/baseline/retained.wasm",
+    "sha256": "a49a13ef2c6670f21383adc7f263dbcb091062ba81b4e4fccf2fef4fdc16781e",
+    "build_manifest_sha256": "eb25133185d718fc8e02d408fdab80f12960119c6cbb6596573890eeae68974a",
+    "source_manifest_sha256": "5dd57fd20b6185ab305dd745c4acc221c658dffec3e19fe79b7edcd14c57d9f9"
+  },
+  {
+    "label": "baseline-stable",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mutation-gates/inputs/baseline/stable.wasm",
+    "sha256": "2b85d4f1803e7f5fc6c51d15506dc38775337fa70c658963a11c23eb03173394",
+    "build_manifest_sha256": "eb25133185d718fc8e02d408fdab80f12960119c6cbb6596573890eeae68974a",
+    "source_manifest_sha256": "5dd57fd20b6185ab305dd745c4acc221c658dffec3e19fe79b7edcd14c57d9f9"
+  },
+  {
+    "label": "current-final-retained",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mutation-gates/inputs/final/retained.wasm",
+    "sha256": "3ea7ac4d306745de0ebf3c9142a8ea414a8a54036cb807d9b45fec35887a4ea3",
+    "build_manifest_sha256": "35d8c1b1514d518a96eb9b932bec155f5be3173cb3e778c6ee8839be66a29267",
+    "source_manifest_sha256": "913a1ae69c6685bdc9d79f0d1dac639160bdd3285226d4a680d82ecb79e156f9"
+  },
+  {
+    "label": "current-final-stable",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mutation-gates/inputs/final/stable.wasm",
+    "sha256": "ae0cd22164aef50cc6c5aba00766124c3947ce87ad9feedbf8e366e4dfd3cc49",
+    "build_manifest_sha256": "35d8c1b1514d518a96eb9b932bec155f5be3173cb3e778c6ee8839be66a29267",
+    "source_manifest_sha256": "913a1ae69c6685bdc9d79f0d1dac639160bdd3285226d4a680d82ecb79e156f9"
+  },
+  {
+    "label": "affinity-retained",
+    "wasm": "/srv/shared/code/icrustmem/research/experiments/sequence-affinity/mutation-gates/inputs/affinity/retained.wasm",
+    "sha256": "a465fb74deeaefa0e4459be25e213c6494d3c6c67dcb148f6c95eda7aa9b3a35",
+    "build_manifest_sha256": "f77cde820b911bd7b8e980e70c435e579e491df0419c171a0ea2e190a8f0bbf6",
+    "source_manifest_sha256": "8b0704d36f57a7558f23da8e00459853cccaeb1723b51ebe43a3493c8dfa5898"
+  },
+  {
+    "label": "affinity-stable",
+    "wasm": "/srv/shared/code/icrustmem/research/experiments/sequence-affinity/mutation-gates/inputs/affinity/stable.wasm",
+    "sha256": "75661125748eef19521ad0564984d8f548c502f106596ca718d17c2616034a49",
+    "build_manifest_sha256": "f77cde820b911bd7b8e980e70c435e579e491df0419c171a0ea2e190a8f0bbf6",
+    "source_manifest_sha256": "8b0704d36f57a7558f23da8e00459853cccaeb1723b51ebe43a3493c8dfa5898"
+  }
+]

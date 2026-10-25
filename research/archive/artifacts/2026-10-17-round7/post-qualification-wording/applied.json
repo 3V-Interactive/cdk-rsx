@@ -1,0 +1,33 @@
+{
+  "status": "complete",
+  "applied_unix_ms": 1792238458590,
+  "review": "Exact two-text replacement independently approved after all final source/runtime guards closed.",
+  "scope": "One Rust comment and one emitted benchmark workload-description string only; no operation, request, oracle, counter, layout or algorithm change. Apply only after all final runtime/source guards close. Frozen measured archives remain immutable.",
+  "patch": {
+    "path": "research/artifacts/2026-10-17-round7/post-qualification-wording/candidate.patch",
+    "sha256": "1f5d87359e2525650d18387fc3fea1ea63953109933f6fc88c970f1321220b29"
+  },
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/sequence.rs": {
+      "before_sha256": "010b3621ab6ac68110c20aea6bdd87fc92c6f5bfc39c1b162939f648197bae78",
+      "after_sha256": "258b4667bcbd6d1b2010c73b1038f41cfa5d2f9f37b0b0df726b72ac3068dc60",
+      "old_text": "Exact reservation keeps capacity within the byte bound.",
+      "new_text": "Request the bounded window without geometric overreservation."
+    },
+    "bench/runner/src/bin/api.rs": {
+      "before_sha256": "2a86ef04d1d2ca78f82012421826d1175513badce02493fe06fc7c6857755ff8",
+      "after_sha256": "50cf95663a6b615345fe8245674a51fafb904f4be4060486299a597b5b1d3574",
+      "old_text": "insert_partition_boundary_probe inserts key100123 at every size; independently selected to split a local hash leaf only at100000 in this fixture",
+      "new_text": "insert_partition_boundary_probe inserts key100123 at every size; historical baseline16 leaf-partition probe, not a selected32 split-boundary guarantee"
+    }
+  },
+  "qualified_source": {
+    "path": "research/artifacts/2026-10-17-round7/qualification/source.json",
+    "sha256": "c9f0bf372a820eb0a882b5588f9787feeadce1fc5dd048b2ec42690f5f839afb"
+  },
+  "benchmark_source": {
+    "path": "bench/results/2026-10-17-114639/source-before-build.json",
+    "sha256": "53bb24ee9dac69225cf2af85c95347f1ee5f732c7f122c684d248c7aa55597b9"
+  },
+  "validation": "Exact before/after hash checks and independent replacement proof. No algorithm, request, oracle, counter or report-generator code changed; no additional runtime tests or builds needed."
+}

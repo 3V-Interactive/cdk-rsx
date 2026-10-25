@@ -1,0 +1,39 @@
+type Snapshot = record {
+  mixed : blob;
+  garbage_id : blob;
+  tight : blob;
+  plain_id : blob;
+  wide_id : blob;
+  scalar : nat64;
+  a_id : blob;
+  b_id : blob;
+  wide : blob;
+  tight_id : blob;
+  anchor_id : blob;
+  anchor_bytes : blob;
+  a_bytes : blob;
+  child_bytes : blob;
+  b_bytes : blob;
+  plain : blob;
+  mixed_id : blob;
+  mixed_stamp : nat64;
+  mixed_child_id : blob;
+};
+service : () -> {
+  assign : (nat8, nat32, nat8, bool) -> (vec nat64);
+  bounds : () -> (vec nat64) query;
+  business_reject : (bool) -> (bool);
+  create_garbage : (bool, bool) -> ();
+  detach_garbage : (bool, bool) -> (nat64);
+  inspect_allocation : (bool) -> (vec nat64);
+  maintenance : (nat32) -> (nat64, bool);
+  maintenance_query_reject : () -> () query;
+  move_alias : (bool) -> ();
+  mutate_then_store_error : (bool) -> ();
+  read_control : (bool, bool) -> (vec nat64) query;
+  seed : () -> ();
+  share_alias : (bool) -> ();
+  state : (bool) -> (Snapshot) query;
+  stats : () -> (vec nat64) query;
+  write_control : (nat8, bool) -> (vec nat64);
+}

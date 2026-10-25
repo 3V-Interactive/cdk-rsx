@@ -1,0 +1,52 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+error[E0432]: unresolved import `cdk_rsx_store::Persistent`
+  --> crates/cdk-rsx-collections/tests/raw_updates.rs:4:51
+   |
+ 4 | use cdk_rsx_store::{HybridMemory, MemoryContract, Persistent, Result, Storage, Store, VecMemory};
+   |                                                   ^^^^^^^^^^ no `Persistent` in the root
+   |
+note: found an item that was configured out
+  --> crates/cdk-rsx-store/src/lib.rs:15:58
+   |
+14 | #[cfg(feature = "derive")]
+   |       ------------------ the item is gated behind the `derive` feature
+15 | pub use cdk_rsx_store_derive::{Bindings, MemoryContract, Persistent, upgrade_plan};
+   |                                                          ^^^^^^^^^^
+
+error: cannot find derive macro `MemoryContract` in this scope
+   --> crates/cdk-rsx-collections/tests/raw_updates.rs:9:26
+    |
+  9 |     #[derive(Persistent, MemoryContract)]
+    |                          ^^^^^^^^^^^^^^
+    |
+note: `MemoryContract` is a trait, not a derive macro
+   --> crates/cdk-rsx-store/src/codec.rs:269:1
+    |
+269 | pub trait MemoryContract: Record {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: consider implementing `MemoryContract` for your type manually
+
+error: cannot find derive macro `MemoryContract` in this scope
+   --> crates/cdk-rsx-collections/tests/raw_updates.rs:14:26
+    |
+ 14 |     #[derive(Persistent, MemoryContract)]
+    |                          ^^^^^^^^^^^^^^
+    |
+note: `MemoryContract` is a trait, not a derive macro
+   --> crates/cdk-rsx-store/src/codec.rs:269:1
+    |
+269 | pub trait MemoryContract: Record {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: consider implementing `MemoryContract` for your type manually
+
+error: cannot find derive macro `MemoryContract` in this scope
+   --> crates/cdk-rsx-collections/tests/raw_updates.rs:21:26
+    |
+ 21 |     #[derive(Persistent, MemoryContract)]
+    |                          ^^^^^^^^^^^^^^
+    |
+note: `MemoryContract` is a trait, not a derive macro
+   --> crates/cdk-rsx-store/src/codec.rs:269:1
+    |
+269 | pub trait MemoryContract: Record {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,58 @@
+{
+  "status": "LIVE_ASSERTIONS_PASS_OFFLINE_PRIMARY_REPLY_REPLAY_UNAVAILABLE",
+  "recordedAt": "2026-10-22T02:39:05.009650+00:00",
+  "reason": "Original control host omitted approved two saved-reply fields. Matrix, profile/lifecycle assertions and raw traces completed; no primary replies were retained. Excluded from final primary reply comparison.",
+  "preservedResult": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run-incomplete-replies/results.json",
+    "bytes": 617570,
+    "sha256": "a5e2c951db01e669687b1727d8331fb502ff98b752809a1ef2dcbcc6414ff6df"
+  },
+  "preservedShutdown": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run-incomplete-replies/session/shutdown.json",
+    "bytes": 257,
+    "sha256": "56b3ec702bb0801f1870612e10027bbbeff9115c0b9c5ff9238aabd1d92aea82"
+  },
+  "oldHost": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/worktrees/c/bench/minima/run.mjs",
+    "bytes": 43287,
+    "sha256": "bdb056ddef71d38e740cef6da6dcceea7514e66f3def585d3ddf3529c2543323"
+  },
+  "qualifiedRepeatHost": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/worktrees/e/bench/minima/run.mjs",
+    "bytes": 43317,
+    "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+  },
+  "repeatArtifactUnchanged": {
+    "normal": {
+      "label": "normal",
+      "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wasm",
+      "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wire.json",
+      "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.manifest.json",
+      "manifestSha256": "da44a7c5181f5d1419a70fbdf72e4c4956cab169df729ffd0292de5e734da40e",
+      "wasmSha256": "48ea45d5f0a112df5c015498dd52856dbb41e9c0d1ee1233f9578cb6399661e0",
+      "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+      "filesChecked": 8579,
+      "commit": "3318fc1a46e8de7162f4d1bd987b91f08d29c68b",
+      "features": [],
+      "sourceUnchangedDuringBuild": true
+    },
+    "reject": {
+      "label": "reject-contract",
+      "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-reject/minima-bench-canister.wasm",
+      "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-reject/minima-bench-canister.wire.json",
+      "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-reject/minima-bench-canister.manifest.json",
+      "manifestSha256": "aa2ba5e38dc9065682501a020e6fdd0fcb63f26dfc9045531e6dee34c36efd3f",
+      "wasmSha256": "27cb248f10d9f902af8512f4d7eca92e0b7a66ea5eaca7e73b4365592ab0e3cd",
+      "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+      "filesChecked": 8579,
+      "commit": "3318fc1a46e8de7162f4d1bd987b91f08d29c68b",
+      "features": [
+        "reject-contract"
+      ],
+      "sourceUnchangedDuringBuild": true
+    }
+  },
+  "repeatAuthorization": "Parent explicitly approved the qualified E-host repeat; no compiled fixture/source/build changes.",
+  "hostFixtureProvenanceDistinction": "Repeat sourceReceipt describes the E host checkout. The installed compiled control fixture is identified only by its unchanged control manifests/source archives.",
+  "futurePreflight": "Assert qualified recorder source hash and two saved-reply fields before any core launch."
+}

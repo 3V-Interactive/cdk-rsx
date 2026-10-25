@@ -1,0 +1,115 @@
+{
+  "scope": "Separate three-arrival-round exact-work screening workload; same limits, topology, timing, budget, callbacks and full drain checks as heavy final gate. Small scheduling wins can rank differently at full scale; this screen does not qualify final behavior or capacity.",
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=8",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=3",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/screen-phase3"
+  ],
+  "artifactDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase3-fourcans-outer",
+  "compilationPerformed": false,
+  "screenProcessHostMillis": null,
+  "timing": "Host execution and optional process wall time are separate from simulated IC milliseconds; source compilation time is recorded by the canonical build guard.",
+  "scriptSha256": "4defd6a94e1fd200638c1013e9d69e41ac3eb1189b94d941e0e724ac1eda0155",
+  "summary": {
+    "work": {
+      "rootWorkflows": 1800,
+      "childWorkflows": 120,
+      "totalWorkflows": 1920,
+      "workflowSteps": 59400,
+      "processedEndpointMessages": "18000",
+      "dispatches": 2760,
+      "wireItems": "36000",
+      "ingressSubmitted": 1800,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "instructions": "128791306459",
+    "returningEntries": "3436",
+    "rounds": 22,
+    "simulatedMillis": 13200,
+    "measuredExecutionHostMillis": 17040.581618,
+    "batches": "557",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 10800,
+      "p95": 12600,
+      "maximum": 12600
+    },
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "8875493032",
+        "count": "557",
+        "mean": 15934457.867145421
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "instructions": "104068155603",
+        "count": "209",
+        "mean": 497933758.8660287
+      },
+      {
+        "label": "canister_update start",
+        "instructions": "5825805756",
+        "count": "1800",
+        "mean": 3236558.7533333334
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "43163223",
+        "count": "64",
+        "mean": 674425.359375
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "4039014892",
+        "count": "20",
+        "mean": 201950744.6
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "5924834120",
+        "count": "766",
+        "mean": 7734770.391644909
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "14839833",
+        "count": "20",
+        "mean": 741991.65
+      }
+    ],
+    "callbackCounts": {
+      "canister_update addPeer": 0,
+      "canister_update reactor_receive": 557,
+      "canister_update reactor_turn": 209,
+      "canister_update rechain_retry_maintenance": 0,
+      "canister_update setEndpointTelemetry": 0,
+      "canister_update setWorkflowTracing": 0,
+      "canister_update start": 1800,
+      "canister_update test_reject_next": 0,
+      "canister_global_timer": 64,
+      "canister_update <cdk-rsx internal> timer_executor": 20,
+      "cdk_reply_or_reject": 766,
+      "cdk_cleanup": 0,
+      "timer_scope_reply_or_reject": 20,
+      "timer_scope_cleanup": 0
+    },
+    "result": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/screen-phase3/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5be94e22.json",
+      "sha256": "3558752c306b4af6954911a7dae0fbf3973f0404af06945442e4a86dab624f84"
+    }
+  }
+}

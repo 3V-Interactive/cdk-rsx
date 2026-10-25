@@ -1,0 +1,2 @@
+2026-10-17T05:05:53.014907Z  INFO pocket_ic_server: The PocketIC server is listening on port 38109
+PASS bloom-filter-retained: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

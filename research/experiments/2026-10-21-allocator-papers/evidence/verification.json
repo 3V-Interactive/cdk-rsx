@@ -1,0 +1,27 @@
+{
+  "recorded_utc": "2026-10-21T19:25:59.882766+00:00",
+  "status": "PASS",
+  "scope": "Single sealed archive extracted to independent temporary directory and verified using isolated Python stdlib, without accessing playground/cache paths. Temporary extraction removed. No builds/tests/servers.",
+  "archive": {
+    "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/evidence/allocator-trials.tar.xz",
+    "bytes": 55330200,
+    "sha256": "0922219d73882e2990cba8439871a5162ed222595c69ed32e55d8b18e3b975de"
+  },
+  "manifest": {
+    "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/evidence/allocator-trials.manifest.json",
+    "bytes": 486035,
+    "sha256": "49030d5c5dd170c768fe15809bfc55e85ae7c8ce74324dac6c032b4dbea775fd"
+  },
+  "verifier": {
+    "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/evidence/verify-manifest.py",
+    "bytes": 1565,
+    "sha256": "211ad53ca1f4df22f10585b2cab59de8b4bf1b09b9bbb053ea82cc126692a2d2"
+  },
+  "verification": {
+    "status": "PASS",
+    "included_files": 1125,
+    "included_bytes": 299844651,
+    "external_evidence_entries": 11,
+    "scope": "Included packet bytes only. External Heavy16 raw traces are not present or re-audited by this verifier."
+  }
+}

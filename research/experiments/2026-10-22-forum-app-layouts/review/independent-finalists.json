@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "inputHashes": {
+    "selection.json": "894222008cd8448559d9bbae3601353f18d87f8113823b89b41bbb25c0629d43",
+    "report.md": "17eb99d35056725c1bf8b9ba4f2ceaa801261ef66ca8c60b696d83b6ff7acdbf",
+    "same-api-exact.csv": "1a4187b31e3327b26a8dddcb65401136d4812cd0f5bc7b2407975dbb8af61cb8",
+    "counts-only-pair.csv": "e3ea64f69443121579d4c92850da753719d6b52634c9227514cadc55bef614c8"
+  },
+  "identities": {
+    "baseline": {
+      "resultSha256": "b6102b71449115c8db0c68b43eefc61a79952b49165d18d98e0dedbdbd6c58fa",
+      "wasmSha256": "7dc866dd3c065c0f28928b383ba6697255c442b25bbb5b70346fd395c2512471",
+      "node": "v24.11.1",
+      "picPackage": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+        "version": "0.16.1",
+        "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+      }
+    },
+    "exact": {
+      "resultSha256": "7500ead3f106a6ed2b0df58de6a2680e1e7e6ef28984069dff5ea85a4fcd944d",
+      "wasmSha256": "8d39b6d5c1e8c86188660666732a36bbcb4b06093b7dbe7105c702a9d21f6fa0",
+      "node": "v24.11.1",
+      "picPackage": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+        "version": "0.16.1",
+        "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+      }
+    },
+    "counts4": {
+      "resultSha256": "e9591f81ab1a50503770e767e58444bbd46618d3dd4b76d3ed5e3afbaa7fa265",
+      "wasmSha256": "8c00f61d9f79329df8d1430076a6c9332b8943de4004d6a93badd9989aa8d084",
+      "node": "v24.11.1",
+      "picPackage": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+        "version": "0.16.1",
+        "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+      }
+    },
+    "bloom": {
+      "resultSha256": "5a78bf935efb69f905015eb9b6636848395b4bb1ada3e198984f80acbd1002a3",
+      "wasmSha256": "49062cdf4dbe56b1ae9faecc2071668ec59aaa4d2d4badddd3796455e113732f",
+      "node": "v24.11.1",
+      "picPackage": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+        "version": "0.16.1",
+        "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+      }
+    }
+  },
+  "sdkInputCount": 426,
+  "exactMethods": 29,
+  "exactLower": 26,
+  "exactTied": 2,
+  "exactRegressions": {
+    "category-create": 0.6208006716515335
+  },
+  "heapCapacityMiB": {
+    "baseline": 114.6875,
+    "exact": 100.3125,
+    "counts4": 100.3125,
+    "bloom": 93.3125
+  },
+  "mixedHeapFeePerInteraction": {
+    "baseline": 10217500.0,
+    "exact": 6602500.0,
+    "counts4": 5897500.0,
+    "bloom": 5897500.0
+  },
+  "hot64": {
+    "exact": {
+      "hot-post-64-add": 1141220.734375,
+      "hot-post-64-retry": 920910.5
+    },
+    "counts4": {
+      "hot-post-64-add": 1140628.46875,
+      "hot-post-64-retry": 921080.484375
+    },
+    "bloom": {
+      "hot-post-64-add": 1002619.390625,
+      "hot-post-64-retry": 842239.296875,
+      "hot-post-64-add-delta-percent-vs-counts4": -12.099389231994396,
+      "hot-post-64-retry-delta-percent-vs-counts4": -8.559641512055027
+    }
+  },
+  "bloomSeedOracle": {
+    "attempts": "300000",
+    "accepted": "299996",
+    "firstLikeSuppressions": "4",
+    "suppressed": [
+      {
+        "offset": "226170",
+        "user": "1631",
+        "post": "75391"
+      },
+      {
+        "offset": "280729",
+        "user": "794",
+        "post": "93577"
+      },
+      {
+        "offset": "285899",
+        "user": "86",
+        "post": "95300"
+      },
+      {
+        "offset": "286152",
+        "user": "1529",
+        "post": "95385"
+      }
+    ],
+    "dispositionChecksum": "10726466119734733677",
+    "payloadBytes": 1048576,
+    "exactPermissions": true,
+    "acceptedCardinalityExact": true
+  },
+  "qualificationScope": "Same-code KEEP plus sampled large-state, hot64 and real reply/like trap checks; not schema conversion or exhaustive large-state proof."
+}

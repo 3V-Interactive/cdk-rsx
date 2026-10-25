@@ -1,0 +1,32 @@
+[
+  [
+    "rtree",
+    "retained",
+    100
+  ],
+  [
+    "rtree",
+    "stable",
+    100
+  ],
+  [
+    "rtree",
+    "retained",
+    10000
+  ],
+  [
+    "rtree",
+    "stable",
+    10000
+  ],
+  [
+    "rtree",
+    "retained",
+    100000
+  ],
+  [
+    "rtree",
+    "stable",
+    100000
+  ]
+]

@@ -1,0 +1,58 @@
+{
+  "local_checkout_read_only": "/srv/shared/ic",
+  "head": "60344996b38c27481445fb45b8f4372cb2673768",
+  "files": [
+    {
+      "path": "rs/config/src/embedders.rs",
+      "sha256": "142c179b416608068c86c90df639cecced6e79dd8960745774b9c6497756d6e3",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/config/src/embedders.rs"
+    },
+    {
+      "path": "rs/config/src/subnet_config.rs",
+      "sha256": "cadf3f25e85b75fa3c6eac66e6c4dbd675e88323af4ebc310de6997b6acaa898",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/config/src/subnet_config.rs"
+    },
+    {
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "sha256": "f78d5175f0039e9118c75e3641a3ae06ba1dcf876405b9cb9ec865cf53bb3fa4",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/embedders/src/wasm_utils/system_api_replacements.rs"
+    },
+    {
+      "path": "rs/embedders/src/wasmtime_embedder.rs",
+      "sha256": "327726764f378eef7c2853107803076429f51ccedb0c702a3a18b3ff90035145",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/embedders/src/wasmtime_embedder.rs"
+    },
+    {
+      "path": "rs/pocket_ic_server/src/pocket_ic.rs",
+      "sha256": "699181e181cc29b3102cd5157349fa730baed9bbbf0754d9b245f62c7ed6b8a1",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/pocket_ic_server/src/pocket_ic.rs"
+    },
+    {
+      "path": "packages/pocket-ic/src/common/rest.rs",
+      "sha256": "ca507977807971d04b7ad1981aa2f9d4d7b0cf7389e64a2285c1c7ff9758eb42",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/packages/pocket-ic/src/common/rest.rs"
+    },
+    {
+      "path": "rs/execution_environment/src/execution/upgrade.rs",
+      "sha256": "471e6357538d0b6cc8a08c9a35fa7c1c2057dfb91455408292601885b898cbdf",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/execution_environment/src/execution/upgrade.rs"
+    },
+    {
+      "path": "rs/execution_environment/src/execution/install_code.rs",
+      "sha256": "e504a6366fd4dfbc0bdad2c068b940a9f7958dbc6ff7bc3cf5786d6c640eadc8",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/execution_environment/src/execution/install_code.rs"
+    },
+    {
+      "path": "rs/execution_environment/tests/dts.rs",
+      "sha256": "fc80e0ef067ab8f4bbf530470cf8e0b0a8399813cf010ef888860b3af3b5c674",
+      "url": "https://github.com/dfinity/ic/blob/60344996b38c27481445fb45b8f4372cb2673768/rs/execution_environment/tests/dts.rs"
+    }
+  ],
+  "official_docs_checked": "2026-10-17",
+  "docs": [
+    "https://docs.internetcomputer.org/references/resource-limits/",
+    "https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/#canister-upgrades",
+    "https://github.com/dfinity/pocketic/releases/tag/16.0.0"
+  ],
+  "pocketic16_public_configuration": "Production or Benchmarking instruction profile; no exposed stable accessed/dirty page limit override."
+}

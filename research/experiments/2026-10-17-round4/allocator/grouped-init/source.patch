@@ -1,0 +1,193 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -523,13 +523,25 @@
+     }
+     /// Create a collision-free locality group owned and reclaimed by `resource`.
+     fn new_group(&mut self, resource: ResourceId, role: AllocationRole) -> Result<AllocationGroup>;
+-    /// Allocate from one group's exclusive free fragments.
++    /// Allocate zeroed payload from one group's exclusive free fragments.
+     /// The returned [`BlockId::offset`] has the same alignment as [`Self::alloc`].
+     fn alloc_in(
+         &mut self,
+         resource: ResourceId,
+         group: AllocationGroup,
+         len: u64,
++    ) -> Result<BlockId> {
++        self.alloc_in_initialized(resource, group, len, &[])
++    }
++    /// Allocate grouped payload with the supplied prefix and a zeroed tail.
++    /// All `len` accessible bytes are initialized before the block is returned.
++    /// Adapters must forward this method to preserve initialization batching.
++    fn alloc_in_initialized(
++        &mut self,
++        resource: ResourceId,
++        group: AllocationGroup,
++        len: u64,
++        prefix: &[u8],
+     ) -> Result<BlockId>;
+     /// Return at most `budget` free fragments to the shared allocator.
+     fn trim_group(
+@@ -3158,13 +3170,16 @@
+     fn new_group(&mut self, resource: ResourceId, role: AllocationRole) -> Result<AllocationGroup> {
+         mutation(self, |s| s.create_group(resource, role))
+     }
+-    fn alloc_in(
++    fn alloc_in_initialized(
+         &mut self,
+         resource: ResourceId,
+         group: AllocationGroup,
+         len: u64,
++        prefix: &[u8],
+     ) -> Result<BlockId> {
+-        mutation(self, |s| s.allocate_in(resource, group, len))
++        mutation(self, |s| {
++            s.allocate_in_initialized(resource, group, len, prefix)
++        })
+     }
+     fn trim_group(
+         &mut self,
+--- a/ver1/crates/cdk-rsx-store/src/storage/placement.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/placement.rs
+@@ -125,12 +125,16 @@
+         })
+     }
+ 
+-    pub(super) fn allocate_in(
++    pub(super) fn allocate_in_initialized(
+         &mut self,
+         resource: ResourceId,
+         group: AllocationGroup,
+         len: u64,
++        prefix: &[u8],
+     ) -> Result<BlockId> {
++        if prefix.len() as u64 > len {
++            return Err(Error::Bounds);
++        }
+         let mut descriptor = self.descriptor(resource, false)?;
+         self.store
+             .group_in_storage(resource, group, descriptor.storage)?;
+@@ -168,7 +172,7 @@
+         } else {
+             self.take_free_chunk_at(descriptor.storage, order, available, Some(group))?
+         };
+-        let id = self.initialize_allocation(resource, len, offset, order, Some(group), &[])?;
++        let id = self.initialize_allocation(resource, len, offset, order, Some(group), prefix)?;
+         self.link_allocation(resource, id, &mut descriptor)?;
+         self.add(group.block.offset + BLOCK_HEADER + G_LIVE, 1)?;
+         self.add(
+--- a/ver1/crates/cdk-rsx-store/src/module/migration.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/migration.rs
+@@ -312,8 +312,14 @@
+     fn new_group(&mut self, id: ResourceId, role: AllocationRole) -> Result<AllocationGroup> {
+         self.inner.new_group(id, role)
+     }
+-    fn alloc_in(&mut self, id: ResourceId, group: AllocationGroup, len: u64) -> Result<BlockId> {
+-        self.inner.alloc_in(id, group, len)
++    fn alloc_in_initialized(
++        &mut self,
++        id: ResourceId,
++        group: AllocationGroup,
++        len: u64,
++        prefix: &[u8],
++    ) -> Result<BlockId> {
++        self.inner.alloc_in_initialized(id, group, len, prefix)
+     }
+     fn trim_group(
+         &mut self,
+@@ -596,14 +602,16 @@
+         self.require_birth(resource)?;
+         self.inner.new_group(resource, role)
+     }
+-    fn alloc_in(
++    fn alloc_in_initialized(
+         &mut self,
+         resource: ResourceId,
+         group: AllocationGroup,
+         len: u64,
++        prefix: &[u8],
+     ) -> Result<BlockId> {
+         self.require_birth(resource)?;
+-        self.inner.alloc_in(resource, group, len)
++        self.inner
++            .alloc_in_initialized(resource, group, len, prefix)
+     }
+     fn trim_group(
+         &mut self,
+--- a/ver1/crates/cdk-rsx-bench/src/bin/locality.rs
++++ b/ver1/crates/cdk-rsx-bench/src/bin/locality.rs
+@@ -602,19 +602,21 @@
+         );
+         Ok(group)
+     }
+-    fn alloc_in(
++    fn alloc_in_initialized(
+         &mut self,
+         resource: ResourceId,
+         group: AllocationGroup,
+         len: u64,
++        prefix: &[u8],
+     ) -> Result<BlockId> {
+         let mut allocation = *self.catalog.groups.get(&group).expect("unregistered group");
+         allocation.len = len;
+         assert_eq!(allocation.resource, resource);
+         let block = if self.shared {
+-            self.inner.alloc(resource, len)?
++            self.inner.alloc_initialized(resource, len, prefix)?
+         } else {
+-            self.inner.alloc_in(resource, group, len)?
++            self.inner
++                .alloc_in_initialized(resource, group, len, prefix)?
+         };
+         self.catalog.allocations.insert(block, allocation);
+         Ok(block)
+--- a/ver1/crates/cdk-rsx-collections/src/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map.rs
+@@ -1553,6 +1553,7 @@
+         bytes[0..4].copy_from_slice(&MAGIC.to_le_bytes());
+         bytes[5..7].copy_from_slice(&(node.count() as u16).to_le_bytes());
+         let mut new_slab = None;
++        let mut reused_slab = false;
+         let mut payload_bytes = Vec::new();
+         match node {
+             Node::Leaf { entries, next } => {
+@@ -1634,7 +1635,10 @@
+                 }
+                 if !payload_bytes.is_empty() {
+                     let slab = match old_slab {
+-                        Some(slab) if slab.capacity as usize >= payload_bytes.len() => slab,
++                        Some(slab) if slab.capacity as usize >= payload_bytes.len() => {
++                            reused_slab = true;
++                            slab
++                        }
+                         _ => {
+                             let reserve = match Profile::<K, V>::SLAB_RESERVE {
+                                 Some((compact, _)) if index_capacity == layout.compact_bytes => {
+@@ -1646,8 +1650,15 @@
+                             let capacity =
+                                 allocation_capacity(payload_bytes.len().max(reserve) as u64)?;
+                             let block = match layout.payload_group {
+-                                Some(group) => store.alloc_in(self.id, group, capacity)?,
+-                                None => store.alloc(self.id, capacity)?,
++                                Some(group) => store.alloc_in_initialized(
++                                    self.id,
++                                    group,
++                                    capacity,
++                                    &payload_bytes,
++                                )?,
++                                None => {
++                                    store.alloc_initialized(self.id, capacity, &payload_bytes)?
++                                }
+                             };
+                             Slab {
+                                 block,
+@@ -1677,7 +1688,9 @@
+         // its replacement was allocated before gathering/writing. No borrowed
+         // bytes remain. Store still publishes the resource revision.
+         unsafe {
+-            if let Some(slab) = new_slab {
++            // Fresh slabs already contain their complete payload and zero tail.
++            // Reused slabs still need publication alongside the index update.
++            if let Some(slab) = new_slab.filter(|_| reused_slab) {
+                 store.write_private_blocks(
+                     self.id,
+                     &[

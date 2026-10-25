@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+    "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/trace-conformance.mjs",
+    "--repository=/srv/shared/code/icrustmem",
+    "--pocket-ic=/home/devbox/.local/bin/pocket-ic",
+    "--entry=/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+    "--charge=/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+    "--output=/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/actual-01"
+  ],
+  "started": "2026-10-19T20:24:43.987Z",
+  "binary": {
+    "path": "/home/devbox/.local/bin/pocket-ic",
+    "bytes": 108564320,
+    "sha256": "ee3ef3cd56bf6d08f13242f239b0f489cdeb1c75fcdd942eba7c5dc1d5a7f1f2"
+  },
+  "entry": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+    "bytes": 836,
+    "sha256": "bd285f6a3676e8a11288feadc004b005507290e0f44670a6867ab4b0b3e3811b"
+  },
+  "charge": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+    "bytes": 5218,
+    "sha256": "54698831b63d8823e733d03b1fb7a157777bb7563d92bf577fae10cf17d33856"
+  },
+  "sources": [
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/trace-conformance.mjs",
+      "bytes": 7579,
+      "sha256": "e87002e3c1e90ede2474a8f908298faf067535699f8a841a3aa522256d454833"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+      "bytes": 3810,
+      "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/strict-tick.mjs",
+      "bytes": 2170,
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+    }
+  ]
+}

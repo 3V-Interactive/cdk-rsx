@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "ce03990df38bb87586fa003e54721f078957ac32d97a2917ade2cd578191182a",
+  "source_manifest_sha256": "52566f6f716a3db50b80a980fde2303fa9434601489ab9f4560612a9454be468",
+  "artifacts": {
+    "artifacts/api/map-retained.wasm": "5f5e4f491b3a6107616a7e5d135c46f4d19bccca559bf7e24eff90f6a2d684f2",
+    "artifacts/api/map-stable.wasm": "05ac1a68185cf77dbbfe3ad046c00523cdb1d6fb2e0942d2247da030ae691093",
+    "artifacts/api/set-retained.wasm": "d595b0faeeba39ca3fe366e681a8e9322ab6ea3b82c5f1bba9244ddd2592d7ba",
+    "artifacts/api/set-stable.wasm": "80da1eff7630941ac09d1a94dd08410d81a5b8debd3947844451d143d2b78aa5",
+    "artifacts/api/node-store-retained.wasm": "48f9b8a538476eaf0cbadf3974b684d23af892659b707ed8d03dbac3235029cd",
+    "artifacts/api/node-store-stable.wasm": "6e3ffd4e07d079f51ebc7016686f788368002e8b2eb05913b8e8462fbfeb5611"
+  },
+  "configuration": {
+    "kinds": [
+      "map",
+      "set",
+      "node-store"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100,
+      10000,
+      100000
+    ],
+    "trials": 1
+  },
+  "workers": [
+    {
+      "id": "map-retained-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-retained-100000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-stable-100000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-retained-100000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-stable-100000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-retained-10000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-10000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-retained-10000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-stable-10000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-retained-10000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-stable-10000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-retained-100",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-100",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-retained-100",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-stable-100",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-retained-100",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-stable-100",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    }
+  ]
+}

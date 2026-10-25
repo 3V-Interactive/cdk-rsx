@@ -1,0 +1,109 @@
+{
+  "command": [
+    "node",
+    "bench/benchmark.mjs",
+    "--users=100000",
+    "--rates-per-subnet=250",
+    "--subnets=8",
+    "--canisters-per-subnet=8",
+    "--channels=2000",
+    "--seed=42",
+    "--payload-bytes=128",
+    "--warmup-rounds=40",
+    "--measure-rounds=80",
+    "--round-ms=333",
+    "--max-drain-rounds=300",
+    "--batch-items=1024",
+    "--batch-bytes=1900000",
+    "--instruction-budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=130",
+    "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "--build-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer",
+  "runtime_commit": "87e836c4",
+  "wasm_sha256": "b3d387f9b7b2c450791971a1f5bc81b6cfb09f69647abb4892d29c14995325e6",
+  "control_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-100000users-250rate-333ms.json",
+  "control_sha256": "67ea965bab3625f660f70551a0a8531499ef209667f0524fe867cca20a8a8126",
+  "control_harness_pins": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/benchmark.mjs",
+      "bytes": 10130,
+      "sha256": "782115fd5f151711c5a4febb7971d711403b25906a4d1c95d4300577d5f714cc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/config.mjs",
+      "bytes": 6007,
+      "sha256": "2c3b4a437d3a1ebb1ee2061f0ec2114271998fa986e0962cecce642d625262a4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/session.mjs",
+      "bytes": 3722,
+      "sha256": "80f384bb24f039da3ed4516db4581833c604e54e4cd4a9263a894d05f115288a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/strict-tick.mjs",
+      "bytes": 2170,
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/support.mjs",
+      "bytes": 8017,
+      "sha256": "d69735b338e852a7168187131e0042b87c59df708738bd79825f65db930a32b5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/workload.mjs",
+      "bytes": 15120,
+      "sha256": "d79e4d8e959c6ba5e6fb9453986bbbaa03c82befd516776920c8b936e3695fc8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/load.mjs",
+      "bytes": 13018,
+      "sha256": "3c93328475c74b94f4c3bf780ebdbb252916cc357581f6b84cebfad95eb8d741"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/metrics.mjs",
+      "bytes": 7704,
+      "sha256": "4e0db9670a606de421c5252486b2299f2c1f8b97a0c5b340adc45b9ec4d7d366"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/resources.mjs",
+      "bytes": 1437,
+      "sha256": "436e5dc02ba0387b0fa8521a73055b188b305ba92e2251f0ed501cf642904896"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/instruction-profile.mjs",
+      "bytes": 2488,
+      "sha256": "1c88f883b2c3fa5ab4062322bdd5929f92e46f61ae980d367fa0cc6dc314fa47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/message-instructions.mjs",
+      "bytes": 4403,
+      "sha256": "554b4e3b21b3c62d756cd5258f2c9fb186e3c8646d45aab25d614251a989a601"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/verify.mjs",
+      "bytes": 3611,
+      "sha256": "d3b360aa806c23fd124d039725955427849bab29e8c7df5ff459b113cf1c1138"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/report.mjs",
+      "bytes": 4426,
+      "sha256": "c5ee6d4423c5ba969c1c515b190a0a79b1548e87f7389264f22601341c8f5278"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness/bench/io.mjs",
+      "bytes": 866,
+      "sha256": "92dc25e2de2c993743ad4a0497a960419b4360a84dfc57eda4582e08b58320bd"
+    }
+  ],
+  "started_at": "2026-10-19T02:11:48.603835+00:00",
+  "compilation_performed": false,
+  "scope": "Exact qualified phase4 diagnostic Chat outer harness,14 source pins unchanged; independent PocketIC server; full100k/250 load with all successful entries.",
+  "returncode": 0,
+  "wall_seconds": 350.30171265703393,
+  "changed_harness_inputs": []
+}

@@ -1,0 +1,2422 @@
+{
+  "input_sha256": "4c5d77700e4c0eb0255477587d65514c63b15005d4301f1a81e98696e44bc48a",
+  "input_file": "api.json.gz",
+  "input_encoding": "gzip",
+  "generator_sha256": "ec15e21db73668b52a57f87ae168e629854009901a250d8892f8797aef0c172f",
+  "json_io_sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+  "full_default_matrix": true,
+  "coverage": {
+    "status": "pass",
+    "scope": "complete default suite",
+    "samples": 8820,
+    "cohorts": 78,
+    "required_methods_by_kind": {
+      "append-log": 16,
+      "blob": 11,
+      "bloom-filter": 10,
+      "cell": 4,
+      "deque": 19,
+      "hash-map": 35,
+      "hash-set": 20,
+      "history-ring": 16,
+      "map": 68,
+      "node-store": 17,
+      "radix-map": 33,
+      "rtree": 6,
+      "set": 43
+    },
+    "input_sha256": "4c5d77700e4c0eb0255477587d65514c63b15005d4301f1a81e98696e44bc48a",
+    "inventory_sha256": "aaa1e66a8e2becea83e40e09e3da1a2d71213acfa5fd3e5a8eff5d03b2565e73",
+    "checker_sha256": "0470572c0799bd92bebd3fe1b4c88ec2cff8d178fff714f14c7c3bb58a169b11",
+    "json_io_sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+    "checked_source_inputs": {
+      "tools/check-api-coverage.py": "0470572c0799bd92bebd3fe1b4c88ec2cff8d178fff714f14c7c3bb58a169b11",
+      "api-coverage.json": "aaa1e66a8e2becea83e40e09e3da1a2d71213acfa5fd3e5a8eff5d03b2565e73",
+      "tools/json_io.py": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+      "../ver1/crates/cdk-rsx-collections/src/binding.rs": "46e4b8feace459e50211a616636cf97679f06670c6efcfabb249076340469266",
+      "../ver1/crates/cdk-rsx-collections/src/binding/blob.rs": "532ada5aea000c9456575159e997db2f47bc17ad90d96bc4db73d6f7cec15fe6",
+      "../ver1/crates/cdk-rsx-collections/src/binding/bloom.rs": "2d92137af497217a4f724da67b7e142b0f42dd3bdfea002feec4cc037a8fc605",
+      "../ver1/crates/cdk-rsx-collections/src/binding/cell.rs": "cb38f221d2eb60a168e1a205318cd454b2dd0d29c043fe67c9b49060fd38fbc0",
+      "../ver1/crates/cdk-rsx-collections/src/binding/hash.rs": "6e3d6ca0e5824a88d306b311a3d7f6b5b0d6f28d2f0bcc97f44ea9d6a5e28cb8",
+      "../ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs": "46dff921516509f60c2ea0730704ad772c0f67c5945c254d011304a36ec576f7",
+      "../ver1/crates/cdk-rsx-collections/src/binding/log.rs": "01f5c89bed4b4afc7423f79e8f50f937d8ec0abbefd7b501c88b01cda2022761",
+      "../ver1/crates/cdk-rsx-collections/src/binding/map.rs": "d1729b7d843631797009c5d10a54d78d85c2f2e02ef1bbb3497b07464bb8fed8",
+      "../ver1/crates/cdk-rsx-collections/src/binding/nodes.rs": "1884d8757b9caa2db2ba9e09058a20964106be35c37c3bb123209da93f911e27",
+      "../ver1/crates/cdk-rsx-collections/src/binding/radix.rs": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c",
+      "../ver1/crates/cdk-rsx-collections/src/binding/sequence.rs": "56d20067c981de30bea13f7e5770f76906e78741ecb7c4df791a5885133d46fd",
+      "../ver1/crates/cdk-rsx-collections/src/binding/set.rs": "9854768fc6a23834dd02bac75a62e6f50adc76a3461d5cb27771c6672bbff377",
+      "../ver1/crates/cdk-rsx-collections/src/binding/spatial.rs": "0a57a2ad3d1eff7782cea38bcdd99bed1da262e4750894df19f11570fcd34294"
+    }
+  },
+  "provenance": {
+    "orchestration": {
+      "assembled_unix_ms": 1792266990257,
+      "host_orchestration_inputs": [
+        {
+          "archive_path": "orchestration/00-merge-api-shards.py",
+          "bytes": 29845,
+          "sha256": "18d6e1c8404ddb7658fb7a5e4c5019e62568a17ed10aca93b99ea1e736ef29cc",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/tools/merge-api-shards.py"
+        },
+        {
+          "archive_path": "orchestration/01-json_io.py",
+          "bytes": 1723,
+          "sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/tools/json_io.py"
+        },
+        {
+          "archive_path": "orchestration/02-launcher.py",
+          "bytes": 18488,
+          "sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/launcher.py"
+        },
+        {
+          "archive_path": "orchestration/03-execution.json",
+          "bytes": 90500,
+          "sha256": "7d03744a839a8ab48cbdc7a2948293b6ee5ac3e1f95033ae753e9ab6b1d984bb",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/execution.json"
+        },
+        {
+          "archive_path": "orchestration/04-source-inputs.tar.gz",
+          "bytes": 788171,
+          "sha256": "4fb85bdb37f64dcda5b6c650bca3a3d75d914b556de009cd23ec3cc7d5bfee1a",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/source-inputs.tar.gz"
+        },
+        {
+          "archive_path": "orchestration/05-source-before-build.json",
+          "bytes": 49391,
+          "sha256": "db82be1f4af395e6828a89bd5ea8ec052c7d0b7aa8585e523b2af8a1263957af",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/source-before-build.json"
+        },
+        {
+          "archive_path": "orchestration/06-compiler-input-audit.json",
+          "bytes": 153061,
+          "sha256": "ae4998460f2b1eca892c4008c11ae8dca5d9ffaabfea89b5b57747fb7a4773b9",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/compiler-input-audit.json"
+        },
+        {
+          "archive_path": "orchestration/07-build.log",
+          "bytes": 14793,
+          "sha256": "e62519426349800cf6812f64e379eb572cd42ed26b827ba53445c06af41bb715",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/build.log"
+        },
+        {
+          "archive_path": "orchestration/08-phase-started.txt",
+          "bytes": 21,
+          "sha256": "e4c9164ba3d7570216af4d8ac1333b0c7d529e2f2363e4823305d3d5b15ba567",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/phase-started.txt"
+        },
+        {
+          "archive_path": "orchestration/09-phase-built.txt",
+          "bytes": 21,
+          "sha256": "a15690bc11cacd46e9ae8654595828ad46c5d7ba2685e87a8281a1b4ca46dae8",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/phase-built.txt"
+        },
+        {
+          "archive_path": "orchestration/10-phase-measured.txt",
+          "bytes": 21,
+          "sha256": "29f352122cd8f71090f1cdc2eff5fd3f957eaee62e709b1e1cb137f91c33064c",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/phase-measured.txt"
+        },
+        {
+          "archive_path": "orchestration/11-run-suite.py",
+          "bytes": 6116,
+          "sha256": "634605efbf1be63134816f9e6b933bde3c14d0a90af1dc1e4e3999d0cbbd000a",
+          "source_path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/performance/run-suite.py"
+        },
+        {
+          "archive_path": "orchestration/12-parallel-plan.json",
+          "bytes": 21586,
+          "sha256": "a35d9571668fe1d26cb79389a482c06ba57088418c104323d3d2a074a23232cf",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/parallel-plan.json"
+        }
+      ],
+      "input_archive_policy": "Plain JSON source bytes are gzip-compressed without reserialization; existing gzip sources are copied exactly. sha256/bytes identify the original source; archive_sha256/archive_bytes identify stored gzip bytes. To replay shards, restore each original relative artifact path in a disposable directory from the shared verified artifacts before merging.",
+      "interrupted_baseline_policy": "original checkpoint and complete journal preserved; retain only all-trial catalog-complete cohorts; explicitly discard only final incomplete cohort",
+      "mandatory_publication_gate": {
+        "mode": "--check-only",
+        "path": "bench/tools/report-api.py",
+        "sha256": "ec15e21db73668b52a57f87ae168e629854009901a250d8892f8797aef0c172f"
+      },
+      "method": "disjoint cohort aggregation; no observation recomputed or averaged",
+      "parallel_control": null,
+      "requested_matrix": {
+        "allow_subset": false,
+        "configuration": {
+          "kinds": [
+            "map",
+            "set",
+            "deque",
+            "history-ring",
+            "append-log",
+            "node-store",
+            "rtree",
+            "cell",
+            "blob",
+            "radix-map",
+            "hash-map",
+            "hash-set",
+            "bloom-filter"
+          ],
+          "placements": [
+            "retained",
+            "stable"
+          ],
+          "sizes": [
+            100,
+            10000,
+            100000
+          ],
+          "trials": 3
+        },
+        "full_default_matrix": true,
+        "plan": {
+          "archive_path": "orchestration/12-parallel-plan.json",
+          "bytes": 21586,
+          "sha256": "a35d9571668fe1d26cb79389a482c06ba57088418c104323d3d2a074a23232cf",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/parallel-plan.json"
+        }
+      },
+      "selected_cohorts": 78,
+      "selected_samples": 8820,
+      "source_inputs": [
+        {
+          "archive_bytes": 117174,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-01/api.json.gz",
+          "archive_sha256": "18385f3151944cf8f7000f724f9d909bf339086140b551387900e610fa61d651",
+          "bytes": 3328320,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-01",
+          "selected_cohorts": [
+            [
+              "map",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "3b52348db22d884abe0ce6437b6c633b212472619cdecba7f7281091c2ac464f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0001/api.json"
+        },
+        {
+          "archive_bytes": 116505,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-02/api.json.gz",
+          "archive_sha256": "9f9e25a30f2b0c8c95819e18750530c1f46e78998b2217af99dfcf22ae039b69",
+          "bytes": 3346736,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-02",
+          "selected_cohorts": [
+            [
+              "map",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "a1ff951490e8ec7e86852d7b18ca417e17504a3f064324a6827d106b246d80e6",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0002/api.json"
+        },
+        {
+          "archive_bytes": 4016018,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-03/api.json.gz",
+          "archive_sha256": "dd42283af792d06072d84f9404f750df271da58c143ee5b00a4c4606daf809bb",
+          "bytes": 16179380,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-03",
+          "selected_cohorts": [
+            [
+              "set",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "a46321435d5f44d61b6b301268ceb70884d22d3431248d8588edaa53b2fe048f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0003/api.json"
+        },
+        {
+          "archive_bytes": 4016166,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-04/api.json.gz",
+          "archive_sha256": "fc26e5c36f87d97b8be72ba81b3fbf9e41e88ae993bf6b6a6723e78ce0a759a4",
+          "bytes": 16206059,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-04",
+          "selected_cohorts": [
+            [
+              "set",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "0b9c16bdbb575f4490162ea3608a642c7200b29fc706886fa5f83462e46c0193",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0004/api.json"
+        },
+        {
+          "archive_bytes": 53611,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-05/api.json.gz",
+          "archive_sha256": "1d7eaf3f47beeed22430b4ca599a1e8a1eef9f5947b42d7a0b5445730b668494",
+          "bytes": 1168243,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-05",
+          "selected_cohorts": [
+            [
+              "deque",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "e5a806405885cd6641940c8d8db226ee143f19f8181ffb3d0f7adaaab664aca2",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0005/api.json"
+        },
+        {
+          "archive_bytes": 53749,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-06/api.json.gz",
+          "archive_sha256": "fa2a39a569beadd50b2950c5edbf460a0afc3e9b2e4875cf9404c3fb146ed2b2",
+          "bytes": 1174205,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-06",
+          "selected_cohorts": [
+            [
+              "deque",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "c91394609e0cc0d9fd994d3e58f0678c1e0cb61a3e1eb5929bcee2605c7d4e1d",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0006/api.json"
+        },
+        {
+          "archive_bytes": 739379,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-07/api.json.gz",
+          "archive_sha256": "6b1d80f9b22d03f2851a809497db79d115c4a13cf235fb856631b63c94094273",
+          "bytes": 2860179,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-07",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "8a160cfd62217d337752c98b916a93ca4355eb6c8a55dd4632cf7d6e1a45af9b",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0007/api.json"
+        },
+        {
+          "archive_bytes": 739862,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-08/api.json.gz",
+          "archive_sha256": "18611d374df6a557c66dd0725410c98f00ce3304a4d1329b7756c0fb15307b27",
+          "bytes": 2865845,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-08",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "c7c7dbad9d84c11bc1613185c4024175d46d9ab3243d9b1c25a08b544fadfe95",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0008/api.json"
+        },
+        {
+          "archive_bytes": 739657,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-09/api.json.gz",
+          "archive_sha256": "2b730420864a5d31ec314b8d6d0e6ef153f4f0afd62267cc0af85bfe32ab7d02",
+          "bytes": 2889382,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-09",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "cb978417be356fcdc8aa1553417e728279c14f49bc70d4d87e69f131199a23aa",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0009/api.json"
+        },
+        {
+          "archive_bytes": 741468,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-10/api.json.gz",
+          "archive_sha256": "dc426098a928e75b4fd5f0a9c6d545914cf000dcb0b8cf2991fb792d45cb093d",
+          "bytes": 2895156,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-10",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "795dd7cba86c0fda28208a646d927fb3fccecf4fc287d3641687b0b688c26308",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0010/api.json"
+        },
+        {
+          "archive_bytes": 80286,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-11/api.json.gz",
+          "archive_sha256": "5d8e94ab8d7e7805a57f7c781ffe35c8537c14f054ce9f2525096ba411ff28fb",
+          "bytes": 1274196,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-11",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "dab8218279cb52b1907a56859af99b8922e10eb99949156f626ef1fcc809be09",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0011/api.json"
+        },
+        {
+          "archive_bytes": 80444,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-12/api.json.gz",
+          "archive_sha256": "6a9f860014ee79e2de4d1087cd4c7109f7c9faa4a5682b0cfc5da4236928b790",
+          "bytes": 1280812,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-12",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "a2986932b3989dac88308d5c596d666e8c0662c81ef7668fea1560d38aab9322",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0012/api.json"
+        },
+        {
+          "archive_bytes": 50379,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-13/api.json.gz",
+          "archive_sha256": "c589d7c6ee21a0c35de8118d211d04a74d5f8286e9ea8f842870567b39119a47",
+          "bytes": 1032274,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-13",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "ec5a04ecfaad72cab7933c8af7756edffb9f4d64e29bf6d7c7dc50dcbe46eb51",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0013/api.json"
+        },
+        {
+          "archive_bytes": 50173,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-14/api.json.gz",
+          "archive_sha256": "119671dbf9f452df83d1bea2ec79971517fbef08dd41a8751bc3d9fbccaeafc1",
+          "bytes": 1038560,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-14",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "4cdcddac179e990043435d526d35d1cf1219b0250ab0a1d3f1767771ebb19c5a",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0014/api.json"
+        },
+        {
+          "archive_bytes": 54900,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-15/api.json.gz",
+          "archive_sha256": "1d0b3a7e97361284a449b6fb579ffa70e186cd0249a0bc8874984f01f03e565f",
+          "bytes": 4952132,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-15",
+          "selected_cohorts": [
+            [
+              "cell",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "c35bb8f1a0ebde5b6d3e1b4d5256e7d0ad01b5681e0d936a93dfa3f8c379ddd3",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0015/api.json"
+        },
+        {
+          "archive_bytes": 55006,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-16/api.json.gz",
+          "archive_sha256": "78a2e840c6665e5750fdb81833b56f35ae465c2abd3d0d717e2811158171b06c",
+          "bytes": 4952432,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-16",
+          "selected_cohorts": [
+            [
+              "cell",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "cf2895512905a7c6314ce5ec9064e8b0484bc345c7f31ab26519c56d9736c944",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0016/api.json"
+        },
+        {
+          "archive_bytes": 29925,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-17/api.json.gz",
+          "archive_sha256": "e3da8d3a7c5fbb78fffa162a7a539bbc18fd79edfbbdffb2ddf32488f6a23b54",
+          "bytes": 447699,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-17",
+          "selected_cohorts": [
+            [
+              "blob",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "c6ae10ac373e68b4611f395eee6dddfd8d74940ab95bc920dd53457a205e3778",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0017/api.json"
+        },
+        {
+          "archive_bytes": 29993,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-18/api.json.gz",
+          "archive_sha256": "c8511dbabc28c23484014a47c096bcf7f85e3f955d2a1bb14784c06c10959d93",
+          "bytes": 448603,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-18",
+          "selected_cohorts": [
+            [
+              "blob",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "d32f11f12965dc5d192289e629d2ab870e91df9f1a0fa6a552ae287276b3f06a",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0018/api.json"
+        },
+        {
+          "archive_bytes": 83116,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-19/api.json.gz",
+          "archive_sha256": "a636f190873b50499066d6e037978b10e5ad9ca7e073bd7795f9afc737965497",
+          "bytes": 1879485,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-19",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "b76afcd21b92779cad3c7f7856f8e7ff071ab8565ebdc1d2a1ae4f465b67dafb",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0019/api.json"
+        },
+        {
+          "archive_bytes": 83148,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-20/api.json.gz",
+          "archive_sha256": "917fad478f3f056ab3ee98814e0c8d987a5fed7a3496d2d2be0854c00e46c5eb",
+          "bytes": 1889433,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-20",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "ef3d2b0d75b8db07519d4c437a401dfde77d62fff0162c35983b3caf7a2eda3d",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0020/api.json"
+        },
+        {
+          "archive_bytes": 719554,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-21/api.json.gz",
+          "archive_sha256": "673adcff0782561ae97c02ac46bcdedb2c6d22d7461fb19aeebf5dfe55eb8a4f",
+          "bytes": 3552608,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-21",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "13045e61d45afd6370a6eb695a60a48d255081e691117c5a30325ae2be65ac2f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0021/api.json"
+        },
+        {
+          "archive_bytes": 719475,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-22/api.json.gz",
+          "archive_sha256": "0e7d59485256d4b28cce4a4bcdea20d41a85495e90ec9a4c4e0d7e87cc288a56",
+          "bytes": 3561388,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-22",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "1e7741fc697ee356337813cd328a1895983aedc88c8b72e313630e104c9b798e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0022/api.json"
+        },
+        {
+          "archive_bytes": 718853,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-23/api.json.gz",
+          "archive_sha256": "34dda8fdceff74d4f919669823aef66d688fc4b6d5fd8c88d05501b8e003c0b6",
+          "bytes": 3971330,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-23",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "8b5367dbf7896e4b7bc92e093834bffdcfdbce495563d08deb4ef7f07119c94f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0023/api.json"
+        },
+        {
+          "archive_bytes": 718912,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-24/api.json.gz",
+          "archive_sha256": "3b98b051856ad9fffe4b9ecc131f240a0f24009593e51ed01aa763833f46b426",
+          "bytes": 3979464,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-24",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "005c5cba641d9c0a4fc4bda904cf93523fd161c8d1ed8915c304c685bd7bb347",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0024/api.json"
+        },
+        {
+          "archive_bytes": 71251,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-25/api.json.gz",
+          "archive_sha256": "b76db7613d9ee9841036dde76bb0af56913b8dc8a35f4f10263ccd924e10d943",
+          "bytes": 1867562,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-25",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "retained",
+              100000
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "e804df56a1c0a156d21cd9df158a7c7f5d7219e110df0d581a25c8e451895b9e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0025/api.json"
+        },
+        {
+          "archive_bytes": 71221,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-26/api.json.gz",
+          "archive_sha256": "c0880302abb4085ddf07761ba73be1d09b53044b8903cc8544861822247ddab3",
+          "bytes": 1872842,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-26",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "stable",
+              100000
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "74c58eb0fded3f1baf93693528dcd9922af5a86e1ab64677c3ad03decf60547e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0026/api.json"
+        },
+        {
+          "archive_bytes": 47087,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-27/api.json.gz",
+          "archive_sha256": "d4f123fe94092a94ce6769889cc4d053437a18eff7da92c3e09b8cacdb4cf8c2",
+          "bytes": 1123665,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-27",
+          "selected_cohorts": [
+            [
+              "map",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "bddbf3386e68207cb083483bcf41682fadf0b846bd13aa438acc7d338ac4eaaa",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0027/api.json"
+        },
+        {
+          "archive_bytes": 47090,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-28/api.json.gz",
+          "archive_sha256": "8990edc293f4aede3565c628bdee99a0e54a2f0801b7241076de47cfec91f72e",
+          "bytes": 1127993,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-28",
+          "selected_cohorts": [
+            [
+              "map",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "26dd48bb1b43cbb0b363206c712f502b054baa939f0faf5fe53ca5fd89bbad31",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0028/api.json"
+        },
+        {
+          "archive_bytes": 471503,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-29/api.json.gz",
+          "archive_sha256": "67f41f5eb9d3b91722fed883f9afbe838351db1ec46717c1979f5ceb2d371e6f",
+          "bytes": 1967437,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-29",
+          "selected_cohorts": [
+            [
+              "set",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "da31b93f1e6d50b9ab47abc44e124b4575d7504164a50b3f4302cfe31f352719",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0029/api.json"
+        },
+        {
+          "archive_bytes": 471126,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-30/api.json.gz",
+          "archive_sha256": "11aa47115eaa0db2e797e2f61953813dd57e1e67aaff96902bf54f8ae89a8460",
+          "bytes": 1971580,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-30",
+          "selected_cohorts": [
+            [
+              "set",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "32403bfed2ad9c02788f4878c7cfa532939f34c758a1763a2852e4913062e5bd",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0030/api.json"
+        },
+        {
+          "archive_bytes": 31266,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-31/api.json.gz",
+          "archive_sha256": "c85c1a656669add1f7337d897a0463b23ef521bc933277f02d7d0c177255023b",
+          "bytes": 469013,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-31",
+          "selected_cohorts": [
+            [
+              "deque",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "888c0aa9574a591a340cf8fad7f7c06a93a54302b9271f89ada3c5ff8f158421",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0031/api.json"
+        },
+        {
+          "archive_bytes": 31310,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-32/api.json.gz",
+          "archive_sha256": "a60b5df6e1cc3fadae0c37b18a0eb04eb7f3a208ce6e48c78001e5471cda081d",
+          "bytes": 470787,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-32",
+          "selected_cohorts": [
+            [
+              "deque",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "57bbfbce493be4484d25d5a9d1b920c0de428b86a583965d42c16259bdaba272",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0032/api.json"
+        },
+        {
+          "archive_bytes": 98457,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-33/api.json.gz",
+          "archive_sha256": "ff9dcb4bb358ec0e85d58a4a05f2d0a0eb741d119730b90a535b09eb38e5e472",
+          "bytes": 542079,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-33",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "91c2b469b3eb93d651330cd0b16255a648c7eeff66f43592ced34a4f953a8e8b",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0033/api.json"
+        },
+        {
+          "archive_bytes": 98180,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-34/api.json.gz",
+          "archive_sha256": "a663aedb5a4c2d47dd776f8f2f6c60a506bed51b8bfa4f0b945c1027ac546b06",
+          "bytes": 543557,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-34",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "7c89fc2a7ed4e8ac3e5a570482ccc2e6960818dc7ac33aef345f41c8a336abf8",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0034/api.json"
+        },
+        {
+          "archive_bytes": 99168,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-35/api.json.gz",
+          "archive_sha256": "3287806e9c644aad1f10435860ffbe261ebc9dc61eaaaa42f00128bfd2939550",
+          "bytes": 571069,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-35",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "e0fb11a0fb1ea4e510873ee5b0fc6b9d10c122bed284eecfaaa49bfd0294432c",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0035/api.json"
+        },
+        {
+          "archive_bytes": 99235,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-36/api.json.gz",
+          "archive_sha256": "74e300622178ca9d49c9620b3c81633c3adfdce442facded37c3fdbdb0e23675",
+          "bytes": 572655,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-36",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "b662f3fb3070e7471b53437903c4422d0819e003263505ae878e3600859aaece",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0036/api.json"
+        },
+        {
+          "archive_bytes": 36606,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-37/api.json.gz",
+          "archive_sha256": "3e4513b5e2db4576cd2f52d68ab078668d0739655c351c66bf0a50b80046c762",
+          "bytes": 530809,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-37",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "15c9726f411c50427e2f2dbc9e9ce583075a4a36d0b715844fef2537e1839aa3",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0037/api.json"
+        },
+        {
+          "archive_bytes": 36573,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-38/api.json.gz",
+          "archive_sha256": "11e96ab91fb4a3482f561472b6a5f021046f8a1c2524490dd3fc6867eb38940f",
+          "bytes": 532295,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-38",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "c9bb288097e3c7f8e54abf805c6f2eb0f4f092608afdb9ae3c32e5429e2949c2",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0038/api.json"
+        },
+        {
+          "archive_bytes": 29232,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-39/api.json.gz",
+          "archive_sha256": "172277a494ca72deee73c0925f7ab5bf26c450c1921b523cc310a6a3e1539d5f",
+          "bytes": 342260,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-39",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "f16219444b4411bbeb1d00cb4a7165f20502f4277dd30ebdb334c1deb9998f97",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0039/api.json"
+        },
+        {
+          "archive_bytes": 29277,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-40/api.json.gz",
+          "archive_sha256": "ce1c7854209fdb1b4fe70f4ac94e6dcd0c7615feecf4b90b7c3c1aaeadb050fe",
+          "bytes": 343482,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-40",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "87329022ceb05f94c06b148dee3c56a89a1e26220935988a9e9a49769c0fdf3a",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0040/api.json"
+        },
+        {
+          "archive_bytes": 31656,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-41/api.json.gz",
+          "archive_sha256": "4e1fa56f032885f80b887062f75220118c6e0ad311bd89c08d100d4fd95974b0",
+          "bytes": 613835,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-41",
+          "selected_cohorts": [
+            [
+              "cell",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "d8be50257a7e01177c623d77e9dbb17103f2bd8b1f02e2b0faf14b475c96798e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0041/api.json"
+        },
+        {
+          "archive_bytes": 31717,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-42/api.json.gz",
+          "archive_sha256": "712a634ea18f1bb0b2f4566c96b736b16bdf7cadba19baa605c04596603e1e88",
+          "bytes": 614141,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-42",
+          "selected_cohorts": [
+            [
+              "cell",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "d18cde7cc4c92a88f568b16207aea84577253dee2555a224f6c63b5312a6bfdb",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0042/api.json"
+        },
+        {
+          "archive_bytes": 29177,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-43/api.json.gz",
+          "archive_sha256": "70add5ddf0ab6916dcd75825a099c9861b19219889bdc2fb421bef7616714108",
+          "bytes": 423785,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-43",
+          "selected_cohorts": [
+            [
+              "blob",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "65548a0fae27c08358d2be309cd342c54465b326a8db5bf50e910a5562a7fd10",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0043/api.json"
+        },
+        {
+          "archive_bytes": 29211,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-44/api.json.gz",
+          "archive_sha256": "bd4e69e7f88ce9d15760215b2571a50bbe435eecdf25f830990b4c9083a7c047",
+          "bytes": 424533,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-44",
+          "selected_cohorts": [
+            [
+              "blob",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "62a6e1bae6a8421226e6fd8ae8713e46e72d828963226a345b57f8ce4494c9ea",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0044/api.json"
+        },
+        {
+          "archive_bytes": 40705,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-45/api.json.gz",
+          "archive_sha256": "e673eb2c34cb34b0b05207dfe71c4f152ff36391b119629eb8d3f4306e016b2d",
+          "bytes": 789459,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-45",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "1a912d9383c2633abd0a8296577890faaa119138788e400da15030e04900bdc9",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0045/api.json"
+        },
+        {
+          "archive_bytes": 40842,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-46/api.json.gz",
+          "archive_sha256": "ab3267ea77bf122ab15ea16208e326d61bfa9284cbfe84d01f3c3b41f5a66258",
+          "bytes": 791763,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-46",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "4d44df38ef7942ef6152f7dff97d39df9e1497f1fcd5db2613976dec0a70c905",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0046/api.json"
+        },
+        {
+          "archive_bytes": 108785,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-47/api.json.gz",
+          "archive_sha256": "72268f47a7db7e66656284e28dae64b7fe9bb1ac02d9629a271815be1913705b",
+          "bytes": 811747,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-47",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "2026b3fc39c765e8998a05b6d1f955b7f40553ee2738e90cff7612c6809a374f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0047/api.json"
+        },
+        {
+          "archive_bytes": 108871,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-48/api.json.gz",
+          "archive_sha256": "adb311d917bbbb816b54703f9bb2f55222e1f7c94181a60caaf1666b92c3fd46",
+          "bytes": 814176,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-48",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "155e8812fd3b08a6e4bb545984975a775f123e9c9755506328a7112489b7fdb7",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0048/api.json"
+        },
+        {
+          "archive_bytes": 105744,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-49/api.json.gz",
+          "archive_sha256": "d1efcb75f51bdbf036297751b8a8427402174de074b85c05e81e7df95313ad56",
+          "bytes": 691959,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-49",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "9ceca9e2aa96ede8b583d42cf4a867236f725ea61fb80fd400b31e83d351308b",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0049/api.json"
+        },
+        {
+          "archive_bytes": 105738,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-50/api.json.gz",
+          "archive_sha256": "fc131e96d5597a5b41de6634caee728a5f5c4e48af777777f4e3769e2b83c613",
+          "bytes": 693736,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-50",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "23ad6c4ec4ed29b8be81daf1bbf7296f81c05c11d1f8bc42b6479447eee23ba6",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0050/api.json"
+        },
+        {
+          "archive_bytes": 56003,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-51/api.json.gz",
+          "archive_sha256": "868032b7e387cd6609f087da909767d1c1b4b50640b815383fdc294188a470e4",
+          "bytes": 490521,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-51",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "retained",
+              10000
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "11451eb2c313de37af7a76405bde6e418af1d29b82367b14f2ce733ed02fb79b",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0051/api.json"
+        },
+        {
+          "archive_bytes": 56021,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-52/api.json.gz",
+          "archive_sha256": "d48a0b627028b85fa2380bc60a7088297e814baaf6d12e4c0740ccdce1443458",
+          "bytes": 491631,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-52",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "stable",
+              10000
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "bf8adf9dfe5cfe189894a8c4123376219f1fdf189b65c6f03a1705ce0382aeed",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0052/api.json"
+        },
+        {
+          "archive_bytes": 39152,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-53/api.json.gz",
+          "archive_sha256": "a38a725b70e29b87facfe20926f849663f900e3747cd7f45e506a73e560b02b8",
+          "bytes": 888435,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-53",
+          "selected_cohorts": [
+            [
+              "map",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "99c16b3dca1e1bae7a352de81200af085c2032db9dfaf1ffc6a882f9d2538b7f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0053/api.json"
+        },
+        {
+          "archive_bytes": 39196,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-54/api.json.gz",
+          "archive_sha256": "0ae4e4dbaf48266f1cc634200414beac764365e5739f6358b35f985fbb61963e",
+          "bytes": 891887,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-54",
+          "selected_cohorts": [
+            [
+              "map",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 276,
+          "sha256": "5d91aa5c9c4c6cccccbe0c148c617271ac2f4156efdd30557f0fd53aaf4fac85",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0054/api.json"
+        },
+        {
+          "archive_bytes": 34105,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-55/api.json.gz",
+          "archive_sha256": "f04407eb3de07f5a7945267d710ff997f45ad6ef498dc9d5ea0c0c9c58ff0dd7",
+          "bytes": 617627,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-55",
+          "selected_cohorts": [
+            [
+              "set",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "296ccfb5148ba80a0f9ed5a92639fe0932b927232822eca8744b42dafdb7b933",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0055/api.json"
+        },
+        {
+          "archive_bytes": 34168,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-56/api.json.gz",
+          "archive_sha256": "39b05bd9629d028b95c8e1c962f78c7f7a172300487762a60fbf4c3e64c14a32",
+          "bytes": 619823,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-56",
+          "selected_cohorts": [
+            [
+              "set",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 180,
+          "sha256": "39cfea8a3cfb30890ff6450244884c7c4d7185760002350b63396bc9af5ae72f",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0056/api.json"
+        },
+        {
+          "archive_bytes": 28188,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-57/api.json.gz",
+          "archive_sha256": "7f40640ddc2aa86e1171ba2d92b39d098b3f3f003bd60a2460959915d5291dcc",
+          "bytes": 389218,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-57",
+          "selected_cohorts": [
+            [
+              "deque",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "bf8b992619a3653fa8263e9c078f4eb2d66fd7afcb984e2b55180eef8d250d4e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0057/api.json"
+        },
+        {
+          "archive_bytes": 28206,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-58/api.json.gz",
+          "archive_sha256": "9cc9c3272f8f8078ecee757f5d28ab4266c9ec1024a25333f4c8ca2ad0469c0c",
+          "bytes": 390608,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-58",
+          "selected_cohorts": [
+            [
+              "deque",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 111,
+          "sha256": "81fe712699a85702951cfcd30bc5e403e2c4397f1d02b391629c6390b8f8af0e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0058/api.json"
+        },
+        {
+          "archive_bytes": 26932,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-59/api.json.gz",
+          "archive_sha256": "1f53c418474e285b078860258d0c39738debdd5bb77aed418dffc4f8e4419875",
+          "bytes": 317493,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-59",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "b9be20164d2c8bdf0be6c4912fb0ef73a93b52eaeec892b0dc3341a75dc08a45",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0059/api.json"
+        },
+        {
+          "archive_bytes": 26936,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-60/api.json.gz",
+          "archive_sha256": "0face24db6d47be86b91f397261d461ab69cd03becb68d330159e9c4c7f00867",
+          "bytes": 318575,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-60",
+          "selected_cohorts": [
+            [
+              "history-ring",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 87,
+          "sha256": "8ed8b9b31744c1c00becd35926b3455e205b47791d6f47747e599b362648d5b1",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0060/api.json"
+        },
+        {
+          "archive_bytes": 27622,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-61/api.json.gz",
+          "archive_sha256": "03ca9d46acb16236191d2c7448349d5751d9d176899e52bb179d2b4c2d15891f",
+          "bytes": 346135,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-61",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "3acfc77610abc925834e02dbc60eb8f98e67063d4f14761dbae8c227ca9dd844",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0061/api.json"
+        },
+        {
+          "archive_bytes": 27650,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-62/api.json.gz",
+          "archive_sha256": "ba84f9a897ad542537164555eac8ae69a0225d6c343fd376307c9f5f0276a7f3",
+          "bytes": 347331,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-62",
+          "selected_cohorts": [
+            [
+              "append-log",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 96,
+          "sha256": "cf06e930f13ba2e85606762e5e835c9bef5b61fd92daf37aa4825e5ba15be3b3",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0062/api.json"
+        },
+        {
+          "archive_bytes": 29916,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-63/api.json.gz",
+          "archive_sha256": "8c9ec7593f0250118778ac2f2fb346d2faee2c8315000ee640674499067a3bb3",
+          "bytes": 445302,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-63",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "cda55a005e4132ed20ac49a1e451e59852e284c995f83d572e65db8faee238d2",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0063/api.json"
+        },
+        {
+          "archive_bytes": 29930,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-64/api.json.gz",
+          "archive_sha256": "2605ca5a6ef5d0fd58ceaa5d4770f1112abd80b0e743e2ea9f5447a8dfab6292",
+          "bytes": 446398,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-64",
+          "selected_cohorts": [
+            [
+              "node-store",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 93,
+          "sha256": "a5e4b4a7b61247699d3727517cd05c439f598af6164ba9a8bc0f580934e18246",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0064/api.json"
+        },
+        {
+          "archive_bytes": 26432,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-65/api.json.gz",
+          "archive_sha256": "eeca2588a6355850171ed9b69ab0023afd1a3c7be7c7f508d982fe438c86b18d",
+          "bytes": 265564,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-65",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "5ca354ec7233b93a1ea166249357d93cb1606389c5bea56623df82b9bfcab7bb",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0065/api.json"
+        },
+        {
+          "archive_bytes": 26463,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-66/api.json.gz",
+          "archive_sha256": "9dcd495e80602febe8bcda94644bb6bd5b9fd44f784d05dbdcf6bbbb7f2afe05",
+          "bytes": 266372,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-66",
+          "selected_cohorts": [
+            [
+              "rtree",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "74522634776ff3005f84442431cb58828ce88817f0e317b574ba4129dc2548da",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0066/api.json"
+        },
+        {
+          "archive_bytes": 21722,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-67/api.json.gz",
+          "archive_sha256": "1ee7208123aff7a31c577f68010f899c1c44022800c779c858fa363e76caa4f2",
+          "bytes": 136292,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-67",
+          "selected_cohorts": [
+            [
+              "cell",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "79e636f1c983e0a7bd40df4996202eca3ddc28846ab1962967f02576f59371c5",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0067/api.json"
+        },
+        {
+          "archive_bytes": 21740,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-68/api.json.gz",
+          "archive_sha256": "350366e679fe0f3e2aa640adfd5e7ec38aa42a85dc6939c3fc3f3be892f63302",
+          "bytes": 136640,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-68",
+          "selected_cohorts": [
+            [
+              "cell",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 27,
+          "sha256": "f4325bc6e395160316279956e7e95ae2328321eb882364ed30404ba72a13cb7e",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0068/api.json"
+        },
+        {
+          "archive_bytes": 29109,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-69/api.json.gz",
+          "archive_sha256": "dfe42b53abf264ca79ba1648e1a36f2893a794c966dfac0f49fe09563f9312da",
+          "bytes": 422883,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-69",
+          "selected_cohorts": [
+            [
+              "blob",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "010623795159994f4cbe6f90867884cb2d44c2256aa2dfeb7823cd68178fbc18",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0069/api.json"
+        },
+        {
+          "archive_bytes": 29148,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-70/api.json.gz",
+          "archive_sha256": "ad80aad1e79ac1f66ef7ab84dd4fd7420f0b34eec85c6bd2dd599161358a2e40",
+          "bytes": 423649,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-70",
+          "selected_cohorts": [
+            [
+              "blob",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 66,
+          "sha256": "d96eaf20e8936ef9f575c4fe86c03969dd2b575ab330aee05e8ff6ea75d9b29a",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0070/api.json"
+        },
+        {
+          "archive_bytes": 34890,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-71/api.json.gz",
+          "archive_sha256": "8ce57c5cc36253fd2b5de8d2b3e4ee6125dc19161b442affcfa1bb3cff0937a8",
+          "bytes": 666078,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-71",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "5a67891f1e9ff061deddf32d1b9fa7864eb0585a2037bc5f09faff50e3caee2d",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0071/api.json"
+        },
+        {
+          "archive_bytes": 34891,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-72/api.json.gz",
+          "archive_sha256": "b4b677c61d426a7014f08384c4cbfce588f967728cdc76953a2102293741bc2d",
+          "bytes": 667788,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-72",
+          "selected_cohorts": [
+            [
+              "radix-map",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 153,
+          "sha256": "5f4c10cd0f96cf845269c18f0cb28a256ab34e5d15be959a92ff3cc86f1fc60a",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0072/api.json"
+        },
+        {
+          "archive_bytes": 31824,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-73/api.json.gz",
+          "archive_sha256": "e55f7f400e79a9cbe8f08133bdd9ffb892d060e74c6e32604529f76fed3bf806",
+          "bytes": 537590,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-73",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "412bf7beb239e3ef601e6ae0ac3f7c0a2860d91291e5ced33567b5fa76ab3b18",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0073/api.json"
+        },
+        {
+          "archive_bytes": 31854,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-74/api.json.gz",
+          "archive_sha256": "836a0d480a37e8e03b906eed1981d0c887402de9a4f8bb56197753004319ccad",
+          "bytes": 539548,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-74",
+          "selected_cohorts": [
+            [
+              "hash-map",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 159,
+          "sha256": "fc9174a2aa4d6a1914ada7fc0887c4f592e30c5b6e93f6a951f3f0c275add1d1",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0074/api.json"
+        },
+        {
+          "archive_bytes": 28276,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-75/api.json.gz",
+          "archive_sha256": "e2f9ddf5379a2b7dfa14976961368f3dfd85343094427974de4f5e83e6c953f9",
+          "bytes": 362105,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-75",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "10954ce7b87b5cbbe8cd23897891034b7be436e3b0cc6b439cb0ed116d2d8539",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0075/api.json"
+        },
+        {
+          "archive_bytes": 28328,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-76/api.json.gz",
+          "archive_sha256": "fda814383a94c5855e44e032ee4cc645e31bb6789b1bbc582468e59fbcb534f6",
+          "bytes": 363345,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-76",
+          "selected_cohorts": [
+            [
+              "hash-set",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 102,
+          "sha256": "7ee878c4ecd884c08bb8b13172d52e1f9cd5ba5a43540b676be9877f9ed14cb6",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0076/api.json"
+        },
+        {
+          "archive_bytes": 53238,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-77/api.json.gz",
+          "archive_sha256": "6f2b942475cdbab86a36e0f7ea6eae3434b7ed309a2e789a6668a63ed3bd3d4e",
+          "bytes": 324476,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-77",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "retained",
+              100
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "0f652f09cbc53a62783b9da90b7d493d9b3e9a00b8e5a60cf63b17e952fb13ab",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0077/api.json"
+        },
+        {
+          "archive_bytes": 53254,
+          "archive_encoding": "gzip",
+          "archive_path": "inputs/shard-78/api.json.gz",
+          "archive_sha256": "0e6873afa51b397e90b85ad693ce546432cddbacad59e339fdad256bd60c0ce6",
+          "bytes": 325130,
+          "discarded_incomplete_cohorts": [],
+          "original_status": "complete",
+          "role": "shard-78",
+          "selected_cohorts": [
+            [
+              "bloom-filter",
+              "stable",
+              100
+            ]
+          ],
+          "selected_samples": 54,
+          "sha256": "d75d4a26804db9724c7ef539ce3bcc5663eb94f98fca1fc29f70b339d30db6d6",
+          "source_encoding": "json",
+          "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/workers/worker-0078/api.json"
+        }
+      ]
+    },
+    "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "pocketic_version": "pocket-ic-server 16.0.0",
+    "runner_sha256": "713dd75b90d605a773e849ecd6e00a000e9a20e8795cd3da03545377b86bcf2c",
+    "source_manifest": {
+      "../ver1/.cargo/config.toml": "591a3b09897609b73708616de7106de34334ec43f5ffbbe50163cd9a68565e7d",
+      "../ver1/Cargo.lock": "c19e5c9bb2becc5fbffd5a62fedced4137c6591fc7eb2e0d0f61e245ce9585c8",
+      "../ver1/Cargo.toml": "2c6bcbe396a147e816498da55f460e77c117c4115385e0f3f3e68c813fd46764",
+      "../ver1/crates/cdk-rsx-bench/Cargo.toml": "7b877e898681d16d0148ce82482bd2822524bb58cffd352346f4d80b092c8490",
+      "../ver1/crates/cdk-rsx-bench/src/bin/access_trace.rs": "71131693a6a0730aa52f79ccc652d9cda99a04f873ee3e1b97180ece4b758356",
+      "../ver1/crates/cdk-rsx-bench/src/bin/hybrid.rs": "46a203128cece0bb81588c29180c4c428491d9c37b21c0f8254d8c27f78f8b7e",
+      "../ver1/crates/cdk-rsx-bench/src/bin/locality.rs": "78185dbb2bd174f59c7ed4dfc7d23b6f7e551619dbbfc10ba358361bc5fb97ee",
+      "../ver1/crates/cdk-rsx-bench/src/bin/scaling.rs": "09882c7b6289d794ef2044c4598a6f171f3e19ae0eff78b4d80a8fe98b749a01",
+      "../ver1/crates/cdk-rsx-bench/src/bin/spatial.rs": "292809efa904fa3927e8141f12e3bb655f16f81ec8f6b80d986fc26f995a7431",
+      "../ver1/crates/cdk-rsx-bench/src/bin/store_trace.rs": "feea195e825d7923ab174bc968b41127e28a8e3831470c69dd04af60865dbdac",
+      "../ver1/crates/cdk-rsx-bench/src/counting.rs": "1fcf787eb23cd8d2e9e595192e5100e15f759a8ac2a4c0f5a0c69af40250c1ad",
+      "../ver1/crates/cdk-rsx-bench/src/main.rs": "5a4bf8cdc502cef764f6b7d3c8f8eb336e562d33e0e7d9b008261016ca25ad55",
+      "../ver1/crates/cdk-rsx-bench/src/scaling_dynamic.rs": "35331867b70890145c31f961b09626b6ef4446f296ce0a85642b036d85cbbd31",
+      "../ver1/crates/cdk-rsx-collections/Cargo.toml": "ef894e0710b58bdeb79ac3a58e0468700adfb7ea81359ae464f88304ee1bbd42",
+      "../ver1/crates/cdk-rsx-collections/src/binding.rs": "46e4b8feace459e50211a616636cf97679f06670c6efcfabb249076340469266",
+      "../ver1/crates/cdk-rsx-collections/src/binding/blob.rs": "532ada5aea000c9456575159e997db2f47bc17ad90d96bc4db73d6f7cec15fe6",
+      "../ver1/crates/cdk-rsx-collections/src/binding/bloom.rs": "2d92137af497217a4f724da67b7e142b0f42dd3bdfea002feec4cc037a8fc605",
+      "../ver1/crates/cdk-rsx-collections/src/binding/cell.rs": "cb38f221d2eb60a168e1a205318cd454b2dd0d29c043fe67c9b49060fd38fbc0",
+      "../ver1/crates/cdk-rsx-collections/src/binding/hash.rs": "6e3d6ca0e5824a88d306b311a3d7f6b5b0d6f28d2f0bcc97f44ea9d6a5e28cb8",
+      "../ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs": "46dff921516509f60c2ea0730704ad772c0f67c5945c254d011304a36ec576f7",
+      "../ver1/crates/cdk-rsx-collections/src/binding/log.rs": "01f5c89bed4b4afc7423f79e8f50f937d8ec0abbefd7b501c88b01cda2022761",
+      "../ver1/crates/cdk-rsx-collections/src/binding/map.rs": "d1729b7d843631797009c5d10a54d78d85c2f2e02ef1bbb3497b07464bb8fed8",
+      "../ver1/crates/cdk-rsx-collections/src/binding/nodes.rs": "1884d8757b9caa2db2ba9e09058a20964106be35c37c3bb123209da93f911e27",
+      "../ver1/crates/cdk-rsx-collections/src/binding/radix.rs": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c",
+      "../ver1/crates/cdk-rsx-collections/src/binding/sequence.rs": "56d20067c981de30bea13f7e5770f76906e78741ecb7c4df791a5885133d46fd",
+      "../ver1/crates/cdk-rsx-collections/src/binding/set.rs": "9854768fc6a23834dd02bac75a62e6f50adc76a3461d5cb27771c6672bbff377",
+      "../ver1/crates/cdk-rsx-collections/src/binding/spatial.rs": "0a57a2ad3d1eff7782cea38bcdd99bed1da262e4750894df19f11570fcd34294",
+      "../ver1/crates/cdk-rsx-collections/src/blob.rs": "30823985de29c9be8df249823e40172a2d93dc52d18a7fcece1da36946fdd35e",
+      "../ver1/crates/cdk-rsx-collections/src/bloom.rs": "405e5ca9241db4b70191e2e3c9b7ec6218f9d69d10f9c91778b708f04efab9b0",
+      "../ver1/crates/cdk-rsx-collections/src/cell.rs": "ad6b02f2e185b509afb449735cd82e02135a48a68534b5f11782fd69f4408c93",
+      "../ver1/crates/cdk-rsx-collections/src/hash_map.rs": "11cd1dc8b7540701e33c43f9f71c4d554197cb665651b393a7b90299839521e5",
+      "../ver1/crates/cdk-rsx-collections/src/hashing.rs": "bb6b06a476bfccf574ad73e7a7c6d21dd691f99440dcd6f2c55169e72bd478a6",
+      "../ver1/crates/cdk-rsx-collections/src/lib.rs": "5b8481b77775c709b3802905b173cd6e54e7098b6a815660d360f8a47da174ae",
+      "../ver1/crates/cdk-rsx-collections/src/log.rs": "4f40e02a2eb44f14d581818e0063372b11fcac3d21fcbfb04912fa1de7021154",
+      "../ver1/crates/cdk-rsx-collections/src/map.rs": "74edabdbeaaad867d2be3ee64d19feed00e7e2ce58a6c69c6e70dfe5fad26a9a",
+      "../ver1/crates/cdk-rsx-collections/src/map/branch.rs": "980a165986561a31e801d51421408c2965606d5598f54ccd94c2fce284aa7e5d",
+      "../ver1/crates/cdk-rsx-collections/src/map/branch_tests.rs": "290c6b3da47fd863ab5f518f4cc881897410824243c51abb106a608179b97929",
+      "../ver1/crates/cdk-rsx-collections/src/map/bulk.rs": "4343eb5e9dea4becc2966a08bebad7a012d464785cc5ed8929eeda77ed131424",
+      "../ver1/crates/cdk-rsx-collections/src/map/navigation.rs": "f11d1bc25b900f740dae1c0bdfc3c019dde5c0d4d7943f28085e3e84c0ab4303",
+      "../ver1/crates/cdk-rsx-collections/src/map/packed_leaf.rs": "14001ede3a7c7365a42b79f1f54f4765887198daa495b8b9ee4bbb839c14b058",
+      "../ver1/crates/cdk-rsx-collections/src/map/slots.rs": "f0a9504efffaa08ff887774392f2ed18790b9d57d9acd99a610843f4a093b515",
+      "../ver1/crates/cdk-rsx-collections/src/map/tests.rs": "4d825c1e71fb4b723143cbc4b8ff6076abae186e7c58356aded009f03daa7e30",
+      "../ver1/crates/cdk-rsx-collections/src/nodes.rs": "246e799b5a0db23eaed4754878d9cd223fc2caf563118ae48c5e79b357e29a09",
+      "../ver1/crates/cdk-rsx-collections/src/radix.rs": "c6253d5776daf95bfde64602380df851845208159dd21974b8b2be37c3ed1111",
+      "../ver1/crates/cdk-rsx-collections/src/sequence.rs": "5e5efb9979db5c78d11db864ae0aa3008b07cf521601eea6db02f4303b48a6e9",
+      "../ver1/crates/cdk-rsx-collections/src/spatial.rs": "6c7b620761ef304f45ef86abae12350b0e1b8443e53e0c48781497a77ad1e2ab",
+      "../ver1/crates/cdk-rsx-collections/src/upgrade.rs": "603b787df283a1d8603f83b5d8f0fd75b6b656afad58576e97e7548d21014426",
+      "../ver1/crates/cdk-rsx-collections/tests/actor_root.rs": "70f1f1a1ab67bf53019abce8b77446210c2bfa52d762fcd26dd94dc5693439b7",
+      "../ver1/crates/cdk-rsx-collections/tests/authoring_recipes.rs": "a31c91819280ea8d4ebd7855b1cfb13b5991b0dc2cea40b69a734dbfdfb85b18",
+      "../ver1/crates/cdk-rsx-collections/tests/blob.rs": "1b02e486e7b5428bd93a1b50936151b30debce846758a8660501445894326315",
+      "../ver1/crates/cdk-rsx-collections/tests/bloom.rs": "22a10a5a5d67eb2a57eef6d3670aea717f85eb0402183c15b3170e508aa9098e",
+      "../ver1/crates/cdk-rsx-collections/tests/borrowed_decode.rs": "86662382c2b971c3b65826bde59ca1e8d1417fa11a0826fd1647de5b5f437188",
+      "../ver1/crates/cdk-rsx-collections/tests/bound_map.rs": "6fb3b4a42c47cf9bed26e2765937a5bb685a099d4ceed614629d4694539ae921",
+      "../ver1/crates/cdk-rsx-collections/tests/bounded_codecs.rs": "04d925fae45f5bed3910d3951ccebebc9c7cdc6c283ce5e93c2749f686fb9e8e",
+      "../ver1/crates/cdk-rsx-collections/tests/build_contracts.rs": "35b6f207581abbc659ed6e6d41d67283c71e7ca635b2fc25aeeea4766553382a",
+      "../ver1/crates/cdk-rsx-collections/tests/cell.rs": "973bedd7986dd692bdb196f3c350aad61624eb5a36c8f815a72da6e9a653f0b2",
+      "../ver1/crates/cdk-rsx-collections/tests/cell_replace.rs": "53823c5d2479ce9b5fb0d979da524e6a12e212a94f1495d3a7a958c0323fd656",
+      "../ver1/crates/cdk-rsx-collections/tests/collection_object_abi.rs": "5738b389f9f8c5150be8792e91f1e4ec36210a03badf400e12cb3b07eebe2980",
+      "../ver1/crates/cdk-rsx-collections/tests/contracts.rs": "23d44ece57025e1adbaa1946b873ec698db26a0e68590df0fdeff6eee7e35b2a",
+      "../ver1/crates/cdk-rsx-collections/tests/dynamic_upgrade.rs": "a6a6b65555379706f9f161be679468b07695cc29f4f06d63a764f1bd19945453",
+      "../ver1/crates/cdk-rsx-collections/tests/hash_clear.rs": "fd9f1132a9dda128be0352ec24d75d441b9ef9f1aab9e15fd25a49b254bf4f53",
+      "../ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "32eaccbf0609fee766662dbbe7ed444cb7b86d191a1e5ed6702cac818fc35f1d",
+      "../ver1/crates/cdk-rsx-collections/tests/hash_map.rs": "483cb462a85e27ba702f95b86a65510231d6dff4a776e6f3d7af87afcce7fe48",
+      "../ver1/crates/cdk-rsx-collections/tests/hash_packed.rs": "85d876328a70a0d0820ed4e9273f7bab3294b030e68b428f08e3cc2ff137b6d5",
+      "../ver1/crates/cdk-rsx-collections/tests/hybrid.rs": "fa459f56c0f0cc0b6b4cd7e7be6671067e04ec0cf8657df5081c41e357d1a0da",
+      "../ver1/crates/cdk-rsx-collections/tests/hybrid_modules.rs": "d2b52f4468335b0d99ad3952dda43bfdca8e1912bf9e9c2087c543d8ef0ca882",
+      "../ver1/crates/cdk-rsx-collections/tests/identity.rs": "6406887243b86172c6673e6b6592032cadbe8fb463c5bb45be56d63292668566",
+      "../ver1/crates/cdk-rsx-collections/tests/log.rs": "89e6311797e4b6eee06aeb1f2d5e98c55cda25ac332bf1dab67e3ab3bbdf4b64",
+      "../ver1/crates/cdk-rsx-collections/tests/log_cursor.rs": "1f1df9d7e80dcb4f1347261622f4f641c395a4daf981d7e3f83b6f154e2663e5",
+      "../ver1/crates/cdk-rsx-collections/tests/map.rs": "e5728f78a4e6035a05562cd25799aeaaee4bb477c81f479dd89c5e00bc566c9d",
+      "../ver1/crates/cdk-rsx-collections/tests/map_bulk.rs": "47e71cb8e4d2b33e6fd0ece4a512548bb9ffbeb14fc3e571539bf35bbc49961b",
+      "../ver1/crates/cdk-rsx-collections/tests/map_locality.rs": "f75e03b4226a152922c0818fd06dd18e58b51cd5aaae6ebe97c1b2e67c9391a0",
+      "../ver1/crates/cdk-rsx-collections/tests/map_mutation.rs": "c08768a7cc7e90b6a811b7f6424a05628ffe6e52368241fe583c9fee2cb5765f",
+      "../ver1/crates/cdk-rsx-collections/tests/map_navigation.rs": "84c8ca0e50bf13058a5d83357163f69ae76335b4efd7a9a6b2e8dc05c12125d7",
+      "../ver1/crates/cdk-rsx-collections/tests/map_packed_branches.rs": "3084ab3cce12d461abf3480e6e10ee8e6ee8d328de11af8ee2219f388717ec06",
+      "../ver1/crates/cdk-rsx-collections/tests/map_packed_edit.rs": "a533f2614dd862ecde892c5710e14fafafbd60ca77eba95e43e0a910515cd467",
+      "../ver1/crates/cdk-rsx-collections/tests/map_packed_leaf.rs": "12ca86b947c3d8a6e5d1c05bc0e7d8d96cb903639c8c5bc3f9817ac502e306f1",
+      "../ver1/crates/cdk-rsx-collections/tests/map_scan_windows.rs": "f0de8ea9967bdc6e3ae9384310ae08e0098565dea111b101633598e6f175e8f7",
+      "../ver1/crates/cdk-rsx-collections/tests/map_slots.rs": "994d42419cb48776f43d69bf420a4f40f4f962b8eb136a3bb0357417dd3ea3f4",
+      "../ver1/crates/cdk-rsx-collections/tests/memory_projection.rs": "62850b5bd309092363e8fe42cf640e79e7693e40cea4dcd74c111330c5025d97",
+      "../ver1/crates/cdk-rsx-collections/tests/memory_versions.rs": "d786507945ee88e457b02cf3ea2387b04aa27897c01dd80d7d86ecd4117b2c79",
+      "../ver1/crates/cdk-rsx-collections/tests/message_boundary.rs": "9b85a6d1b821c246f975ac2cbc6988132520f3076b423d818f6f1c0b10aa4828",
+      "../ver1/crates/cdk-rsx-collections/tests/migration.rs": "27584e7a86acbfa662b052088c6ddc61d90870a4c66f9a8d2a04783f8bf304c0",
+      "../ver1/crates/cdk-rsx-collections/tests/mixed_object_codec.rs": "e42515b2fe0ad14293225ce0324ba2b3285bd1a8b2b4be96eb11b1fb268fa361",
+      "../ver1/crates/cdk-rsx-collections/tests/mixed_object_fields.rs": "df9869a2d07eb4dfb7b9ca102b6eed56a70ba5970817ff7e2a80ba6441878e84",
+      "../ver1/crates/cdk-rsx-collections/tests/module_ref_upgrade.rs": "de26851b7ac026682fb50d12d47356a84c243a675241099bc4da71da40d84c83",
+      "../ver1/crates/cdk-rsx-collections/tests/modules.rs": "9c6be678499158a8f6be7104ea1d488e604663714dc1c83d007822a2fd88aa39",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collection_upgrades.rs": "d5ba15be7d9f84396cf7d4e8b462fe8bbb7a09c801291041d561ecbd62dcca5d",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/v1.rs": "585d23fb64dd26b6538821afe621bb9c69751d786d72c6ccf788a28a273b3477",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/mod.rs": "7967dcfbac8b4eb98c0ad1a949a9f39e6557cfd6c9b43d91b1ad089df461afc7",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/mod.rs": "4ffe99f48ba12ad6443c67d5730a4bccbe81652bb8c353094df2161af8951e53",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/v1.rs": "709b5f35e0b92fcf419c88ecb9e4d589f356037b1729755ca824ca47155140d3",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/mod.rs": "a30d1c042fe55d4880b36542a98dcccb773e502631e2894884fd84f58be715c6",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/v1.rs": "82fd04c377bf8bc631ee69ff93db7b695c5ccfa1025ff7f50b43c2e35e7ad3ac",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/mod.rs": "f37c90bd914c90f4eedc11818227678b35f8b8ed9d72d2613675c2b3547e558f",
+      "../ver1/crates/cdk-rsx-collections/tests/new_collections_composition.rs": "5f44d63e49b87a9f6d136dcc1e51bdc6325cd1fe780e92a9bf0babd9f55f8d48",
+      "../ver1/crates/cdk-rsx-collections/tests/nodes.rs": "c9ab9cd6d76569f6d0faa52f1d20e344c99fd39c5e0a6c013cf43f0c1ac4644a",
+      "../ver1/crates/cdk-rsx-collections/tests/nodes_cursor.rs": "d12aaeb298911a3379512db8d8a5c509aea5099471c2c3316ad86e8781002a3d",
+      "../ver1/crates/cdk-rsx-collections/tests/radix.rs": "5d7b9cab1b5eba0f68ee71f62eab038e8a8d33815d74a375a23c54ecea43ff50",
+      "../ver1/crates/cdk-rsx-collections/tests/radix_inline_objects.rs": "1f3638abe45a1c651c60dd77287cab07586647a4402f966b04be0bb2b37f9216",
+      "../ver1/crates/cdk-rsx-collections/tests/radix_inline_values.rs": "b459e047c4d82cac0223144be2cc8fabf68b86c119388f19551741a27344c79a",
+      "../ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "5e1f6f0beb35a5bb3500c00f833a2bf1f9163a1ece5dc4d8c330209a7f351bd6",
+      "../ver1/crates/cdk-rsx-collections/tests/radix_parent_links.rs": "1a5d32a8830dfee7faf669833729551b0ec871174bc0c5f40ecfaa2415c63c3a",
+      "../ver1/crates/cdk-rsx-collections/tests/radix_pooled_values.rs": "2cd3ea165357c566e1fbfc15fb695e59f5142ec6986e9010be8069fd49333d81",
+      "../ver1/crates/cdk-rsx-collections/tests/scalar_sequence_publication.rs": "2f3af1599ae068dedb12843d8db0ba548ecc375a0a535c096e41eb549115ef2a",
+      "../ver1/crates/cdk-rsx-collections/tests/scoped_bloom.rs": "bc875685cd5002ffdb1a1d8f2a50ab35d380ea854c168fd43407169a76cbff10",
+      "../ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs": "cfde5f23d7ab7df04e582d8f654355d72d1711a9abe1cc6cc03991cf48972eeb",
+      "../ver1/crates/cdk-rsx-collections/tests/scoped_ordered.rs": "f1af7d18891d56d2fc9f6f4a2a62e0fad99f91ab8b4db8d16c0630b5a3dde9fa",
+      "../ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs": "9c7877c9615c92517d3fae80de84a96bdd6e33307a6b43568c0939d668449805",
+      "../ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs": "9f5472b889efb633c114bea3253deb00e881305644994c297cdfb7ac7a08e361",
+      "../ver1/crates/cdk-rsx-collections/tests/sequence.rs": "2ed1173f425125c55b596925a6d1b5d96400ec4d059931b2956728d2c8e9ef99",
+      "../ver1/crates/cdk-rsx-collections/tests/sequence_affinity.rs": "248df47fa2655d5edb0205f0a89d75209832f7c62d906088568c0a3e52a3ecbe",
+      "../ver1/crates/cdk-rsx-collections/tests/sequence_header.rs": "d0fb1e6ae7cf4d01ae09f5a9155233ffcc401ec72ca209ffac8288a592adaa16",
+      "../ver1/crates/cdk-rsx-collections/tests/sequence_index.rs": "11c21e3986de2ad7f071bac7d08526fd95050b918d856a77f96f9b4148d61473",
+      "../ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs": "1ac2d2808a48c039f1045d96baad50dd957aadaac2110ea03205ac7837d0c8ba",
+      "../ver1/crates/cdk-rsx-collections/tests/spatial.rs": "8f42b2eb5e7fa2017bb61c32dafac77aae33d44db72412185a6bea2585765566",
+      "../ver1/crates/cdk-rsx-collections/tests/spatial_condense.rs": "4c4aecc92013ebe2d62d29c42d9ff93521e26ddd6a472b605f70618d76e67c6c",
+      "../ver1/crates/cdk-rsx-collections/tests/spatial_private.rs": "ac508f0fc329934da75d7f126e22c4da75e37dd04b203874c6274f9b65f9768f",
+      "../ver1/crates/cdk-rsx-collections/tests/spatial_remove_output.rs": "8abab28ab9df39117e371359d401470e91f76a710f5cd3c4b78af463a5f57646",
+      "../ver1/crates/cdk-rsx-collections/tests/storage_scaling.rs": "8b18e1b6c1713174d566afc3c0bbb2d70da4b92c4422d98b6255b70d6820377a",
+      "../ver1/crates/cdk-rsx-collections/tests/structural_schema.rs": "6d23930b1ca8d3a4cd3486f562685ef4294d8a33c426edf35c426205f8b78f0f",
+      "../ver1/crates/cdk-rsx-collections/tests/support/mod.rs": "4e3941b5f7ffa01e90674bf2fb7ff079664bb3228bc766bff05c5b3ac47c2ee8",
+      "../ver1/crates/cdk-rsx-collections/tests/tree_access.rs": "952449f069deb5a6c02cceacc33ae297781a085f30d0b4b5d0ee640ac89494d7",
+      "../ver1/crates/cdk-rsx-collections/tests/typed_projection.rs": "710f86771c0051cb20a2e9f2bed64d5693bef31c718e4c3bd73aaf4c2f5a4a8e",
+      "../ver1/crates/cdk-rsx-collections/tests/typed_sequence.rs": "c43714991f30227e4be867bf027e4f8f8198d90ab0be1648ace3863f879d1131",
+      "../ver1/crates/cdk-rsx-collections/tests/upgrade.rs": "50f9d1009f3a537f4c88df6e36b8c98ea9b5667e37e4c3945ebdf0c2bbca937f",
+      "../ver1/crates/cdk-rsx-executor/Cargo.toml": "e405945156f54473907475d3a11a717c438e2badbc3d6bfa2f8f95da74014ad2",
+      "../ver1/crates/cdk-rsx-executor/build.rs": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "../ver1/crates/cdk-rsx-executor/src/lib.rs": "6177c1cd997272e41ef432ad2846459e378026e7f9eeffa98a6ad4b7ba7133a7",
+      "../ver1/crates/cdk-rsx-executor/src/machinery.rs": "19c98b065235bbf1d7464b96a629e1dea663086d9d0edde3a951731e491a9bad",
+      "../ver1/crates/cdk-rsx-macros/Cargo.toml": "d1ad44afb22c107a4bb7db97bbfb233ade406c4a57caeb52e364f1b2f7f5727e",
+      "../ver1/crates/cdk-rsx-macros/README.md": "bbceb16e5c3954907d6baedf4a234041990635b1e501da1105ba4f5a23bcaebb",
+      "../ver1/crates/cdk-rsx-macros/src/export.rs": "983fbe5f972825ec1fbc843d21c361514ff6913ce50c2425df212a5daacf9151",
+      "../ver1/crates/cdk-rsx-macros/src/lib.rs": "8949f95cfa2607d0f88707e36b796450894fdb5b55cc1e00af648eda78177902",
+      "../ver1/crates/cdk-rsx-macros/src/root.rs": "1028cc1fb4d6508e23262658f9bac738c7dd857928a059ab83e948b527c9008b",
+      "../ver1/crates/cdk-rsx-management/Cargo.toml": "50de98b833492f0d314258a46b71bd574e080665fd665d03323c49cb62f48571",
+      "../ver1/crates/cdk-rsx-management/README.md": "fb095def0d2d7e1dc15f822aaea6b57f53697a526eaebaa441732dd0f668e3cd",
+      "../ver1/crates/cdk-rsx-management/src/lib.rs": "aa4cc532ef2c3ec68e994aacb1ea479504a6d9b1055896e1804720a9e3efcfa9",
+      "../ver1/crates/cdk-rsx-platform/Cargo.toml": "52739a75ad207462ee79191ce82cf08fea8068df7bd29f0d79433219e2c568d1",
+      "../ver1/crates/cdk-rsx-platform/src/lib.rs": "57f66eb61388a294015fb889d150b0c7b735ece8293f4f6d364c1af24faaf903",
+      "../ver1/crates/cdk-rsx-platform/src/stable_capacity.rs": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79",
+      "../ver1/crates/cdk-rsx-platform/src/transient.rs": "48940aad2f3eca3887098199c372e9bf7e9dde76a6ccb6cf613d18158c874868",
+      "../ver1/crates/cdk-rsx-platform/src/wasm.rs": "75de01eb281f1ade3faabed631f8a665dc77a23f385518d80803ae1e45907736",
+      "../ver1/crates/cdk-rsx-store-derive/Cargo.toml": "b22648116e8b226f1814a706168b65a5b76c4831c065481d92f9b391c562e4cc",
+      "../ver1/crates/cdk-rsx-store-derive/src/bindings.rs": "8d691d0d79e39dc7b961bd26b5c9dd8461aec94037868bb30b6f35f2a3a1ffc5",
+      "../ver1/crates/cdk-rsx-store-derive/src/graph.rs": "ec8b2d334a6fe3d6c2f24afbc3dca37447be199e4a4fc71d85613c0ddf83a52b",
+      "../ver1/crates/cdk-rsx-store-derive/src/lib.rs": "78f6989345609f2ba7a84b574dc35b8b7a50d59893f6f2c979a2d9b0a83b9d2c",
+      "../ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs": "b4154ab979e441a7b017e2d611b969293fe0eb819d81834b351aa810bf857a09",
+      "../ver1/crates/cdk-rsx-store-derive/src/object.rs": "7763406285e190bd4c29d964b3f509d1320d98d273c31add2d94cc659f0e3d23",
+      "../ver1/crates/cdk-rsx-store-derive/src/upgrade_plan.rs": "fabc669329ad12eef163798bf3f9f264268f89179cd88f999913e550cb3dbe70",
+      "../ver1/crates/cdk-rsx-store/Cargo.toml": "d20c758729de305e642a8d56b062cc362dd17a65b94abcf39db1317bcf286c4e",
+      "../ver1/crates/cdk-rsx-store/src/binding.rs": "9c8faf14a292cea3a90bab0fb7209bcf86a516fb25adfcd3f369eed353056942",
+      "../ver1/crates/cdk-rsx-store/src/binding/fields.rs": "2420c428e09d3347c14eca541acf272cc7f380fabd72b24baa98e2dcf4a4aaca",
+      "../ver1/crates/cdk-rsx-store/src/codec.rs": "416f864f9e485516afae3b4e05fbcdd7282fbe6d1763981d650cf2060e8f0c2b",
+      "../ver1/crates/cdk-rsx-store/src/codec/bounded.rs": "7f53576473b9d4372fd771877a10f4238280e9f531a09dda1490016fae9ceabd",
+      "../ver1/crates/cdk-rsx-store/src/codec/contract.rs": "52cac3e69b454448917857ce0f74097c134b36f03161d233268d8d8a6bd60c5a",
+      "../ver1/crates/cdk-rsx-store/src/codec/encoded.rs": "5eb5f629819c479396760f546e8424798346cc6dea7dbad82a7196e4230291a0",
+      "../ver1/crates/cdk-rsx-store/src/codec/graph.rs": "796ef41999ceae369a7ecab29bfaefbe438a05ae60d242a8937fd4e987d61504",
+      "../ver1/crates/cdk-rsx-store/src/codec/object.rs": "6cfcbdace23f9d3ffa2efb5260001af0e6ad6423720d69f09be8a49c068eed16",
+      "../ver1/crates/cdk-rsx-store/src/codec/principal.rs": "2603a3829f5a268abb620fcefebfeb6b3510a3a3ad6730fb355969ebaa275d3a",
+      "../ver1/crates/cdk-rsx-store/src/error.rs": "6abd7dbda3da8e4e01c89d401c4e60b9576233d6b6dab29b56e1870f111111e7",
+      "../ver1/crates/cdk-rsx-store/src/identity.rs": "aaac7784db73e76c35c33b0400374cdcbf9f3a93e65d226db24642a61d959427",
+      "../ver1/crates/cdk-rsx-store/src/lib.rs": "7479c882ca9f372286cae6a9e855e4c489d1635498725557eba5892f37a84314",
+      "../ver1/crates/cdk-rsx-store/src/memory.rs": "f1d32fa852d141d9358b23def98a54ec2bc6a4883b82400188f4f091ccf8fe8e",
+      "../ver1/crates/cdk-rsx-store/src/module.rs": "d4bc6c588ee7bc6c6d009c88ca526bbbe611267fc5a3f8ff94b55dbca9e2f887",
+      "../ver1/crates/cdk-rsx-store/src/module/actor.rs": "705bea29aecd43e4c99fb3782adc4d07ca0b09fefc64b8d89318c9459578c2ee",
+      "../ver1/crates/cdk-rsx-store/src/module/migration.rs": "085a996dd516c08936ca91a46e265e698e7418b959e37d3a77df2c300258f548",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/atomic.rs": "2b331291e646b6d141586e888a585586cf5aa24ba3cfbb2063e6b07532bdf089",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/birth_tests.rs": "0ee26e6a4a66897e0f2bbdbb5e1490e3953cdc3708d7595143d597589d6cf1c9",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/disposal_tests.rs": "7d4b3163043ca1090096fb5363df3cef04d5c38197bd868c9409f0a960427dcc",
+      "../ver1/crates/cdk-rsx-store/src/module/reference.rs": "222bbdb1921b825e91ad3a696c042dc1f9947e99cbe800d96e44b6f2999f285f",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade.rs": "819a6869aa48bd46f59d34c56171236a117b71ff9237e2e7ff2bc69796af4986",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/atomic.rs": "6e9f0816fb071ebc38a95b8c06ce6eee9dce7a98479a47c72f7a6b18a5f2ec72",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs": "8915bdc8a8338073d3fef3d356c562d57d6f0e61629d473159f177775ff4bbb9",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs": "c436b02b9129ef8367b07c11a74ab6cf830335f51daf4aa3a7c85f6197731cbc",
+      "../ver1/crates/cdk-rsx-store/src/object.rs": "6db3737828692ecaf85b12b7cfae74fcbaf008b5a3f3cf3015e79ab4ab775ae9",
+      "../ver1/crates/cdk-rsx-store/src/storage.rs": "ca140c6479e77de6cc3a9800b6b38880c7337fd76bf4920c073e3882f7227e55",
+      "../ver1/crates/cdk-rsx-store/src/storage/directory.rs": "bac09bd1ab5ffa80677e0d0127721652f398b939cd52091e619123a7e5e94dc5",
+      "../ver1/crates/cdk-rsx-store/src/storage/free_head_tests.rs": "874f7851d150906785235f18f494438f6efa616dfa148371b3965388959d6b73",
+      "../ver1/crates/cdk-rsx-store/src/storage/graph.rs": "06079ce80646f9141bcf1cd2c65860a6d2155605b79a8ee3ec752b9d3e71a038",
+      "../ver1/crates/cdk-rsx-store/src/storage/placement.rs": "def87b924da24378e8371d0b1c649f942ea3b0abf162286a6339c758637189c7",
+      "../ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f",
+      "../ver1/crates/cdk-rsx-store/tests/bindings.rs": "a90768718cf008c6ca7a213490262356fe0aae94d289d20da8fad8f1e25535ee",
+      "../ver1/crates/cdk-rsx-store/tests/bounded_preflight.rs": "0183df08d387c5b3a5d1f04aafa1dc000332fb2c185428698175bb72b53a9ef6",
+      "../ver1/crates/cdk-rsx-store/tests/encoded_bytes.rs": "c3ce0bc07023161f980b8cbaf563020c6ec6ddfd28b50f34e89ef0af14979b5c",
+      "../ver1/crates/cdk-rsx-store/tests/graph_scaling.rs": "2d0b83a2b196cf43af45d00eb199eb8e9eed1db2f9812e80ad7a9a5e319dbe51",
+      "../ver1/crates/cdk-rsx-store/tests/group_allocation.rs": "628d168d1bbf0d602cdb629b47d6ca0af0e5479a3b4c9da0f58c2dd047b84d81",
+      "../ver1/crates/cdk-rsx-store/tests/object_access.rs": "04906b837c7b5599966eec09a49992364851764980027dfeea2f5b0b2b5ede93",
+      "../ver1/crates/cdk-rsx-store/tests/object_capacity.rs": "eef10ab55acda0f7b3eea546711cfdae838fea2fb481cdd72cbe32981935555c",
+      "../ver1/crates/cdk-rsx-store/tests/object_layout.rs": "c2c9f51f47d1e04413f610c29ee49b2f5bdf94f68469048984b6e1008fc82905",
+      "../ver1/crates/cdk-rsx-store/tests/object_preflight.rs": "06c9d387dc4a7de3e2d2f5a12ef98e1252ed6afc6f0e479f7344a23a4c368000",
+      "../ver1/crates/cdk-rsx-store/tests/placement.rs": "09e7994480c562faffeffc02a210631ac5ea874a48892eb0e99016ae2c4cf738",
+      "../ver1/crates/cdk-rsx-store/tests/private_pool.rs": "c02a91ce3718304632f36baeea5d62776d68ca0f9878c96d6642ea69cf440d57",
+      "../ver1/crates/cdk-rsx-store/tests/private_pool_batch.rs": "c7c9e845f599c6e521d70a63c76c1855c9f5c053f6333e6642e6aced0cfae2a4",
+      "../ver1/crates/cdk-rsx-store/tests/read_admission.rs": "35459efcf4a988a1ced9010377576f421645d357091854c5feb30947a556e515",
+      "../ver1/crates/cdk-rsx-store/tests/read_window.rs": "48276c1b901ed685d36c0eaade46d5829bd5b1a7f2d7aefbeac652052df6b7d2",
+      "../ver1/crates/cdk-rsx-store/tests/reclamation.rs": "153816d5ccb4550996de73ad8bf8ed7ed08dba3a79fe8cbe537cbf2c5d0df4e3",
+      "../ver1/crates/cdk-rsx-store/tests/recursive_contract.rs": "adf7596b62419dad7fa64763a9c3960237c61fa776b0f9504de90fc03535d266",
+      "../ver1/crates/cdk-rsx-store/tests/root_admission.rs": "134041b0e7ede0b4e87c2c66f5023a557ece2add0848b1f4b4ae31d1135773f6",
+      "../ver1/crates/cdk-rsx-store/tests/scratch_windows.rs": "7ec25c48195cba5182dbe5abfd2bb5301579bfd9b49cf3d26488e69716c75cd9",
+      "../ver1/crates/cdk-rsx-store/tests/storage_access.rs": "465731c26e0beb524a2575fa9734a34f30f334e616784dfc4b040856435e3840",
+      "../ver1/crates/cdk-rsx-store/tests/storage_invariants.rs": "c0bf884d09425fa2129d32ba994656bef2ab8bdc8841981d80c0676abdd392b7",
+      "../ver1/crates/cdk-rsx-store/tests/storage_limits.rs": "cf00bb5dd7a2b126d4160d396f443815e8bb58c2250cae09f32eb85d0b75c1f9",
+      "../ver1/crates/cdk-rsx-store/tests/support/mod.rs": "4e3941b5f7ffa01e90674bf2fb7ff079664bb3228bc766bff05c5b3ac47c2ee8",
+      "../ver1/crates/cdk-rsx-store/tests/vector_decode_allocations.rs": "bd18c33b8c21e2f389b61434607d33b875dc831e3efa6c372a5659b7b8ae43a9",
+      "../ver1/crates/cdk-rsx-sys/Cargo.toml": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372",
+      "../ver1/crates/cdk-rsx-sys/src/lib.rs": "98c2f51341f180a108ee8992b57b0e1f09ac8daf4e07a33743ff1d76608a4954",
+      "../ver1/crates/cdk-rsx-sys/src/sys.rs": "5cfb777953d4634ae4ff017d55af2c71bcc3032af6806f02066ffbff20a66e1b",
+      "../ver1/crates/cdk-rsx-timers/Cargo.toml": "dfd73154d1e3eda3e265144397300bd867252bfb341ff3332250841450092580",
+      "../ver1/crates/cdk-rsx-timers/build.rs": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "../ver1/crates/cdk-rsx-timers/src/global_timer.rs": "79c5ddd57672b40c131d08fc4e33db31de8a6d0f64e7ffffc7687efb80986c8e",
+      "../ver1/crates/cdk-rsx-timers/src/lib.rs": "cae754c3caa5cfbea770d69470d55348877a68c3473f74e831ccf8ba68f2ea61",
+      "../ver1/crates/cdk-rsx-timers/src/state.rs": "c712f35b2871344dda14250d0bfa5c356c7f1c91435f87fd96455d06a880d0de",
+      "../ver1/crates/cdk-rsx-timers/src/timer_executor.rs": "ecdd29ee830a4ecaeceaee96f6eacf86653996d13ec3999eb254d947ce418941",
+      "../ver1/crates/cdk-rsx-wasm/Cargo.toml": "67461561825b5218cc0a2ece89908562ce63928a50a183aa7aad89098d19ce71",
+      "../ver1/crates/cdk-rsx-wasm/src/lib.rs": "eec58e4234e0e9f04fed2b2fc656094b39a46730de5b9a95f8f1432af364e983",
+      "../ver1/crates/cdk-rsx-wasm/src/main.rs": "1c8648cec3585038d2ec6b6db4467fb41671f1729fd5492a4f01fb8b618b6b3c",
+      "../ver1/crates/cdk-rsx-wasm/tests/profile.rs": "e38afe9c97ad431251683a27667c0c4f315e4c615dc3f679531d9ef561942fc7",
+      "../ver1/crates/cdk-rsx/Cargo.toml": "67517f449f455277c49f512121bfd7f9b4998fe93ce9cb707f5815982ea6e3b7",
+      "../ver1/crates/cdk-rsx/README.md": "36041dca42e0e29ae8b86caf86cd2bd3c04d05eda0505296f5c2301d1d6cf064",
+      "../ver1/crates/cdk-rsx/UPSTREAM.json": "c30f3c5d8c8972c0c495b437e258b3c2e457ecdaf09b91c32f05b0d453599541",
+      "../ver1/crates/cdk-rsx/src/api.rs": "b7885b178235e854b5afa1496c621e30a673eff9a6a1724af299b75b0f6b04c5",
+      "../ver1/crates/cdk-rsx/src/call.rs": "b7ba8906d6e6f52d539b340255980448fb61a935524bf43080cb5389ea303cbd",
+      "../ver1/crates/cdk-rsx/src/futures.rs": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c",
+      "../ver1/crates/cdk-rsx/src/futures/internals.rs": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+      "../ver1/crates/cdk-rsx/src/guards.rs": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c",
+      "../ver1/crates/cdk-rsx/src/interface.rs": "102bdc24c58af8bdd98d9c0a3b4cece336d11b30cb46f0f575479b3940e56129",
+      "../ver1/crates/cdk-rsx/src/lease.rs": "ed9e53c11da75e73910716f6f3945eb702e523471d6afa36d586bd0c3e725c37",
+      "../ver1/crates/cdk-rsx/src/lib.rs": "15a8543b71d1f61904ad0937b7d0db6f0512b0153c600945c54ce3103c58f6bf",
+      "../ver1/crates/cdk-rsx/src/memory.rs": "ee2091f1db57765b629721f62c6037227ca5c14965ffb697689ff02572558c1f",
+      "../ver1/crates/cdk-rsx/src/wasm.rs": "7d5c31a5558b18467232ac08dbce00757cbfc8479d7d1de65fef4ef0a68186f7",
+      "../ver1/crates/cdk-rsx/tests/principal_default.rs": "f461558f19b3cf1e39485dadd244acabd7aacc6021da2f7b4349a640fa4fbf76",
+      "../ver1/rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+      "../ver1/tools/env.sh": "855d1c65f20b9f9803598c17f6a0cd7cef77eb63bd97a1b811a7b23908c173fc",
+      "../ver1/tools/wasm-retain/env.sh": "da0330169a0987a9c95ceacdabd7a9696a09b43227d890d0d6028c9654858156",
+      "Cargo.lock": "0e6177b2912879e7b447c34f7283dceaa626acd745eceeff6a25d2918ae33803",
+      "Cargo.toml": "2fa22d4b89e5169ba26e2b4b3f55d0786dad1cc6776b3f772c65290594eb6580",
+      "api-coverage.json": "aaa1e66a8e2becea83e40e09e3da1a2d71213acfa5fd3e5a8eff5d03b2565e73",
+      "append-log/Cargo.toml": "734eba20982bf241a2008152a9e6170817fb51ef9504199e7012d5c8279ab966",
+      "append-log/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "append-log/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "append-log/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "append-log/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "append-log/src/service.rs": "fa469d61d8376b13113e297e9f75d9c55b485813797b88063d763672a982eb53",
+      "append-log/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "append-log/src/service/memory/v1.rs": "a33a3672e931a99cf3db9af58c2561bcf475581dda732b4739520b7713dc8d78",
+      "blob/Cargo.toml": "273d706bdf6546e1d46ba02ea599ecf10debd2517a034bb60a5e585af064aad2",
+      "blob/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "blob/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "blob/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "blob/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "blob/src/service.rs": "afa20d7a90a1849b2df91d15c4b4da30ec8c9faf1261a2959041b75dcc1218ce",
+      "blob/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "blob/src/service/memory/v1.rs": "5ad88c9b6fb4ad89436a3fd10407bd24dfa2adbee8ec9d7f99869cbba2c4f00c",
+      "bloom-filter/Cargo.toml": "59b29d8b81a67d25eaae3ea19811d1f09ba50ae1c77d7747d4a47b800455e41a",
+      "bloom-filter/src/lib.rs": "d5b16da97dfaefe93cd8e1d94f89dc5b30594e36247aa1701e1c065d96ecd5ec",
+      "bloom-filter/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bloom-filter/src/root/memory/v1.rs": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b",
+      "bloom-filter/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "bloom-filter/src/service.rs": "bfdefffc70968ef377037d15e7b1331a08b35d10e1bb46727bb3f2006e0dabd9",
+      "bloom-filter/src/service/api.rs": "ac45098e639d25b0097679c2203aa9981ed4159bfc38a736ddc755aef9bce9d8",
+      "bloom-filter/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bloom-filter/src/service/memory/v1.rs": "4c12f5712a3b7d1c3be7bf51560df1989b0e2e270492d6e71fa08e59ec3c536b",
+      "bloom-filter/src/service/qualification.rs": "e6f33b51250d0c86bdd8756b2083d7a3acdbd1602b64204211c3235389c35091",
+      "candid/Cargo.toml": "54c122e77bc08fb0a1118f806196fdb18fdf5f39f697a8ac157cf69c6eae93b3",
+      "candid/src/main.rs": "2aa54a0f217163eaa020e4737058d5e8318d768e989fb83f32e6db9d988602c3",
+      "candid/tests/api_cases.rs": "2f4f5d8bdd9e491ecf00db03f31bf3153230e543c2ee0869b6fff4870db61eb9",
+      "cell/Cargo.toml": "b033e1b8365c9211e6693f8bcc7dab5f7f086ea805c80de6d37c053646aea39c",
+      "cell/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "cell/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "cell/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "cell/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "cell/src/service.rs": "cd34f9756ee83e411cf1a6a96d0d8f41fca9d2ffad42aaf3b13449439a615325",
+      "cell/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "cell/src/service/memory/v1.rs": "cb7e6e83da8a703823a3d33c3c20fa4d047add31307be1966148760f5207f0b7",
+      "common/api_endpoints.rs": "2e0d4e51763acd9460da673fbbae805ac38ce30116390482eac1d754c3465b2b",
+      "common/collection_endpoints.rs": "fecaeb800c35a7e4e6b7d9d3757fc0c853658440ab48d4839c33f7e8471447b4",
+      "common/endpoints.rs": "02be163c6f8f85a3736ee873d9d26a926b15e68a3fe321494726a20365fcd184",
+      "common/map_api.rs": "e40907ffcdc1b5c51435148311a6c40585b35af1e21d3fc4196c220869520053",
+      "common/map_memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "common/map_memory/v1.rs": "0335b53014fec654327eda93edd8b5cb5abe2377de6209a655a1777a93889c4f",
+      "common/map_service.rs": "c08026a7d69c68246735a85a30b2bd3952cd13a87e7f4c4f9279b2b1255e09bc",
+      "common/sequence_api.rs": "8f89e2037f5b4c2fac6c511ea36c952c49031a506d71d0d7d6e237a13d6d55b9",
+      "deque/Cargo.toml": "3b0f8d7b3191b80a2e127a3ebac9b7c10e3ebce1bc1db11100c37544dd0bc4c3",
+      "deque/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "deque/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "deque/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "deque/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "deque/src/service.rs": "5b3f1d1d2b3391dae3890b37cd5260ef7b7772520bbd16ac56740a0f9c015a49",
+      "deque/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "deque/src/service/memory/v1.rs": "0fc5a57e15798fef9eb5cbd43ba4244f8ee07cad80a6af22fb9a938c0abc58e7",
+      "hash-map/Cargo.toml": "b732d5a5f71c7ea4dc103e6563767e823cb56d7be0041d63f23696c3ebb25301",
+      "hash-map/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "hash-map/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "hash-map/src/root/memory/v1.rs": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b",
+      "hash-map/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "hash-map/src/service.rs": "0c4251da6e618f5b6e85d4450e9785f706b375a5d868c58b9715fed8f7a393a6",
+      "hash-map/src/service/api.rs": "0573a31d341f085d8fe29c3fab12e2fdd14639bbfc54691a2835b0bca781824a",
+      "hash-map/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "hash-map/src/service/memory/v1.rs": "075e5bba5309177608a3b3acf6230d3fe16908637540ca2c4be664f4b217d3e0",
+      "hash-map/src/service/qualification.rs": "7d52e35d268aab1f75d8f4110d1b09a309f84e784cf44ba96c1bd46bfdb17453",
+      "hash-set/Cargo.toml": "9e828dfaa31dd7596ad57ee253ed74ee13be6f4d38c9b4342655c855c37d5c12",
+      "hash-set/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "hash-set/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "hash-set/src/root/memory/v1.rs": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b",
+      "hash-set/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "hash-set/src/service.rs": "91a621559b9a407f9befcd948a4366a19b79e3cdbec2fe6024894842f7ab8e19",
+      "hash-set/src/service/api.rs": "c5195c4891880a8336eb51023669ca015d0b3e140aedace830466e3299e8d503",
+      "hash-set/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "hash-set/src/service/memory/v1.rs": "6427948ece0c24c5dc77143c35c51e545e57c16b8ab37e215108b07104b14575",
+      "hash-set/src/service/qualification.rs": "d58d9126bc359a1f71ac1149d3e6730a510bd15b23c6541a53e60e8f312ec8af",
+      "history-ring/Cargo.toml": "f0714e202d7b5fc1e1dccc7ee562050d76c4fd8c750f0be3b3c88f9309f04a99",
+      "history-ring/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "history-ring/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "history-ring/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "history-ring/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "history-ring/src/service.rs": "bf314c1c7b50eb553a406341a9be107f1366e072ff4dfb2dfd4ecf3737abc15d",
+      "history-ring/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "history-ring/src/service/memory/v1.rs": "8aa1626750e3b85b248dd1fc950a066a8ccf80c96382144cbe622291f0bb84d3",
+      "map-retained/Cargo.toml": "ad1886786f20841a49c98ea45c31165b650ad230c3e2d5d2a86b2392e081d56b",
+      "map-retained/src/lib.rs": "cc0ca8f24ac9016a640a8dd525d133e9ae3b275f0eb9697614736a91fa286f43",
+      "map-retained/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "map-retained/src/root/memory/v1.rs": "cd72892af4d42969e4eeb5f0d5876ba75c463fc98b0a60954c8328b7b2f26af9",
+      "map-retained/src/root/mod.rs": "f0bdac6c9a2647021adef95fbee0559e20b33af1f540b76787d5d308df204246",
+      "map-stable/Cargo.toml": "c85f0a508371795056967792afc884bb9a5401390a96f0ad7f1de62a688b8b74",
+      "map-stable/src/lib.rs": "cc0ca8f24ac9016a640a8dd525d133e9ae3b275f0eb9697614736a91fa286f43",
+      "map-stable/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "map-stable/src/root/memory/v1.rs": "633b3ecc02794170d0fda13633ba52819b490688fa5df8d359ae098ae64c5447",
+      "map-stable/src/root/mod.rs": "f0bdac6c9a2647021adef95fbee0559e20b33af1f540b76787d5d308df204246",
+      "module-fields/Cargo.toml": "a625b43381b0db15c56e932faa34abf62943a19e5a94c51c2da2815d1e83916b",
+      "module-fields/build.sh": "9b5da720c164ca796397bd09918633a2f83c5dd7f902d7311bb8b6099a52197b",
+      "module-fields/src/bin/candid.rs": "a0198fc753038618d5703243b631531dee1092244724e471a6af8f19ca296152",
+      "module-fields/src/client.rs": "9c26545fdd11dea5d1a6e6aab56b7cc2a277c007440dfee76aa9b31632d27353",
+      "module-fields/src/fields/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "module-fields/src/fields/memory/v1.rs": "36e11b1087fb830babdc0625b284f034174cfa0d434e32ddc4764c428f154bc4",
+      "module-fields/src/fields/mod.rs": "19126658a26fd5527d08c7b5fe4ab61e20374c7bfa9fa8e3b6cd868f4a2b5169",
+      "module-fields/src/lib.rs": "6c822b62935f3b36ae8c59a5246e7711ae04cdc6e318bfe1a2904770b687c5c8",
+      "module-fields/src/protocol.rs": "c7ae463f084a96905d1d013fb6c101e67b508b43e5471d3bf4aa8e529f8dbb52",
+      "module-fields/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "module-fields/src/root/memory/v1.rs": "04967a9d164d373dcd40d5c2990e4cf077b95ba2085c96ac50f238a4f7eb9d1b",
+      "module-fields/src/root/mod.rs": "5ba40cab6bd409c33396b27f68eaee075883aba6d9cb7a001e0347395966730e",
+      "node-store/Cargo.toml": "da3d99d249f8fbf5656cb63839a81afbe269b8bec0287da5e5524df1fb6d2c44",
+      "node-store/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "node-store/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "node-store/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "node-store/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "node-store/src/service.rs": "f670e9a82c7507ea2f5f87f8476bf40601a86163f57a397ceab5561f5134bf23",
+      "node-store/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "node-store/src/service/memory/v1.rs": "8fa3a6d2df75106da22f3383d8765a203d36ac48abc34a1a0a5b62a935196798",
+      "protocol/Cargo.toml": "2d258e9d59830f86a173ddb336533abafa7cf509995f0651c9666dc6d0cfd471",
+      "protocol/src/api.rs": "745a24c93026178dc915c0754abbd6622f3ae227333a1ffb215fb591f826776e",
+      "protocol/src/collections.rs": "c76d5515d15263a6f6bea7bf627770f76971c499780abd8075a439739b6fe584",
+      "protocol/src/lib.rs": "de1315f8b48e0136a8b9f7f97ca72a29c002ba09a5267bf6206bf8c0811f9b16",
+      "protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "radix-map/Cargo.toml": "97b8f7dea8783dcb342de300c356698a9e3b2b117d71d56fb140034346012784",
+      "radix-map/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "radix-map/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "radix-map/src/root/memory/v1.rs": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b",
+      "radix-map/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "radix-map/src/service.rs": "0c4251da6e618f5b6e85d4450e9785f706b375a5d868c58b9715fed8f7a393a6",
+      "radix-map/src/service/api.rs": "d46a51adfac3dc4ee2e9d93f9a140b55d7792e17e5b35d2734af647d60470c12",
+      "radix-map/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "radix-map/src/service/memory/v1.rs": "fac89a696d88370c5b53031aeab35c06098dfe5a0a0ca1ae2eaa9e865166a041",
+      "radix-map/src/service/qualification.rs": "99c771ada1d432023547c0ab0177a8ff54ee6e53b2bdc1146e32c212e68b35fa",
+      "rtree/Cargo.toml": "457cb940db02c53351040d375023cd90c9e9bbe79221ccadd29cf7b0163a6ec0",
+      "rtree/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "rtree/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "rtree/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+      "rtree/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "rtree/src/service.rs": "09ce691d265a26840b8e0178e381cdb25ea332100aca9ab8bdcbd31fb8e9d157",
+      "rtree/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "rtree/src/service/memory/v1.rs": "28c960ee605523efdc43e7fa9a52d1d7b229afeba3ab4447d98b8c5c0e89db40",
+      "run-collections.sh": "0263cb34ab950f8440be4f4f94c0ef9cfdff35b51a7916bf13b1343809be330c",
+      "run-map-control.sh": "b3092d216089d0cb5e847e0ed87d1c017fc38af818e705ed721bff876a6dbc0d",
+      "run-map-search.sh": "9a5fcc6125ab78ef9dffbf4aefcb1ad7d5d9170f693a685b9ae70c6111f9fbc8",
+      "run.sh": "ec97800221f62f4a6e1f91f9ef972ac82a2731761e8b1e7d15e811b06e1acca2",
+      "runner/Cargo.toml": "8b13a3095be52b4d9b018c76aba7c472fe8bae39fb07ba2fd23de1199b40c290",
+      "runner/src/api_cases/append_log.rs": "c7d11f46a87033acacad5aab81188d4b61c267b6cb92c9b2dad0aa27f2e6650f",
+      "runner/src/api_cases/blob.rs": "4a6a867252c73c06be676502ce59a1461726dde0fd3d65da44cd6b0119573713",
+      "runner/src/api_cases/bloom_filter.rs": "f72060b81ba3702f646749f4e55b201b256f99fb9e5666103f2641862015c2be",
+      "runner/src/api_cases/bloom_model.rs": "b22dcb712addb40138f0ecae1c882c7caf37995ad5d65de0f23c5ca1fad6dc8c",
+      "runner/src/api_cases/cell.rs": "6cf3cf0df92f7f3857c6dd5246534e06271815559803ab76c890ad28184bcf67",
+      "runner/src/api_cases/deque.rs": "c6980abb77475bc1ae99f68ffd2a4dd3e0161323fee09675a9d067b897c0a907",
+      "runner/src/api_cases/hash_map.rs": "fd455465c012e533af060597a98cc4be8853207f2c0a1cdfc6b41f4d65cb3d0d",
+      "runner/src/api_cases/hash_set.rs": "7d83cf478cd7839f986615b9ac3bfc496eb41d54b32cdf38dd2c4c77922524db",
+      "runner/src/api_cases/history_ring.rs": "6a3ff3b851daa5903a031245d0fb2e9ccf5ef9bd8225d09d87d4661a74e95ff5",
+      "runner/src/api_cases/map.rs": "64f0413e4659af979842f28af338d60e4008b0563eb4afe0ee24b0ed44f297c3",
+      "runner/src/api_cases/mod.rs": "a5ba0c455d5183e02b3876eefe6c5704cb7bb5e2f3ddff130149503b7132873d",
+      "runner/src/api_cases/new_common.rs": "dc520c981112501cd8cce6f66c91a0396fabcbdac0d58e18b18c603c1974dd61",
+      "runner/src/api_cases/node_store.rs": "ad984d6d2e1837f235444e7efb11b97c5182f32fadfa8faa94ba7e000da8b077",
+      "runner/src/api_cases/radix_map.rs": "11a0ccfa768588013220884b79155b498797286ed4bb63d000991b99af8c978d",
+      "runner/src/api_cases/rtree.rs": "74a8cd75a922a30c0d479d63423159c5d2548b5d0392960f0373c14d96742ef1",
+      "runner/src/api_cases/set.rs": "ff394bd091b87033dc1b4efcbdccee9fa8b23c19091c201820b56ec6b5776f85",
+      "runner/src/bin/api.rs": "50cf95663a6b615345fe8245674a51fafb904f4be4060486299a597b5b1d3574",
+      "runner/src/bin/collections.rs": "07bd05f7c5e28b6b1217f99dfea560ec3e8c60e012cb062c5290d4d8bac2ebb7",
+      "runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "runner/src/bin/map-search.rs": "6373ace5b6f920f068adb2537c49c124500b98b17dd3c4dca07f7b8687dcb003",
+      "runner/src/main.rs": "38ec2005c16197609dbc677bf364cfc87ce1022f25dcacb706fea14d9d6696dd",
+      "rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+      "set/Cargo.toml": "3148c8a7714d0e5d8a1234c9627ca44fd44d5cfa1cda78a1c3bff579796bd20f",
+      "set/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+      "set/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "set/src/root/memory/v1.rs": "5aac26f4bf732f0204316a9968124b084776d9614952f486c5226e9f92255fde",
+      "set/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+      "set/src/service.rs": "b7608d3f8d89b989dcf774b185fd5f6dd164abc8d20f5e62fa64e9f09b6b137c",
+      "set/src/service/api.rs": "0da6763f59bf28bfc6026fce89e3d53b51b673cd70c25f953b935e8740871b3e",
+      "set/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "set/src/service/memory/v1.rs": "48d666f72c670555e348c06a54ecac95f50e3b66e2b026fc5b7feee10da4fc2a",
+      "tools/archive-inputs.py": "45b30829b2382c7fb55dd000d882b8415fd065a2059ae869edb7d3f2dd1eaec9",
+      "tools/audit-api-inputs.py": "23ff63d313a55aad682a7f167e86155296e5d05f8ba33b47660cedbfad5637aa",
+      "tools/build-api.sh": "ce6603c0476434385b0c81c158bfb25ff7990d16c80cdbefa8c25550449d9cc2",
+      "tools/build-collections.sh": "595ae7cf9a2b91dcdef74057cee122fd3185d367d97ff52fe34c18c777311abc",
+      "tools/build.sh": "897b972ce8126c9e4667b0284bbef54f8283b5328280c9242e016ac8b9772308",
+      "tools/check-api-coverage.py": "0470572c0799bd92bebd3fe1b4c88ec2cff8d178fff714f14c7c3bb58a169b11",
+      "tools/compare-api-control.py": "4c583d07d68513eb66bcc92ad074e22165e804d1e35e2388994b81548bd181f8",
+      "tools/compare-collections.py": "081188a0f9694f2c2a8f15c3450a07ca2d06e526d1f5ae1a690a076dba4fe25b",
+      "tools/fingerprint.py": "48f40461fe6a155bf2474adc5af36e9e90e66137ceb50ff2ded0b16c2721e103",
+      "tools/import-mofast-collections.py": "3c281c5e506ba8015f07b6fd0bf0f76ba60cbbafd611e418769fb8bf69d1ee9b",
+      "tools/import-mofast.py": "8fb6b78b735490c07cd06123cc79b3ad589a85dc87c9cec4d53b12d33c6320da",
+      "tools/json_io.py": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+      "tools/merge-api-shards.py": "18d6e1c8404ddb7658fb7a5e4c5019e62568a17ed10aca93b99ea1e736ef29cc",
+      "tools/plan-api-shards.py": "0b497344539481b4f733d48cce7769ddcf332a0d95921918a980a9b765fd36cf",
+      "tools/report-api.py": "ec15e21db73668b52a57f87ae168e629854009901a250d8892f8797aef0c172f",
+      "tools/report.py": "a3544e23ca8bb289ff8d2e267efdf32cc895e78e190de0873f208750d47c74c7",
+      "tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "tools/test-json-io.py": "735f27b4e9e020507d3bb8113dd23fb03b15d44a30606c14d355192eff10f885",
+      "tools/test-merge-api-shards.py": "379410be6e4081022e139938f4b4933b3ff941820a72e63b524dad577de18dfc",
+      "tools/test-plan-api-shards.py": "a2791e143f469850492a8025cf670b8875786f4dd0863cf7fb985529a52828a5",
+      "tools/test-report-api.py": "74dcfb75c11d4122af0a1ab53b19d530cbe606c1f6d30639e496a1c1a17e66ca",
+      "tools/test-run-api-shards.py": "91681d805d0528cf43246bd8bbd90f4f72529fc39c9df3b101ff798848fa14bd"
+    },
+    "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+  },
+  "artifacts": {
+    "append-log-retained": {
+      "bytes": 1031729,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/append-log-retained.wasm",
+      "sha256": "51968703d6149ea18071ec91a7a4a3e298bcf9b0f1731e9aa2863bbef76371c0",
+      "target": "wasm64"
+    },
+    "append-log-stable": {
+      "bytes": 1032147,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/append-log-stable.wasm",
+      "sha256": "97af8817096bf6c63f8c49f9f2dbdb7107c41f773db55e4cb4e981f222726af8",
+      "target": "wasm64"
+    },
+    "blob-retained": {
+      "bytes": 983337,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/blob-retained.wasm",
+      "sha256": "656b4827460b7344e8e1096a181dba20e034d32d7133dbd5a0ef5154503ab21d",
+      "target": "wasm64"
+    },
+    "blob-stable": {
+      "bytes": 983361,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/blob-stable.wasm",
+      "sha256": "380d8c17092cca98947dc39d131b557d494fe886ab8c3d2ef4a725dc88c10abd",
+      "target": "wasm64"
+    },
+    "bloom-filter-retained": {
+      "bytes": 1026362,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/bloom-filter-retained.wasm",
+      "sha256": "d334871f856fbf7815d16774e901fd7dc3d8dd70eea9ceed779d7dcacee6a721",
+      "target": "wasm64"
+    },
+    "bloom-filter-stable": {
+      "bytes": 1026786,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/bloom-filter-stable.wasm",
+      "sha256": "8d3e239b851ccbaeca5aaf8491666b1cc274ecb615c8960f0ca32e3dcfefebd7",
+      "target": "wasm64"
+    },
+    "cell-retained": {
+      "bytes": 982611,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/cell-retained.wasm",
+      "sha256": "0020835f77da70c28bfed17e874b53e5d1279f33e41264486b66de2040d9481e",
+      "target": "wasm64"
+    },
+    "cell-stable": {
+      "bytes": 982656,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/cell-stable.wasm",
+      "sha256": "98837e0abc1e254cddd2d6b81ae0b2872cefc1f958bc6845015a98ca95bbc09a",
+      "target": "wasm64"
+    },
+    "deque-retained": {
+      "bytes": 1031684,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/deque-retained.wasm",
+      "sha256": "5822ebfad0ec856a4e507ef9833216eba7e27a46a933f3a73c5fc5643065b6d8",
+      "target": "wasm64"
+    },
+    "deque-stable": {
+      "bytes": 1031729,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/deque-stable.wasm",
+      "sha256": "c95e0ae562a7dabb8ada00ff94047740939fb7f0476c95def1d494d5a51009cb",
+      "target": "wasm64"
+    },
+    "hash-map-retained": {
+      "bytes": 1098690,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/hash-map-retained.wasm",
+      "sha256": "b0ab0faa4926cb640a7319216442128eb6cdfd1231fb78d4d919ec8986976193",
+      "target": "wasm64"
+    },
+    "hash-map-stable": {
+      "bytes": 1098743,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/hash-map-stable.wasm",
+      "sha256": "1b29f76e3a72fd78cc8d731acf6ed4e1c8b69d203d439aa6d28e34b6abe54b48",
+      "target": "wasm64"
+    },
+    "hash-set-retained": {
+      "bytes": 1077817,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/hash-set-retained.wasm",
+      "sha256": "4ef4e7d9bcce383259e3345d0969f50ff7a052edc4efa6aa996b8e876f6660e6",
+      "target": "wasm64"
+    },
+    "hash-set-stable": {
+      "bytes": 1077870,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/hash-set-stable.wasm",
+      "sha256": "428521f027bbb7ed6c890c5cb5691fc29c144ef7851b5095cba21f8dcd5b967d",
+      "target": "wasm64"
+    },
+    "history-ring-retained": {
+      "bytes": 1028371,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/history-ring-retained.wasm",
+      "sha256": "a7431a0d3e3cb4336f1f0274de5263abfd7c137f6dac3e8c83cbd45f8b2e09e2",
+      "target": "wasm64"
+    },
+    "history-ring-stable": {
+      "bytes": 1028416,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/history-ring-stable.wasm",
+      "sha256": "4452d8be38a8e141fb6fc09909e791d1ce74b742dab7d88d86dbb05a005b7734",
+      "target": "wasm64"
+    },
+    "map-retained": {
+      "bytes": 1261873,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/map-retained.wasm",
+      "sha256": "97d7017c14e58be69216a27144b7612e152eda0a23bd72737cf54ae5a60a8b62",
+      "target": "wasm64"
+    },
+    "map-stable": {
+      "bytes": 1260861,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/map-stable.wasm",
+      "sha256": "258560e73d0980dfaeea2d2ada6a8838b6f791963fd991d37e5c8a01aae4d0ea",
+      "target": "wasm64"
+    },
+    "node-store-retained": {
+      "bytes": 1097038,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/node-store-retained.wasm",
+      "sha256": "8c0c032cd5f337c0f6f447495d2ecfa45164690720bd34e28f71e756514930c0",
+      "target": "wasm64"
+    },
+    "node-store-stable": {
+      "bytes": 1097093,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/node-store-stable.wasm",
+      "sha256": "8a5e76e45524ee95e9b019957b59ccd9ae2c76a8a2356aaacde18be323203398",
+      "target": "wasm64"
+    },
+    "radix-map-retained": {
+      "bytes": 1091692,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/radix-map-retained.wasm",
+      "sha256": "b9393206677fdfaa6d58e8eed57faacf33ca16c444fcf191986aa9601525424e",
+      "target": "wasm64"
+    },
+    "radix-map-stable": {
+      "bytes": 1091745,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/radix-map-stable.wasm",
+      "sha256": "fe60008e1b5ce96744e1aafaabe1f6227d23bb1d9d106fa08f98231f16101c56",
+      "target": "wasm64"
+    },
+    "rtree-retained": {
+      "bytes": 1010741,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/rtree-retained.wasm",
+      "sha256": "7d442c34f17c796520085909288896e4dcb278cc2a9b363eb6b81477af09e7a0",
+      "target": "wasm64"
+    },
+    "rtree-stable": {
+      "bytes": 1010765,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/rtree-stable.wasm",
+      "sha256": "380b350d997aa86c266484980cf2b5e9727e7d25de27acdf5b6c28555d4ddea1",
+      "target": "wasm64"
+    },
+    "set-retained": {
+      "bytes": 1185117,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/set-retained.wasm",
+      "sha256": "d39c87fe70b48070b7223d77e2e4a850653f41202d3c70d42cf8065edd9e00c6",
+      "target": "wasm64"
+    },
+    "set-stable": {
+      "bytes": 1185189,
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-194923/merged/artifacts/set-stable.wasm",
+      "sha256": "8b46aa273aa10b3a7be0903971f933355f0fdaaa2780d90e4dbaa0a9e96aef98",
+      "target": "wasm64"
+    }
+  }
+}

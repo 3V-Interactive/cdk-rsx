@@ -1,0 +1,87 @@
+{
+  "kind": "analytical shape model; no IC instructions or allocated-memory measurement",
+  "cases": [
+    {
+      "entries": 100,
+      "leaf_capacity": 16,
+      "nodes_including_root": 17,
+      "private_nodes": 16,
+      "node_capacities": {
+        "branch": 1,
+        "leaf_capacity_16": 3,
+        "leaf_capacity_2": 1,
+        "leaf_capacity_4": 3,
+        "leaf_capacity_8": 9
+      },
+      "mean_leaf_depth": 1.0
+    },
+    {
+      "entries": 100,
+      "leaf_capacity": 64,
+      "nodes_including_root": 17,
+      "private_nodes": 16,
+      "node_capacities": {
+        "branch": 1,
+        "leaf_capacity_16": 3,
+        "leaf_capacity_2": 1,
+        "leaf_capacity_4": 3,
+        "leaf_capacity_8": 9
+      },
+      "mean_leaf_depth": 1.0
+    },
+    {
+      "entries": 10000,
+      "leaf_capacity": 16,
+      "nodes_including_root": 4010,
+      "private_nodes": 4009,
+      "node_capacities": {
+        "branch": 273,
+        "leaf_capacity_16": 2,
+        "leaf_capacity_2": 1943,
+        "leaf_capacity_4": 1394,
+        "leaf_capacity_8": 398
+      },
+      "mean_leaf_depth": 3.0
+    },
+    {
+      "entries": 10000,
+      "leaf_capacity": 64,
+      "nodes_including_root": 273,
+      "private_nodes": 272,
+      "node_capacities": {
+        "branch": 17,
+        "leaf_capacity_32": 39,
+        "leaf_capacity_64": 217
+      },
+      "mean_leaf_depth": 2.0
+    },
+    {
+      "entries": 100000,
+      "leaf_capacity": 16,
+      "nodes_including_root": 53767,
+      "private_nodes": 53766,
+      "node_capacities": {
+        "branch": 4175,
+        "leaf_capacity_16": 193,
+        "leaf_capacity_2": 36656,
+        "leaf_capacity_4": 11359,
+        "leaf_capacity_8": 1384
+      },
+      "mean_leaf_depth": 3.9713
+    },
+    {
+      "entries": 100000,
+      "leaf_capacity": 64,
+      "nodes_including_root": 4369,
+      "private_nodes": 4368,
+      "node_capacities": {
+        "branch": 273,
+        "leaf_capacity_16": 192,
+        "leaf_capacity_32": 3669,
+        "leaf_capacity_64": 233,
+        "leaf_capacity_8": 2
+      },
+      "mean_leaf_depth": 3.0
+    }
+  ]
+}

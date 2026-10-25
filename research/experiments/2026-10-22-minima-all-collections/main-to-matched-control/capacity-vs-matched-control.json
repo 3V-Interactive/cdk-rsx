@@ -1,0 +1,224 @@
+{
+  "status": "RETAINED_INSPECTIONS_EXPORTED",
+  "rows": [
+    {
+      "suite": "core",
+      "before": {
+        "result": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run/results.json",
+          "bytes": 1414476,
+          "sha256": "9e18e6801f7d41c7d31065687bc72a8a07d91b5f7158cb006ea4eafbd3f93529"
+        },
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-audit.json",
+          "bytes": 298875,
+          "sha256": "02a5389b0a9f956d269f77d18524d9274d9e6f95f8ec03238e02f5587592ab4e"
+        },
+        "capacity": [
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run/inspection/after-lifecycle.json",
+              "bytes": 2411,
+              "sha256": "5568e2ba3133d32fb2b9daa5adf48522a24b686700fc51d318a07f40d95e7bb9"
+            },
+            "memorySize": "49500413",
+            "memoryMetrics": {
+              "wasm_binary_size": "185980",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "1182",
+              "stable_memory_size": "32440320",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17763"
+            }
+          },
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run/inspection/populated.json",
+              "bytes": 2407,
+              "sha256": "67f3fc43fe45d4233e2a7f5fab478afade586fcb7cddaecac1e021a8151b2f2a"
+            },
+            "memorySize": "49499645",
+            "memoryMetrics": {
+              "wasm_binary_size": "185980",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "32440320",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17763"
+            }
+          }
+        ],
+        "layout": null
+      },
+      "after": {
+        "result": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/results.json",
+          "bytes": 1406845,
+          "sha256": "2958542f54379a5c0d9fd528a6ad57e695eedf7fe9255052074ccf2bc7fd7f26"
+        },
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-audit.json",
+          "bytes": 337416,
+          "sha256": "ddda7ec8fec9bc099c2bba94af05f7b38692efbb151ece62e7d38303f7507dcb"
+        },
+        "capacity": [
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/inspection/after-lifecycle.json",
+              "bytes": 2418,
+              "sha256": "480b5f16844e7cd8eeb492e2dde6c2610494df147e6d4b40016f356cc844e022"
+            },
+            "memorySize": "49508730",
+            "memoryMetrics": {
+              "wasm_binary_size": "194298",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "1182",
+              "stable_memory_size": "32440320",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17762"
+            }
+          },
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/inspection/populated.json",
+              "bytes": 2414,
+              "sha256": "a576920a2940909ad2953536617036411af109b545ea2aebdff61c768e0b64f0"
+            },
+            "memorySize": "49507962",
+            "memoryMetrics": {
+              "wasm_binary_size": "194298",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "32440320",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17762"
+            }
+          }
+        ],
+        "layout": null
+      }
+    },
+    {
+      "suite": "sketches",
+      "before": {
+        "result": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-run/results.json",
+          "bytes": 1349487,
+          "sha256": "49567abfd3e85e827ead53363ef246a6f6f172e1ff36802656ed6546b17974fa"
+        },
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-audit.json",
+          "bytes": 297033,
+          "sha256": "5bbc8d1817d5373855a2a8c6151adae9ddb32774906ece8cd6e183b26f37c1fa"
+        },
+        "capacity": [
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-run/inspection/sketches-after-lifecycle.json",
+              "bytes": 2413,
+              "sha256": "8326eeaa23811fbb348c4eaa06fd1ebdcfbe6f73b984efab02045cc722b997e1"
+            },
+            "memorySize": "21712957",
+            "memoryMetrics": {
+              "wasm_binary_size": "185980",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "4653056",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17763"
+            }
+          },
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-run/inspection/sketches-populated.json",
+              "bytes": 2395,
+              "sha256": "19cc6cc496e5117903cab4ffbdeb893248c4d43e2d168792b5ba81564b02bb5f"
+            },
+            "memorySize": "21515773",
+            "memoryMetrics": {
+              "wasm_binary_size": "185980",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "4456448",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17763"
+            }
+          }
+        ],
+        "layout": null
+      },
+      "after": {
+        "result": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-run/results.json",
+          "bytes": 1348343,
+          "sha256": "c4ec550325547bd8af0ad1934301ab75c3eaad8e8a971af3eebc8c61b7cae18e"
+        },
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-audit.json",
+          "bytes": 334802,
+          "sha256": "2b4d60d8868122fca8013e78bc982d54868eeab5714d9a0fe5b7e36f312cbb29"
+        },
+        "capacity": [
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-run/inspection/sketches-after-lifecycle.json",
+              "bytes": 2420,
+              "sha256": "c235e583046ca53d962c2f300afe98a3e2c582223b039bdde4afc2eed2df1980"
+            },
+            "memorySize": "21721274",
+            "memoryMetrics": {
+              "wasm_binary_size": "194298",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "4653056",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17762"
+            }
+          },
+          {
+            "receipt": {
+              "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-run/inspection/sketches-populated.json",
+              "bytes": 2402,
+              "sha256": "36519a5638d77803a1802bf3c61b244cfad6a2feb00dd3e041d23bfae7d58f3d"
+            },
+            "memorySize": "21524090",
+            "memoryMetrics": {
+              "wasm_binary_size": "194298",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "4456448",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "17762"
+            }
+          }
+        ],
+        "layout": null
+      }
+    }
+  ],
+  "scope": "Retained canister status/memory metrics and core layout records. These do not measure peak scratch use, allocator live bytes or native Collection size."
+}

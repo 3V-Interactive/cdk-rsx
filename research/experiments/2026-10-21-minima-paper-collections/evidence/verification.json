@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "files": 812,
+  "objects": 8083,
+  "runRoles": {
+    "selected": [
+      "ic-v3"
+    ],
+    "control": [],
+    "partial": [
+      "smoke-v1",
+      "ic-v1",
+      "ic-v2"
+    ]
+  },
+  "archiveSha256": "fbf30fa3be0e5750dc49e5a6eb3e696ff3f281edd3f34eda406a9996b1434108",
+  "zlib": "1.3.1"
+}

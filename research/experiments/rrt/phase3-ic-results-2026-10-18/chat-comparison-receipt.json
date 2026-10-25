@@ -1,0 +1,323 @@
+{
+  "scope": "Phase three combines phase two SDK with Step scheduling, borrowed Reactor payload and Chat reducer candidates. Complete successful returning-entry observer includes original entry bodies and async poll tails, with pinned Counter0 memory tracking; excludes post-sample observer bookkeeping and replica-only work. Ordinary throughput and diagnostic instruction schedules remain separate. Heavy workload qualification and exact current-main Chat comparison are complete, recorded in adjacent receipts.",
+  "sourceHead": "8dc4eeaefcd9cb2d5df96b90221fb41c2c2e4b53",
+  "chatApi": {
+    "checks": 15,
+    "passed": true
+  },
+  "summary": {
+    "instructions": "1689978131923",
+    "returningEntries": "314884",
+    "rounds": 129,
+    "physicalBatches": 111461,
+    "ordinaryRounds": 129,
+    "ordinaryBatches": 111439,
+    "ordinaryCycles": "5202041212800",
+    "ordinaryHostExecutionMillis": 351352.369532,
+    "observerHostExecutionMillis": 352570.111595,
+    "relativeToPhase2InstructionsPercent": -4.0771572169681525,
+    "relativeToOriginalInstructionsPercent": -2.7771112884688476,
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "337745525688",
+        "count": "111461",
+        "mean": 3030167.7330007805
+      },
+      {
+        "label": "canister_update send",
+        "instructions": "363286121353",
+        "count": "79920",
+        "mean": 4545622.139051552
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "2969412207",
+        "count": "4014",
+        "mean": 739763.8781763826
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "690476117542",
+        "count": "4014",
+        "mean": 172016969.99053314
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "293293305870",
+        "count": "111461",
+        "mean": 2631353.620279739
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "2207649263",
+        "count": "4014",
+        "mean": 549987.3599900348
+      }
+    ],
+    "callbackClosure": {
+      "sdkCallbacks": "111461",
+      "peerReceives": "111461",
+      "continuationCalls": "0",
+      "timerExecutors": "4014",
+      "timerCallbacks": "4014"
+    },
+    "ordinaryLatency": {
+      "measured": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 53222,
+        "meanMillis": 777.3524670249145,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          7599,
+          7742,
+          26946,
+          10935,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      },
+      "allIncludingDrain": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 79920,
+        "meanMillis": 778.8791666666666,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          11265,
+          11745,
+          40433,
+          16477,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      }
+    },
+    "observerLatency": {
+      "measured": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 53222,
+        "meanMillis": 777.8842959678328,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          7602,
+          7744,
+          26891,
+          10985,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      },
+      "allIncludingDrain": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 79920,
+        "meanMillis": 779.1208333333334,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          11270,
+          11757,
+          40370,
+          16523,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      }
+    },
+    "final": {
+      "admitted": 79920,
+      "rejected": 0,
+      "completed": 79920,
+      "failed": 0,
+      "committed": 79920,
+      "channelMessages": 75924,
+      "directMessages": 3996,
+      "directCopies": 3996,
+      "evicted": 9037,
+      "pending": 0,
+      "transportQueued": 0,
+      "activeCalls": 0,
+      "sentBatches": 111461,
+      "callFailures": 0,
+      "instructions": null,
+      "heapBytes": null
+    },
+    "trapsAndCleanup": 0,
+    "relativeToMain59InstructionsPercent": -5.217156265201794,
+    "currentMainControl": "../main59-chat-results-2026-10-18/comparison-receipt.json",
+    "completePipelineCounts": {
+      "workflows": 79920,
+      "uniqueCommits": 79920,
+      "visits": 323676,
+      "taskAttempts": 83916,
+      "logicalRequests": 78676,
+      "logicalResults": 78676,
+      "wireFrames": 157352,
+      "physicalBatches": 111439,
+      "simulatedMillis": 42957,
+      "perSimulatedSecond": {
+        "workflows": 1860.4651162790697,
+        "uniqueCommits": 1860.4651162790697,
+        "visits": 7534.883720930233,
+        "taskAttempts": 1953.4883720930231,
+        "logicalRequests": 1831.5059245291802,
+        "logicalResults": 1831.5059245291802,
+        "wireFrames": 3663.0118490583604,
+        "physicalBatches": 2594.1988500128036
+      },
+      "result": {
+        "path": "phase3-ic-results-2026-10-18/chat-100k-250.json.gz",
+        "sha256": "a6bc1f692a66a13fea74bf76067e4407d0d6c39c72d68bc9919e8962996dc8c4"
+      }
+    }
+  },
+  "acceptance": "Phase three reduces complete Chat instructions5.21716% versus source-verified current-main59, while preserving all exact business/graph/transport work and original limits, timing and drain conditions. Heavy8/16 also improve against current-main59. Low-load equal drain rounds establish no capacity increase; later parity/ranked/inline changes require independent combined qualification.",
+  "files": {
+    "chat-source.json.gz": {
+      "bytes": 738569,
+      "sha256": "dc979126dc9f9a88b870c604d6a37c3d9371caafeb533882d3ed9b4df2e11ff4"
+    },
+    "chat-source-build-receipt.json": {
+      "bytes": 365,
+      "sha256": "c164b7981cea484c1fa08dd91ad25a183a58bdb0099e33a6a9965e79fb414004"
+    },
+    "chat-build-manifest.json.gz": {
+      "bytes": 1978,
+      "sha256": "45918eaa5e4b2dce61af39b948aef8ba602fb9333ffc547e451dcd8729422ea6"
+    },
+    "fourcans-source.json.gz": {
+      "bytes": 747238,
+      "sha256": "c269f098258ad74417d7e3ac4d03d5ff7124dd9aab8c00a59d6df52a53c37c53"
+    },
+    "fourcans-source-build-receipt.json": {
+      "bytes": 365,
+      "sha256": "3b35d4358223facf436a1dbfc1bb5c8465f25098cddec3e98e62b10aaf899878"
+    },
+    "fourcans-build-manifest.json.gz": {
+      "bytes": 1992,
+      "sha256": "eb0b2c918880c37dc10ebad59343aa57e28a287b56f6dcd133f23c74c8f18e70"
+    },
+    "chat-api.json.gz": {
+      "bytes": 1099,
+      "sha256": "6f9f3a2ced20a0e05121b0b99e2108f5bd7a3d2a593a2f138bb316ff0b09a242"
+    },
+    "chat-small.json.gz": {
+      "bytes": 12562,
+      "sha256": "2e39719606b371d0e7a1ff27b6aefd25a2e1eba4e7c1ddc6993b12734996c806"
+    },
+    "chat-small.harness.json.gz": {
+      "bytes": 24156,
+      "sha256": "c5f886643c20620168c34e2e3c1a2a4cd62cecfbbeaea14742ea7d16d26d52e3"
+    },
+    "chat-100k-250.json.gz": {
+      "bytes": 365060,
+      "sha256": "a6bc1f692a66a13fea74bf76067e4407d0d6c39c72d68bc9919e8962996dc8c4"
+    },
+    "chat-100k-250.harness.json.gz": {
+      "bytes": 24157,
+      "sha256": "058e4d18dc15f7b21043a107899cdea501d3325726c0610202b72a24bdb76897"
+    },
+    "chat-outer-100k-250.json.gz": {
+      "bytes": 396782,
+      "sha256": "c2e29dcf04757ed26b7d9158c1d8e975f2840c7be280a410cabb8f5ab6d111c9"
+    },
+    "chat-outer-100k-250.harness.json.gz": {
+      "bytes": 25940,
+      "sha256": "c3a134cb1bbd92b3c438830574681d4577a8ca0aa7c9ef11590eb9cfd436efc3"
+    },
+    "chat-outer-observer-receipt.json": {
+      "bytes": 15061,
+      "sha256": "1ef223b2e3f59e425557398a62e668e8ba6240c5a033d84a6414b6c4e965a297"
+    },
+    "chat-outer-inspect.json": {
+      "bytes": 61,
+      "sha256": "e17170f20c479da539e409fcdc7fec4bea6f600d668a27c8d95758e2467987dd"
+    },
+    "chat-outer-check-candid.txt": {
+      "bytes": 111,
+      "sha256": "fe40b57b059d06ba26629acb0ffc003577d9c1bf19758695d6c6a6f766388ef2"
+    },
+    "chat-outer-manifest.json.gz": {
+      "bytes": 2886,
+      "sha256": "2c5b15b127f9a3a03864887662e465191b4d4b9370f41c097880fc3dee5aa391"
+    }
+  }
+}

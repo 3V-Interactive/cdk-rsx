@@ -1,0 +1,7834 @@
+{
+  "status": "HINT_FIXTURE_PASS_PRODUCTION_QUALIFICATION_PENDING",
+  "sourceCommit": "af832c1108c03397ff9bda5b473e02d89cd59dd6",
+  "wasmSha256": "b6eb31b21f312c05da9658c69750ce0df3780dc10cbf53b6988c3ee2ce12b5b2",
+  "sameArtifactBothPlacementIntents": true,
+  "comparison": [
+    {
+      "policy": "default",
+      "label": "read",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 20387076,
+        "min": 1272702,
+        "max": 1277094,
+        "mean": 1274192.25,
+        "p50": 1273994,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 19200000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 32,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 366.0137359999999,
+        "min": 19.994614000000183,
+        "max": 26.814938999999868,
+        "mean": 22.875858499999993,
+        "p50": 22.96638200000052,
+        "p95": 26.814938999999868
+      },
+      "perExecution": [
+        {
+          "sequence": "0",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "1",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "2",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "3",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "4",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "5",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "6",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "7",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "8",
+          "instructions": "1275129",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "9",
+          "instructions": "1272702",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "10",
+          "instructions": "1273389",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "11",
+          "instructions": "1273994",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "12",
+          "instructions": "1274981",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "13",
+          "instructions": "1274742",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "14",
+          "instructions": "1274385",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "15",
+          "instructions": "1273630",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "read",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 20387076,
+        "min": 1272702,
+        "max": 1277094,
+        "mean": 1274192.25,
+        "p50": 1273994,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 19200000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 32,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 363.66622700001244,
+        "min": 20.600784000002022,
+        "max": 25.88662000000113,
+        "mean": 22.729139187500778,
+        "p50": 22.52722300000096,
+        "p95": 25.88662000000113
+      },
+      "perExecution": [
+        {
+          "sequence": "116",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "117",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "118",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "119",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "120",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "121",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "122",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "123",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "124",
+          "instructions": "1275129",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "125",
+          "instructions": "1272702",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "126",
+          "instructions": "1273389",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "127",
+          "instructions": "1273994",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "128",
+          "instructions": "1274981",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "129",
+          "instructions": "1274742",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "130",
+          "instructions": "1274385",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "131",
+          "instructions": "1273630",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "query",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 8913812,
+        "min": 1112891,
+        "max": 1117055,
+        "mean": 1114226.5,
+        "p50": 1113287,
+        "p95": 1117055
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 8320000,
+        "min": 1040000,
+        "max": 1040000,
+        "mean": 1040000,
+        "p50": 1040000,
+        "p95": 1040000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": null,
+      "dirtyTrackingAvailable": false,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 81.40369799999917,
+        "min": 8.506744000000253,
+        "max": 18.622245999999905,
+        "mean": 10.175462249999896,
+        "p50": 9.042553000000225,
+        "p95": 18.622245999999905
+      },
+      "perExecution": [
+        {
+          "sequence": "16",
+          "instructions": "1113287",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "17",
+          "instructions": "1117055",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "18",
+          "instructions": "1114287",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "19",
+          "instructions": "1114787",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "20",
+          "instructions": "1112923",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "21",
+          "instructions": "1113183",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "22",
+          "instructions": "1112891",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "23",
+          "instructions": "1115399",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "query",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 8913812,
+        "min": 1112891,
+        "max": 1117055,
+        "mean": 1114226.5,
+        "p50": 1113287,
+        "p95": 1117055
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 8320000,
+        "min": 1040000,
+        "max": 1040000,
+        "mean": 1040000,
+        "p50": 1040000,
+        "p95": 1040000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": null,
+      "dirtyTrackingAvailable": false,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 77.64623899999788,
+        "min": 6.44943499999863,
+        "max": 28.836577999998553,
+        "mean": 9.705779874999735,
+        "p50": 6.793095000000903,
+        "p95": 28.836577999998553
+      },
+      "perExecution": [
+        {
+          "sequence": "132",
+          "instructions": "1113287",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "133",
+          "instructions": "1117055",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "134",
+          "instructions": "1114287",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "135",
+          "instructions": "1114787",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "136",
+          "instructions": "1112923",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "137",
+          "instructions": "1113183",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "138",
+          "instructions": "1112891",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        },
+        {
+          "sequence": "139",
+          "instructions": "1115399",
+          "heapPageFees": "1040000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": null,
+          "dirtyTrackingAvailable": false
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "mixed",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 34233428,
+        "min": 2138099,
+        "max": 2142491,
+        "mean": 2139589.25,
+        "p50": 2139391,
+        "p95": 2142491
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 33280000,
+        "min": 2080000,
+        "max": 2080000,
+        "mean": 2080000,
+        "p50": 2080000,
+        "p95": 2080000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 443.86040599999797,
+        "min": 23.714201000000685,
+        "max": 31.682244999999966,
+        "mean": 27.741275374999873,
+        "p50": 28.203628999999637,
+        "p95": 31.682244999999966
+      },
+      "perExecution": [
+        {
+          "sequence": "24",
+          "instructions": "2138723",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "25",
+          "instructions": "2142491",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "26",
+          "instructions": "2139723",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "27",
+          "instructions": "2140223",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "28",
+          "instructions": "2138359",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "29",
+          "instructions": "2138619",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "30",
+          "instructions": "2138327",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "31",
+          "instructions": "2140835",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "32",
+          "instructions": "2140526",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "33",
+          "instructions": "2138099",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "34",
+          "instructions": "2138786",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "35",
+          "instructions": "2139391",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "36",
+          "instructions": "2140378",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "37",
+          "instructions": "2140139",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "38",
+          "instructions": "2139782",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "39",
+          "instructions": "2139027",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "mixed",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 31673428,
+        "min": 1978099,
+        "max": 1982491,
+        "mean": 1979589.25,
+        "p50": 1979391,
+        "p95": 1982491
+      },
+      "instructionChangePercent": -7.47807084934643,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 30720000,
+        "min": 1920000,
+        "max": 1920000,
+        "mean": 1920000,
+        "p50": 1920000,
+        "p95": 1920000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 176,
+        "min": 11,
+        "max": 11,
+        "mean": 11,
+        "p50": 11,
+        "p95": 11
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 411.14051899999686,
+        "min": 22.351983000000473,
+        "max": 29.24048699999912,
+        "mean": 25.696282437499804,
+        "p50": 25.115069999999832,
+        "p95": 29.24048699999912
+      },
+      "perExecution": [
+        {
+          "sequence": "140",
+          "instructions": "1978723",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "141",
+          "instructions": "1982491",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "142",
+          "instructions": "1979723",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "143",
+          "instructions": "1980223",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "144",
+          "instructions": "1978359",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "145",
+          "instructions": "1978619",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "146",
+          "instructions": "1978327",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "147",
+          "instructions": "1980835",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "148",
+          "instructions": "1980526",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "149",
+          "instructions": "1978099",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "150",
+          "instructions": "1978786",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "151",
+          "instructions": "1979391",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "152",
+          "instructions": "1980378",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "153",
+          "instructions": "1980139",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "154",
+          "instructions": "1979782",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "155",
+          "instructions": "1979027",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "pressure",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 56922932,
+        "min": 3556193,
+        "max": 3560585,
+        "mean": 3557683.25,
+        "p50": 3557485,
+        "p95": 3560585
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 43520000,
+        "min": 2720000,
+        "max": 2720000,
+        "mean": 2720000,
+        "p50": 2720000,
+        "p95": 2720000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 272,
+        "min": 17,
+        "max": 17,
+        "mean": 17,
+        "p50": 17,
+        "p95": 17
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 272,
+        "min": 17,
+        "max": 17,
+        "mean": 17,
+        "p50": 17,
+        "p95": 17
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 421.55269999999655,
+        "min": 22.097631999999066,
+        "max": 31.442095000000336,
+        "mean": 26.347043749999784,
+        "p50": 26.562128999999914,
+        "p95": 31.442095000000336
+      },
+      "perExecution": [
+        {
+          "sequence": "40",
+          "instructions": "3556817",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "41",
+          "instructions": "3560585",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "42",
+          "instructions": "3557817",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "43",
+          "instructions": "3558317",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "44",
+          "instructions": "3556453",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "45",
+          "instructions": "3556713",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "46",
+          "instructions": "3556421",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "47",
+          "instructions": "3558929",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "48",
+          "instructions": "3558620",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "49",
+          "instructions": "3556193",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "50",
+          "instructions": "3556880",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "51",
+          "instructions": "3557485",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "52",
+          "instructions": "3558472",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "53",
+          "instructions": "3558233",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "54",
+          "instructions": "3557876",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "55",
+          "instructions": "3557121",
+          "heapPageFees": "2720000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "pressure",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 54362932,
+        "min": 3396193,
+        "max": 3400585,
+        "mean": 3397683.25,
+        "p50": 3397485,
+        "p95": 3400585
+      },
+      "instructionChangePercent": -4.497308747202267,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 40960000,
+        "min": 2560000,
+        "max": 2560000,
+        "mean": 2560000,
+        "p50": 2560000,
+        "p95": 2560000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 272,
+        "min": 17,
+        "max": 17,
+        "mean": 17,
+        "p50": 17,
+        "p95": 17
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 240,
+        "min": 15,
+        "max": 15,
+        "mean": 15,
+        "p50": 15,
+        "p95": 15
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 429.12300499999765,
+        "min": 24.187651000000187,
+        "max": 31.319006000001536,
+        "mean": 26.820187812499853,
+        "p50": 26.8691089999993,
+        "p95": 31.319006000001536
+      },
+      "perExecution": [
+        {
+          "sequence": "156",
+          "instructions": "3396817",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "157",
+          "instructions": "3400585",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "158",
+          "instructions": "3397817",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "159",
+          "instructions": "3398317",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "160",
+          "instructions": "3396453",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "161",
+          "instructions": "3396713",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "162",
+          "instructions": "3396421",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "163",
+          "instructions": "3398929",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "164",
+          "instructions": "3398620",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "165",
+          "instructions": "3396193",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "166",
+          "instructions": "3396880",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "167",
+          "instructions": "3397485",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "168",
+          "instructions": "3398472",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "169",
+          "instructions": "3398233",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "170",
+          "instructions": "3397876",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "171",
+          "instructions": "3397121",
+          "heapPageFees": "2560000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "clones",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 19385536,
+        "min": 1210846,
+        "max": 1213058,
+        "mean": 1211596,
+        "p50": 1211504,
+        "p95": 1213058
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 17920000,
+        "min": 1120000,
+        "max": 1120000,
+        "mean": 1120000,
+        "p50": 1120000,
+        "p95": 1120000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 160,
+        "min": 10,
+        "max": 10,
+        "mean": 10,
+        "p50": 10,
+        "p95": 10
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 64,
+        "min": 4,
+        "max": 4,
+        "mean": 4,
+        "p50": 4,
+        "p95": 4
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 342.72018300000127,
+        "min": 19.58837499999936,
+        "max": 24.590511000000333,
+        "mean": 21.42001143750008,
+        "p50": 21.041683999999805,
+        "p95": 24.590511000000333
+      },
+      "perExecution": [
+        {
+          "sequence": "56",
+          "instructions": "1211166",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "57",
+          "instructions": "1213058",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "58",
+          "instructions": "1211668",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "59",
+          "instructions": "1211920",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "60",
+          "instructions": "1210978",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "61",
+          "instructions": "1211110",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "62",
+          "instructions": "1210972",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "63",
+          "instructions": "1212228",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "64",
+          "instructions": "1212055",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "65",
+          "instructions": "1210846",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "66",
+          "instructions": "1211183",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "67",
+          "instructions": "1211504",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "68",
+          "instructions": "1211981",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "69",
+          "instructions": "1211876",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "70",
+          "instructions": "1211675",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "71",
+          "instructions": "1211316",
+          "heapPageFees": "1120000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            39,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "clones",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 15817144,
+        "min": 987830,
+        "max": 990026,
+        "mean": 988571.5,
+        "p50": 988476,
+        "p95": 990026
+      },
+      "instructionChangePercent": -18.407497218544798,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 14080000,
+        "min": 880000,
+        "max": 880000,
+        "mean": 880000,
+        "p50": 880000,
+        "p95": 880000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 112,
+        "min": 7,
+        "max": 7,
+        "mean": 7,
+        "p50": 7,
+        "p95": 7
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 64,
+        "min": 4,
+        "max": 4,
+        "mean": 4,
+        "p50": 4,
+        "p95": 4
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 363.01146700000027,
+        "min": 20.08019499999864,
+        "max": 26.243709999998828,
+        "mean": 22.688216687500017,
+        "p50": 22.229432000000088,
+        "p95": 26.243709999998828
+      },
+      "perExecution": [
+        {
+          "sequence": "172",
+          "instructions": "988142",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "173",
+          "instructions": "990026",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "174",
+          "instructions": "988642",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "175",
+          "instructions": "988892",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "176",
+          "instructions": "987960",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "177",
+          "instructions": "988090",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "178",
+          "instructions": "987944",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "179",
+          "instructions": "989198",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "180",
+          "instructions": "989029",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "181",
+          "instructions": "987830",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "182",
+          "instructions": "988159",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "183",
+          "instructions": "988476",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "184",
+          "instructions": "988955",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "185",
+          "instructions": "988850",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "186",
+          "instructions": "988657",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "187",
+          "instructions": "988294",
+          "heapPageFees": "880000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            37,
+            38,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            38,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "churn",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 27272136,
+        "min": 3409017,
+        "max": 3409017,
+        "mean": 3409017,
+        "p50": 3409017,
+        "p95": 3409017
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 16640000,
+        "min": 2080000,
+        "max": 2080000,
+        "mean": 2080000,
+        "p50": 2080000,
+        "p95": 2080000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 174.15907399999924,
+        "min": 20.84931399999914,
+        "max": 23.213592000000062,
+        "mean": 21.769884249999905,
+        "p50": 21.31849300000067,
+        "p95": 23.213592000000062
+      },
+      "perExecution": [
+        {
+          "sequence": "72",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "73",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "74",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "75",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "76",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "77",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "78",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "79",
+          "instructions": "3409017",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "churn",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 27273736,
+        "min": 3409217,
+        "max": 3409217,
+        "mean": 3409217,
+        "p50": 3409217,
+        "p95": 3409217
+      },
+      "instructionChangePercent": 0.005866793858766428,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 16640000,
+        "min": 2080000,
+        "max": 2080000,
+        "mean": 2080000,
+        "p50": 2080000,
+        "p95": 2080000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 190.59903200000554,
+        "min": 22.522413000002416,
+        "max": 28.2946179999999,
+        "mean": 23.824879000000692,
+        "p50": 23.131842000002507,
+        "p95": 28.2946179999999
+      },
+      "perExecution": [
+        {
+          "sequence": "188",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "189",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "190",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "191",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "192",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "193",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "194",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "195",
+          "instructions": "3409217",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38,
+            43,
+            44,
+            45,
+            46,
+            256
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "read-after-churn",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 20387076,
+        "min": 1272702,
+        "max": 1277094,
+        "mean": 1274192.25,
+        "p50": 1273994,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 19200000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 32,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 361.1122569999952,
+        "min": 21.225422999999864,
+        "max": 25.139939999999115,
+        "mean": 22.5695160624997,
+        "p50": 22.24174200000016,
+        "p95": 25.139939999999115
+      },
+      "perExecution": [
+        {
+          "sequence": "80",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "81",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "82",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "83",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "84",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "85",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "86",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "87",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "88",
+          "instructions": "1275129",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "89",
+          "instructions": "1272702",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "90",
+          "instructions": "1273389",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "91",
+          "instructions": "1273994",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "92",
+          "instructions": "1274981",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "93",
+          "instructions": "1274742",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "94",
+          "instructions": "1274385",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "95",
+          "instructions": "1273630",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "read-after-churn",
+      "samples": 16,
+      "instructions": {
+        "samples": 16,
+        "total": 20387076,
+        "min": 1272702,
+        "max": 1277094,
+        "mean": 1274192.25,
+        "p50": 1273994,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 16,
+        "total": 19200000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 16,
+        "total": 208,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 16,
+        "total": 32,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 16,
+        "total": 371.9177619999937,
+        "min": 21.248892999999953,
+        "max": 25.82654999999795,
+        "mean": 23.244860124999605,
+        "p50": 23.226262000000133,
+        "p95": 25.82654999999795
+      },
+      "perExecution": [
+        {
+          "sequence": "196",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "197",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "198",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "199",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "200",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "201",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "202",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "203",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "204",
+          "instructions": "1275129",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "205",
+          "instructions": "1272702",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "206",
+          "instructions": "1273389",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "207",
+          "instructions": "1273994",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "208",
+          "instructions": "1274981",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "209",
+          "instructions": "1274742",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "210",
+          "instructions": "1274385",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "211",
+          "instructions": "1273630",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "read-after-keep",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 10194124,
+        "min": 1272930,
+        "max": 1277094,
+        "mean": 1274265.5,
+        "p50": 1273326,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 9600000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 16,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 192.71699199999784,
+        "min": 21.79720300000008,
+        "max": 27.713878000000477,
+        "mean": 24.08962399999973,
+        "p50": 23.102232999999615,
+        "p95": 27.713878000000477
+      },
+      "perExecution": [
+        {
+          "sequence": "100",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "101",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "102",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "103",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "104",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "105",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "106",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "107",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "read-after-keep",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 10194124,
+        "min": 1272930,
+        "max": 1277094,
+        "mean": 1274265.5,
+        "p50": 1273326,
+        "p95": 1277094
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 9600000,
+        "min": 1200000,
+        "max": 1200000,
+        "mean": 1200000,
+        "p50": 1200000,
+        "p95": 1200000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 16,
+        "min": 2,
+        "max": 2,
+        "mean": 2,
+        "p50": 2,
+        "p95": 2
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 195.33639799999582,
+        "min": 23.378741999997146,
+        "max": 25.507229999999254,
+        "mean": 24.417049749999478,
+        "p50": 24.341891000000032,
+        "p95": 25.507229999999254
+      },
+      "perExecution": [
+        {
+          "sequence": "216",
+          "instructions": "1273326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "217",
+          "instructions": "1277094",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "218",
+          "instructions": "1274326",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "219",
+          "instructions": "1274826",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "220",
+          "instructions": "1272962",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "221",
+          "instructions": "1273222",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "222",
+          "instructions": "1272930",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "223",
+          "instructions": "1275438",
+          "heapPageFees": "1200000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "default",
+      "label": "mixed-after-keep",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 17117300,
+        "min": 2138327,
+        "max": 2142491,
+        "mean": 2139662.5,
+        "p50": 2138723,
+        "p95": 2142491
+      },
+      "instructionChangePercent": 0.0,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 16640000,
+        "min": 2080000,
+        "max": 2080000,
+        "mean": 2080000,
+        "p50": 2080000,
+        "p95": 2080000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 213.6785839999975,
+        "min": 25.228730999999243,
+        "max": 29.64485599999898,
+        "mean": 26.709822999999687,
+        "p50": 25.997889999998733,
+        "p95": 29.64485599999898
+      },
+      "perExecution": [
+        {
+          "sequence": "108",
+          "instructions": "2138723",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "109",
+          "instructions": "2142491",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "110",
+          "instructions": "2139723",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "111",
+          "instructions": "2140223",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "112",
+          "instructions": "2138359",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "113",
+          "instructions": "2138619",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "114",
+          "instructions": "2138327",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "115",
+          "instructions": "2140835",
+          "heapPageFees": "2080000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    },
+    {
+      "policy": "hinted",
+      "label": "mixed-after-keep",
+      "samples": 8,
+      "instructions": {
+        "samples": 8,
+        "total": 16077300,
+        "min": 1978359,
+        "max": 2059723,
+        "mean": 2009662.5,
+        "p50": 1980835,
+        "p95": 2059723
+      },
+      "instructionChangePercent": -6.075724559363915,
+      "heapPageFees": {
+        "samples": 8,
+        "total": 15600000,
+        "min": 1920000,
+        "max": 2000000,
+        "mean": 1950000,
+        "p50": 1920000,
+        "p95": 2000000
+      },
+      "accessed64KiBRegions": {
+        "samples": 8,
+        "total": 104,
+        "min": 13,
+        "max": 13,
+        "mean": 13,
+        "p50": 13,
+        "p95": 13
+      },
+      "dirty64KiBRegions": {
+        "samples": 8,
+        "total": 91,
+        "min": 11,
+        "max": 12,
+        "mean": 11.375,
+        "p50": 11,
+        "p95": 12
+      },
+      "dirtyTrackingAvailable": true,
+      "hostLatencyMillis": {
+        "samples": 8,
+        "total": 216.72182099999918,
+        "min": 24.984721000000718,
+        "max": 31.49740500000189,
+        "mean": 27.090227624999898,
+        "p50": 26.548039000001154,
+        "p95": 31.49740500000189
+      },
+      "perExecution": [
+        {
+          "sequence": "224",
+          "instructions": "1978723",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "225",
+          "instructions": "1982491",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "226",
+          "instructions": "2059723",
+          "heapPageFees": "2000000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "227",
+          "instructions": "1980223",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "228",
+          "instructions": "1978359",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "229",
+          "instructions": "2058619",
+          "heapPageFees": "2000000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "230",
+          "instructions": "2058327",
+          "heapPageFees": "2000000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        },
+        {
+          "sequence": "231",
+          "instructions": "1980835",
+          "heapPageFees": "1920000",
+          "accessed64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirty64KiBRegions": [
+            16,
+            17,
+            33,
+            34,
+            35,
+            36,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dirtyTrackingAvailable": true
+        }
+      ]
+    }
+  ],
+  "providerPages": {
+    "default": {
+      "before": [
+        "5",
+        "6",
+        "34",
+        "257"
+      ],
+      "after": [
+        "5",
+        "6",
+        "34",
+        "257"
+      ]
+    },
+    "hinted": {
+      "before": [
+        "5",
+        "6",
+        "34",
+        "257"
+      ],
+      "after": [
+        "5",
+        "6",
+        "34",
+        "257"
+      ]
+    }
+  },
+  "payloadCountsPer64KiBRegion": {
+    "default": {
+      "seeded": {
+        "Nyxus hot": {
+          "33": 92,
+          "35": 95,
+          "36": 99,
+          "37": 95,
+          "38": 95,
+          "39": 36
+        },
+        "Nyxus cold": {
+          "33": 92,
+          "35": 95,
+          "36": 99,
+          "37": 95,
+          "38": 95,
+          "39": 36
+        },
+        "Global hot": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        },
+        "Global cold": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        }
+      },
+      "final": {
+        "Nyxus hot": {
+          "33": 92,
+          "35": 95,
+          "36": 99,
+          "37": 95,
+          "38": 95,
+          "39": 36
+        },
+        "Nyxus cold": {
+          "33": 92,
+          "35": 95,
+          "36": 99,
+          "37": 95,
+          "38": 95,
+          "39": 36
+        },
+        "Global hot": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        },
+        "Global cold": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        }
+      }
+    },
+    "hinted": {
+      "seeded": {
+        "Nyxus hot": {
+          "35": 190,
+          "36": 194,
+          "39": 128
+        },
+        "Nyxus cold": {
+          "33": 188,
+          "37": 190,
+          "38": 134
+        },
+        "Global hot": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        },
+        "Global cold": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        }
+      },
+      "final": {
+        "Nyxus hot": {
+          "35": 188,
+          "36": 192,
+          "38": 4,
+          "39": 128
+        },
+        "Nyxus cold": {
+          "33": 188,
+          "37": 190,
+          "38": 134
+        },
+        "Global hot": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        },
+        "Global cold": {
+          "34": 62,
+          "40": 127,
+          "41": 127,
+          "42": 127,
+          "43": 69
+        }
+      }
+    }
+  },
+  "lifecycleChecks": [
+    "default: actual trap restores retained collections, allocator metadata and transient cache writes",
+    "default: exact-artifact KEEP drains Global cache, preserves retained collections and permits fresh read/write/allocate",
+    "hinted: actual trap restores retained collections, allocator metadata and transient cache writes",
+    "hinted: exact-artifact KEEP drains Global cache, preserves retained collections and permits fresh read/write/allocate"
+  ],
+  "queryDirtyBound": "Unavailable when old2e reports dirty_pages_tracked=false; null is not zero stores.",
+  "profileBound": "Read pairs preserve state; mixed pairs are adjacent mutating calls. Observed delta0 is not a strict same-state observer proof.",
+  "latencyBound": "Host timings include PocketIC HTTP and concurrent machine work. Actual no-hint RRT/RRts instructions, logical latency, memory and recovery gates remain separate.",
+  "resultSha256": "acdc9d171d4b4f978d91891d1f3ed10509a67272953cb1825452594ba0133612"
+}

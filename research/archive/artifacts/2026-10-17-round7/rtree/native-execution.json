@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "source_sha256": "c68a30b5e9ac04b0736be35b9ea3d13b34230c0f1d9290f119f292369ce23311",
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test spatial --test spatial_condense --test spatial_private --test tree_access && cargo test --locked -p cdk-rsx-collections --lib spatial"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792235602846,
+  "exit_code": 0,
+  "finished_unix_ms": 1792235611343,
+  "log_sha256": "ab52e3875f259f0f9c5ccbf6246be65c6495de37e5d91031b0a910bdf631d935",
+  "passing_executions": 25
+}

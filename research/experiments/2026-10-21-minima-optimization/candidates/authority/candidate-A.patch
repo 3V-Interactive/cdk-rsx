@@ -1,0 +1,180 @@
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+index 40b8d3da..a2075ce9 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+@@ -151,17 +151,13 @@ impl Root {
+         {
+             return Err(Error::InvalidInput("retired Minima owner"));
+         }
+-        match authority.slots.get(block.page.physical as usize - 1) {
+-            Some(slot)
+-                if slot.live
+-                    && slot.owner == owner.owner
+-                    && slot.owner_generation == owner.generation
+-                    && slot.generation == block.page.generation =>
+-            {
+-                Ok(())
+-            }
+-            _ => Err(Error::InvalidInput("retired Minima block")),
+-        }
++        // A Block is a move-only owning capability: only allocate constructs
++        // one, its Page is private, and only its Drop releases that slot. This
++        // shared borrow therefore proves the physical slot and its generation
++        // are still owned. Re-reading the slot cannot discover a valid change.
++        // The owner check above is different: a separately allocated Block can
++        // outlive its Collection, whose Drop retires the owner's generation.
++        Ok(())
+     }
+     fn release(&self, page: Page, owner: CollectionId) {
+         let mut authority = self.inner.authority.borrow_mut();
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+new file mode 100644
+index 00000000..5193d9fd
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+@@ -0,0 +1,145 @@
++use cdk_rsx_engine_minima::{
++    Arena, BLOCK_BYTES, Collection, CollectionId, Error, Fixed, Result, Storage,
++};
++use cdk_rsx_platform::memory::{Memory, VecMemory};
++use std::{cell::RefCell, rc::Rc};
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum Access {
++    Read(u64, usize),
++    Write(u64, usize),
++    Grow(u64),
++}
++struct Observed {
++    bytes: VecMemory,
++    accesses: Rc<RefCell<Vec<Access>>>,
++}
++impl Observed {
++    fn new() -> (Self, Rc<RefCell<Vec<Access>>>) {
++        let accesses = Rc::new(RefCell::new(Vec::new()));
++        (
++            Self {
++                bytes: VecMemory::new(),
++                accesses: accesses.clone(),
++            },
++            accesses,
++        )
++    }
++}
++// SAFETY: Observed owns its Memory exclusively; the shared observation exposes
++// only an access ledger, never the underlying bytes or ownership capability.
++unsafe impl Memory for Observed {
++    fn len(&self) -> u64 {
++        self.bytes.len()
++    }
++    fn grow_to(&mut self, bytes: u64) -> Result<()> {
++        self.accesses.borrow_mut().push(Access::Grow(bytes));
++        self.bytes.grow_to(bytes)
++    }
++    fn read(&self, at: u64, out: &mut [u8]) -> Result<()> {
++        self.accesses.borrow_mut().push(Access::Read(at, out.len()));
++        self.bytes.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> Result<()> {
++        self.accesses
++            .borrow_mut()
++            .push(Access::Write(at, bytes.len()));
++        self.bytes.write(at, bytes)
++    }
++}
++
++#[test]
++fn block_outliving_collection_keeps_slot_but_loses_owner_permission() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let root = arena.root();
++    let owner = Collection::new(&mut arena).unwrap();
++    let old_id = owner.identity();
++    let block = arena.allocate(old_id).unwrap();
++    let offset = block.offset();
++    let generation = block.generation();
++    arena.write(old_id, &block, 0, &[93]).unwrap();
++    accesses.borrow_mut().clear();
++    drop(owner);
++    assert_eq!(root.allocated_blocks(), 1);
++    assert!(accesses.borrow().is_empty());
++
++    let replacement = Collection::new(&mut arena).unwrap();
++    let new_id = replacement.identity();
++    assert_ne!(old_id, new_id);
++    assert_eq!(
++        arena.read(old_id, &block, 0, &mut [0]),
++        Err(Error::InvalidInput("retired Minima owner"))
++    );
++    assert_eq!(
++        arena.write(old_id, &block, 0, &[1]),
++        Err(Error::InvalidInput("retired Minima owner"))
++    );
++    assert_eq!(
++        arena.read(new_id, &block, 0, &mut [0]),
++        Err(Error::InvalidInput("foreign Minima block"))
++    );
++    assert!(accesses.borrow().is_empty());
++
++    // Owner reuse alone cannot release an outstanding Block's physical slot.
++    let other = arena.allocate(new_id).unwrap();
++    assert_ne!(offset, other.offset());
++    drop(block);
++    let reused = arena.allocate(new_id).unwrap();
++    assert_eq!(offset, reused.offset());
++    assert_eq!(generation + 1, reused.generation());
++    let mut byte = [255];
++    arena.read(new_id, &reused, 0, &mut byte).unwrap();
++    assert_eq!(byte, [0]);
++    drop(reused);
++    drop(other);
++    assert_eq!(root.allocated_blocks(), 0);
++}
++
++#[test]
++fn decoded_nonowning_ids_cannot_bypass_domain_owner_or_generation_checks() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let owner = Collection::new(&mut arena).unwrap();
++    let id = owner.identity();
++    let block = arena.allocate(id).unwrap();
++    let mut encoded = [0; CollectionId::WIDTH];
++    id.encode(&mut encoded);
++    accesses.borrow_mut().clear();
++    for field in [0, 8, 16] {
++        let mut altered = encoded;
++        altered[field..field + 8].copy_from_slice(&u64::MAX.to_le_bytes());
++        let forged = CollectionId::decode(&altered).unwrap();
++        assert!(arena.validate(forged).is_err());
++        assert!(arena.allocate(forged).is_err());
++        assert!(arena.read(forged, &block, 0, &mut [0]).is_err());
++        assert!(arena.write(forged, &block, 0, &[0]).is_err());
++    }
++    assert!(accesses.borrow().is_empty());
++}
++
++#[test]
++fn direct_block_access_checks_foreign_authority_and_range_before_io() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let owner = Collection::new(&mut arena).unwrap();
++    let id = owner.identity();
++    let block = arena.allocate(id).unwrap();
++    let (foreign_memory, foreign_accesses) = Observed::new();
++    let mut foreign = Arena::format(foreign_memory).unwrap();
++    let foreign_owner = Collection::new(&mut foreign).unwrap();
++    accesses.borrow_mut().clear();
++    foreign_accesses.borrow_mut().clear();
++    assert!(foreign.read(id, &block, 0, &mut [0]).is_err());
++    assert!(
++        foreign
++            .write(foreign_owner.identity(), &block, 0, &[0])
++            .is_err()
++    );
++    for at in [BLOCK_BYTES, u64::MAX] {
++        assert_eq!(arena.read(id, &block, at, &mut [0]), Err(Error::Bounds));
++        assert_eq!(arena.write(id, &block, at, &[0]), Err(Error::Bounds));
++    }
++    assert!(accesses.borrow().is_empty());
++    assert!(foreign_accesses.borrow().is_empty());
++}

@@ -1,0 +1,100 @@
+{
+  "scope": "Source-only proposal; no new implementation, build, test or benchmark. Current source pins are immutable evidence, not an attribution of post-Wire instructions to Store.",
+  "read_head": "b71003e8f8f377d64ba19c941ab92bfaaf0e1bcc",
+  "measured_runtime": "5938b76080e0f1c0677ce0974db7b0c8d062dc83",
+  "archive_hook_continuation": "074c37bc",
+  "durable_source": "879bad5d",
+  "durable_actual_proof": "01f339e3",
+  "source": [
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/engine.rs",
+      "bytes": 84252,
+      "sha256": "8afa1d2c810614b56834418ad1cd2469b4b2301fcd5b2484f7fa459d530fbe9d",
+      "git_blob": "7300eb2e6e82ae0f9df2f662ac2f5980f0c36774"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+      "bytes": 12894,
+      "sha256": "6f8ef3f83a9fdf6361ae456b0824d52d88fe5634d9a6fe554778e4a6af36ff8f",
+      "git_blob": "418bf478229119dff6c25db1718dec1d2747da73"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/driver.rs",
+      "bytes": 17284,
+      "sha256": "02202c9fd7510928ef61a09676a5b3f856c6c76141203d5f995d5ddd01b4fd45",
+      "git_blob": "be502a7517beb785d0386d26d7dddc6d9d708e32"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs",
+      "bytes": 9265,
+      "sha256": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+      "git_blob": "fb2c33e7161f6329e6e37c94c30663229d4bd015"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs",
+      "bytes": 17478,
+      "sha256": "8235b88ab665273ebaffc0458ac7cbb6707f89bf8480fb1cd24f2a0c4bc775d8",
+      "git_blob": "48976f2fd1c46dc35632eecab4da43f479b0d3b5"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained.rs",
+      "bytes": 12760,
+      "sha256": "1883dd15cee80ad2a3aed81db3e10fabdb757af4e8af2c35c00c4145b50b2d35",
+      "git_blob": "081d6845959736e028d625aca795799488043dca"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "bytes": 177457,
+      "sha256": "14b75038b2325d75ddce3903e5b9ab599feb6e724a75e00a41fb3d865ab8d208",
+      "git_blob": "d1c200d330fb68d45fd29fb451e414d534d14d27"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/graph.rs",
+      "bytes": 20940,
+      "sha256": "7d7caf81565ad726101c644c15a8a4a9d16c57a497f17224cf7370499477ac87",
+      "git_blob": "b361051c7be00fdb57a463f48c07617dd1ef18a7"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding.rs",
+      "bytes": 19700,
+      "sha256": "c8df133c9645f397a8f50fdbf31fda580ff25c60658fc42e4bedeb4305ddb556",
+      "git_blob": "bfd5394eab67ffa7cca0a73357eaad4642d02b6b"
+    },
+    {
+      "path": "ver1/research/experiments/tracing-arena/src/durable.rs",
+      "bytes": 38193,
+      "sha256": "387aa10d99d20ad4dc41f66275325cbe5ada776b320500349dfeb1bd1615ee4f",
+      "git_blob": "96bf494cfa2bf35ffb308e306aba1b4a4bbc8e14"
+    },
+    {
+      "path": "ver1/research/experiments/tracing-arena/DURABLE.md",
+      "bytes": 4507,
+      "sha256": "97b38ed15c28d691e90f58021e23a70ff2bb44d630439cb6af5ad1b477571776",
+      "git_blob": "112597f62b92b981f207b438a5edb1a0857cd670"
+    },
+    {
+      "path": "ver1/research/experiments/tracing-arena/ACCESS.md",
+      "bytes": 3616,
+      "sha256": "7d57225b865845290e7e5271fb4d0d7d704891186371672d86cc62cb340a7f52",
+      "git_blob": "d202d9eecb83f0c4ab09c095dd9c2c441b35febc"
+    },
+    {
+      "path": "rrt/research/selected-coarse-profile-2026-10-19.md",
+      "bytes": 4178,
+      "sha256": "ff313d5efa774d6c7d467bc9d07f32513e2900a5e6d2ad5ac584cc247f20ae76",
+      "git_blob": "43fd0fca6447be4ddd6dca15ecd1452c83d3f928"
+    },
+    {
+      "path": "rrt/research/qualification/selected-coarse-short-ic-2026-10-19/receipt.json",
+      "bytes": 18610,
+      "sha256": "6c3bbfeccd4c97a5f8d2841924b70b615df529c94c63730f98be54bdfb80302d",
+      "git_blob": "d97a60c7c1282edd31c5011c765f6670289e9189"
+    },
+    {
+      "path": "rrt/research/qualification/ic-wire-heavy8-2026-10-19/receipt.json",
+      "bytes": 18231,
+      "sha256": "766152fedaf8db6a315c828c47f424011412b2d3380273b5429c2ee779fa6313",
+      "git_blob": "ff61d0fa8a38b7e6fc132419f93241c1fc5f270a"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "error": "Error: timer export missing",
+  "scope": "Existing async-RRT observer preparation rejected the purely synchronous fixture; no output instrumented Wasm or PIC measurement produced. No custom observer variant was written.",
+  "input": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-ic-clear-build/reactor_cell.wasm",
+    "bytes": 1000505,
+    "sha256": "2c5590f63ad077c2f596e25924aabdef99f4d875db7cc6ac3fcab924ffe7052b"
+  },
+  "tool": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/instrument-target/x86_64-unknown-linux-gnu/release/rrt-message-instrument",
+    "bytes": 2434512,
+    "sha256": "1fbcdbf4e9867e9e43e43e4774ef584e00475c975bb4c4cd6997963f52d599ba"
+  }
+}

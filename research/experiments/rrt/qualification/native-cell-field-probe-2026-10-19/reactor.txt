@@ -1,0 +1,1 @@
+reactor-roundtrip:8 exact workflow outputs;initial resources 26/26;final 26/26

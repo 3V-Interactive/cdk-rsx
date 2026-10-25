@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "run": "bench/results/2026-10-17-054332",
+  "raw": "bench/results/2026-10-17-054332/merged/api.json.gz",
+  "raw_sha256": "444750db4da9b25a5d99b69297a79f07b5dadcc3678752f2409cf061a15c91d6",
+  "candidate_sha256": "61bffcc3e64dd13c72108d79ce7c3cd912c979369cea4957b6836cb2173b4d34",
+  "source_manifest_sha256": "50acc836020bbef56ad03476d4fd5ee347c43d44270499e5c08bb6b964fec01a",
+  "source_inputs": 417,
+  "source_guard": "all frozen inputs match canonical source after execution",
+  "execution_sha256": "aa9ca4c561199ab435cc8ca0e55fe91964d76b865ca7c567d771694ff75cb88b",
+  "cohorts": 18,
+  "samples": 1098,
+  "trials": 1,
+  "native_passes": 64
+}

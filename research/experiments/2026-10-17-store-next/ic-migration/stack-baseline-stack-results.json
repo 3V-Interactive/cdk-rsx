@@ -1,0 +1,297 @@
+{
+  "artifacts": [
+    {
+      "bytes": 751804,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-baseline/retained-v1.wasm",
+      "sha256": "342e7bf23a35b60f19a3117181d25a62c66c382a4f822ed6f4723f06b3cb4a40"
+    },
+    {
+      "bytes": 1006467,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-baseline/retained-v2.wasm",
+      "sha256": "df913c2df67187a72a7d4d17aa9545f2a00dd251de42e21adefcd71c3f723c58"
+    },
+    {
+      "bytes": 751813,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-baseline/stable-v1.wasm",
+      "sha256": "7a951d771722938f17d622645917e4dc2cd43212c8d0aeb67edbd94d41999746"
+    },
+    {
+      "bytes": 1006476,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-baseline/stable-v2.wasm",
+      "sha256": "bf7f688ad9c1a39db05b587c3c9edf69016fe109d13879ad880abfea1f0843a9"
+    }
+  ],
+  "canister_execution_rate_limiting": "Disabled; instruction/page limits unchanged",
+  "client": "pocket-ic=16.0.0 typed candid helpers",
+  "production_instruction_config": true,
+  "rows": [
+    {
+      "actual_string_length": 1,
+      "all_values_verified": true,
+      "charged_cycles": "4781526214",
+      "expected_failure": true,
+      "info_after": [
+        1,
+        3,
+        1,
+        0,
+        59262701
+      ],
+      "info_before": [
+        1,
+        3,
+        1,
+        0,
+        59262701
+      ],
+      "item_count": 3,
+      "mode": "stack-baseline",
+      "placement": "retained",
+      "rejection": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: BudgetExceeded'\nCanister Backtrace:\ncdk_rsx_platform::wasm::abort_storage\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::storage::Write<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>> as cdk_rsx_store::storage::StoreWrite>::abort\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>::{closure#0}\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>\ncanister_post_upgrade\nunknown function at index 1279\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly",
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_991_650_626_092",
+        "memory_size": "18_984_290",
+        "module_hash": "342e7bf23a35b60f19a3117181d25a62c66c382a4f822ed6f4723f06b3cb4a40",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_996_433_660_306",
+        "memory_size": "18_984_290",
+        "module_hash": "342e7bf23a35b60f19a3117181d25a62c66c382a4f822ed6f4723f06b3cb4a40",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "wall_ms": 286
+    },
+    {
+      "actual_string_length": 40000,
+      "all_values_verified": true,
+      "charged_cycles": "4781520463",
+      "expected_failure": true,
+      "info_after": [
+        1,
+        3,
+        40000,
+        0,
+        59262701
+      ],
+      "info_before": [
+        1,
+        3,
+        40000,
+        0,
+        59262701
+      ],
+      "item_count": 3,
+      "mode": "stack-baseline",
+      "placement": "retained",
+      "rejection": "Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'storage mutation failed: BudgetExceeded'\nCanister Backtrace:\ncdk_rsx_platform::wasm::abort_storage\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::storage::Write<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>> as cdk_rsx_store::storage::StoreWrite>::abort\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>::{closure#0}\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>\ncanister_post_upgrade\nunknown function at index 1279\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly",
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_993_595_830_481",
+        "memory_size": "18_984_290",
+        "module_hash": "342e7bf23a35b60f19a3117181d25a62c66c382a4f822ed6f4723f06b3cb4a40",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_998_378_858_944",
+        "memory_size": "18_984_290",
+        "module_hash": "342e7bf23a35b60f19a3117181d25a62c66c382a4f822ed6f4723f06b3cb4a40",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "wall_ms": 78
+    },
+    {
+      "actual_string_length": 1,
+      "all_values_verified": true,
+      "charged_cycles": "4781697898",
+      "expected_failure": true,
+      "info_after": [
+        1,
+        3,
+        1,
+        0,
+        59918190
+      ],
+      "info_before": [
+        1,
+        3,
+        1,
+        0,
+        59918190
+      ],
+      "item_count": 3,
+      "mode": "stack-baseline",
+      "placement": "stable",
+      "rejection": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'storage mutation failed: BudgetExceeded'\nCanister Backtrace:\ncdk_rsx_platform::wasm::abort_storage\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::storage::Write<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>> as cdk_rsx_store::storage::StoreWrite>::abort\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>::{closure#0}\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>\ncanister_post_upgrade\nunknown function at index 1279\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly",
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_991_649_457_663",
+        "memory_size": "20_295_019",
+        "module_hash": "7a951d771722938f17d622645917e4dc2cd43212c8d0aeb67edbd94d41999746",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_996_432_663_561",
+        "memory_size": "20_295_019",
+        "module_hash": "7a951d771722938f17d622645917e4dc2cd43212c8d0aeb67edbd94d41999746",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "wall_ms": 284
+    },
+    {
+      "actual_string_length": 40000,
+      "all_values_verified": true,
+      "charged_cycles": "4781697898",
+      "expected_failure": true,
+      "info_after": [
+        1,
+        3,
+        40000,
+        0,
+        59918190
+      ],
+      "info_before": [
+        1,
+        3,
+        40000,
+        0,
+        59918190
+      ],
+      "item_count": 3,
+      "mode": "stack-baseline",
+      "placement": "stable",
+      "rejection": "Error from Canister xgyck-y3777-77777-aaabq-cai: Canister called `ic0.trap` with message: 'storage mutation failed: BudgetExceeded'\nCanister Backtrace:\ncdk_rsx_platform::wasm::abort_storage\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\n<cdk_rsx_store::storage::Write<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>> as cdk_rsx_store::storage::StoreWrite>::abort\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>::{closure#0}\n<cdk_rsx_store::module::upgrade::Upgrade<store_next_stack_migration_probe::root::memory::v1::Memory, store_next_stack_migration_probe::root::memory::v2::Memory>>::step::<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory>>\ncanister_post_upgrade\nunknown function at index 1279\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly",
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_993_594_662_349",
+        "memory_size": "20_295_019",
+        "module_hash": "7a951d771722938f17d622645917e4dc2cd43212c8d0aeb67edbd94d41999746",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_998_377_868_247",
+        "memory_size": "20_295_019",
+        "module_hash": "7a951d771722938f17d622645917e4dc2cd43212c8d0aeb67edbd94d41999746",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "wall_ms": 75
+    }
+  ],
+  "runner_binary_sha256": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a",
+  "runner_source_sha256": "e5e7604f07a896fb2de07c298a2a0253a395999a4fe9cf4eaf3e43a00c4feddf",
+  "server_binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "server_pid": 3305011
+}

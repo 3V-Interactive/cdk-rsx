@@ -1,0 +1,1344 @@
+{
+  "snapshot": "source.json.gz",
+  "snapshot_sha256": "d2b42829248b952e05c8cfd2d1669c5935bcead0a8e7244d222219a85caef54b",
+  "scope": "Exact SDK, RRT and application source plus pinned build tools/configuration captured before candidate canonical build, verified unchanged afterwards; integration tests excluded. External dependencies are pinned by lockfiles.",
+  "capturedAt": "2026-10-18T23:54:48.856257+00:00",
+  "files": [
+    {
+      "path": "rrt/Cargo.lock",
+      "sha256": "8d788ce914cbf6f0016d3bb79b0d30bf65493daace94fac23b1027927fe9d804"
+    },
+    {
+      "path": "rrt/Cargo.toml",
+      "sha256": "3760666c5abd5e008ef9658422e62ea50be7db188d55deaa92ea042a2df6e4c6"
+    },
+    {
+      "path": "rrt/bench/fourcans/Cargo.toml",
+      "sha256": "9594c2b7aa847ed633deef23dad240cf12f02ca6e58c1fd0c0ae535211c978ef"
+    },
+    {
+      "path": "rrt/bench/fourcans/build.rs",
+      "sha256": "fc2d8b11c7b26553d41bdab9cad4e5ba85f871cd721d5a3a4d31546d03c8affe"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/api.rs",
+      "sha256": "5df366433a209d95e2b76b6705037d70c3118487a41a6e8110f8b35e79a359ed"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/memory/v1.rs",
+      "sha256": "7e55bddf5954b41556bdf5a259ed9d0606a4420157dcbe856c5080d0008d0a45"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/mod.rs",
+      "sha256": "8b51a4b1957c6504b2f551560b9766859f1ce46761068dc2910f9523ee7b35b3"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/memory/v1.rs",
+      "sha256": "7e1a52afae8e5d7e9b7a6fd7f1ab430fc8d08e33b93d17e2bcd24b4f7ff9982f"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/mod.rs",
+      "sha256": "cbfd31a8d69443b69d6e22ce21fd9b0da5f31aa23674adae005750ea91a2d07b"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/memory/v1.rs",
+      "sha256": "308480eafe30c2f7a0d0a0f150eb31e7ff111360c0d19af5b75c6b2ff8603cb9"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/mod.rs",
+      "sha256": "824f7e83306d477dbbccaca907739e4244026ab5dadbca036151d84cfa50b56e"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/selectors.rs",
+      "sha256": "42e7bea9934e90b0aaee462c9a950293be3b8b38c89fbfc6f01c9ea47cda39d8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/tests.rs",
+      "sha256": "ddba3cbe58ef4cdba6bebbf0db84458978fd5674d5ef0bf5d44710101eb4545e"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/lib.rs",
+      "sha256": "7b723b740db39aae913b38da1dfddf990537c340dd34d5171a597f55c51a5bb2"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/metrics.rs",
+      "sha256": "26069875b65b7b3c3c2b20a7eb70649574d53dc8b55157cf173f068fd54deef4"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/memory/v1.rs",
+      "sha256": "4bcdc382d0c530cb4205bc31e5d853d23f05efbb2bdf3480ef40b04a8aeeeb03"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "sha256": "eac6b377970523151f12967118c23544c1b4125afddc9b296b28f2fd25bc0b72"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/wire.rs",
+      "sha256": "ff7418ae0604b2c6192ac9cfd8a02a49ca783c11d5c07414d1a506f9d5431496"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/build.rs",
+      "sha256": "a05128f80130283acccbb8021b1dc04f008ec21c613e5b59db4687c4211d291d"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/child.takt.json",
+      "sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/memory/v1.rs",
+      "sha256": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/mod.rs",
+      "sha256": "2d770d03f90caa2297c96dd1f24c6e03e4dd5b45453db1b699bd56dd120487cf"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/operations.rs",
+      "sha256": "d9b7da36d654533dbd8db1828d58bcfd0b442a52357116603ca0558fd8a6eac2"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/rules.rs",
+      "sha256": "4d8ad85ed1807be106316feb0d53d6e836079848ef07b5c24c5e97a7cc4ee1ee"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+      "sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/memory/v1.rs",
+      "sha256": "d88a4b93818bcf1642b6badfc116d09acd0552f8b771abe46d59aa1d7fcb7144"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/mod.rs",
+      "sha256": "d1e539f9d795a9097a6cb4ced5bf9cd80acae8bd086297bce2a8ea293399a6c5"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/operations.rs",
+      "sha256": "7febfc547e7d163e82ccbea4904a351d60c89fe98d41bd28bc8c3c0322a16a92"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/rules.rs",
+      "sha256": "4e4c483355e0f82e9fbb24e23cb18a9460da5354df1b9b715c569cae72aa5b23"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/local.takt.json",
+      "sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/memory/v1.rs",
+      "sha256": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/mod.rs",
+      "sha256": "e649b96232f55e1493e239db3ed491f2a28fd09573c09b3e9d64aa74008c9e6f"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/operations.rs",
+      "sha256": "a78d14cda115cf77c2f9b9c034666edd359ace432db8d9030f8f73ef21a52fb7"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/rules.rs",
+      "sha256": "8457fc88b239ce068c27578c9ec254b975f269e6f3cbcc9e3538431f9ec84c49"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/mod.rs",
+      "sha256": "7d5d2922977d54f8b39599360bdf041ee357a7ab5aaf918098cb1c006b1642f0"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/memory/v1.rs",
+      "sha256": "85772f02b273ea0c526faecf514cb2242cab8656abe515db0c6b53abd2314bee"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/mod.rs",
+      "sha256": "abf7df6750df10e6584e5638680f18291275409bc1e4092088e1a99a62169aea"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/operations.rs",
+      "sha256": "53300300b229f97da7894a24968f20a19548954ee1fe3f1524405c477bc15d8c"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+      "sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/rules.rs",
+      "sha256": "1190494607b5e2aaff25d3f7ea1aae5b9c9b626a349035beed4594a087c36c9d"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/memory/v1.rs",
+      "sha256": "a93b5e74ab420b8e2d88ae58d5e3ada8edcf983864a83a7972a38a63834c984f"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/mod.rs",
+      "sha256": "7989d86e963eccc7b8bc0c9dc5749362e2ceec24d890dd2146d99f531af52830"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/operations.rs",
+      "sha256": "ef5b4aa4a07bbdc8f99bdd654a06c27d380386d66c245376fb2d3eda0d3e7dbf"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/relay.takt.json",
+      "sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/rules.rs",
+      "sha256": "140ca8f36c9f871f9b731f72fc5455ad85c5095e5529ede1e008a09df693c449"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/memory/v1.rs",
+      "sha256": "a7ea42cb371b46d01f8115c85bf03af79c7fcc063a8fc9205617c5bb58017f77"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/mod.rs",
+      "sha256": "3c5c11d213e7e1b5319b2656977da208e2e27f633c4388a670234fb068d1315b"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/operations.rs",
+      "sha256": "8e19e7854d872bfdbd49f924188e93ab17a222a7220b16b49621793a2cf85bda"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/rules.rs",
+      "sha256": "ba9ad0263c22f25ac3702e405fa15d23a125a4ecc60e96ebc2386feb08fe97eb"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+      "sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/memory/v1.rs",
+      "sha256": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/mod.rs",
+      "sha256": "26dde7df736b6c385dc4d4d1d2eb603b17b0438b9da931422d0b99f7c6a38c75"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/operations.rs",
+      "sha256": "ffaaa505416f58134f84e72e2b2004222ec45e6e5387c25a73b94457e9f40dae"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/rules.rs",
+      "sha256": "c6925d01a791328ff076a581b2a93e8b249b0efa8d5d4bb04d3e168cffea297f"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json",
+      "sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/tests.rs",
+      "sha256": "df1750e4cfe6e734fe89a539fb69664062995b2946ec30a1a10b5f9ffcb490fa"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/Cargo.toml",
+      "sha256": "00c3ea945a1796ff0617f25ed9f34bbdae445eb7e00234d6cf0d078b1b3877dd"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/README.md",
+      "sha256": "bce94ec06aa0141be99afbee71986e12a7acc5ec32fa65400f4c6b8735297dfa"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/lib.rs",
+      "sha256": "52b9e21849bb975c3741160d87859b1af97f5d2f130a045a1c4c509b26104dac"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/tree.rs",
+      "sha256": "6eb555cd2f235bf8c6402894a1a9aad43f7652a9aea0784dc4a9325682d0d514"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/typed.rs",
+      "sha256": "8825fd5d1d364851c79161efee5d033ee04eca9cd280507b4986d246548d98e5"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/visitor.rs",
+      "sha256": "239d6befdded95ddc4af95ad4c02e850ef48c81a5b926f63888c885a2c66ac1f"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/Cargo.toml",
+      "sha256": "d2737a13d7eeb3a50cc444ea27774d99e7f23ecbeca89aeac195380127a742f5"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/README.md",
+      "sha256": "1e55ff4bb1558ce3bcf477f079d0e24bb1a5ef1abe59e21121ee9fc404530842"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/UPSTREAM.json",
+      "sha256": "b305ea2e7c4923943097a7c24a76b7345cb1f4477060e72732dd16c222090237"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/examples/conformance.rs",
+      "sha256": "9fbac67bee6014388a95ea31d3221fe78cba60271e0cf166f586b51be890a720"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/fixtures/vectors.json",
+      "sha256": "3f7e26aff2c727fc249be40fc09ee99c14b46bed6b032621a616561dfde562d1"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-dcid/src/lib.rs",
+      "sha256": "dfc59ab71905fb1a2a4eba772510174722e5d65628023c588a5a1401297a7efc"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-market-contracts/Cargo.toml",
+      "sha256": "41e0cb54bea809623c51b4e83c20df9da0f81341d481e54493712bd14eb571dd"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-market-contracts/src/lib.rs",
+      "sha256": "f48697eefee167db271d6b1dc8c9998e89e8cd98a02746839edde52b44fd542e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-market-contracts/src/token/actor.rs",
+      "sha256": "63fc409466a8a9bf45afa5853cb25a0d2061d705df2702f79586e4f56535ce44"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-market-contracts/src/token/mod.rs",
+      "sha256": "d4c9023390248eaae392a5ea65e5c89b51f6583ab8227f4ad1eaa18c0fdb71b1"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-market-contracts/src/token/wire.rs",
+      "sha256": "81782e10c533488322d58fa5e765eb11bd13b3c927a1fd70888155f75543cfa4"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/Cargo.toml",
+      "sha256": "caad613f6241fcd394b19c7812b18e2eaf8160df4f648ba2328a1f1125f9774e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/README.md",
+      "sha256": "d65ad92777a5f5749a596a533eadaef0daacd7c8160c67b1152fc27b8dd616d7"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/UPSTREAM.md",
+      "sha256": "e62e0050a0816ce173816480b49881bbf1558a44bcdfcdaeaf116895fb734914"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/README.md",
+      "sha256": "e8161494e5fcfbe9e3e5811295bf6a5a16a23d88bed7b6d617ed4067447e3fd4"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/check.py",
+      "sha256": "63b50cc020ca159d855d7ffeb5bf35b51af1d7ab1efa95efe8f3d0d8b2d297f4"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "sha256": "e783b4b83474fc341e83b4a03bf4778ff3697b5eae505ced275f93303a36eb7a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/lib.rs",
+      "sha256": "0e2c24f9927562f8885239b3f2a22234bfc6e9f46254e387b3a97466a24f3420"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/memory/v1.rs",
+      "sha256": "dbd40537d4fb3fb80b4f9bdafe88084d311cbdec14237094393a421a3c36ddff"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/profile.rs",
+      "sha256": "edfad527f5da6e40ebb6419cf16463acad9c265617e16b3db13f20d43696fb84"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "sha256": "5edf702af5fe8b5475d5280901832c8548354a967e4c0e9b9bc942af04ca27ff"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/tests.rs",
+      "sha256": "5de8640802ec07cd2116e871887c2fa50c2a7e22fc828296a1299c9ea906bf6c"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+      "sha256": "e36539a93d051a5df81084cc067a8dd3c7f2d32f4512a2721e1aa213c93cff66"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/typed.rs",
+      "sha256": "a9af6e4cc921e2cfb6b2cdabba3ce185693f4306751044e17f79e7cc0d696d4d"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/wire.rs",
+      "sha256": "bd4520c7e9f4d7b1ebeec61ce36bcad8daa116c6cb196bda15028e52cd7f9d2a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/Cargo.toml",
+      "sha256": "a31c90aaee381d50939eb5c05a4393cbce193c9cd3eb243b66de61b744e599c3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/README.md",
+      "sha256": "2a298ac33137279758ab37240e6b28e8c190303b46c8d545a40eee0e417de30b"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/archive/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/archive/memory/v1.rs",
+      "sha256": "8e28f58f0581bd5a5bfecec1c385410e956f0b777faf9be003574bcb6eb1b4de"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/archive/mod.rs",
+      "sha256": "df5e68c192d121c278a9d27460f4428b7d85b886e7e02a6eea0e51caf9299187"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+      "sha256": "604e6c60e32c493d4722bc1b5d4103347e724887b29c8eacb89d3488a57fd83a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/certification.rs",
+      "sha256": "b60a6bcdaae1861abd28b1381469c775115f4c79782b2a6819e61cc01f87246c"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/cleanup.rs",
+      "sha256": "b1436924c40c0fe13671900de6be15dd95df5c5f197fb1d4a985806d438b88fd"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/fleet.rs",
+      "sha256": "7b57fe07df86c396c128d3b31c594daf83e760ad1668126f20f929c11c04a9d3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/ic.rs",
+      "sha256": "00e60274d07243ceb57075b41433daeacad16787bfdb08984ccf6a61c75b6234"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs",
+      "sha256": "f016d16053c5c68d724d6aceaa4462140da0c495be3593b48b4b98fcb5b573cb"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs",
+      "sha256": "2b454ba38c565225b81cdb13b8408d7465bb64e6ce25d20a3aabfde97f688f4e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+      "sha256": "d71b9e13c02ffe4d3c7bacc403f1d3992dea6535c9fc19325dde6787621fa2b1"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+      "sha256": "6300e2399457992ad46f6c5029b8ee9295ebd67843b144b2cd6f6f159f4cabba"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reader/driver.rs",
+      "sha256": "74dc6f7d5b83e012728df2f97562a024ddfdb276692a1096972e61c529486064"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reader/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reader/memory/v1.rs",
+      "sha256": "efc71705073d9baae4178e338e1b25f88ca149d5623f12b758510ff7dbde3812"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reader/mod.rs",
+      "sha256": "5321ea230bd3f12bce69011b1f2313f86ad20436bfcf67ecd62fd992fb809fda"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reader/typed.rs",
+      "sha256": "e1e6683ffde92f9bdad4ec1327286e883309a7ce1bbbd4834074638cd760e69c"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reducer.rs",
+      "sha256": "fafcd5de4b99d9614bc333c59170203583072326af73437b7e9d30bac35efe33"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/retention.rs",
+      "sha256": "5351d75b76ec1dc87380c7607e4aefd80cc268e9596caa08e1a917982230625b"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/transfer.rs",
+      "sha256": "7024e3fc530ab121d3cb471f8b406b53c805919688b08b6300e4e8279356b364"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/wire.rs",
+      "sha256": "60d574895d0b29760486794a48374bc53f98081eb8fea71544d9f59ff381927a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/Cargo.toml",
+      "sha256": "5382e568b3be5de5526678a2e7d0c168856244680ffcec4295d5ee4d472f2ef9"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/README.md",
+      "sha256": "f4ae9680026be94458319c90c88728a4430c9a6f0f0e620c698818c9f6570bdc"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/UPSTREAM.md",
+      "sha256": "c53fd9295a283c444dc2d91702ac22df2237df956b1a1b7201c5b068ebea08c2"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
+      "sha256": "20f7135ed46e687dc473b3d06b7d03dd23604585c88f76d136a18499901497ac"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/emit.rs",
+      "sha256": "5d53c01ad0ca9cc2f635629f24980b141f4b8f21bb2bb9c4b2a8971d8b38c98e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/emit/inspection.rs",
+      "sha256": "cb02fff9d2723b16ccc91fd0d38798e5c06a55d7e53ac7b01c163c47f7489385"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/lib.rs",
+      "sha256": "c035474f0bd59a321c3c0fa607697790da1490784db0aeef0828dffef183ec3f"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/main.rs",
+      "sha256": "0c180164d5e8ec94c537eaf4045e29434efeb9671495c98c4539b1cff52fc8e1"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/parse.rs",
+      "sha256": "093d2534ade7e4616855e7d2cddac13f7ac0ab0944bd0bc19e8776be36343c76"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/validate.rs",
+      "sha256": "d7fddcb20e230ac0d67a09571e4059c89ae44e1e12d9f8d9326bb9060930a390"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/Cargo.toml",
+      "sha256": "76fb1da4dc00c5707e00ccee224b04d7feca302d3f05905056ed58cb8fe03819"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/README.md",
+      "sha256": "ad5daa81ca67c8d7cf2a13083c55950259ac4b1a101637c75d3d42929b5a42d1"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/adapters.rs",
+      "sha256": "721605864b3fc32dee94ec251b69f285c88ee7d3192d2396147ff09e54171b63"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/coordination.rs",
+      "sha256": "dc7da542f8e0d4cffb92c0238661fbc63a6e2bb06cc1c10d6bc38c67e7b84162"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/driver.rs",
+      "sha256": "02202c9fd7510928ef61a09676a5b3f856c6c76141203d5f995d5ddd01b4fd45"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/engine.rs",
+      "sha256": "57d0f3deec51e3f2e407894b7801c45a4f0cf380f508adaf6f33b6c1e5e38375"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/inspector/mod.rs",
+      "sha256": "953cab0e61447c2480feb2f992046336f266d98e2514805a56aca3a18d3474c3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/inspector/wire.rs",
+      "sha256": "89e56072fcacb78931f2dc8961485d6877621f6afd33207c712e3f8867405bd3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/lib.rs",
+      "sha256": "a52a949f6fc95eae07ba4d6472215d22cbd79dad079b24b73b41bdedac714ec3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+      "sha256": "d81457de1c63ead5c879ca18f6b2f7c3e505d4a506e4fc24c8441e8761772f50"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/migration.rs",
+      "sha256": "ca3c909a7ac72198e5b15be7c3b5a7dc96a1517fbcfa2ae0e56e1900b49e9660"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/runtime.rs",
+      "sha256": "81f73e65002fd5fcb1a2f3aa57cd4f52ba217cd969e837a0d34e5c93befbdca4"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/types.rs",
+      "sha256": "2e0cbc44712364ef8ed4c28337d24a39481684f87edfcb7297962f41433dc75b"
+    },
+    {
+      "path": "ver1/.cargo/config.toml",
+      "sha256": "9b0c6b1d711220bfb1286a90f137d492999bc312069bc9c228b3c1a04090f00a"
+    },
+    {
+      "path": "ver1/Cargo.lock",
+      "sha256": "5759b94cf946ee43a30aef54fc530f943febb1e68a7788459a8ac74022ea5e7c"
+    },
+    {
+      "path": "ver1/Cargo.toml",
+      "sha256": "2c6bcbe396a147e816498da55f460e77c117c4115385e0f3f3e68c813fd46764"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/Cargo.toml",
+      "sha256": "7b877e898681d16d0148ce82482bd2822524bb58cffd352346f4d80b092c8490"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/access_trace.rs",
+      "sha256": "71131693a6a0730aa52f79ccc652d9cda99a04f873ee3e1b97180ece4b758356"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/hybrid.rs",
+      "sha256": "46a203128cece0bb81588c29180c4c428491d9c37b21c0f8254d8c27f78f8b7e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/locality.rs",
+      "sha256": "57e97be3a836e6ad1411ef530834ae5aac83f2bc385555505c8e19168f26bb91"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/scaling.rs",
+      "sha256": "09882c7b6289d794ef2044c4598a6f171f3e19ae0eff78b4d80a8fe98b749a01"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/spatial.rs",
+      "sha256": "292809efa904fa3927e8141f12e3bb655f16f81ec8f6b80d986fc26f995a7431"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/bin/store_trace.rs",
+      "sha256": "feea195e825d7923ab174bc968b41127e28a8e3831470c69dd04af60865dbdac"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/counting.rs",
+      "sha256": "70c1dc2bfee162ef6ee1ffc42fad31d2099119cb2be53b6e7d75f2f4bc91065f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/main.rs",
+      "sha256": "5a4bf8cdc502cef764f6b7d3c8f8eb336e562d33e0e7d9b008261016ca25ad55"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-bench/src/scaling_dynamic.rs",
+      "sha256": "35331867b70890145c31f961b09626b6ef4446f296ce0a85642b036d85cbbd31"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/Cargo.toml",
+      "sha256": "045c45520ed3f0f764833fa7936a8518ac6ac7adbd799b3d0f53caa243ad0b39"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/README.md",
+      "sha256": "ceb69940931a2ea8965e6db9b1d52dd2d70549c77629299c26fde7159cee6c62"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding.rs",
+      "sha256": "c8e47a0f51f53a01976ced9eaf920f1677e787bc0c645fb4b31200e4f050a74b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "sha256": "532ada5aea000c9456575159e997db2f47bc17ad90d96bc4db73d6f7cec15fe6"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "sha256": "2d92137af497217a4f724da67b7e142b0f42dd3bdfea002feec4cc037a8fc605"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/cell.rs",
+      "sha256": "cb38f221d2eb60a168e1a205318cd454b2dd0d29c043fe67c9b49060fd38fbc0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "sha256": "659ca7c0fc56c6d0badf3f8452ad5f5c87242843d4985e5200f341c1b4f13c4b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "sha256": "3763be51c26e3dddaee2c01d3f2695ed6d29a038bcc95ee1eb5f2cc71d3b0095"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "sha256": "01f5c89bed4b4afc7423f79e8f50f937d8ec0abbefd7b501c88b01cda2022761"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "sha256": "d1729b7d843631797009c5d10a54d78d85c2f2e02ef1bbb3497b07464bb8fed8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "sha256": "1884d8757b9caa2db2ba9e09058a20964106be35c37c3bb123209da93f911e27"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "sha256": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "sha256": "56d20067c981de30bea13f7e5770f76906e78741ecb7c4df791a5885133d46fd"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "sha256": "9854768fc6a23834dd02bac75a62e6f50adc76a3461d5cb27771c6672bbff377"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "sha256": "0a57a2ad3d1eff7782cea38bcdd99bed1da262e4750894df19f11570fcd34294"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/blob.rs",
+      "sha256": "30823985de29c9be8df249823e40172a2d93dc52d18a7fcece1da36946fdd35e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/bloom.rs",
+      "sha256": "e95fb9e5c6141d73f00ce0c7ccc508576237e619fd2e3251646c145259c17112"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/cell.rs",
+      "sha256": "ad6b02f2e185b509afb449735cd82e02135a48a68534b5f11782fd69f4408c93"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map.rs",
+      "sha256": "ccdb49217aff0d2e0202ba1b5bfc45c1103b55bcb65dec2f1d12803422e0ac94"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs",
+      "sha256": "35b23439b0129d9bd2e696268ba82b962716c221ef1b8acc388aeaf90c10458f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs",
+      "sha256": "e39ae16ecc2dff69057e668ab8425c3660ffaf9cccb9830bd417fda8947142c2"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hashing.rs",
+      "sha256": "bb6b06a476bfccf574ad73e7a7c6d21dd691f99440dcd6f2c55169e72bd478a6"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/lib.rs",
+      "sha256": "5fe73bb1a4651b34bf3252cc5d706587ffff1d314bd27f5cdaf10327ea97c4ea"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/log.rs",
+      "sha256": "a7a1d83e7d2cf8e2c78dddc549cae6c5b2b6a74484b4b51cb65b0a3eff992206"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map.rs",
+      "sha256": "bab3ecfd81758b4b51e8ba47bdf7a7a0ddaab38747fb909d068298f1a7235047"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/branch.rs",
+      "sha256": "980a165986561a31e801d51421408c2965606d5598f54ccd94c2fce284aa7e5d"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/branch_tests.rs",
+      "sha256": "290c6b3da47fd863ab5f518f4cc881897410824243c51abb106a608179b97929"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/bulk.rs",
+      "sha256": "2fb8c859a045fa53475db4333d1245bc65bb65e06e46a39587a2520a21c275d1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/navigation.rs",
+      "sha256": "f11d1bc25b900f740dae1c0bdfc3c019dde5c0d4d7943f28085e3e84c0ab4303"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/packed_leaf.rs",
+      "sha256": "14001ede3a7c7365a42b79f1f54f4765887198daa495b8b9ee4bbb839c14b058"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/slots.rs",
+      "sha256": "f0a9504efffaa08ff887774392f2ed18790b9d57d9acd99a610843f4a093b515"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/sorted_writer.rs",
+      "sha256": "c74c0c04a48c6111c591204bde6e707735599e51d8a8d0becc3e210b2e85c0ff"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/sorted_writer/tests.rs",
+      "sha256": "3e62c6e59cedec1566cd28321fb83efe58e9da98264549b1f32b8b98af971a2e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/tests.rs",
+      "sha256": "0d275adabf6027d3dbd5ce42f73cb89f1d8f56f8b14927d74aec80e67010004d"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/upgrade_scan.rs",
+      "sha256": "561a69e50062c07be0b37adaa30b79f9a34c43173d9180449ae20cc161e46c6f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/nodes.rs",
+      "sha256": "775de4687315b56587db6dfd145217d5d105422ae320b6706150db58a7896406"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/radix.rs",
+      "sha256": "9968b807b50334309ab9e52d30a87cef4c3328953581d13a6e6be454825151cd"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/arena.rs",
+      "sha256": "661478370348c9da298e9e0b479fe03bad3ce707857f114a54ecf6616715d537"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/bytes.rs",
+      "sha256": "9e207ac20a08f9040ec657938583e470dd34955727b6865a117f1295124e5ac7"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/deque.rs",
+      "sha256": "40d5dc2ff1a0f9628e3056d1a5cd950cd832a82ca37990a8814ff5d54efa990c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/hash_map.rs",
+      "sha256": "ef033cada71a591777dc71b88c56196b75fea2b1aab90060772f6d4247145bda"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/history_ring.rs",
+      "sha256": "c1142a904a9dac1277e2600281a47d0e61badb7115c7f8e338f9d6b4a047b4de"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/log.rs",
+      "sha256": "6db6f4c78c5b58f24f060c48aa5e0e65324b34b5eab89f256e28cbec6e9a1aec"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/map.rs",
+      "sha256": "79f9af660bca968c60083b1c834ab97937ead2245e45300efc6a15bbcf250128"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/mod.rs",
+      "sha256": "d418e52c33302a4b300810f0d55d98572c33c0b22e056164ce828b8d47874010"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/upgrade.rs",
+      "sha256": "4f102aca3a58d1ce30dbec89b179c7e50a782b4d11ab38effe6bf8d5da9c6d49"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/vec.rs",
+      "sha256": "64483ab9dcd1214192941623398f98f430726c5515653efb765d71d58e72b729"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/sequence.rs",
+      "sha256": "4c62edfcae9a00da7a08cc0b6dc01eb225679a0a5d9ff03f63eb8019c5dfbe38"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/spatial.rs",
+      "sha256": "6c7b620761ef304f45ef86abae12350b0e1b8443e53e0c48781497a77ad1e2ab"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/stable.rs",
+      "sha256": "5b3d4b5d1058bcf90bbac4b6361bebf67a2b522f98c16628c0e15787044a6203"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+      "sha256": "6141eef7ec9036f829268600f0e8e1cf7d220308ba3be4e01f45cbc9fc33e127"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/Cargo.toml",
+      "sha256": "e405945156f54473907475d3a11a717c438e2badbc3d6bfa2f8f95da74014ad2"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/README.md",
+      "sha256": "3699495609a23783a00253d10b2a8d42e876f1314c0231c08b6d74af6ed74b4c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/build.rs",
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/lib.rs",
+      "sha256": "7c56b8617a3d94828f3a9c23ba8f7fac33e77c5d369524ee4e3a89088145bce8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/machinery.rs",
+      "sha256": "19c98b065235bbf1d7464b96a629e1dea663086d9d0edde3a951731e491a9bad"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/Cargo.toml",
+      "sha256": "d1ad44afb22c107a4bb7db97bbfb233ade406c4a57caeb52e364f1b2f7f5727e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/README.md",
+      "sha256": "bbceb16e5c3954907d6baedf4a234041990635b1e501da1105ba4f5a23bcaebb"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/export.rs",
+      "sha256": "ba8a74de406b26fc12fced3c69796282ba1038bcf15087b11732d6918f2c647a"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/lib.rs",
+      "sha256": "8949f95cfa2607d0f88707e36b796450894fdb5b55cc1e00af648eda78177902"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/root.rs",
+      "sha256": "2e8972523548c429fb2d22d17000fad08a4df83bc2a37b197c86c146b770a2ab"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-management/Cargo.toml",
+      "sha256": "50de98b833492f0d314258a46b71bd574e080665fd665d03323c49cb62f48571"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-management/README.md",
+      "sha256": "fb095def0d2d7e1dc15f822aaea6b57f53697a526eaebaa441732dd0f668e3cd"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-management/src/lib.rs",
+      "sha256": "7bec1eb6cf21f414fdbc7a5ec020d88cfd757866883c0e1c9368e72d916cbee3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/Cargo.toml",
+      "sha256": "bbedfd7189af9a5bd37e3e743101fc863ddf51df4d68035223bd3e5c288b3247"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/README.md",
+      "sha256": "730ae9fcd0f2899cbcc6899ccbfb82eed45f042db069a0c787809fd9ef45ac3e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/codec_heap.rs",
+      "sha256": "9c11bbeef767f8ac9f5068bc40dda3e294b93cbd9d9439c94d46d4751455c262"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/lib.rs",
+      "sha256": "5f27f64328595f7b0135b5d566627268f4d27ac626459649de4d51c1b9f55a1f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/profile.rs",
+      "sha256": "89da69cea85f2ca8cf948c30b6de27e4fadf3ebd9bbcece9dcec5fde6f8d97da"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/stable_capacity.rs",
+      "sha256": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "sha256": "859f5a314ed87b83d8a8160299ebf112d52a32cac223baefa54ef98dac62206d"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "sha256": "96199b2baad24fbb86f8fdff26898a2163b98c084c659a41f092c635bd796838"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/Cargo.toml",
+      "sha256": "b22648116e8b226f1814a706168b65a5b76c4831c065481d92f9b391c562e4cc"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/bindings.rs",
+      "sha256": "7cd2161510517ed38f2bed8334390388faff6fe2a91c402a1739b1e4822328e8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/graph.rs",
+      "sha256": "01f45169e896a2ad92d7553372dd96b26f451c7241e6a5efb966c0407ecd5f08"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+      "sha256": "f83c1efce3a4f113d793112f463cd5aeb9ad23e582003a6652b3dfec5d4d8668"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs",
+      "sha256": "dc51e724324c0871017f8be10693320608000e73d5ba6e1eb2789d265973237b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/native.rs",
+      "sha256": "e0d6316d700e27f4e47b6c8e17fd6ef410264e052cd5e10a041f94ca3aa23475"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/object.rs",
+      "sha256": "7763406285e190bd4c29d964b3f509d1320d98d273c31add2d94cc659f0e3d23"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/retained.rs",
+      "sha256": "829833da0c0dd60112959ba798356bbfef17560bb1463d7b6355164d49d501f1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/upgrade_plan.rs",
+      "sha256": "fabc669329ad12eef163798bf3f9f264268f89179cd88f999913e550cb3dbe70"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/Cargo.toml",
+      "sha256": "d20c758729de305e642a8d56b062cc362dd17a65b94abcf39db1317bcf286c4e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding.rs",
+      "sha256": "c8df133c9645f397a8f50fdbf31fda580ff25c60658fc42e4bedeb4305ddb556"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding/fields.rs",
+      "sha256": "2420c428e09d3347c14eca541acf272cc7f380fabd72b24baa98e2dcf4a4aaca"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec.rs",
+      "sha256": "e80a93142e69d041d5f6f79e63305986b0c31d7d8093634efb1f3968419db4c0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/bounded.rs",
+      "sha256": "d66390488386a2cd561b07e5b2f37bef42bffe6074ecb56348a31911417317a6"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/contract.rs",
+      "sha256": "b142b99145f7c748570c41ee93daf2ef3a1fd88467aa56d3b12b4e3af6acb65a"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/encoded.rs",
+      "sha256": "5eb5f629819c479396760f546e8424798346cc6dea7dbad82a7196e4230291a0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/graph.rs",
+      "sha256": "96f359646f0885d25ce580ff3ad48eb2fd0d0ed4335f23e8d6e8a8be33d91600"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/object.rs",
+      "sha256": "6cfcbdace23f9d3ffa2efb5260001af0e6ad6423720d69f09be8a49c068eed16"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/codec/principal.rs",
+      "sha256": "dba246a30e9a640676707605430d9869c892d827c53f695b83fe652a699b2657"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/error.rs",
+      "sha256": "6abd7dbda3da8e4e01c89d401c4e60b9576233d6b6dab29b56e1870f111111e7"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/identity.rs",
+      "sha256": "33cffe215fcb01dc729af0de94d766baa48585858eab136469312ee38dac6a70"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/lib.rs",
+      "sha256": "0808d489b223a2cea964906f0652c43ef3fe54f70f83b7453b71eb70fe1669b0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/memory.rs",
+      "sha256": "bdc679d9b079021f44411e4029e4111a307f69c04414b2b51671ddc0088b211b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/memory/region.rs",
+      "sha256": "127c11e123b411a071619fc35f815c8344c08f07601aa2e8a9c7b66fabb78232"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module.rs",
+      "sha256": "d228925b6203beb8cbe00f48d82214705213d61adc87ee8394549a776b0a2fd8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/actor.rs",
+      "sha256": "8e42d53916179dbfeff8fe9b58f80acfb0e65ef6b4e77c619df7be01da66dafa"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration.rs",
+      "sha256": "135a607a997d2cb637b3f1ffb40b47f11e1c4eb7c011d725b3272c502994eba4"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration/atomic.rs",
+      "sha256": "2b331291e646b6d141586e888a585586cf5aa24ba3cfbb2063e6b07532bdf089"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration/birth_tests.rs",
+      "sha256": "0ee26e6a4a66897e0f2bbdbb5e1490e3953cdc3708d7595143d597589d6cf1c9"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration/disposal_tests.rs",
+      "sha256": "7d4b3163043ca1090096fb5363df3cef04d5c38197bd868c9409f0a960427dcc"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/reference.rs",
+      "sha256": "100ab3e31bddfde2d032e8d40f0a3653e3ceaf5405a35fc6df73173a99310591"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade.rs",
+      "sha256": "07d1a91e5e478d7c458f255feaf9e78674a4eefcaa72953c8a54ef9ad7061542"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/atomic.rs",
+      "sha256": "6e9f0816fb071ebc38a95b8c06ce6eee9dce7a98479a47c72f7a6b18a5f2ec72"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs",
+      "sha256": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs",
+      "sha256": "8915bdc8a8338073d3fef3d356c562d57d6f0e61629d473159f177775ff4bbb9"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs",
+      "sha256": "273d1c193e9d3302ef97a237abdc0cd7291090fdd07793a3e4562418650d6245"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/object.rs",
+      "sha256": "f76ca0b57b414f3feb31d178786b6ae8576e68d5ef87747a531e2e3013000cfd"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained.rs",
+      "sha256": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained/cell.rs",
+      "sha256": "03632d0555ab4046a3bb7d323ddea4a0ca80a0132861ed4d051671be8739ad66"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs",
+      "sha256": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained/inline.rs",
+      "sha256": "193b69223bb5c7219da80d48d47f56a4c483d0b274ae21d5b75f67ff5dba9f53"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/retained/value.rs",
+      "sha256": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "sha256": "ee8f2929ea7db891260ceba8b6bfcea0c5ba0ee154d1efda9cd1efefc5924e55"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/control.rs",
+      "sha256": "8032df12ca61457713040409d9af9b7bc07243a17a4f87c5a010325d1d0e327f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/directory.rs",
+      "sha256": "bac09bd1ab5ffa80677e0d0127721652f398b939cd52091e619123a7e5e94dc5"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/free_head_tests.rs",
+      "sha256": "874f7851d150906785235f18f494438f6efa616dfa148371b3965388959d6b73"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/graph.rs",
+      "sha256": "7d7caf81565ad726101c644c15a8a4a9d16c57a497f17224cf7370499477ac87"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/placement.rs",
+      "sha256": "4ef7b25a33104e1a8e2c42ae6f4cab21bd7e7dc230594774dfaeebb3b775f9c3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/pool.rs",
+      "sha256": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs",
+      "sha256": "8b915ac6f4d9a0fcbbd00f98e346849cc045a5f2426fca56c2acdac96e693b83"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/Cargo.toml",
+      "sha256": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/README.md",
+      "sha256": "04e0856ff8fc66ddaedfd4fb2705583ca664b1488fb60b5cfa974547ce95c5dc"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/src/lib.rs",
+      "sha256": "98c2f51341f180a108ee8992b57b0e1f09ac8daf4e07a33743ff1d76608a4954"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/src/sys.rs",
+      "sha256": "c7e38dd83b758ae527b34e4bfef4fb1e29720e78fe401d0040494e97aae9d179"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/Cargo.toml",
+      "sha256": "dfd73154d1e3eda3e265144397300bd867252bfb341ff3332250841450092580"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/README.md",
+      "sha256": "f0f3530f2d53ac6da680b33f913694708ef23b59d7cdb3e9b4040f9f59a74cd7"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/build.rs",
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/global_timer.rs",
+      "sha256": "79c5ddd57672b40c131d08fc4e33db31de8a6d0f64e7ffffc7687efb80986c8e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/lib.rs",
+      "sha256": "451186b5bfb54e159e5240596df5a7af904146054e20f52f97a8606bb4f276a3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/state.rs",
+      "sha256": "c712f35b2871344dda14250d0bfa5c356c7f1c91435f87fd96455d06a880d0de"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/timer_executor.rs",
+      "sha256": "ecdd29ee830a4ecaeceaee96f6eacf86653996d13ec3999eb254d947ce418941"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wasm/Cargo.toml",
+      "sha256": "b900a34df70dfe62e1a953e0652ebe71702660a0b07c52c56b8d2be881ffaf66"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wasm/src/lib.rs",
+      "sha256": "87f2d0d43f1a5b50d280042241e6b95fa5f3b0485798c2d4fcbef5bda5fd7e70"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wasm/src/main.rs",
+      "sha256": "1c8648cec3585038d2ec6b6db4467fb41671f1729fd5492a4f01fb8b618b6b3c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/Cargo.toml",
+      "sha256": "3180c5d630189caf1d101bf279720fb215d7bd9c67ffcfe4bf8ed3db6ef17c7e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/README.md",
+      "sha256": "47bf9efd07c5173a9e8ce3303096fddfbc4ff9a0b2a537a860527078979ef63f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/UPSTREAM.json",
+      "sha256": "c30f3c5d8c8972c0c495b437e258b3c2e457ecdaf09b91c32f05b0d453599541"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/UPSTREAM.md",
+      "sha256": "95e3b92d6d856292f92f40f118546d6ec4e16d434dd62bcd99082ba63a836a10"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/api.rs",
+      "sha256": "50eefaea27bf3791da243921f236c2856eedbca667933fb18ae01729e0cae9e1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/call.rs",
+      "sha256": "a06818ef46f94e2cd28b7b04b02f59c0137eff6ba5ec3ce8870e7db13876eb92"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/futures.rs",
+      "sha256": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/futures/internals.rs",
+      "sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/guards.rs",
+      "sha256": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/interface.rs",
+      "sha256": "102bdc24c58af8bdd98d9c0a3b4cece336d11b30cb46f0f575479b3940e56129"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/lease.rs",
+      "sha256": "ed9e53c11da75e73910716f6f3945eb702e523471d6afa36d586bd0c3e725c37"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/lib.rs",
+      "sha256": "211ddda352813f79ad2d42c677a256bd5e745128ff7486d7a58002a8c43f3814"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/memory.rs",
+      "sha256": "29f8341e2f850cd0f4f5056fa82bad3d1b9be1737cb3be3b3a62094b595f441a"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wasm.rs",
+      "sha256": "810d13b9b88028001b99a95db86d8deba0af40b0909b89747dfd9e19e909a8d9"
+    },
+    {
+      "path": "ver1/rust-toolchain.toml",
+      "sha256": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c"
+    },
+    {
+      "path": "ver1/tools/build-app.py",
+      "sha256": "f0d7403739df17d2428f38f5f1fc0cf83880365bb900d002cf6be60e5ab61971"
+    },
+    {
+      "path": "ver1/tools/check-authoring.py",
+      "sha256": "51f19a12fe2f07c1522c7071971c2c24acc4737f9e6cd9636d9769628a327469"
+    },
+    {
+      "path": "ver1/tools/check-codec-contracts.py",
+      "sha256": "320432273401a43cabe8e9ea200075b48e235d7d1a3987fb79aac6e93a2a0099"
+    },
+    {
+      "path": "ver1/tools/check-rsx.py",
+      "sha256": "1c43d4e8ef84099ee07611702f5f586c688c7de0fcb431e39c5a58f1dff9740f"
+    },
+    {
+      "path": "ver1/tools/check-wasm-contracts.py",
+      "sha256": "d064170b1b44085fec69c3f56f74738016badca40d18bb4a87d2cc364fc1aa09"
+    },
+    {
+      "path": "ver1/tools/check.sh",
+      "sha256": "25fbe8db4c2d049d24c0ff9861dd281126e5bab2e40148dc88aa2207f4b8322d"
+    },
+    {
+      "path": "ver1/tools/env.sh",
+      "sha256": "20062eda2a9947f3a15df84c40410b2e34dab40f607c2e93b1bbf5393874ae45"
+    },
+    {
+      "path": "ver1/tools/run-examples.sh",
+      "sha256": "6cb7956bd39e163df77ee4853230110d74c2447463e75f4f7330977b1c3c564f"
+    },
+    {
+      "path": "ver1/tools/run-standalone.sh",
+      "sha256": "9d5533b1c6e8aa4dfc2ad3ba84cacf04af63d205c84ed1bb14a7dfe1a8aaba14"
+    },
+    {
+      "path": "ver1/tools/source-manifest.py",
+      "sha256": "35254becbc0c567bd4f01ca0def1b24beec1930452e94dfa9563071200a67e65"
+    },
+    {
+      "path": "ver1/tools/test-build-app-concurrency.py",
+      "sha256": "941a87dfea77173daeca6d76306f93aa89f994e3193765522bc7298b04020ed6"
+    },
+    {
+      "path": "ver1/tools/test-build-app-integration.py",
+      "sha256": "16fb80d7fe74509a93e7a37df3adc63c168f966d77fb9e7cab7625ed2d5e5716"
+    },
+    {
+      "path": "ver1/tools/test-build-app.py",
+      "sha256": "53b1200646e97bebef28bc9dd8c8c78d4dfa2ac7deab169d62bbb5e22c90356a"
+    },
+    {
+      "path": "ver1/tools/test-cargo-freshness.py",
+      "sha256": "d23d43b9917d0b97cde0a74d932dafccd5610ee279da328a9449db2ca6814d4a"
+    },
+    {
+      "path": "ver1/tools/test-wasm-env.py",
+      "sha256": "4a9178d15d85db5acbc21b25cb850f651bc37806c8db90553e3567ab01429dcd"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/README.md",
+      "sha256": "917ade1265141411deda61778bbf80272acd4e1d094c1ebe60463e4f4c84d34a"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/bench-simd.sh",
+      "sha256": "1df9bdfe0eda759597c292b1940677a23e0316979dfe946afe972464f11467a6"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/build-apps.sh",
+      "sha256": "5e3c7a919f8edae5f5c61469fa1a8d351fe4aa66dd93786a546325f7875abb8f"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/build.sh",
+      "sha256": "d49e122cf80d3ce4a3adc4ddff9c2be073634ee140d31d1c3cbb68104fb633b6"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/env.sh",
+      "sha256": "6f3e19307b5de7b056c7ad556cc382a3b001de5a25b73d44cee6b44f7658070d"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/setup.sh",
+      "sha256": "c4ad6ef7a417735c621989de53338a6523812c1942518a79241753d0f2b27633"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/smoke.sh",
+      "sha256": "59b4e4642b8195db72c1fe81a7264bc6a4ebf18d28dbcbfab59f8813533418d2"
+    }
+  ]
+}

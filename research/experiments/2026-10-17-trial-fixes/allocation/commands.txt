@@ -1,0 +1,32 @@
+All commands run from /srv/shared/code/icrustmem with the pinned environment:
+source ver1/tools/env.sh
+
+Every real Cargo command holds the shared build lock. Baseline runs preceded
+the Object source edit; fixed runs followed it. The probe's explicit principal
+feature is identical in both runs. Outputs use separate baseline/fixed files.
+
+flock ver1/tmp/trial-fixes-build.lock bash -e -c '
+  CARGO_BUILD_JOBS=3 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+    cargo run --manifest-path research/experiments/2026-10-17-trial-fixes/allocation/native-probe/Cargo.toml \
+    --bin trial-fixed-allocation-probe --target "$ICRUSTMEM_HOST_TARGET" --offline \
+    > research/experiments/2026-10-17-trial-fixes/allocation/native-fixed.json \
+    2> research/experiments/2026-10-17-trial-fixes/allocation/native-fixed.log
+  CARGO_BUILD_JOBS=3 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+    cargo run --manifest-path research/experiments/2026-10-17-trial-fixes/allocation/native-probe/Cargo.toml \
+    --bin write_profile --target "$ICRUSTMEM_HOST_TARGET" --offline \
+    > research/experiments/2026-10-17-trial-fixes/allocation/writes-fixed.json \
+    2> research/experiments/2026-10-17-trial-fixes/allocation/writes-fixed.log
+'
+
+flock ver1/tmp/trial-fixes-build.lock bash -e -c '
+  CARGO_BUILD_JOBS=3 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 \
+    cargo test --manifest-path ver1/Cargo.toml --target "$ICRUSTMEM_HOST_TARGET" --offline \
+    -p cdk-rsx-store --test object_capacity --test object_access --test object_preflight --test object_layout \
+    > research/experiments/2026-10-17-trial-fixes/allocation/test-object-focused.log 2>&1
+'
+
+python3 research/experiments/2026-10-17-trial-fixes/allocation/compare.py
+
+Formatting was checked with pinned rustfmt for the two owned Store files and
+the new write-profile binary. No complete application or Wasm run was performed
+by this lane; those wait for the root's shared-source freeze.

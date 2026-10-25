@@ -1,0 +1,442 @@
+commit 307d9a316f4f50a3427f90c839df4689ec2286fd
+Author:     Anvil <4953655+furs@users.noreply.github.com>
+AuthorDate: Wed Oct 21 23:05:52 2026 +0000
+Commit:     Anvil <4953655+furs@users.noreply.github.com>
+CommitDate: Wed Oct 21 23:05:52 2026 +0000
+
+    Skip impossible numeric sketch updates with exact prepared hashes
+
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/hash.rs b/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
+index 6d0e928c..94853084 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
+@@ -1,6 +1,28 @@
+ //! Shared pinned XXH64 for specialized collection contracts.
+ use crate::{FixedKey, NODE_BYTES, Workspace};
+ 
++const P1: u64 = 0x9e37_79b1_85eb_ca87;
++const P2: u64 = 0xc2b2_ae3d_27d4_eb4f;
++const P3: u64 = 0x1656_67b1_9e37_79f9;
++const P4: u64 = 0x85eb_ca77_c2b2_ae63;
++const P5: u64 = 0x27d4_eb2f_1656_67c5;
++
++#[inline]
++fn round(acc: u64, lane: u64) -> u64 {
++    acc.wrapping_add(lane.wrapping_mul(P2))
++        .rotate_left(31)
++        .wrapping_mul(P1)
++}
++
++#[inline]
++fn avalanche(mut hash: u64) -> u64 {
++    hash ^= hash >> 33;
++    hash = hash.wrapping_mul(P2);
++    hash ^= hash >> 29;
++    hash = hash.wrapping_mul(P3);
++    hash ^ (hash >> 32)
++}
++
+ pub(crate) const XXH64_POLICY: [u8; 32] = crate::contract(
+     "MinimaXxh64/v1",
+     &[include_str!("hash.rs")],
+@@ -18,20 +40,36 @@ pub(crate) fn hash_key<K: FixedKey>(key: &K, seed: u64, workspace: &mut Workspac
+     xxh64(encoded, seed)
+ }
+ 
++/// Exact XXH64 of two LE u64 lanes, with the invariant first lane prepared
++/// once. The length is still sixteen bytes; this is not a prefix hash or a
++/// different hash distribution. Only the transient intermediate is retained.
++pub(crate) struct Xxh64Pair(u64);
++impl Xxh64Pair {
++    #[inline]
++    pub(crate) fn new(first: u64, seed: u64) -> Self {
++        Self(
++            (seed.wrapping_add(P5).wrapping_add(16) ^ round(0, first))
++                .rotate_left(27)
++                .wrapping_mul(P1)
++                .wrapping_add(P4),
++        )
++    }
++
++    #[inline]
++    pub(crate) fn hash(&self, second: u64) -> u64 {
++        avalanche(
++            (self.0 ^ round(0, second))
++                .rotate_left(27)
++                .wrapping_mul(P1)
++                .wrapping_add(P4),
++        )
++    }
++}
++
+ /// XXH64 implemented from the algorithm specification:
+ /// <https://github.com/Cyan4973/xxHash/blob/v0.8.3/doc/xxhash_spec.md>.
+ /// Every arithmetic operation is explicitly modulo 2^64; input lanes are LE.
+ pub(crate) fn xxh64(input: &[u8], seed: u64) -> u64 {
+-    const P1: u64 = 0x9e37_79b1_85eb_ca87;
+-    const P2: u64 = 0xc2b2_ae3d_27d4_eb4f;
+-    const P3: u64 = 0x1656_67b1_9e37_79f9;
+-    const P4: u64 = 0x85eb_ca77_c2b2_ae63;
+-    const P5: u64 = 0x27d4_eb2f_1656_67c5;
+-    fn round(acc: u64, lane: u64) -> u64 {
+-        acc.wrapping_add(lane.wrapping_mul(P2))
+-            .rotate_left(31)
+-            .wrapping_mul(P1)
+-    }
+     fn lane(input: &[u8], at: usize) -> u64 {
+         u64::from_le_bytes(input[at..at + 8].try_into().unwrap())
+     }
+@@ -77,11 +115,7 @@ pub(crate) fn xxh64(input: &[u8], seed: u64) -> u64 {
+         hash ^= u64::from(*byte).wrapping_mul(P5);
+         hash = hash.rotate_left(11).wrapping_mul(P1);
+     }
+-    hash ^= hash >> 33;
+-    hash = hash.wrapping_mul(P2);
+-    hash ^= hash >> 29;
+-    hash = hash.wrapping_mul(P3);
+-    hash ^ (hash >> 32)
++    avalanche(hash)
+ }
+ 
+ #[cfg(test)]
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
+index 5138f424..e0f96666 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
+@@ -87,3 +87,27 @@ fn fixed_u64_hashes_exact_little_endian_identity_bytes() {
+     assert_eq!(hash_key(&exact, 0, &mut workspace), 0xcbf59c5116ff32b4);
+     assert_eq!(hash_key(&(), 0, &mut workspace), 0xef46db3751d8e999);
+ }
++
++#[test]
++fn prepared_pair_is_exact_xxh64_of_both_little_endian_lanes() {
++    let first = 0x0706_0504_0302_0100;
++    let second = 0x0f0e_0d0c_0b0a_0908;
++    for (seed, expected) in [
++        (0, 0x44b6_ef2f_b841_69f7),
++        (1, 0xdd42_30f4_7b0d_28c1),
++        (0x1234_5678_9abc_def0, 0x451a_6e6a_9fe0_a5cc),
++    ] {
++        assert_eq!(Xxh64Pair::new(first, seed).hash(second), expected);
++    }
++    for seed in [0, 1, u64::MAX, 0x5365_7453_6b65_7463, 0x5153_6b65_7463_6831] {
++        for first in [0, 1, u64::MAX, 1 << 63, 0x5f13_4cae_19d2_7b06] {
++            let prepared = Xxh64Pair::new(first, seed);
++            let mut bytes = [0; 16];
++            bytes[..8].copy_from_slice(&first.to_le_bytes());
++            for second in (0..=65_536u64).step_by(13).chain([1 << 63, u64::MAX]) {
++                bytes[8..].copy_from_slice(&second.to_le_bytes());
++                assert_eq!(prepared.hash(second), xxh64(&bytes, seed));
++            }
++        }
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs b/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
+index 329af879..32b2a991 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
+@@ -13,7 +13,7 @@
+ //! have the same one-block 64 KiB physical floor as other Minima collections.
+ //! See `qsketch_provenance.md` for algorithm and licensing details.
+ 
+-use crate::hash::{XXH64_POLICY, hash_key, xxh64};
++use crate::hash::{XXH64_POLICY, Xxh64Pair, hash_key};
+ use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
+ use cdk_rsx_engine_nyxus::NyxusData;
+ use core::marker::PhantomData;
+@@ -134,6 +134,8 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+         }
+         self.collection.validate(storage)?;
+         let key_hash = hash_key(key, self.seed, workspace);
++        let hashes = Xxh64Pair::new(key_hash, self.seed ^ 0x5153_6b65_7463_6831);
++        let log_weight = weight.log2();
+         self.collection
+             .ensure_nodes(storage, Self::PAGE_COUNT as u64)?;
+         let mut stats = QSketchUpdate::default();
+@@ -147,7 +149,15 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+             let mut changed = false;
+             for (index, old) in workspace.bytes_mut()[..used].iter_mut().enumerate() {
+                 assert!(*old != 255, "corrupt QSketch register");
+-                let rank = Self::rank(key_hash, first + index, self.seed, weight);
++                if *old == 254 {
++                    continue;
++                }
++                let hash = hashes.hash((first + index) as u64);
++                let uniform = ((hash >> 12) as f64 + 0.5) / 4_503_599_627_370_496.0;
++                if Self::cannot_increase(uniform, *old, weight) {
++                    continue;
++                }
++                let rank = Self::rank(uniform, log_weight);
+                 if rank > *old {
+                     *old = rank;
+                     changed = true;
+@@ -248,15 +258,19 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+         self.collection.truncate_nodes(storage, 0)
+     }
+ 
+-    fn rank(key_hash: u64, register: usize, seed: u64, weight: f64) -> u8 {
+-        let mut bytes = [0; 16];
+-        bytes[..8].copy_from_slice(&key_hash.to_le_bytes());
+-        bytes[8..].copy_from_slice(&(register as u64).to_le_bytes());
+-        let hash = xxh64(&bytes, seed ^ 0x5153_6b65_7463_6831);
+-        let uniform = ((hash >> 12) as f64 + 0.5) / 4_503_599_627_370_496.0;
++    fn cannot_increase(uniform: f64, old: u8, weight: f64) -> bool {
++        // -ln(u) >= 1-u. An increase over encoded rank `old` requires
++        // -ln(u) <= weight*2^(126-old). Use twice that bound to leave a
++        // complete rank of slack for floating-point rounding. The scaling
++        // factor is an exact normal power of two for every valid old rank.
++        let scale = f64::from_bits(u64::from(1150 - u16::from(old)) << 52);
++        1.0 - uniform > weight * scale
++    }
++
++    fn rank(uniform: f64, log_weight: f64) -> u8 {
+         // Compute in logarithms so valid subnormal/huge weights cannot
+         // underflow/overflow the intermediate exponential sample.
+-        let log_exponential = (-uniform.ln()).log2() - weight.log2();
++        let log_exponential = (-uniform.ln()).log2() - log_weight;
+         let rank = (-log_exponential).floor().clamp(-127.0, 127.0) as i16;
+         (rank + 127) as u8
+     }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
+index 7aae0366..80de0f66 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
+@@ -1,4 +1,5 @@
+ use super::*;
++use crate::hash::xxh64;
+ use crate::{Arena, FixedBytes, NodeBuffer};
+ use cdk_rsx_platform::VecMemory;
+ 
+@@ -73,6 +74,73 @@ fn immutable_weights_follow_paper_quantization_and_duplicates() {
+     assert_eq!(sketch.estimate(&arena, &mut workspace).unwrap(), before);
+ }
+ 
++#[test]
++fn conservative_uniform_bound_preserves_all_rank_and_weight_ranges() {
++    type Q = QSketch<u64, 16>;
++    for weight in [
++        f64::from_bits(1),
++        f64::MIN_POSITIVE,
++        2f64.powi(-130),
++        2f64.powi(-127),
++        0.001,
++        0.75,
++        1.0,
++        8.0,
++        2f64.powi(127),
++        2f64.powi(130),
++        f64::MAX,
++    ] {
++        for old in 0..254u8 {
++            let threshold = weight * 2f64.powi(126 - i32::from(old));
++            let lane = ((-threshold).exp() * 4_503_599_627_370_496.0) as u64;
++            for lane in [
++                0,
++                1,
++                lane.saturating_sub(2),
++                lane.saturating_sub(1),
++                lane,
++                lane.saturating_add(1),
++                lane.saturating_add(2),
++                (1 << 51) - 1,
++                (1 << 52) - 1,
++            ] {
++                if lane >= 1 << 52 {
++                    continue;
++                }
++                let uniform = (lane as f64 + 0.5) / 4_503_599_627_370_496.0;
++                if Q::cannot_increase(uniform, old, weight) {
++                    assert!(Q::rank(uniform, weight.log2()) <= old);
++                }
++            }
++        }
++    }
++}
++
++#[test]
++fn multi_page_observations_match_unskipped_hash_and_rank_bytes() {
++    type Q = QSketch<u64, 4099, Weights>;
++    let mut arena = Arena::format(VecMemory::new()).unwrap();
++    let mut sketch = Q::new(&mut arena, 91).unwrap();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let mut reference = vec![0; Q::REGISTER_COUNT];
++    for key in (0..80u64).chain((0..80u64).rev()) {
++        let key_hash = xxh64(&key.to_le_bytes(), 91);
++        let log_weight = Weights::weight(&key).log2();
++        for (index, old) in reference.iter_mut().enumerate() {
++            let mut identity = [0; 16];
++            identity[..8].copy_from_slice(&key_hash.to_le_bytes());
++            identity[8..].copy_from_slice(&(index as u64).to_le_bytes());
++            let hash = xxh64(&identity, 91 ^ 0x5153_6b65_7463_6831);
++            let uniform = ((hash >> 12) as f64 + 0.5) / 4_503_599_627_370_496.0;
++            *old = (*old).max(Q::rank(uniform, log_weight));
++        }
++        let stats = sketch.observe(&mut arena, &key, &mut workspace).unwrap();
++        assert_eq!(stats.pages_read, 2);
++        assert_eq!(bytes(&sketch, &arena), reference);
++    }
++}
++
+ #[test]
+ fn seeded_heterogeneous_weight_estimates_match_distinct_sum() {
+     let truth: f64 = (0..600u64).map(|key| Weights::weight(&key)).sum();
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
+index b03175c7..055988ac 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
+@@ -1,7 +1,8 @@
+ //! SetSketch with independent exponential hashes (Ertl, 2021, equation 6).
+ //!
+ //! This is the uncorrelated SetSketch distribution, without the ordered-update
+-//! acceleration. An observation evaluates every register. Registers are LE u16;
++//! acceleration. An observation hashes every register; a conservative page
++//! bound skips logarithms for candidates that cannot increase it. Registers are LE u16;
+ //! the base is `BASE_MILLI / 1000`, the exponential rate is 20, and values are
+ //! clamped to `0..=MAX_RANK`. Estimation uses Appendix B's corrected estimator
+ //! and Section 3.2's one-dimensional joint likelihood, not HLL or inclusion /
+@@ -17,7 +18,7 @@
+ //! Independently implemented from <https://arxiv.org/abs/2101.00314v3>.
+ //! See `set_sketch_provenance.md`; no research-only reference code is included.
+ 
+-use crate::hash::{XXH64_POLICY, hash_key, xxh64};
++use crate::hash::{XXH64_POLICY, Xxh64Pair, hash_key};
+ use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
+ use cdk_rsx_engine_nyxus::NyxusData;
+ use core::marker::PhantomData;
+@@ -158,6 +159,7 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+     ) -> Result<SetSketchUpdate> {
+         self.collection.validate(storage)?;
+         let key_hash = hash_key(key, self.seed, workspace);
++        let hashes = Xxh64Pair::new(key_hash, self.seed ^ 0x5365_7453_6b65_7463);
+         self.collection
+             .ensure_nodes(storage, Self::PAGE_COUNT as u64)?;
+         let mut stats = SetSketchUpdate::default();
+@@ -170,12 +172,26 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+             let bytes = workspace.bytes_mut();
+             let first = page * (NODE_BYTES / 2);
+             let used = (M - first).min(NODE_BYTES / 2);
++            let minimum = bytes[..used * 2]
++                .chunks_exact(2)
++                .map(|pair| u16::from_le_bytes(pair.try_into().unwrap()))
++                .min()
++                .unwrap();
++            let cutoff = Self::uniform_cutoff(minimum, log_base);
+             let mut changed = false;
+             for register in 0..used {
+                 let offset = register * 2;
+                 let old = u16::from_le_bytes(bytes[offset..offset + 2].try_into().unwrap());
+                 assert!(old <= Q, "corrupt SetSketch rank");
+-                let rank = Self::rank(key_hash, first + register, self.seed, log_base);
++                if old == Q {
++                    continue;
++                }
++                let hash = hashes.hash((first + register) as u64);
++                let uniform = ((hash >> 12) as f64 + 0.5) * (1.0 / 4_503_599_627_370_496.0);
++                if uniform > cutoff {
++                    continue;
++                }
++                let rank = Self::rank(uniform, log_base);
+                 if rank > old {
+                     bytes[offset..offset + 2].copy_from_slice(&rank.to_le_bytes());
+                     stats.registers_increased += 1;
+@@ -387,14 +403,17 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         }
+     }
+ 
+-    fn rank(key_hash: u64, register: usize, seed: u64, log_base: f64) -> u16 {
+-        let mut identity = [0u8; 16];
+-        identity[..8].copy_from_slice(&key_hash.to_le_bytes());
+-        identity[8..].copy_from_slice(&(register as u64).to_le_bytes());
+-        let hash = xxh64(&identity, seed ^ 0x5365_7453_6b65_7463);
++    fn uniform_cutoff(minimum: u16, log_base: f64) -> f64 {
++        // -ln(1-u) >= u. If u > 20*b^(-(minimum-1)), the exact
++        // candidate is below minimum. One rank of slack protects the
++        // floating-point comparison; possible increases keep the original
++        // logarithms and rounding. No sampled values or keys are cached.
++        20.0 * (-f64::from(minimum.saturating_sub(1)) * log_base).exp()
++    }
++
++    fn rank(uniform: f64, log_base: f64) -> u16 {
+         // Midpoints avoid both endpoints. The largest midpoint can round to
+         // one under ties-to-even, so use U through -ln(1-U) and a 52-bit lane.
+-        let uniform = ((hash >> 12) as f64 + 0.5) * (1.0 / 4_503_599_627_370_496.0);
+         let exponential = -(-uniform).ln_1p() / 20.0;
+         (1.0 - exponential.ln() / log_base)
+             .floor()
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+index c3288dce..7241c24f 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+@@ -1,4 +1,5 @@
+ use super::*;
++use crate::hash::xxh64;
+ use crate::{Arena, BLOCK_BYTES, FixedBytes, NodeBuffer};
+ use cdk_rsx_platform::VecMemory;
+ 
+@@ -109,6 +110,65 @@ fn registers_follow_independent_exponential_definition() {
+     assert_eq!(registers(&sketch, &arena), before);
+ }
+ 
++#[test]
++fn conservative_uniform_cutoff_preserves_every_possible_increase() {
++    fn check<const B: u32>() {
++        type S<const B: u32> = SetSketch<u64, 16, B>;
++        let log_base = S::<B>::base().ln();
++        for minimum in (0..=65_535u16).step_by(17).chain([0, 1, 2, 65_535]) {
++            let cutoff = S::<B>::uniform_cutoff(minimum, log_base);
++            let lane = (cutoff * 4_503_599_627_370_496.0) as u64;
++            for lane in [
++                0,
++                1,
++                lane.saturating_sub(2),
++                lane.saturating_sub(1),
++                lane,
++                lane.saturating_add(1),
++                lane.saturating_add(2),
++                (1 << 51) - 1,
++                (1 << 52) - 1,
++            ] {
++                if lane >= 1 << 52 {
++                    continue;
++                }
++                let uniform = (lane as f64 + 0.5) / 4_503_599_627_370_496.0;
++                if uniform > cutoff {
++                    assert!(S::<B>::rank(uniform, log_base) <= minimum);
++                }
++            }
++        }
++    }
++    check::<1001>();
++    check::<1002>();
++    check::<1100>();
++    check::<2000>();
++}
++
++#[test]
++fn multi_page_observations_match_unskipped_hash_and_rank_bytes() {
++    type S = SetSketch<u64, 2053>;
++    let mut arena = Arena::format(VecMemory::new()).unwrap();
++    let mut sketch = S::new(&mut arena, 91).unwrap();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let mut reference = vec![0; S::REGISTER_COUNT];
++    for key in (0..80u64).chain((0..80u64).rev()) {
++        let key_hash = xxh64(&key.to_le_bytes(), 91);
++        for (index, old) in reference.iter_mut().enumerate() {
++            let mut identity = [0; 16];
++            identity[..8].copy_from_slice(&key_hash.to_le_bytes());
++            identity[8..].copy_from_slice(&(index as u64).to_le_bytes());
++            let hash = xxh64(&identity, 91 ^ 0x5365_7453_6b65_7463);
++            let uniform = ((hash >> 12) as f64 + 0.5) / 4_503_599_627_370_496.0;
++            *old = (*old).max(S::rank(uniform, S::base().ln()));
++        }
++        let stats = sketch.observe(&mut arena, &key, &mut workspace).unwrap();
++        assert_eq!(stats.pages_read, 2);
++        assert_eq!(registers(&sketch, &arena), reference);
++    }
++}
++
+ #[test]
+ fn union_is_exact_associative_idempotent_and_order_independent() {
+     let mut arena = Arena::format(VecMemory::new()).unwrap();

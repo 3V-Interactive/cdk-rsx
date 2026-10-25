@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "scope": "Actual wasm64 build and public business/unchanged-artifact drained KEEP smoke for Chat and basic Rechain. No throughput claim.",
+  "build_source": "b27e72543de5a6f9615cdaad559c7472a661f359",
+  "artifacts": {
+    "chat": {
+      "source_commit": "b27e72543de5a6f9615cdaad559c7472a661f359",
+      "wasm_sha256": "dd5b7177a216a1c3f064e217a30227a2551bb9a2369eeff4b2f276c04cd5e4ec",
+      "wasm_bytes": 1750951,
+      "source_files": 582,
+      "source_guard": true,
+      "build_seconds": 52.10185248008929,
+      "canonical_profile": {
+        "lto": "thin",
+        "codegen_units": 1,
+        "opt_level": 3,
+        "panic": "abort"
+      },
+      "artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/chat"
+    },
+    "basic": {
+      "source_commit": "b27e72543de5a6f9615cdaad559c7472a661f359",
+      "wasm_sha256": "5ddd4b11b199150ce88a860ebf017320806b422dcadf6ec94fc6072adf229bc5",
+      "wasm_bytes": 1119154,
+      "source_files": 582,
+      "source_guard": true,
+      "build_seconds": 9.822091612964869,
+      "canonical_profile": {
+        "lto": "thin",
+        "codegen_units": 1,
+        "opt_level": 3,
+        "panic": "abort"
+      },
+      "artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/basic"
+    }
+  },
+  "same_source_archive_for_both_builds": true,
+  "source_archive_sha256": "dbb1b56c14fd49b3151eb563c4150d68888e933ba3b327d49abc6c87363233ff",
+  "owned_instance": "/instances/111",
+  "instance_deleted": true,
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "files": {
+    "basic-build.json": {
+      "sha256": "78dc168f2ebcdb8a6623ac977919aad477831e491ccfb4c4e841a8488bc81ff4",
+      "bytes": 1723
+    },
+    "basic-build.log.gz": {
+      "sha256": "d4a4dd1f40187b6d025434a04978a9c8d971886082709120bc6efb03fe1a8ee1",
+      "bytes": 1878
+    },
+    "basic-manifest.json.gz": {
+      "sha256": "f7811eb86a26a7511737862d4292345d004777c8fd8bd0a4612acee7b06f79e1",
+      "bytes": 30529
+    },
+    "chat-build.json": {
+      "sha256": "6a4941879e407bf5468be736ab76a229bf984d98dadf88aea29880956aab5ec2",
+      "bytes": 1687
+    },
+    "chat-build.log.gz": {
+      "sha256": "6fc4495ec06678b9c887abe484f113cd4c9ec254f2eb40c5d4788b3aca78e251",
+      "bytes": 2335
+    },
+    "chat-manifest.json.gz": {
+      "sha256": "7d3d6b942454401d16ea3d2c99c9792f1797365f67f6557d20afdbcfb05e164c",
+      "bytes": 30511
+    },
+    "result.json": {
+      "sha256": "5f32c4b782bed31996ca86ddc173993401d8376bbce06c1800388a502c4e86fe",
+      "bytes": 1055
+    },
+    "smoke.log.gz": {
+      "sha256": "41eeb6b88245f49bb95ad1504fd7db43632a67b230541dc936d51b72f8bd298a",
+      "bytes": 163
+    },
+    "smoke.mjs": {
+      "sha256": "9761c2a46664ab0cb5982d936a9754cf3b263e8b92779cc3ab81a560b8b8cf0e",
+      "bytes": 6568
+    },
+    "source-archive.json.gz": {
+      "sha256": "dbb1b56c14fd49b3151eb563c4150d68888e933ba3b327d49abc6c87363233ff",
+      "bytes": 1268903
+    }
+  },
+  "diagnostic": "First ad-hoc smoke stopped at a host assertion that omitted the get_blocks Result wrapper. Corrected host assertion; application artifacts and source unchanged. Final checked runner passes on a fresh owned instance."
+}

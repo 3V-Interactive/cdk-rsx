@@ -1,0 +1,656 @@
+{
+  "status": "PASS",
+  "candidate": "main",
+  "primaryRows": 37,
+  "samplesPerRow": 32,
+  "completePrimaryCallsPerVersion": 1184,
+  "matchedWindows": 74,
+  "boundedProfilePairs": 6,
+  "observerInstructionDeltas": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+  ],
+  "traceAudits": {
+    "slot-get-many-repeat-32": {
+      "control": {
+        "sha256": "727bf87eb54e573ead33808a68d7f37915b0578dac0b6eee4cf67766e0ba7d74",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "c93981c3c217ecc0d6dd40d8c0236a1ef298be7d04adafaa16292caa37d25e0a",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "slot-get-many-repeat-128": {
+      "control": {
+        "sha256": "838695aab0be4eb207ed7d679b066d0256b75f466449ce084b456955d977acdc",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "cf627d56a209fe85f2a108ad405c7cac42cc80088fd92cdf5d29404be8ed76c4",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "slot-get-many-neighbor-32": {
+      "control": {
+        "sha256": "d82b0b42fdad443453a28f5e8ecd3263925c53d2f19aabb82bbb82fa85f0c70f",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "b83c2e75c65ab54b2246c567c9307fdf50d4a8d77511333f9872c706d3445c62",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "slot-get-many-neighbor-128": {
+      "control": {
+        "sha256": "c773ca4c51b0f2e5270b44a7738df23db2a50b779333fbd9298c9ad9ef56d753",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "0f7692792645c6b0d877ee9677180f6590da86d35e837edfe67e270cda9fd663",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "slot-get-many-distant-32": {
+      "control": {
+        "sha256": "feb88b024194cef8ff6281d4da5bdffb881c8ca963fa4a5a58149a8844f3a6c7",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "c183d02f63b65c455b31a45e0e7944ffc00ee1e710bcffce7e5ba55b7c21362c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "slot-get-many-distant-128": {
+      "control": {
+        "sha256": "d11aaff60fd49e8d224901e50cbb8d943963c51d21707537dc8b1078b5b7de12",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "a4dbd17e9cc3d947edd63ac3e5b59e22e24699cad6b4c26fbaf2b47686e3075b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-repeat-32": {
+      "control": {
+        "sha256": "1f64526dbfa9e2d9e97f2aed22b01d560cedea8b4c0c0fed967f4afd14d75bc9",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "6b3af5691182f26c1d2ece5f0110c312d46ca1673b87afa9cd60f315292e795f",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-repeat-128": {
+      "control": {
+        "sha256": "396817ea2e15ffbd386682338432b9f3941453a5f8673610c5dfd32208b94100",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "9a7af0f759567dc7f2b10d75e1292349b3565cb6557ff26b3694f0f2d87ca4bd",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-neighbor-32": {
+      "control": {
+        "sha256": "9ce16d44f7b2b571fffb09e3296585dd8a2b096f053273972ee01fbdfd19d698",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "dd9989b45e728bd8124ebc413cd24a97b5ab0ee6d4d4b570e370c667151d8385",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-neighbor-128": {
+      "control": {
+        "sha256": "b4ed36ce3603c462b00dbcf799d0c735db181b83958192a7c4855087335d57bd",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "d8cee03e4dd4bd388d30ed278f8cba1e5623263881892f78c82cc7d836a15046",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-distant-32": {
+      "control": {
+        "sha256": "cadb10a5769936e98c1b8f21f801ae04b79ddff3bae5ba40d1a3a2377a47fcac",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "9f6b99d87d980abc8acb3e729f16c9e44de19d5534e2f6195498bbb3b4f55377",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "prefix-many-ranges-distant-128": {
+      "control": {
+        "sha256": "3d873a917e4949a84f9b9ff550d6c3b79fc93377bc76347b0ec33cdd02f6430c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "103e28c8dcc34b0c843c2aa5b7a0243d6c67ee2ed448beba83038080f8c09ae9",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "vec-extend-build-verify-drop-32": {
+      "control": {
+        "sha256": "3afb9937595555953529fbe7d5076199bcb0b3ac23e1bd742236775ba1640cf7",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "d44ed8201ac2d68345fbcc8381bf619228c784cbb1749605e091a2afbbb5ebf8",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "vec-extend-build-verify-drop-1024": {
+      "control": {
+        "sha256": "ec5b1669e258588b30c17e3319311445d022bd3aa7b7c955dc1011641a21ffff",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "1610e209f34795cdbc21720065f63784edbcd9832be56e4f2d75bf258e7e09f0",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "vec-build-set-slice-verify-drop-32": {
+      "control": {
+        "sha256": "458309e31c691b15c49fbe710326e4f79110c7b6e61e6e03dfc79a36c3fba1fa",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "663b34de1defdddfb9c23b5ef709b6435f38f1b8022d410d22872d0e65eb69ea",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "vec-build-set-slice-verify-drop-1024": {
+      "control": {
+        "sha256": "2da867b3ba06d75e4741fcf4aa82205899602c6a8e4c8f17f5f9b641c5c1cf6c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "8ee06e79f0fc14961665be1fd0ad548371d86da23cdffc318185568e9a6a7dfa",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "bloom-split256-build-verify-drop-32": {
+      "control": {
+        "sha256": "8c7d12ae92281d9017094c83b261769e465b8dfe6ff4e439e42b9acdc835b7da",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "9f24a408b9da8b0a82632ff579b028cda2f648e048d34bcca236c256e67eef58",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "bloom-split256-build-verify-drop-4096": {
+      "control": {
+        "sha256": "de50cf579a7bc8be2f9d4022d7ec8417d0b85dcd69c2bfe99a3044839376761a",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "9a2d06fa5b8c33130e9edd02899882d6495da0f317f4be0010905b72fe7900ac",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "bloom-split256-build-verify-drop-4097": {
+      "control": {
+        "sha256": "68c212deb957435c494217062b7bcc43b2c51c9427b4a633a988f2b120e51e01",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "06d0da0947792e07b9c1ceafa9dfb069c8821d3f1ef4df5e914a33797ecb4aec",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "hll-p8-build-observe-merge-estimate-verify-drop-1": {
+      "control": {
+        "sha256": "0204eb44b958f56067e80c86cbd46f5af1e45e9bf9d4e1d8afe5b0e0bce627c6",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "b4032789d69eb4c1d1005bb2a1b21dadc4af26ad1f7c7a3616ebb150e508535c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "hll-p8-build-observe-merge-estimate-verify-drop-32": {
+      "control": {
+        "sha256": "73d274c344cfc9e1697a0e21d2d8b11be9d94f29a551f3befdc4bf6c463a9b3e",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "44925356474304db462c0d9467df19d376016691e9d090be7cf650021b18dd14",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "hll-p12-build-observe-merge-estimate-verify-drop-1": {
+      "control": {
+        "sha256": "52178180db922bc89208d4c96c414fed2e5ece73b4125953ed82905a39261d4f",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "719b288581e336cab29f77116f29cb2018d3ce7c80143ab537864c82ebec1cfd",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "hll-p12-build-observe-merge-estimate-verify-drop-32": {
+      "control": {
+        "sha256": "8268e2d609935f093d1f537eca74fe2e6d28cd4ec4f39ee4af7962ba1c511dba",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "6644fa91f0418ad51e0f0b1e51e80077ca1486d3fefa99b9ddb441416460ae23",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "countmin-build-sparsemerge-verify-drop-32": {
+      "control": {
+        "sha256": "3b06f8cf60a6d894934f2ea227bb6551744ce9daaeab612394d6042533db643c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "681b9f77dcf51a7401b866a877291b0658ef9eede4e6e7c6a0b769c9b709ff8b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "countmin-build-sparsemerge-verify-drop-512": {
+      "control": {
+        "sha256": "000acdfebee2af3905ea62097cb55ea29cdaa62064d35ef12a9b22f6fc3eecc5",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "24537fa40ff1ae45cae056bacd7c88ed224af1eb893955f184a45d7a34c15a3b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "cuckoo-buckets128-build-insert-full-verify-drop-192": {
+      "control": {
+        "sha256": "08c56553ebf9eb52f9df7ed5851278b484fcaae21ef9b9b258ac640fd4319375",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "190192bf654f701f0ab6fd516c58d61a1de8c8647b97397272917cf54df8faad",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "cuckoo-buckets128-build-insert-full-verify-drop-480": {
+      "control": {
+        "sha256": "552992d18f8d941d021aa1b330a27cf3bfd3ee1b621adf5f88382916ec03b05b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "f7e1bbd0910998e2cf96af76b41392c7ed7b62256fda6d9c4fa74095c20c0b2b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "cuckoo-buckets128-build-insert-full-verify-drop-640": {
+      "control": {
+        "sha256": "52f74ec9c10cf1c220b2ef360f1d8e44fa963832a556b6fb07d61cd72d040384",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "3d6f58b5eef4305a270599275bcdd76031455f940b48cbfd905af4b5e7180658",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-map-build-verify-drop-128": {
+      "control": {
+        "sha256": "5ab0f0a8db479b79cdfcb1d2abbf33c16ed8a2d7003620ecb0d964e5f5c6ae92",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "2d0839771e49d0c880f1cf268127c8dd51eb4000e8cfd92036cc3bd19e2f46f4",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-map-build-verify-drop-2048": {
+      "control": {
+        "sha256": "c05dd053a93238b0c4941f586d001303c158449fbebc2cb7686d458f8f6eadb0",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "6d090e7bac205f1825ce250fd2b5ee5fc9bae1a114ae6555f2d2684c91822b4c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-map-build-verify-drop-8192": {
+      "control": {
+        "sha256": "fb2d2e018fb498f05e37c14b911f5a85eb03108bb42787ad530f3d663afb440b",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "2791c1bf32a2c4de89a8ff410b859d655a3cf479723ad86343876edcaef858cf",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-set-build-verify-drop-128": {
+      "control": {
+        "sha256": "3932821706c73a258474f2a03388636f678fa08d31d0236e26f932211fbbc0c1",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "2ab583ae2c78887adbf92ca245795171d5f1342ba81035978077c88295a16e79",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-set-build-verify-drop-2048": {
+      "control": {
+        "sha256": "09615734451ea59c30ee08632c176bcbd33a78988c698b348b994b5380752f46",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "71d0a87337a4bcca7d28be3f216c0a78186fef4412d23e65eecd5c679f8fa23c",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-set-build-verify-drop-8192": {
+      "control": {
+        "sha256": "9d483affdd87bcbf6756201495e19ca79e17535cd8962d2311889a9caf2ae0ab",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "cadd1c4571589daa57b6fa87c69861bbeaeb6bb15fa2cc5bf384a665b7c19e00",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-sorted-build-verify-drop-128": {
+      "control": {
+        "sha256": "e0d5e0df520bf1efda8da50731a7d2714ec70d00329187bacd055f0ced213638",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "32e624ccacc41d8b99da45419716e9262c3d66bb0d7cfedc23cef04c3b2f8589",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-sorted-build-verify-drop-2048": {
+      "control": {
+        "sha256": "22f1caacf834685b16478387f379774d8ec0ef7e197b78754f4df95fcada11c2",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "f490249cb17ae6637ce6bbed028cbffa4482f1787f3d57fb8ead272c47883df8",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    },
+    "frozen-sorted-build-verify-drop-8192": {
+      "control": {
+        "sha256": "b2187670a651117403792feb9ce9d885ae8033901feeb999beac332091356ec1",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      },
+      "current": {
+        "sha256": "ea5d5667321da1f7345acfaa4276ecf3c1cd216948238c16261bdf9464da55a6",
+        "executions": 32,
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "committed": true
+      }
+    }
+  },
+  "profileAttributionScope": {
+    "primaryTimings": "PASS",
+    "rows": 37,
+    "callsPerRow": 32,
+    "profileAttribution": "SIX_BOUNDED_PROFILES_PASS_OTHERS_UNQUALIFIED",
+    "qualifiedProfiles": 6,
+    "unqualified": [
+      "P12 HLL, Count-Min, frozen builders and full Cuckoo have no default final-Main profile attribution",
+      "Historical old/A probes preserved P12 and CMS stack-detail limits and FrozenMap trace truncation"
+    ],
+    "note": "No completeness guard was relaxed. Full primary instruction/page/work rows are qualified independently of profile attribution."
+  },
+  "primaryProtocolAudit": "Primary operation rows, oracles/checks, sample/start series and guest exercise module are unchanged from the validated candidate fixture. Old missing APIs use fixture-only scalar loops.",
+  "beforeArtifact": {
+    "label": "supplementary-operations",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.manifest.json",
+    "manifestSha256": "da44a7c5181f5d1419a70fbdf72e4c4956cab169df729ffd0292de5e734da40e",
+    "wasmSha256": "48ea45d5f0a112df5c015498dd52856dbb41e9c0d1ee1233f9578cb6399661e0",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8579,
+    "commit": "3318fc1a46e8de7162f4d1bd987b91f08d29c68b",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "afterArtifact": {
+    "label": "supplementary-operations",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.manifest.json",
+    "manifestSha256": "b05da406eba60cfd22edcb2b1813880fcdb51a4272d991435923b8923a663e1b",
+    "wasmSha256": "5055592b1e1de7c277df596e19f689de3786fbb7c7ec9a59cd39eeec6562ef6f",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8321,
+    "commit": "dd4971587eda9cb802a88cb58cf32cc173fde86f",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "label": "radix-values-specialized",
+  "base_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round4/baseline.json",
+    "sha256": "edb1c491a08aaf47713bf2c3d61eac156cf0819e2da84806c289e57f3f47a359"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round4/radix-values-specialized/candidate.patch": "ec1ce5ab26b8e43154040217228aaf89778e81d37080be116769cf37059e2f7f"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "b6ef24d7873fe7873e82f9586974a9b2fc1752668dba76b30e591b299d9a160b",
+    "ver1/crates/cdk-rsx-collections/src/binding/radix.rs": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs": "9c7877c9615c92517d3fae80de84a96bdd6e33307a6b43568c0939d668449805"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round4/profiles/radix.json",
+  "trials": 1,
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 44,
+    "test_binary_counts": [
+      21,
+      2,
+      12,
+      4,
+      5
+    ],
+    "log_sha256": "2f0bc36cc654325e3bee053b8530f8ee65ae3e5a2c92547e18da842a3ad2f15c"
+  },
+  "benchmark_contract_preflight": "All pinned benchmark source files and runner match exact032600 control before build.",
+  "refinement_of": "research/artifacts/2026-10-17-round4/radix-values/candidate.json"
+}

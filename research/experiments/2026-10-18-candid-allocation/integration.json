@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "base_revision": "b8e099dcc9deb293cc38ff6d81f216e5cccb9bea",
+  "source_identity": [
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/codec_heap.rs",
+      "sha256": "361336970f09244eab5aa397d19fb86509dd2ea94c57a6e635546376388a9c9e",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/lib.rs",
+      "sha256": "8f8a460c313ff660af53f23cfb9803f4110ce8bc54a417dc3f6022f717adb8c6",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "sha256": "6f1c71cf6a02fe03273aea10aa70124b1de300a134a00326b4072ba8f32c5e9e",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/call.rs",
+      "sha256": "a06818ef46f94e2cd28b7b04b02f59c0137eff6ba5ec3ce8870e7db13876eb92",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/memory.rs",
+      "sha256": "3cd9c364f9d441204a654db1740d288f0974e1d819cb2cbbab8fe18aa0188bc5",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wasm.rs",
+      "sha256": "c937893b214ae3f7b8e2e14c20437072dc210524fcde975fde650d14c905c98d",
+      "equals_qualified_revision": "1342f5ef"
+    },
+    {
+      "path": "ver1/canisters/async-probe/src/codec.rs",
+      "sha256": "8c064f8cd1698fae17b74cc8f4cbd782e819aaec2d36c5cc69b456afff0ae23f",
+      "equals_qualified_revision": "08f16d16"
+    },
+    {
+      "path": "ver1/canisters/async-probe/src/lib.rs",
+      "sha256": "96f56f7a007dc5a13b248f353b72cbb3d741ddb9d66e979001b3a00a0568fdeb",
+      "equals_qualified_revision": "08f16d16"
+    },
+    {
+      "path": "ver1/tests/apps/src/main.rs",
+      "sha256": "2507b33e50fb9068779304d7484455fd239e4499382f79eefdc297ac2251b2fe",
+      "equals_qualified_revision": "08f16d16"
+    },
+    {
+      "path": "ver1/tests/apps/src/async_probe.rs",
+      "sha256": "6c426a270985408a122d93a06372873e416aa021e635c6f7cc3e3500c29c8135",
+      "equals_qualified_revision": "08f16d16"
+    },
+    {
+      "path": "ver1/tests/apps/src/codec_probe.rs",
+      "sha256": "5527370dc50977eca06701ab92b1cda93f9d6b73ab84e1f4393d29735edd7ab6",
+      "equals_qualified_revision": "08f16d16"
+    }
+  ],
+  "format_check": "cargo fmt --manifest-path ver1/Cargo.toml --all -- --check passed after fixture integration",
+  "scope": "Qualified SDK and lifecycle fixture bytes are identical on main. Documentation and evidence packaging do not alter those source files. Broad API qualification has its own complete source guards."
+}

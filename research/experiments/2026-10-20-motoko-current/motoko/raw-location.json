@@ -1,0 +1,10 @@
+{
+  "source_root": "/srv/shared/code/icrustmem",
+  "result": "research/experiments/2026-10-20-motoko-current/motoko/result.json",
+  "result_sha256": "8809ea58237868525ad298860829606a6c5100abfcdd194b28edb37d4373f80c",
+  "trace_directory": "research/experiments/2026-10-20-motoko-current/motoko/trace-complete",
+  "archived_result": "result.json",
+  "archived_complete_traces": "trace-complete",
+  "original_result": "rrt/tmp/perf-round11/motoko-current/run/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4b161464-pic1fc9e6f5-rounddefault-nddefault.json",
+  "original_trace_directory": "rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/complete"
+}

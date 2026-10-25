@@ -1,0 +1,30 @@
+{
+  "source_revision": "28d459997b3060795d83a31ec3ab020139d1e82a",
+  "import_commits": [
+    "7c484f574ca3591d168b566d3bdaaa76359965f4",
+    "28d459997b3060795d83a31ec3ab020139d1e82a"
+  ],
+  "sdk_prerequisite": "789c8b2d",
+  "source_hashes": {
+    "ver1/crates/cdk-rsx-store/src/retained/inline.rs": "193b69223bb5c7219da80d48d47f56a4c483d0b274ae21d5b75f67ff5dba9f53",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65",
+    "ver1/crates/cdk-rsx-store/tests/inline_values.rs": "dd4833944d2b57b0637d016049d56e18044200a4560d499d1da8f084d1ea3783"
+  },
+  "files": {
+    "sdk-inline-focused-tests.log.gz": {
+      "sha256": "4ba74285bfaf056448904f4f1bbed43dcd2f4091b58981a14802345a725590d6",
+      "uncompressed_sha256": "c5484efd767626d978a86750d28273741553ab3246867afd76d32854fb6665ff"
+    },
+    "sdk-inline-full-tests.log.gz": {
+      "sha256": "9af1ef6cfef5c062929e110928323dc38ce64d5a2f49de20adbe9a9068dec1f2",
+      "uncompressed_sha256": "012faf5f2967d90ecd19c1c632264a0038823591aa2418d11b204e751e25c187"
+    },
+    "sdk-inline-full-tests.json": {
+      "sha256": "05d28f62cadb4256e6c4084e11a638aeba40a63f8c72ac7d7669e60736694f2d"
+    },
+    "run-sdk-inline-gate.py": {
+      "sha256": "3fdbb26910754d490444bac5a324b4bf75676554e3c7049b1031bd48b60e21b7"
+    }
+  },
+  "qualification": "Native Store/Collections gate only; no IC performance claim. Worktree includes unaccepted cache ancestor; import only selected independent commits."
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "Final repository hygiene after completed qualification; no runtime or parsed Cargo configuration changes",
+  "manifest": "ver1/tests/fixtures/standalone-app/Cargo.toml",
+  "before_sha256": "777c4669d43b4ae88dee880f79eaa7928f89e35a229034ba3c1c3bdf510948e0",
+  "after_sha256": "da4bd2de5f983d252808f39193ec30f6a3e33f81a81717f8a094944dc2e44513",
+  "change": "Remove one empty line at end of file",
+  "parsed_toml_identical": true,
+  "rerun_performed": false,
+  "patch_archive_rename": {
+    "from": "research/artifacts/2026-10-17-playground-remediation/apps/final-test-only-source.diff",
+    "to": "research/artifacts/2026-10-17-playground-remediation/apps/final-test-only-source.patch",
+    "sha256": "419e43a26860c446415ae85276de0c1f23bf843b42b7e70cf965ac814b0a67e7",
+    "reason": "Use existing frozen-patch Git attributes while preserving all patch bytes"
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "result": "PASS",
+  "scope": "Independent read-only raw/entry/source/artifact audit; no rerun",
+  "runtime": "87e836c4",
+  "harness_hashes": 14,
+  "source_hashes": 295,
+  "canonical_file_hashes": 6,
+  "whole": {
+    "control": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-100000users-250rate-333ms.json",
+      "sha256": "67ea965bab3625f660f70551a0a8531499ef209667f0524fe867cca20a8a8126",
+      "instructions": 1614564245103,
+      "entries": 314909,
+      "endpoint_totals": {
+        "canister_update admin_configure": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_channels": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_memberships": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_users": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update reactor_receive": {
+          "instructions": 337203056305,
+          "count": 111475
+        },
+        "canister_update reactor_turn": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_reconcile_no_archive_created": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_retry_maintenance": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update send": {
+          "instructions": 356604112229,
+          "count": 79920
+        },
+        "canister_global_timer": {
+          "instructions": 2965555022,
+          "count": 4013
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "instructions": 625619766243,
+          "count": 4013
+        },
+        "cdk_reply_or_reject": {
+          "instructions": 289984829939,
+          "count": 111475
+        },
+        "cdk_cleanup": {
+          "instructions": 0,
+          "count": 0
+        },
+        "timer_scope_reply_or_reject": {
+          "instructions": 2186925365,
+          "count": 4013
+        },
+        "timer_scope_cleanup": {
+          "instructions": 0,
+          "count": 0
+        }
+      },
+      "wire": {
+        "sentRequests": 78676,
+        "processedRequests": 78676,
+        "sentResults": 78676,
+        "acceptedFrames": 157352,
+        "duplicateFrames": 0
+      },
+      "batches": 111475,
+      "cyclesCharged": 5053767293696,
+      "rounds": 129,
+      "latency_mean_millis": 779.675
+    },
+    "candidate": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-100000users-250rate-333ms.json",
+      "sha256": "5bfd0d2ff4cb76403f76d223886f96078447cf2a47e0b47a4b4e9273bce1c4aa",
+      "instructions": 1602790089653,
+      "entries": 314951,
+      "endpoint_totals": {
+        "canister_update admin_configure": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_channels": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_memberships": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update admin_populate_users": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update reactor_receive": {
+          "instructions": 339482727045,
+          "count": 111496
+        },
+        "canister_update reactor_turn": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_reconcile_no_archive_created": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_retry_maintenance": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update send": {
+          "instructions": 362697235739,
+          "count": 79920
+        },
+        "canister_global_timer": {
+          "instructions": 2957636159,
+          "count": 4013
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "instructions": 606808088521,
+          "count": 4013
+        },
+        "cdk_reply_or_reject": {
+          "instructions": 288667237428,
+          "count": 111496
+        },
+        "cdk_cleanup": {
+          "instructions": 0,
+          "count": 0
+        },
+        "timer_scope_reply_or_reject": {
+          "instructions": 2177164761,
+          "count": 4013
+        },
+        "timer_scope_cleanup": {
+          "instructions": 0,
+          "count": 0
+        }
+      },
+      "wire": {
+        "sentRequests": 78676,
+        "processedRequests": 78676,
+        "sentResults": 78676,
+        "acceptedFrames": 157352,
+        "duplicateFrames": 0
+      },
+      "batches": 111496,
+      "cyclesCharged": 5030439884032,
+      "rounds": 129,
+      "latency_mean_millis": 778.3291666666667
+    }
+  },
+  "ordinary_separate": {
+    "control": {
+      "cyclesCharged": 5052637411712,
+      "rounds": 129,
+      "batches": 111436,
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-100k-250/2026-10-19T00-16-25-545Z-100000users-250rate-333ms.json",
+      "sha256": "91d0135edcf25a954dcef8f933c53c54b774baca48942ad2f8a6b052bade29b0"
+    },
+    "candidate": {
+      "cyclesCharged": 5028722909568,
+      "rounds": 129,
+      "batches": 111460,
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-100000users-250rate-333ms.json",
+      "sha256": "2e3523e8908cc8a0e645de73fbe25891546ad4df784811f1213befefffa28816"
+    }
+  },
+  "whole_instruction_change_percent": -0.7292466364042904,
+  "ordinary_cycle_change_percent": -0.4733073085467443,
+  "exact_final": {
+    "admitted": 79920,
+    "completed": 79920,
+    "committed": 79920,
+    "channelMessages": 75924,
+    "directMessages": 3996,
+    "directCopies": 3996,
+    "evicted": 9037,
+    "pending": 0,
+    "transportQueued": 0,
+    "activeCalls": 0,
+    "callFailures": 0,
+    "failed": 0,
+    "rejected": 0
+  },
+  "exact_workflow_totals": {
+    "admitted": 79920,
+    "completed": 323676,
+    "attempts": 83916,
+    "entered": 323676,
+    "failedExecutions": 0,
+    "failed": 0,
+    "succeeded": 79920
+  },
+  "fixed_offer": "100000 users/2000channels/64canisters/8subnets;250 ingress/sec/subnet;40+80 feed rounds333ms;limits identical",
+  "invalid_attempt_excluded": "phase7-native-heads-chat-outer-100k-250 used wrong harness entry and is not a qualified observer result. Only corrected pinned chat-outer-harness run above is counted.",
+  "limits": [
+    "Fixed offer 129 total rounds unchanged; instruction saving is not a capacity increase.",
+    "Complete successful returning-entry Counter0 samples include observer overhead; trapped executions roll back samples, and all trap/cleanup counts are zero here.",
+    "Latency admission to unique destination commit excludes ingress queue; inspection samples and exact global totals retain existing scope.",
+    "Ordinary and observer batches differ slightly; report each metric on its own matched control."
+  ]
+}

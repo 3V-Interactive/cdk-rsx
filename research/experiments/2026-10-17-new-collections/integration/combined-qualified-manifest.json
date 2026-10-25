@@ -1,0 +1,237 @@
+{
+  "apply_base": "3c6aacb62e2199a9c9277ce7dd85db4db698b943",
+  "author_base": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "inputs": {
+    "ver1/crates/cdk-rsx-collections/src/binding.rs": {
+      "accepted_base_sha256": "89d2c2015287bce93122dfedc859cd50cfb4aa4b12f2f026fc9754ac0152740e",
+      "merged_sha256": "46e4b8feace459e50211a616636cf97679f06670c6efcfabb249076340469266",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/binding.rs",
+      "source_sha256": "46e4b8feace459e50211a616636cf97679f06670c6efcfabb249076340469266"
+    },
+    "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "2d92137af497217a4f724da67b7e142b0f42dd3bdfea002feec4cc037a8fc605",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "source_sha256": "2d92137af497217a4f724da67b7e142b0f42dd3bdfea002feec4cc037a8fc605"
+    },
+    "ver1/crates/cdk-rsx-collections/src/binding/hash.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "cd66a07a0a0b8c1667348c77b3210e7b4ecb76811e058fb9df48a239fb70863f",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "source_sha256": "cd66a07a0a0b8c1667348c77b3210e7b4ecb76811e058fb9df48a239fb70863f"
+    },
+    "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "1bcfbc22188ccf8c3bcd5cfb2b77f1be9f9113878c6db52f2ec63313f8e3737d",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "source_sha256": "1bcfbc22188ccf8c3bcd5cfb2b77f1be9f9113878c6db52f2ec63313f8e3737d"
+    },
+    "ver1/crates/cdk-rsx-collections/src/binding/radix.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "17b93afdd9845e6e772bcd08d09079ee63a4b0bce16d6c01d79eb17909a91df9",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "source_sha256": "17b93afdd9845e6e772bcd08d09079ee63a4b0bce16d6c01d79eb17909a91df9"
+    },
+    "ver1/crates/cdk-rsx-collections/src/bloom.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "8ad7e4b556f49ea95e11be5f4462b20c65e575e38d00838556289d1b5401f4d8",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/bloom.rs",
+      "source_sha256": "8ad7e4b556f49ea95e11be5f4462b20c65e575e38d00838556289d1b5401f4d8"
+    },
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "b837a306792bd194e533f194ae29bcb253e48c372f81d01382fb8953e4dde670",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/hash_map.rs",
+      "source_sha256": "b837a306792bd194e533f194ae29bcb253e48c372f81d01382fb8953e4dde670"
+    },
+    "ver1/crates/cdk-rsx-collections/src/hashing.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "5917f7dd2bd2abef7eefe336aa21cafa75072005c64e11afd14be64b01b556d9",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/hashing.rs",
+      "source_sha256": "5917f7dd2bd2abef7eefe336aa21cafa75072005c64e11afd14be64b01b556d9"
+    },
+    "ver1/crates/cdk-rsx-collections/src/lib.rs": {
+      "accepted_base_sha256": "1771e9f40ffae8a0d1439f062fb179b8cf5a17d292112a335367f01c6003945c",
+      "merged_sha256": "5b8481b77775c709b3802905b173cd6e54e7098b6a815660d360f8a47da174ae",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/lib.rs",
+      "source_sha256": "5b8481b77775c709b3802905b173cd6e54e7098b6a815660d360f8a47da174ae"
+    },
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "4ab3e6d9be7bf55110ea8f1388fdd83713f45da9ead7696828c9f09e95b65751",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/radix.rs",
+      "source_sha256": "4ab3e6d9be7bf55110ea8f1388fdd83713f45da9ead7696828c9f09e95b65751"
+    },
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs": {
+      "accepted_base_sha256": "2e2fb4601a11517c902e1ebb62bc9faf93044cd925ce7b6f263b1e5f685f476c",
+      "merged_sha256": "603b787df283a1d8603f83b5d8f0fd75b6b656afad58576e97e7548d21014426",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/src/upgrade.rs",
+      "source_sha256": "603b787df283a1d8603f83b5d8f0fd75b6b656afad58576e97e7548d21014426"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/bloom.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "22a10a5a5d67eb2a57eef6d3670aea717f85eb0402183c15b3170e508aa9098e",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/bloom.rs",
+      "source_sha256": "22a10a5a5d67eb2a57eef6d3670aea717f85eb0402183c15b3170e508aa9098e"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/hash_map.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "19dfc87e23d2a5e683da904d87c0fb3bd005e405a9675f23952bb1217d56f49e",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/hash_map.rs",
+      "source_sha256": "19dfc87e23d2a5e683da904d87c0fb3bd005e405a9675f23952bb1217d56f49e"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collection_upgrades.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "d5ba15be7d9f84396cf7d4e8b462fe8bbb7a09c801291041d561ecbd62dcca5d",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collection_upgrades.rs",
+      "source_sha256": "d5ba15be7d9f84396cf7d4e8b462fe8bbb7a09c801291041d561ecbd62dcca5d"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/mod.rs",
+      "source_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/v1.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "585d23fb64dd26b6538821afe621bb9c69751d786d72c6ccf788a28a273b3477",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/v1.rs",
+      "source_sha256": "585d23fb64dd26b6538821afe621bb9c69751d786d72c6ccf788a28a273b3477"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "1b924f22b534d6105bc70e9c67758487bcbefe406624ce88df75d8bb55abaf07",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/catalog/mod.rs",
+      "source_sha256": "1b924f22b534d6105bc70e9c67758487bcbefe406624ce88df75d8bb55abaf07"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "4ffe99f48ba12ad6443c67d5730a4bccbe81652bb8c353094df2161af8951e53",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/mod.rs",
+      "source_sha256": "4ffe99f48ba12ad6443c67d5730a4bccbe81652bb8c353094df2161af8951e53"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/mod.rs",
+      "source_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/v1.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "709b5f35e0b92fcf419c88ecb9e4d589f356037b1729755ca824ca47155140d3",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/v1.rs",
+      "source_sha256": "709b5f35e0b92fcf419c88ecb9e4d589f356037b1729755ca824ca47155140d3"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "a30d1c042fe55d4880b36542a98dcccb773e502631e2894884fd84f58be715c6",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/note/mod.rs",
+      "source_sha256": "a30d1c042fe55d4880b36542a98dcccb773e502631e2894884fd84f58be715c6"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/mod.rs",
+      "source_sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/v1.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "82fd04c377bf8bc631ee69ff93db7b695c5ccfa1025ff7f50b43c2e35e7ad3ac",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/v1.rs",
+      "source_sha256": "82fd04c377bf8bc631ee69ff93db7b695c5ccfa1025ff7f50b43c2e35e7ad3ac"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/mod.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "f37c90bd914c90f4eedc11818227678b35f8b8ed9d72d2613675c2b3547e558f",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_app/root/mod.rs",
+      "source_sha256": "f37c90bd914c90f4eedc11818227678b35f8b8ed9d72d2613675c2b3547e558f"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_composition.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "1bed8882770fb564f4d9f590d93ddec3edb128485e68f19dfde10c219db226c1",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/new_collections_composition.rs",
+      "source_sha256": "1bed8882770fb564f4d9f590d93ddec3edb128485e68f19dfde10c219db226c1"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/radix.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "5d7b9cab1b5eba0f68ee71f62eab038e8a8d33815d74a375a23c54ecea43ff50",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/radix.rs",
+      "source_sha256": "5d7b9cab1b5eba0f68ee71f62eab038e8a8d33815d74a375a23c54ecea43ff50"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/scoped_bloom.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "bc875685cd5002ffdb1a1d8f2a50ab35d380ea854c168fd43407169a76cbff10",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/scoped_bloom.rs",
+      "source_sha256": "bc875685cd5002ffdb1a1d8f2a50ab35d380ea854c168fd43407169a76cbff10"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "1fbdef486c646b535e75434d3e87c595811bafddb3d3debf423023f2b74849c1",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/scoped_hash.rs",
+      "source_sha256": "1fbdef486c646b535e75434d3e87c595811bafddb3d3debf423023f2b74849c1"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "8b17bca92e3e6b7099a8c02d6beb6255188d36d337b90050fafbe4b7bcf8417c",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections/tests/scoped_radix.rs",
+      "source_sha256": "8b17bca92e3e6b7099a8c02d6beb6255188d36d337b90050fafbe4b7bcf8417c"
+    },
+    "ver1/crates/cdk-rsx-store/src/module/upgrade.rs": {
+      "accepted_base_sha256": "699b290b24cbd0479162488f1229d7fa68480b3efa7b1a28e43cd853ef3f30be",
+      "merged_sha256": "819a6869aa48bd46f59d34c56171236a117b71ff9237e2e7ff2bc69796af4986",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/module/upgrade.rs",
+      "source_sha256": "819a6869aa48bd46f59d34c56171236a117b71ff9237e2e7ff2bc69796af4986"
+    },
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs": {
+      "accepted_base_sha256": "3c1cf920e206c8479343e90717912970fbf068d87af2f97ef735f555c42e22b7",
+      "merged_sha256": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/module/upgrade/engine.rs",
+      "source_sha256": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde"
+    },
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs": {
+      "accepted_base_sha256": "a191436a7850b4dcff59321b053e1b52874f9bb325904bb73f6b3c53e3f18047",
+      "merged_sha256": "8915bdc8a8338073d3fef3d356c562d57d6f0e61629d473159f177775ff4bbb9",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs",
+      "source_sha256": "8915bdc8a8338073d3fef3d356c562d57d6f0e61629d473159f177775ff4bbb9"
+    },
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs": {
+      "accepted_base_sha256": "08fb74de5fd8fec900cf027bdf819ab28cfae1264d3fad156cd7ae3640d3919c",
+      "merged_sha256": "c436b02b9129ef8367b07c11a74ab6cf830335f51daf4aa3a7c85f6197731cbc",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/module/upgrade/tasks.rs",
+      "source_sha256": "c436b02b9129ef8367b07c11a74ab6cf830335f51daf4aa3a7c85f6197731cbc"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "accepted_base_sha256": "2c9d51588a9623200636bca8c72bd9d9f95513407c181deb2685cc69e3d7468d",
+      "merged_sha256": "73aa3274e20770effa75cccdec65d7ddd943f880183de82bb13c4431068d4bea",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/storage.rs",
+      "source_sha256": "60008b8120f79c68f7a6171bcc297078ea2ff78b283668d498e95ce8e9ee0e8e"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": {
+      "accepted_base_sha256": "091e68d1668874f58a7f749331b76698c8959df63076e973f81f76f10c0d451c",
+      "merged_sha256": "58c2feb2c6b8c62c6bbb9202a0f1cdf8895f912a7eec9e40d8b15664b7cf6705",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store/src/storage/pool.rs",
+      "source_sha256": "58c2feb2c6b8c62c6bbb9202a0f1cdf8895f912a7eec9e40d8b15664b7cf6705"
+    },
+    "ver1/docs/collections.md": {
+      "accepted_base_sha256": "dc3ad8da60789025f547df1ec9f6c411f3b90c8eb70fab573689f94e2845b366",
+      "merged_sha256": "5dafbbf23ae050a8183d2ae122e15cc6acec4ce63bf9d61af70f17f74f5ef039",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/docs/collections.md",
+      "source_sha256": "5dafbbf23ae050a8183d2ae122e15cc6acec4ce63bf9d61af70f17f74f5ef039"
+    },
+    "ver1/docs/hash-and-prefix.md": {
+      "accepted_base_sha256": null,
+      "merged_sha256": "880a9ad713208111cfa3394d7a807afc9ac9921c22e14f37abb96fbc2c76987c",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/docs/hash-and-prefix.md",
+      "source_sha256": "880a9ad713208111cfa3394d7a807afc9ac9921c22e14f37abb96fbc2c76987c"
+    },
+    "ver1/tools/check-codec-contracts.py": {
+      "accepted_base_sha256": "b10d9e8c1b8535170e65385df96580e7be2712548694a8ce9d108db43a82758e",
+      "merged_sha256": "f953f625cdcf22c9058c02da897b58656f68ebfc3c6ce885623dbfeeb38fb0c5",
+      "source": "research/experiments/2026-10-17-new-collections/integration/native/tools/check-codec-contracts.py",
+      "source_sha256": "f953f625cdcf22c9058c02da897b58656f68ebfc3c6ce885623dbfeeb38fb0c5"
+    }
+  },
+  "note": "Apply combined.patch only. Full author overlay files are against an older base; the composed patch preserves accepted optimization changes.",
+  "original_patch_sha256": "3caf782d623ac8b79f838abab5e7421ccad8dcdc13d1f98d0804634c00b5693d",
+  "patch_sha256": "3caf782d623ac8b79f838abab5e7421ccad8dcdc13d1f98d0804634c00b5693d"
+}

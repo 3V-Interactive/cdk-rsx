@@ -1,0 +1,199 @@
+{
+  "status": "PASS_INDEPENDENT_SOURCE_REVIEW_IC_QUALIFICATION_PENDING",
+  "base": "b20da38610a9717f021a39816e6dca63bc93c960",
+  "candidate": "430ece6988d580566ddab2d4efcf749249c45883",
+  "authorReceipt": {
+    "path": "playground/minima-next-20261022/results/engine/receipt.json",
+    "sha256": "4546da4f5df57a854d58e782073ed63bdca1c64aeae82b7ad9ec8cfcd626fea9"
+  },
+  "sourceFiles": [
+    {
+      "path": "bench/minima-papers/src/lab/mod.rs",
+      "sha256": "237ad347c02343668b2651852709138e002c602edae42893359919e6d091caa8",
+      "bytes": 44412
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs",
+      "sha256": "89a4a15e373e4599ba68cff46ecb7e19187e39e147954bccf4d9e1ebd7c5ad4c",
+      "bytes": 31849
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "sha256": "bb140c11575b69a366fdb7ff96762a6d74166817686bd9384c8620697144f93c",
+      "bytes": 36198
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs",
+      "sha256": "4d9d7d948cd438501b42e6d4fb5bdfc1c4661791ff66b6335d347a2125f902ba",
+      "bytes": 33667
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs",
+      "sha256": "d2a1f6ccd332b3ef1bd18e21912cd29ca7669c660612928b8a8827d10aa82d7e",
+      "bytes": 12703
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs",
+      "sha256": "af2fa3f207c34fe6725991f47b86147c60d3ca6ca3e572d441814b90162f7b17",
+      "bytes": 22378
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "sha256": "9619b72c31744b777c2a26a9df80d7f9b39749d462963e2507744a7fcea69636",
+      "bytes": 12080
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs",
+      "sha256": "59b7d131adc1f31e56626d0a8dfb85b4d1c5571dd318529a70f0ae44b17c2dfd",
+      "bytes": 18629
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs",
+      "sha256": "dc31e36b404dd91274eb2740c61938b8034bc72f3acb9d21146d915743029786",
+      "bytes": 25421
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "sha256": "266c9a2aebad86f93f89ea1ac9bf935f9f54a45f533ca75460e62104eee1a55c",
+      "bytes": 16581
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs",
+      "sha256": "952778990f554783c24129fe32d87d2f5736d5a8ef6e20d60c17e80624bd917f",
+      "bytes": 22118
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs",
+      "sha256": "2cb3a915a2f40b41c25739377160efbf8659c74b129fb67b5350d1b52d341d7f",
+      "bytes": 14803
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs",
+      "sha256": "d848b09de786df48cb3495d98f2252e12bc3c3b62dc9f8431636f1c1894411f8",
+      "bytes": 11767
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "sha256": "4b38fb08b92ff654c17c5cc714793ffa2f1263337b610cc6972766822ea27d46",
+      "bytes": 930
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "sha256": "3a934c08ab92b066fa7a78ea39fa2dfcf63df2aa87cae82acff1664d1066b8d6",
+      "bytes": 45298
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/tests/authority.rs",
+      "sha256": "c7722cde3647269c59b032ec624b79001e5edc4526b4f2c944899d3fbc326497",
+      "bytes": 7131
+    }
+  ],
+  "unchangedRetainedDeclarations": [
+    "CollectionId",
+    "Owner",
+    "Slot",
+    "Page",
+    "Authority",
+    "RootInner",
+    "Root",
+    "BlockAuthority",
+    "Block",
+    "PageDirectory",
+    "Collection"
+  ],
+  "independentlyVerified": [
+    "All sixteen changed tracked files match both exact commit and author source receipt.",
+    "Raw read/write, owner validation, physical release, retirement, checked transfer and Drop bodies are unchanged after comments/whitespace normalization.",
+    "Eleven retained struct declarations are unchanged; the new capability is exactly a whole Collection borrow plus u64 block base.",
+    "Four private production construction sites follow admitted directory lookups; the sole production owner retirement is Collection Drop.",
+    "Every author evidence hash and native-log result-group total is checked against its saved receipt."
+  ],
+  "manualProofReview": [
+    "Collection cannot be cloned/decoded; its genuine borrow excludes consuming retirement, Drop, truncation and directory page release. Payload writes do not revoke that ownership proof.",
+    "Root aliases cannot retire the owner: retire_owner is private, called only by this Collection Drop. Decoded IDs and standalone raw Blocks keep live-generation checks.",
+    "Arena retains exact Root Rc identity and checked local block bounds; base arithmetic follows the checked complete claimed extent. Whole logical request bounds precede split IO.",
+    "Wrappers retain attempted counter/fault ordering and forward the strong capability; MeasuredStorage preserves IO instrumentation before forwarding.",
+    "No retained layout, zero-on-allocation guarantee, shared SDK/Store path, fabricated ownership, journal or unsafe operation is introduced."
+  ],
+  "nativeResultsReadFromAuthorLogs": {
+    "native.log": {
+      "passed": 322,
+      "failed": 0,
+      "ignored": 1,
+      "resultGroups": 14
+    },
+    "native-core.log": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "resultGroups": 2
+    },
+    "native-paper.log": {
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "resultGroups": 2
+    }
+  },
+  "evidence": [
+    {
+      "path": "playground/minima-next-20261022/results/engine/native.sh",
+      "sha256": "b8abb277de5d4158c45d33070eb6a1753f5c8b64bf9ed666ec76a0dd244abdba",
+      "bytes": 1458
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/native.log",
+      "sha256": "337229f8e0d7cd891eee3921c56d50962e907df84c0ebe13d7701ff704f4cb22",
+      "bytes": 35698
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/native-core.log",
+      "sha256": "70124f95c964307c3043c610a46c691745a6b25ba0c6b9d2f2caa9b6de2800f0",
+      "bytes": 14127
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/native-paper.log",
+      "sha256": "c4bdbbdc59155b2efa7bf360e305863a00a2fa7374ae5dc41ce157ae1e9ff2db",
+      "bytes": 8122
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/native-io.log",
+      "sha256": "a7d673ada18c5d54820f698968b32475246f64e21c08113988b4620946dc3402",
+      "bytes": 9125
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/metadata.json",
+      "sha256": "d6a134fd6b77cc785cf66409d61f22082d34748fafc1847ab818e43be78fcf03",
+      "bytes": 618235
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/notes.md",
+      "sha256": "c9a7f6e8b175ec7c886b5e39883c1ab9dae21bdbc83b6008631cfaa1916c95a9",
+      "bytes": 4269
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/source-proof.md",
+      "sha256": "6f582e3d089fa1b41aa81d2b5a07e0b86e40c7bcf0d11ae8bf291263fea97f69",
+      "bytes": 4778
+    },
+    {
+      "path": "playground/minima-next-20261022/results/engine/candidate.patch",
+      "sha256": "902b06b220a4113641b5a63421d03bc9b2435feb45b8bcdfef92c3a5d037062b",
+      "bytes": 33974
+    }
+  ],
+  "scope": "Independent read-only source and saved native-evidence review. Reviewer performed no build, native test execution, Wasm execution, canister call or performance measurement.",
+  "remaining": [
+    "Root-owned matched all26 actual endpoint measurements, uniform normal/reject/IO artifacts, actual KEEP/reopen/reject/trap-rollback gates."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "label": "write-object-fusion",
+  "base_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round5/baseline.json",
+    "sha256": "8003f39865cafd2ae2f45aeee2846f538bee6fc6f199a70e5b74e3dcec5a260f"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round5/access/source.patch": "0ff3563300564ee3ef73f4ed7d4bc12a810cf065d044e960b77db613afbdeb9a",
+    "research/artifacts/2026-10-17-round5/access/tests.patch": "9a6b6cca970af68d253256d798f49c6dc52cdd75570bb3f65854b2488b50db61"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "ba3d03962da2edc4b8a597b5cdde2905162d3f6f35a0301ab08164c12cbfe5be",
+    "ver1/crates/cdk-rsx-store/tests/object_preflight.rs": "06c9d387dc4a7de3e2d2f5a12ef98e1252ed6afc6f0e479f7344a23a4c368000"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round5/profiles/metadata.json",
+  "trials": 1,
+  "benchmark_contract_preflight": "All pinned benchmark source files match exact041451 control; production/test delta contains only released immutable Write object fusion.",
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 126,
+    "test_binary_counts": [
+      51,
+      8,
+      8,
+      17,
+      8,
+      7,
+      27
+    ],
+    "log_sha256": "7cb9bc3225292d27210ed75c0a0f3f649c9d53c03b1269f2e6864ac7ada10d9c"
+  }
+}

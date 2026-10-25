@@ -1,0 +1,32 @@
+error: only metadata stub found for `rlib` dependency `candid` please provide path to the corresponding .rmeta file with full metadata
+ --> /srv/shared/code/icrustmem/research/experiments/2026-10-17-round7/sequences-prefix/main.rs:3:5
+  |
+3 | use candid::{CandidType, Deserialize, Principal, utils::ArgumentEncoder};
+  |     ^^^^^^
+
+error: only metadata stub found for `rlib` dependency `map_bench_protocol` please provide path to the corresponding .rmeta file with full metadata
+ --> /srv/shared/code/icrustmem/research/experiments/2026-10-17-round7/sequences-prefix/main.rs:4:5
+  |
+4 | use map_bench_protocol::{State, api, collections as old};
+  |     ^^^^^^^^^^^^^^^^^^
+
+error: only metadata stub found for `rlib` dependency `pocket_ic` please provide path to the corresponding .rmeta file with full metadata
+ --> /srv/shared/code/icrustmem/research/experiments/2026-10-17-round7/sequences-prefix/main.rs:5:5
+  |
+5 | use pocket_ic::{PocketIc, PocketIcBuilder};
+  |     ^^^^^^^^^
+
+error: only metadata stub found for `rlib` dependency `serde_json` please provide path to the corresponding .rmeta file with full metadata
+ --> /srv/shared/code/icrustmem/research/experiments/2026-10-17-round7/sequences-prefix/main.rs:6:5
+  |
+6 | use serde_json::{Value, json};
+  |     ^^^^^^^^^^
+
+error: only metadata stub found for `rlib` dependency `sha2` please provide path to the corresponding .rmeta file with full metadata
+ --> /srv/shared/code/icrustmem/research/experiments/2026-10-17-round7/sequences-prefix/main.rs:7:5
+  |
+7 | use sha2::{Digest, Sha256};
+  |     ^^^^
+
+error: aborting due to 5 previous errors
+

@@ -1,0 +1,117 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/crates/cdk-rsx-memory-abi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.38s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/54252a5e26fdee51/out/cdk_rsx_store-54252a5e26fdee51)
+
+running 20 tests
+test tests::admitted_access_does_not_open_the_directory_even_on_the_first_frame_access ... ok
+test tests::another_images_reference_is_rejected_before_pointer_access ... ok
+test tests::binding_resolution_checks_live_metadata_before_pointer_access ... ok
+test tests::converting_state_revokes_cached_bindings_before_both_user_callbacks ... ok
+test tests::conversion_preserves_child_index_and_stable_identity_but_revokes_old_binding ... ok
+test tests::failed_registration_keeps_typed_box_owned ... ok
+test tests::descendant_cannot_attach_its_detached_ancestor ... ok
+test tests::moving_child_within_scope_preserves_identity_and_data ... ok
+test tests::native_panic_or_error_in_converter_poison_instead_of_guessing_destructors ... ok
+test tests::nested_native_converter_panic_quarantines_outer_owners_without_double_panic ... ok
+test tests::read_only_aliases_exclude_nested_root_frames_and_keep_the_loan_fence ... ok
+test tests::read_only_frame_rejects_a_preexisting_mutable_cell_loan ... ok
+test tests::read_only_unwind_releases_the_frame_and_forgotten_guard_rejects_completion ... ok
+test tests::remaining_source_children_retire_even_when_converter_forgets_child_view ... ok
+test tests::replacing_child_is_visible_and_live_view_waits_until_scope_end ... ok
+test tests::revocation_exhaustion_cannot_publish_an_invalidating_slot_change ... ok
+test tests::scope_owns_forgotten_detached_ticket_and_stale_service_never_pins ... ok
+test tests::typed_access_reopen_and_native_collections_keep_root_state ... ok
+test tests::unrelated_retirement_refreshes_shared_service_once_without_pinning_the_orphan ... ok
+test tests::write_frame_keeps_both_directions_of_dynamic_alias_rejection ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/binding.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/2e61c27bf4f8b5da/out/binding-2e61c27bf4f8b5da)
+
+running 5 tests
+test copies_share_the_native_borrow_guard_without_new_storage_bookkeeping ... ok
+test child_key_snapshot_is_ordered_owned_and_cannot_pin_attachments ... ok
+test moving_then_retiring_an_owner_does_not_let_service_binding_pin_it ... ok
+test projected_read_only_services_share_aliases_and_finish_before_writes ... ok
+test projected_services_update_two_modules_in_one_existing_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/catalog.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/fcb645833beda888/out/catalog-fcb645833beda888)
+
+running 7 tests
+test declaration_is_opaque_and_zero_size ... ok
+test generic_keys_bind_exact_owner_and_monomorphized_layouts ... ok
+test explicit_interpretation_dependency_changes_without_native_layout_change ... ok
+test generic_hylix_record_size_is_not_the_native_descriptor_size ... ok
+test generic_semantic_dependencies_change_equal_physical_contracts ... ok
+test hylix_format_size_participates_beyond_equal_native_descriptors ... ok
+test rooted_closure_covers_nested_maps_deduplicates_and_terminates_cycles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hylix.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/b430e87823154bfd/out/hylix-b430e87823154bfd)
+
+running 14 tests
+test attached_provider_rejects_conflicting_nested_frames_before_their_callbacks ... ok
+test empty_module_conversion_preserves_the_other_owner_and_allocation_generation ... ok
+test empty_records_borrow_independently_and_keep_module_exclusion ... ok
+test detached_hylix_module_moves_then_retires_nested_allocations_once ... ok
+test forgotten_module_guard_rejects_before_buffered_publication ... ok
+test owner_local_conversion_moves_nested_handle_without_rebuilding_it ... ok
+test returned_errors_keep_existing_write_scope_finalization_and_orphan_retirement ... ok
+test forgotten_nested_guard_blocks_publication_and_late_trap_restores_current_owner_image ... ok
+test snapshots_do_not_free_persisted_children_and_edits_publish_on_guard_end ... ok
+test late_provider_attachment_reaches_existing_aliases_and_lives_through_native_retirement ... ok
+test empty_record_retirement_and_value_conversion_do_not_borrow_other_modules ... ok
+test read_only_frames_reuse_one_decode_and_never_publish ... ok
+test cached_guard_pointees_survive_table_growth_and_dirty_orphans_retire_current_owners ... ok
+test field_guards_reuse_the_current_frame_record_with_the_whole_module_borrow ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_store
+
+running 13 tests
+test crates/cdk-rsx-store/src/binding.rs - binding::ActorMemory (line 18) - compile fail ... ok
+test crates/cdk-rsx-store/src/children.rs - children::ModuleChildren (line 15) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - MemoryKey (line 96) - compile fail ... ok
+test crates/cdk-rsx-store/src/children.rs - children::ModuleChildren (line 22) - compile fail ... ok
+test crates/cdk-rsx-store/src/binding.rs - binding::Memory (line 70) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - Actor (line 331) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - Actor (line 315) - compile fail ... ok
+test crates/cdk-rsx-store/src/binding.rs - binding::MemoryView (line 113) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - Children (line 285) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - Actor (line 337) - compile fail ... ok
+test crates/cdk-rsx-store/src/lib.rs - Actor (line 325) - compile fail ... ok
+test crates/cdk-rsx-store/src/binding.rs - binding::MemoryView (line 105) - compile fail ... ok
+test crates/cdk-rsx-store/src/hylix.rs - hylix::binding::FieldView (line 347) - compile fail ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

@@ -1,0 +1,518 @@
+{
+  "schema": "round8-radix-mutation-counts-v1",
+  "label": "candidate-vs-baseline",
+  "baseline_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "status": "passed; one Rust test completed all twelve subcases and post-reopen complete-map assertions",
+  "evidence": {
+    "execution": {
+      "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/execution.json",
+      "sha256": "26adbea599d23e4980b2a8a3b816651ebb336b466422c01caeaec296731f1f20"
+    },
+    "native_log": {
+      "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/native.log",
+      "sha256": "e6e2b16c76196b37fed532e1ebc428c1aae7ed727c98a273b39f1f07f2a68178"
+    },
+    "baseline_counts": {
+      "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/baseline/counts.json",
+      "sha256": "489ecddc97351a57e8514ebecfd7cf49df21164e49c4187c8cbcb928ff8a962c"
+    },
+    "baseline_execution": {
+      "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/baseline/execution.json",
+      "sha256": "8467413e62c63da0f18f5b751b14e0bb73eb806d19be803d16fdda6f54877bfb"
+    },
+    "baseline_native_log": {
+      "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/baseline/native.log",
+      "sha256": "3dcfe0b1f81480a350dabe9bfdf05bef1f0058a709fb88064f0ec7793338ecaf"
+    }
+  },
+  "candidate": {
+    "path": "research/artifacts/2026-10-17-round8/radix/candidate.json",
+    "sha256": "1a0750b57c112f857973b656d446b95986862bd1117b9f1eed9d01f1d092d27b",
+    "patches": {
+      "research/experiments/2026-10-17-round8/radix/candidate.patch": "70fee65b3ad5e7a76b3131ea88f085c847fec5efe98636bae12fb82f43dfb8f8"
+    },
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/radix.rs": "1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da",
+      "ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "e114a30d9852bc4c8e41391c1550803dab2b0df023d4cea374d924662678576e"
+    }
+  },
+  "fixture_sha256": "97df5124a26d433370a5233196772f7a060950ff3ab9c7a4266500c0e51b5df4",
+  "counter_helper_sha256": "1fcf787eb23cd8d2e9e595192e5100e15f759a8ac2a4c0f5a0c69af40250c1ad",
+  "counter_rows": 12,
+  "final_stat_rows": 12,
+  "all_before_after_stats_equal": true,
+  "all_candidate_baseline_stats_equal": true,
+  "all_growth_counts_zero": true,
+  "source_restored_and_temporary_test_removed": true,
+  "stats_profiles": {
+    "Retained-root": {
+      "physical_bytes": 1328128,
+      "logical_bytes": 1328128,
+      "live_resources": 1,
+      "retired_resources": 0,
+      "allocated_blocks": 16,
+      "allocated_bytes": 43264,
+      "descriptor_pages": 1,
+      "arena_count": 1,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "private_slots": 66,
+      "private_slot_bytes": 6272,
+      "pool_reserved_bytes": 24576
+    },
+    "Retained-internal": {
+      "physical_bytes": 1328128,
+      "logical_bytes": 1328128,
+      "live_resources": 1,
+      "retired_resources": 0,
+      "allocated_blocks": 16,
+      "allocated_bytes": 43264,
+      "descriptor_pages": 1,
+      "arena_count": 1,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "private_slots": 68,
+      "private_slot_bytes": 6440,
+      "pool_reserved_bytes": 24576
+    },
+    "Stable-root": {
+      "physical_bytes": 2655232,
+      "logical_bytes": 2655232,
+      "live_resources": 1,
+      "retired_resources": 0,
+      "allocated_blocks": 16,
+      "allocated_bytes": 43264,
+      "descriptor_pages": 1,
+      "arena_count": 2,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "private_slots": 66,
+      "private_slot_bytes": 6272,
+      "pool_reserved_bytes": 24576
+    },
+    "Stable-internal": {
+      "physical_bytes": 2655232,
+      "logical_bytes": 2655232,
+      "live_resources": 1,
+      "retired_resources": 0,
+      "allocated_blocks": 16,
+      "allocated_bytes": 43264,
+      "descriptor_pages": 1,
+      "arena_count": 2,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "private_slots": 68,
+      "private_slot_bytes": 6440,
+      "pool_reserved_bytes": 24576
+    }
+  },
+  "rows": [
+    {
+      "operation": "overwrite",
+      "internal": false,
+      "placement": "Retained",
+      "retained": {
+        "reads": 7,
+        "read_bytes": 2563,
+        "writes": 3,
+        "write_bytes": 36,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-root",
+      "expected_terminal": 999,
+      "expected_changed": false,
+      "expected_final_entries": 66
+    },
+    {
+      "operation": "insert_terminal",
+      "internal": false,
+      "placement": "Retained",
+      "retained": {
+        "reads": 7,
+        "read_bytes": 2563,
+        "writes": 3,
+        "write_bytes": 76,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-root",
+      "expected_terminal": 999,
+      "expected_changed": true,
+      "expected_final_entries": 66
+    },
+    {
+      "operation": "remove_terminal",
+      "internal": false,
+      "placement": "Retained",
+      "retained": {
+        "reads": 7,
+        "read_bytes": 2563,
+        "writes": 3,
+        "write_bytes": 76,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-root",
+      "expected_terminal": null,
+      "expected_changed": true,
+      "expected_final_entries": 65
+    },
+    {
+      "operation": "overwrite",
+      "internal": true,
+      "placement": "Retained",
+      "retained": {
+        "reads": 8,
+        "read_bytes": 2666,
+        "writes": 3,
+        "write_bytes": 36,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-internal",
+      "expected_terminal": 999,
+      "expected_changed": false,
+      "expected_final_entries": 67
+    },
+    {
+      "operation": "insert_terminal",
+      "internal": true,
+      "placement": "Retained",
+      "retained": {
+        "reads": 8,
+        "read_bytes": 2666,
+        "writes": 3,
+        "write_bytes": 76,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-internal",
+      "expected_terminal": 999,
+      "expected_changed": true,
+      "expected_final_entries": 67
+    },
+    {
+      "operation": "remove_terminal",
+      "internal": true,
+      "placement": "Retained",
+      "retained": {
+        "reads": 8,
+        "read_bytes": 2666,
+        "writes": 3,
+        "write_bytes": 76,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 0,
+        "read_bytes": 0,
+        "writes": 0,
+        "write_bytes": 0,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Retained-internal",
+      "expected_terminal": null,
+      "expected_changed": true,
+      "expected_final_entries": 66
+    },
+    {
+      "operation": "overwrite",
+      "internal": false,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 16,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 4,
+        "read_bytes": 2258,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-root",
+      "expected_terminal": 999,
+      "expected_changed": false,
+      "expected_final_entries": 66
+    },
+    {
+      "operation": "insert_terminal",
+      "internal": false,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 56,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 4,
+        "read_bytes": 2258,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-root",
+      "expected_terminal": 999,
+      "expected_changed": true,
+      "expected_final_entries": 66
+    },
+    {
+      "operation": "remove_terminal",
+      "internal": false,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 56,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 4,
+        "read_bytes": 2258,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-root",
+      "expected_terminal": null,
+      "expected_changed": true,
+      "expected_final_entries": 65
+    },
+    {
+      "operation": "overwrite",
+      "internal": true,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 16,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 5,
+        "read_bytes": 2361,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-internal",
+      "expected_terminal": 999,
+      "expected_changed": false,
+      "expected_final_entries": 67
+    },
+    {
+      "operation": "insert_terminal",
+      "internal": true,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 56,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 5,
+        "read_bytes": 2361,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-internal",
+      "expected_terminal": 999,
+      "expected_changed": true,
+      "expected_final_entries": 67
+    },
+    {
+      "operation": "remove_terminal",
+      "internal": true,
+      "placement": "Stable",
+      "retained": {
+        "reads": 3,
+        "read_bytes": 305,
+        "writes": 2,
+        "write_bytes": 56,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stable": {
+        "reads": 5,
+        "read_bytes": 2361,
+        "writes": 1,
+        "write_bytes": 20,
+        "growths": 0,
+        "grown_bytes": 0
+      },
+      "stats_before_and_after_profile": "Stable-internal",
+      "expected_terminal": null,
+      "expected_changed": true,
+      "expected_final_entries": 66
+    }
+  ],
+  "comparison": {
+    "same_fixture_counter_helper_compiler_and_command": true,
+    "cases": 12,
+    "all_reads_read_bytes_write_counts_growth_counts_grown_bytes_equal": true,
+    "opposite_backing_write_bytes_equal": true,
+    "selected_backing_write_bytes_delta_every_case": -2092,
+    "changes": [
+      {
+        "operation": "overwrite",
+        "internal": false,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2128,
+        "selected_backing_write_bytes_after": 36,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "insert_terminal",
+        "internal": false,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2168,
+        "selected_backing_write_bytes_after": 76,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "remove_terminal",
+        "internal": false,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2168,
+        "selected_backing_write_bytes_after": 76,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "overwrite",
+        "internal": true,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2128,
+        "selected_backing_write_bytes_after": 36,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "insert_terminal",
+        "internal": true,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2168,
+        "selected_backing_write_bytes_after": 76,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "remove_terminal",
+        "internal": true,
+        "placement": "Retained",
+        "selected_backing_write_bytes_before": 2168,
+        "selected_backing_write_bytes_after": 76,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "overwrite",
+        "internal": false,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "insert_terminal",
+        "internal": false,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "remove_terminal",
+        "internal": false,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "overwrite",
+        "internal": true,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "insert_terminal",
+        "internal": true,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      },
+      {
+        "operation": "remove_terminal",
+        "internal": true,
+        "placement": "Stable",
+        "selected_backing_write_bytes_before": 2112,
+        "selected_backing_write_bytes_after": 20,
+        "selected_backing_write_bytes_delta": -2092
+      }
+    ],
+    "interpretation": "The selected-backing request-byte total falls by 2092 in every case. Stable placement isolates the terminal write at 2112 to 20 bytes; retained placement totals include unchanged metadata (overwrite 2128 to 36; insert/remove 2168 to 76). Native request counts do not decrease."
+  },
+  "scope": "One raw Store write after reopen. Population, initial reopen/statistics, final reopen and complete-map verification are outside captured counters. Both banks use VecMemory. Read counts combine copied and lent requested extents and include allocator/ownership work; no IC instruction, stable-copy, ordered-address, temporary-allocation or page-fault inference. Captured before/after statistics are not transient allocation or peak-memory measurements."
+}

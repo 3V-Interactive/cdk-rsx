@@ -1,0 +1,30 @@
+{
+  "status": "PASS_EXACT_NATIVE_TO_ACTUAL_MAIN_SOURCE",
+  "candidateSource": "c5c905dc2b3b7da6b9888336bd084d38c244cad3",
+  "mainReceiptHead": "904f811d1ee35693267eb85229d629210eb165ab",
+  "native": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-summary.json",
+    "bytes": 1428,
+    "sha256": "c6e26ff2bb2a0ec1f5160bafd30488951d2901581e9e6dc917e758e2acd32a2b"
+  },
+  "nativePostguard": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-postguard.json",
+    "bytes": 2407,
+    "sha256": "b14e842141edbe37eaa7c4af0b8883b7b6e166903e35377ce26dd2e25af9d96c"
+  },
+  "mainFreeze": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/freeze.json",
+    "bytes": 309838,
+    "sha256": "1f2018f8a9f2257485703f71194c7cd07047cf2a2f02492240ac73b10b8bc504"
+  },
+  "nativeFreeze": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/source-freeze.json",
+    "bytes": 304036,
+    "sha256": "5d53b23c5a0cf1f94c6697bde2eaaea05e93aacbc6b94e88e9c80f4972fd8016"
+  },
+  "nativeSourceFiles": 1751,
+  "equalMainSourceFiles": 1751,
+  "differences": [],
+  "checks": 434,
+  "scope": "Exact1,751 native/source/config hashes equal current frozen actual Main; native only, independent of actual-Wasm lifecycle/performance."
+}

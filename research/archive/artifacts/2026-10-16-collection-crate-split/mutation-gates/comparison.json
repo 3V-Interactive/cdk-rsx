@@ -1,0 +1,3860 @@
+{
+  "status": "pass",
+  "results_sha256": "7ed5753959b89a5dbad6d7f8b245077db3ca9365c02bf0670f1912c97e76b687",
+  "observations": 84,
+  "matched_groups": 14,
+  "trials_per_binary_case": 3,
+  "all_repeated_body_inner_and_memory_identical": true,
+  "rows": [
+    {
+      "placement": "retained",
+      "case": "map-insert-offset-0",
+      "before": {
+        "body": {
+          "max": 1216036,
+          "median": 1216036,
+          "min": 1216036
+        },
+        "case": "map-insert-offset-0",
+        "inner": {
+          "max": 1118778,
+          "median": 1118778,
+          "min": 1118778
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 1215575,
+          "median": 1215575,
+          "min": 1215575
+        },
+        "case": "map-insert-offset-0",
+        "inner": {
+          "max": 1118317,
+          "median": 1118317,
+          "min": 1118317
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": -461,
+      "body_change_percent": -0.03791006187316981,
+      "inner_delta": -461,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100000
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 1280,
+            "allocated_blocks": 2,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100000
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 1280,
+            "allocated_blocks": 2,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "map-insert-offset-1",
+      "before": {
+        "body": {
+          "max": 791571,
+          "median": 791571,
+          "min": 791571
+        },
+        "case": "map-insert-offset-1",
+        "inner": {
+          "max": 694313,
+          "median": 694313,
+          "min": 694313
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 791257,
+          "median": 791257,
+          "min": 791257
+        },
+        "case": "map-insert-offset-1",
+        "inner": {
+          "max": 693999,
+          "median": 693999,
+          "min": 693999
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": -314,
+      "body_change_percent": -0.03966795145350366,
+      "inner_delta": -314,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100002
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100002
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "sequence-drained-reuse",
+      "before": {
+        "body": {
+          "max": 357941,
+          "median": 357941,
+          "min": 357941
+        },
+        "case": "sequence-drained-reuse",
+        "inner": {
+          "max": 261030,
+          "median": 261030,
+          "min": 261030
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 357941,
+          "median": 357941,
+          "min": 357941
+        },
+        "case": "sequence-drained-reuse",
+        "inner": {
+          "max": 261030,
+          "median": 261030,
+          "min": 261030
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 0
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 1
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 0
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 1
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "sequence-pop-offset-0",
+      "before": {
+        "body": {
+          "max": 270815,
+          "median": 270815,
+          "min": 270815
+        },
+        "case": "sequence-pop-offset-0",
+        "inner": {
+          "max": 173915,
+          "median": 173915,
+          "min": 173915
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 270815,
+          "median": 270815,
+          "min": 270815
+        },
+        "case": "sequence-pop-offset-0",
+        "inner": {
+          "max": 173915,
+          "median": 173915,
+          "min": 173915
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 255
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 255
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "sequence-push-offset-0",
+      "before": {
+        "body": {
+          "max": 350856,
+          "median": 350856,
+          "min": 350856
+        },
+        "case": "sequence-push-offset-0",
+        "inner": {
+          "max": 253956,
+          "median": 253956,
+          "min": 253956
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 350856,
+          "median": 350856,
+          "min": 350856
+        },
+        "case": "sequence-push-offset-0",
+        "inner": {
+          "max": 253956,
+          "median": 253956,
+          "min": 253956
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 257
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 257
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "sequence-push-offset-144",
+      "before": {
+        "body": {
+          "max": 369770,
+          "median": 369770,
+          "min": 369770
+        },
+        "case": "sequence-push-offset-144",
+        "inner": {
+          "max": 272870,
+          "median": 272870,
+          "min": 272870
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 369770,
+          "median": 369770,
+          "min": 369770
+        },
+        "case": "sequence-push-offset-144",
+        "inner": {
+          "max": 272870,
+          "median": 272870,
+          "min": 272870
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 400
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10026752
+                ],
+                [
+                  "allocated_blocks",
+                  12911
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 401
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 4096,
+            "allocated_blocks": 1,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 400
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10026752
+                ],
+                [
+                  "allocated_blocks",
+                  12911
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 401
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 4096,
+            "allocated_blocks": 1,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "retained",
+      "case": "sequence-rotate32",
+      "before": {
+        "body": {
+          "max": 652494,
+          "median": 652494,
+          "min": 652494
+        },
+        "case": "sequence-rotate32",
+        "inner": {
+          "max": 555718,
+          "median": 555718,
+          "min": 555718
+        },
+        "label": "before-retained",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 652494,
+          "median": 652494,
+          "min": 652494
+        },
+        "case": "sequence-rotate32",
+        "inner": {
+          "max": 555718,
+          "median": 555718,
+          "min": 555718
+        },
+        "label": "after-retained",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "after": {
+            "stable_capacity_bytes": 65536,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  10641408
+                ],
+                [
+                  "store_exposed_bytes",
+                  10690560
+                ],
+                [
+                  "retained_exposed_bytes",
+                  10625024
+                ],
+                [
+                  "stable_capacity_bytes",
+                  65536
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 27525120,
+            "wasm_capacity_bytes": 27459584
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "map-insert-offset-0",
+      "before": {
+        "body": {
+          "max": 1376079,
+          "median": 1376079,
+          "min": 1376079
+        },
+        "case": "map-insert-offset-0",
+        "inner": {
+          "max": 1278465,
+          "median": 1278465,
+          "min": 1278465
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 1375618,
+          "median": 1375618,
+          "min": 1375618
+        },
+        "case": "map-insert-offset-0",
+        "inner": {
+          "max": 1278004,
+          "median": 1278004,
+          "min": 1278004
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": -461,
+      "body_change_percent": -0.03350098359178322,
+      "inner_delta": -461,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100000
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 1280,
+            "allocated_blocks": 2,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100000
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 1280,
+            "allocated_blocks": 2,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "map-insert-offset-1",
+      "before": {
+        "body": {
+          "max": 876917,
+          "median": 876917,
+          "min": 876917
+        },
+        "case": "map-insert-offset-1",
+        "inner": {
+          "max": 779303,
+          "median": 779303,
+          "min": 779303
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 876603,
+          "median": 876603,
+          "min": 876603
+        },
+        "case": "map-insert-offset-1",
+        "inner": {
+          "max": 778989,
+          "median": 778989,
+          "min": 778989
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": -314,
+      "body_change_percent": -0.03580726568193082,
+      "inner_delta": -314,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100002
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100001
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10023936
+                ],
+                [
+                  "allocated_blocks",
+                  12912
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 100002
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "sequence-drained-reuse",
+      "before": {
+        "body": {
+          "max": 519278,
+          "median": 519278,
+          "min": 519278
+        },
+        "case": "sequence-drained-reuse",
+        "inner": {
+          "max": 421678,
+          "median": 421678,
+          "min": 421678
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 519278,
+          "median": 519278,
+          "min": 519278
+        },
+        "case": "sequence-drained-reuse",
+        "inner": {
+          "max": 421678,
+          "median": 421678,
+          "min": 421678
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 0
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 1
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 0
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 1
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "sequence-pop-offset-0",
+      "before": {
+        "body": {
+          "max": 352780,
+          "median": 352780,
+          "min": 352780
+        },
+        "case": "sequence-pop-offset-0",
+        "inner": {
+          "max": 255419,
+          "median": 255419,
+          "min": 255419
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 352780,
+          "median": 352780,
+          "min": 352780
+        },
+        "case": "sequence-pop-offset-0",
+        "inner": {
+          "max": 255419,
+          "median": 255419,
+          "min": 255419
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 255
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 255
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "sequence-push-offset-0",
+      "before": {
+        "body": {
+          "max": 512738,
+          "median": 512738,
+          "min": 512738
+        },
+        "case": "sequence-push-offset-0",
+        "inner": {
+          "max": 415263,
+          "median": 415263,
+          "min": 415263
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 512738,
+          "median": 512738,
+          "min": 512738
+        },
+        "case": "sequence-push-offset-0",
+        "inner": {
+          "max": 415263,
+          "median": 415263,
+          "min": 415263
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 257
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 257
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "sequence-push-offset-144",
+      "before": {
+        "body": {
+          "max": 531754,
+          "median": 531754,
+          "min": 531754
+        },
+        "case": "sequence-push-offset-144",
+        "inner": {
+          "max": 434279,
+          "median": 434279,
+          "min": 434279
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 531754,
+          "median": 531754,
+          "min": 531754
+        },
+        "case": "sequence-push-offset-144",
+        "inner": {
+          "max": 434279,
+          "median": 434279,
+          "min": 434279
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 400
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10026752
+                ],
+                [
+                  "allocated_blocks",
+                  12911
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 401
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 4096,
+            "allocated_blocks": 1,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 400
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10026752
+                ],
+                [
+                  "allocated_blocks",
+                  12911
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 401
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 4096,
+            "allocated_blocks": 1,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    },
+    {
+      "placement": "stable",
+      "case": "sequence-rotate32",
+      "before": {
+        "body": {
+          "max": 801684,
+          "median": 801684,
+          "min": 801684
+        },
+        "case": "sequence-rotate32",
+        "inner": {
+          "max": 704333,
+          "median": 704333,
+          "min": 704333
+        },
+        "label": "before-stable",
+        "trials": 3
+      },
+      "after": {
+        "body": {
+          "max": 801684,
+          "median": 801684,
+          "min": 801684
+        },
+        "case": "sequence-rotate32",
+        "inner": {
+          "max": 704333,
+          "median": 704333,
+          "min": 704333
+        },
+        "label": "after-stable",
+        "trials": 3
+      },
+      "body_delta": 0,
+      "body_change_percent": 0.0,
+      "inner_delta": 0,
+      "memory": {
+        "before": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        },
+        "after": {
+          "before": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "after": {
+            "stable_capacity_bytes": 10682368,
+            "state": {
+              "counters": [
+                [
+                  "allocated_block_bytes",
+                  10022656
+                ],
+                [
+                  "allocated_blocks",
+                  12910
+                ],
+                [
+                  "logical_high_water_bytes",
+                  11702272
+                ],
+                [
+                  "store_exposed_bytes",
+                  11759616
+                ],
+                [
+                  "retained_exposed_bytes",
+                  1077248
+                ],
+                [
+                  "stable_capacity_bytes",
+                  10682368
+                ],
+                [
+                  "live_resources",
+                  5
+                ],
+                [
+                  "retired_resources",
+                  0
+                ],
+                [
+                  "allocation_groups",
+                  2
+                ],
+                [
+                  "group_reserved_bytes",
+                  10027008
+                ]
+              ],
+              "len": 256
+            },
+            "total_capacity_bytes": 28573696,
+            "wasm_capacity_bytes": 17891328
+          },
+          "counter_deltas": {
+            "allocated_block_bytes": 0,
+            "allocated_blocks": 0,
+            "allocation_groups": 0,
+            "group_reserved_bytes": 0,
+            "live_resources": 0,
+            "logical_high_water_bytes": 0,
+            "retained_exposed_bytes": 0,
+            "retired_resources": 0,
+            "stable_capacity_bytes": 0,
+            "store_exposed_bytes": 0
+          },
+          "committed_capacity_delta_bytes": {
+            "stable": 0,
+            "wasm": 0
+          }
+        }
+      }
+    }
+  ]
+}

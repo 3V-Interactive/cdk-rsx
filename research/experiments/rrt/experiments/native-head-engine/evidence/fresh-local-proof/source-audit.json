@@ -1,0 +1,751 @@
+{
+  "kind": "source-only assessment, no prototype/tests/timing/IC",
+  "source_head": "fc3518d0b7d072afd8fffb6f70b48e0c65ead058",
+  "files": {
+    "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+    "rrt/bench/fourcans/src/workflows/child/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+    "rrt/bench/fourcans/src/workflows/fanout/memory/v1.rs": "d88a4b93818bcf1642b6badfc116d09acd0552f8b771abe46d59aa1d7fcb7144",
+    "rrt/bench/fourcans/src/workflows/local/local.takt.json": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+    "rrt/bench/fourcans/src/workflows/local/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/parallel/memory/v1.rs": "85772f02b273ea0c526faecf514cb2242cab8656abe515db0c6b53abd2314bee",
+    "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+    "rrt/bench/fourcans/src/workflows/relay/memory/v1.rs": "a93b5e74ab420b8e2d88ae58d5e3ada8edcf983864a83a7972a38a63834c984f",
+    "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+    "rrt/bench/fourcans/src/workflows/scheduled/memory/v1.rs": "a7ea42cb371b46d01f8115c85bf03af79c7fcc063a8fc9205617c5bb58017f77",
+    "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+    "rrt/bench/fourcans/src/workflows/sequence/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+    "rrt/crates/cdk-rsx-takt-generator/src/emit.rs": "5d53c01ad0ca9cc2f635629f24980b141f4b8f21bb2bb9c4b2a8971d8b38c98e",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "ac8a6e2a33c8a7fd68c2f44cd5b4c4628a8f1b0e55a5f09e0d3f7b54903a4378",
+    "rrt/crates/cdk-rsx-takt/src/types.rs": "2e0cbc44712364ef8ed4c28337d24a39481684f87edfcb7297962f41433dc75b",
+    "rrt/examples/chat/src/workflows/send/memory/v1.rs": "eabc59d1687a2c761ed04a40af5efeb7cf1336a909d2e89280b0ebc4ee481ea4",
+    "rrt/examples/chat/src/workflows/send/send.takt.json": "da6be17417083ab9009098104c0cca57e29c1c55fafefbeba0ba64cfedcbbf99",
+    "ver1/crates/cdk-rsx-store-derive/src/lib.rs": "f83c1efce3a4f113d793112f463cd5aeb9ad23e582003a6652b3dfec5d4d8668",
+    "ver1/crates/cdk-rsx-store-derive/src/native.rs": "e0d6316d700e27f4e47b6c8e17fd6ef410264e052cd5e10a041f94ca3aa23475",
+    "ver1/crates/cdk-rsx-store/src/codec.rs": "e80a93142e69d041d5f6f79e63305986b0c31d7d8093634efb1f3968419db4c0",
+    "ver1/crates/cdk-rsx-store/src/codec/bounded.rs": "d66390488386a2cd561b07e5b2f37bef42bffe6074ecb56348a31911417317a6",
+    "ver1/crates/cdk-rsx-store/src/codec/principal.rs": "dba246a30e9a640676707605430d9869c892d827c53f695b83fe652a699b2657",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76",
+    "ver1/crates/cdk-rsx-store/src/retained/inline.rs": "193b69223bb5c7219da80d48d47f56a4c483d0b274ae21d5b75f67ff5dba9f53",
+    "ver1/crates/cdk-rsx-store/src/retained/value.rs": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361"
+  },
+  "source_bound_method": "Persistent named record MAX_SIZE=12+sum(8+field MAX_SIZE); single-payload Progress enum=16+Request MAX_SIZE; these are source calculations, not compiled layout or actual wire-size measurements",
+  "workflows": [
+    {
+      "workflow": "child",
+      "path": "rrt/bench/fourcans/src/workflows/child/child.takt.json",
+      "json_type_counts": {
+        "AwaitEvent": 1,
+        "Local": 2,
+        "ScheduleWorkflow": 1,
+        "Succeed": 1
+      },
+      "engine_local_states": [
+        {
+          "name": "Prepare",
+          "kind": "Local"
+        },
+        {
+          "name": "Schedule",
+          "kind": "ScheduleWorkflow"
+        },
+        {
+          "name": "Close",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 3,
+      "request_codec_max_size_by_source": 920,
+      "progress_codec_max_size_by_source": 936,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        }
+      ]
+    },
+    {
+      "workflow": "fanout",
+      "path": "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+      "json_type_counts": {
+        "Local": 1,
+        "Parallel": 1,
+        "Remote": 12,
+        "Succeed": 13,
+        "Transform": 12
+      },
+      "engine_local_states": [
+        {
+          "name": "Close",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 1,
+      "request_codec_max_size_by_source": 952,
+      "progress_codec_max_size_by_source": 968,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        },
+        {
+          "name": "observations",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "observed_total",
+          "type": "u64",
+          "codec_max_size": 8
+        }
+      ]
+    },
+    {
+      "workflow": "local",
+      "path": "rrt/bench/fourcans/src/workflows/local/local.takt.json",
+      "json_type_counts": {
+        "Local": 2,
+        "Succeed": 1
+      },
+      "engine_local_states": [
+        {
+          "name": "Open",
+          "kind": "Local"
+        },
+        {
+          "name": "Audit",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 2,
+      "request_codec_max_size_by_source": 920,
+      "progress_codec_max_size_by_source": 936,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        }
+      ]
+    },
+    {
+      "workflow": "parallel",
+      "path": "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+      "json_type_counts": {
+        "Local": 1,
+        "Parallel": 1,
+        "Remote": 2,
+        "Succeed": 3,
+        "Transform": 2
+      },
+      "engine_local_states": [
+        {
+          "name": "Close",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 1,
+      "request_codec_max_size_by_source": 920,
+      "progress_codec_max_size_by_source": 936,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        }
+      ]
+    },
+    {
+      "workflow": "relay",
+      "path": "rrt/bench/fourcans/src/workflows/relay/relay.takt.json",
+      "json_type_counts": {
+        "Local": 3,
+        "Remote": 5,
+        "Succeed": 1,
+        "Transform": 5
+      },
+      "engine_local_states": [
+        {
+          "name": "A0",
+          "kind": "Local"
+        },
+        {
+          "name": "A2",
+          "kind": "Local"
+        },
+        {
+          "name": "A4",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 3,
+      "request_codec_max_size_by_source": 936,
+      "progress_codec_max_size_by_source": 952,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        },
+        {
+          "name": "hop",
+          "type": "u64",
+          "codec_max_size": 8
+        }
+      ]
+    },
+    {
+      "workflow": "scheduled",
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+      "json_type_counts": {
+        "Choice": 1,
+        "Local": 1,
+        "Remote": 1,
+        "Succeed": 1,
+        "Wait": 1
+      },
+      "engine_local_states": [
+        {
+          "name": "Audit",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 1,
+      "request_codec_max_size_by_source": 920,
+      "progress_codec_max_size_by_source": 936,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        }
+      ]
+    },
+    {
+      "workflow": "sequence",
+      "path": "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json",
+      "json_type_counts": {
+        "Fail": 1,
+        "Local": 2,
+        "Remote": 2,
+        "Succeed": 1
+      },
+      "engine_local_states": [
+        {
+          "name": "Deliver",
+          "kind": "Local"
+        },
+        {
+          "name": "Audit",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 2,
+      "request_codec_max_size_by_source": 920,
+      "progress_codec_max_size_by_source": 936,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "run",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "job",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "left",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "right",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "child",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "units",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "wake_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "created_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "expires_at",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "topic",
+          "type": "BoundedBytes<256>",
+          "codec_max_size": 256
+        },
+        {
+          "name": "blocks",
+          "type": "BoundedVec<u64,32>",
+          "codec_max_size": 388
+        }
+      ]
+    },
+    {
+      "workflow": "send",
+      "path": "rrt/examples/chat/src/workflows/send/send.takt.json",
+      "json_type_counts": {
+        "Choice": 2,
+        "Fail": 1,
+        "Local": 2,
+        "Remote": 1,
+        "Succeed": 1
+      },
+      "engine_local_states": [
+        {
+          "name": "DeliverLocal",
+          "kind": "Local"
+        },
+        {
+          "name": "CopyDirect",
+          "kind": "Local"
+        }
+      ],
+      "engine_local_state_count": 2,
+      "request_codec_max_size_by_source": 5375,
+      "progress_codec_max_size_by_source": 5391,
+      "data_bytes_hook": null,
+      "fields": [
+        {
+          "name": "caller",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "canister",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "destination",
+          "type": "Principal",
+          "codec_max_size": 30
+        },
+        {
+          "name": "direct",
+          "type": "bool",
+          "codec_max_size": 1
+        },
+        {
+          "name": "sender",
+          "type": "u128",
+          "codec_max_size": 16
+        },
+        {
+          "name": "target",
+          "type": "u128",
+          "codec_max_size": 16
+        },
+        {
+          "name": "nonce",
+          "type": "u128",
+          "codec_max_size": 16
+        },
+        {
+          "name": "body",
+          "type": "BoundedBytes<4096>",
+          "codec_max_size": 4096
+        },
+        {
+          "name": "timestamp",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "sequence",
+          "type": "u64",
+          "codec_max_size": 8
+        },
+        {
+          "name": "failure",
+          "type": "BoundedString<1024>",
+          "codec_max_size": 1024
+        }
+      ]
+    }
+  ],
+  "local_diagnostic_reused": "1c07cf30509f9f987c20c8f3d4321857d06cf4ca, exact 12-case diagnostic; no rerun",
+  "motoko_head": "b7d4291088472309775676a0e7ffaa1da9ce421d",
+  "motoko_files": {
+    "src/Engine.mo": "1b86aa44161a4e8cabaed3b51e84d28a6e009d8569ac841bd4ba465563711209",
+    "storage.md": "1435e689fba91a25113cf8270519e7c4b1a8778103912ea5e71f781f29c64012",
+    "guide.md": "c5467508ed690d3f1778f1dae32c773f964649c1f51ae098e35f8872c9b52351"
+  },
+  "no_user_drop_guard_precedent": {
+    "package": "pin-project-lite",
+    "version": "0.2.17",
+    "file": "src/lib.rs",
+    "sha256": "09a84ff233021dabb75200ef71ebcb1c5a47c94484ce294ef5dcf43797873ba4",
+    "lines": [
+      1378,
+      1400
+    ]
+  },
+  "decision": "Only a conditional opt-in static proof is defensible; ordinary Native/custom paths remain necessary. No implementation or performance selection."
+}

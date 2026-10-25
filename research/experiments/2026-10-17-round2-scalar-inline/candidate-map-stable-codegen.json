@@ -1,0 +1,54 @@
+{
+  "wasm": "bench/results/2026-10-17-round2-scalar-inline/candidate-inputs/artifacts/map-stable.wasm",
+  "sha256": "7502958186c94f728f7e1b34972342e00d6f374434f893f80974f55313d33eaa",
+  "bytes": 1249835,
+  "static_opcode_counts": {
+    "memory.copy": 1049,
+    "memory.fill": 46,
+    "call": 10726,
+    "call_indirect": 180,
+    "return_call": 0,
+    "return_call_indirect": 0,
+    "v128.load": 4500,
+    "v128.store": 4804,
+    "i64.load": 20300,
+    "i64.store": 18711,
+    "memory.grow": 3
+  },
+  "functions": [
+    {
+      "name": "get64",
+      "defined": false,
+      "static_call_sites": 0
+    },
+    {
+      "name": "put64",
+      "symbol": "$_RNvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5put64",
+      "lines": 28,
+      "static_call_sites": 39,
+      "sha256": "2b9deb3f31b7e17f06daa4aac3f90961cfc4c067b950dc2bfb59d4ee2d612b80"
+    },
+    {
+      "name": "id_at",
+      "symbol": "$_RNvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5id_at",
+      "lines": 64,
+      "static_call_sites": 7,
+      "sha256": "39541eba6ddaa78abffc68e0c958bc976ac9a98010498f8532f21635cce6db63"
+    },
+    {
+      "name": "decode_block",
+      "symbol": "$_RNvMs5_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_5StoreINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1p_12StableMemoryEE12decode_blockCshiBouQKXZTh_24cdk_rsx_bench_map_stable",
+      "lines": 240,
+      "static_call_sites": 2,
+      "sha256": "ab88b826288766bd8db899c8a649ef284677a845f0a3b2d04e2dc6bce928129a"
+    },
+    {
+      "name": "decode_block",
+      "symbol": "$_RNvNtCs2Jymg4ThaI3_19cdk_rsx_collections3map12decode_block",
+      "lines": 51,
+      "static_call_sites": 4,
+      "sha256": "4c989a17460c0b757a6d3f6bb47a254d0914475c6f44581eb79318a0a473705a"
+    }
+  ],
+  "note": "Static code inventory, not dynamic frequency or metered runtime cost."
+}

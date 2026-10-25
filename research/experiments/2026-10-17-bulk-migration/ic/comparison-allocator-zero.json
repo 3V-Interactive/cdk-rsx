@@ -1,0 +1,51 @@
+{
+  "scope": "fresh setup(case0) then complete trim write scope with budget0",
+  "same_frozen_primary_wasms": true,
+  "rows": [
+    {
+      "placement": "retained",
+      "trial": 0,
+      "baseline": 5320,
+      "candidate": 5350,
+      "delta": 30
+    },
+    {
+      "placement": "retained",
+      "trial": 1,
+      "baseline": 5320,
+      "candidate": 5350,
+      "delta": 30
+    },
+    {
+      "placement": "retained",
+      "trial": 2,
+      "baseline": 5320,
+      "candidate": 5350,
+      "delta": 30
+    },
+    {
+      "placement": "stable",
+      "trial": 0,
+      "baseline": 84996,
+      "candidate": 85026,
+      "delta": 30
+    },
+    {
+      "placement": "stable",
+      "trial": 1,
+      "baseline": 84996,
+      "candidate": 85026,
+      "delta": 30
+    },
+    {
+      "placement": "stable",
+      "trial": 2,
+      "baseline": 84996,
+      "candidate": 85026,
+      "delta": 30
+    }
+  ],
+  "all_state_stats_equal": true,
+  "increases": 6,
+  "decreases": 0
+}

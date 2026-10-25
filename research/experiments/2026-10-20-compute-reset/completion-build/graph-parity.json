@@ -1,0 +1,33 @@
+{
+  "graphs": {
+    "rrt/bench/fourcans/src/workflows/child/child.takt.json": {
+      "sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": {
+      "sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/local/local.takt.json": {
+      "sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": {
+      "sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": {
+      "sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": {
+      "sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+      "matches_commit": "8836ac6e"
+    },
+    "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": {
+      "sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+      "matches_commit": "8836ac6e"
+    }
+  },
+  "count": 7
+}

@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "name": "native",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--manifest-path",
+        "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/Cargo.toml",
+        "--",
+        "--nocapture"
+      ],
+      "elapsed_seconds": 0.9382025259546936,
+      "exit_code": 0,
+      "expected_failure": null,
+      "pass": true
+    },
+    {
+      "name": "query-write",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/Cargo.toml",
+        "--example",
+        "query-write"
+      ],
+      "elapsed_seconds": 3.0400791839929298,
+      "exit_code": 101,
+      "expected_failure": "expected `&Scope",
+      "pass": true
+    },
+    {
+      "name": "guard-escape",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/Cargo.toml",
+        "--example",
+        "guard-escape"
+      ],
+      "elapsed_seconds": 0.19289236795157194,
+      "exit_code": 101,
+      "expected_failure": "lifetime may not live long enough",
+      "pass": true
+    }
+  ],
+  "source_inputs": 520,
+  "source_guard_pass": true,
+  "source_digest": "91007a60c6ad7db0223afb316c898ed0902dd8db7951ebc06b079b71a1fcc5fb",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/targets/takt-state-native",
+  "content_freshness": "content",
+  "locked_offline_metadata": {
+    "prototype": {
+      "packages": 143,
+      "workspace_members": 11
+    },
+    "standalone_fixture": {
+      "packages": 63,
+      "workspace_members": 1
+    }
+  },
+  "format_and_diff_checks": "pass",
+  "qualification_limit": "Focused native source slice only; ModuleMemory binding, complete ABI certification, engine integration, actual IC lifecycle and Heavy16 pending."
+}

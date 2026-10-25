@@ -1,0 +1,5 @@
+{
+  "scope": "Host launch precondition failure, before calibration execution.",
+  "reason": "PocketIC requires executable basename pocket-ic or pocket-ic-server; the initial SHA-named file failed this check.",
+  "resolution": "Moved the same verified binary into a full-SHA directory with basename pocket-ic; server-1fc9 calibration then passed58 checks."
+}

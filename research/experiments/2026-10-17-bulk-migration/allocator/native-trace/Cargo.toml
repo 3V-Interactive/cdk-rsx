@@ -1,0 +1,15 @@
+[package]
+name = "consuming-persistent-range-trace"
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../../tmp/trace-sdk/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../../../tmp/trace-sdk/ver1/crates/cdk-rsx-collections" }
+serde_json = "1"
+
+[profile.release]
+debug = 0
+incremental = false

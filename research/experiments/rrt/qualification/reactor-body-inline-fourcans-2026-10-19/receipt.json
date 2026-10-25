@@ -1,0 +1,346 @@
+{
+  "format": 1,
+  "scope": "Research only: body policy256 +private IndirectMap on selected8b, excluding compact and all held candidates. Final composition623 is separate.",
+  "source_commit": "bb90e18b",
+  "runtime_commits": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "selected_control": "8b239b71",
+  "frozen_source_snapshot": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/source-before.json.gz",
+    "sha256": "f6cdb8d4328fa83f99a291d1bb00c284e9f6ebc64f25f4e143fa2a8914000ec9",
+    "guarded_files": 565,
+    "archived": false
+  },
+  "controls_reused_by_hash": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a33fe548.json",
+      "bytes": 121741,
+      "sha256": "2d343c78a10ceee0717b50f2186dc211315dc8219d63c703c08bce5929b0b1f2",
+      "reuse": "Selected 8b qualification; existing tracked control packet, not duplicated."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+      "bytes": 264124,
+      "sha256": "8d261f5d39cc2ba56816ba44eefd5764811c5342943db3a21044c9cbfaa7707d",
+      "reuse": "Selected 8b qualification; existing tracked control packet, not duplicated."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a33fe548.json",
+      "bytes": 240453,
+      "sha256": "8c79e729a1d5a06e71959456eb83f4824d5398d63737416a984d8bd9ead4f3cf",
+      "reuse": "Selected 8b qualification; existing tracked control packet, not duplicated."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+      "bytes": 383146,
+      "sha256": "50389135e96e8507eaa939ef3cef0c9445612eeec63e7aebf055a0f12cc7450f",
+      "reuse": "Selected 8b qualification; existing tracked control packet, not duplicated."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-fourcans/reactor_cell.wasm",
+      "bytes": 6090791,
+      "sha256": "a33fe548d02a58a2119b73053979f3d623da2da65a55d4b41ca54e2ceb1ba9db",
+      "reuse": "Canonical selected 8b artifact."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-fourcans-outer/reactor_cell.wasm",
+      "bytes": 6092374,
+      "sha256": "4d445a4931cdc724d5792d1ab273c185a0fe207de444407799dfeb7bc0adbe7b",
+      "reuse": "Canonical selected 8b artifact."
+    }
+  ],
+  "files": [
+    {
+      "path": "comparison.json",
+      "bytes": 4716,
+      "sha256": "bf3cbd766868d3564092aed1315babdbf407dc4760f753ff6653c004b8efd2d8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/comparison.json",
+      "producer_sha256": "bf3cbd766868d3564092aed1315babdbf407dc4760f753ff6653c004b8efd2d8",
+      "gzip": false
+    },
+    {
+      "path": "full8-comparison.json",
+      "bytes": 4790,
+      "sha256": "88e19b634364dacacc68652ae6044051bd47979dd255e17d2f25f824ed090666",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/full8-comparison.json",
+      "producer_sha256": "88e19b634364dacacc68652ae6044051bd47979dd255e17d2f25f824ed090666",
+      "gzip": false
+    },
+    {
+      "path": "launch.json",
+      "bytes": 1737,
+      "sha256": "c8ba478e063ca9c866c31d9b4dd9355f6bd2a7b1e8df68bffc04989c8ef5e49f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/launch.json",
+      "producer_sha256": "c8ba478e063ca9c866c31d9b4dd9355f6bd2a7b1e8df68bffc04989c8ef5e49f",
+      "gzip": false
+    },
+    {
+      "path": "process-receipt.json",
+      "bytes": 1895,
+      "sha256": "a14ce2197cc955196a3bed54c83183337515d35f8d263b4f0a917c068394a64c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/process-receipt.json",
+      "producer_sha256": "a14ce2197cc955196a3bed54c83183337515d35f8d263b4f0a917c068394a64c",
+      "gzip": false
+    },
+    {
+      "path": "package-receipt.json",
+      "bytes": 576,
+      "sha256": "218cc046a799a26f93d16f0f382bf1ff1d617583d99b5c26d674294305a81f7c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/package-receipt.json",
+      "producer_sha256": "218cc046a799a26f93d16f0f382bf1ff1d617583d99b5c26d674294305a81f7c",
+      "gzip": false
+    },
+    {
+      "path": "source-build-receipt.json",
+      "bytes": 439,
+      "sha256": "e27c5abca1209541ada1f5d3ffa87f3457a17fcb8e378cfddd35a3b38202c49a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/source-build-receipt.json",
+      "producer_sha256": "e27c5abca1209541ada1f5d3ffa87f3457a17fcb8e378cfddd35a3b38202c49a",
+      "gzip": false
+    },
+    {
+      "path": "harness-source-review.json",
+      "bytes": 4601,
+      "sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/harness-source-review.json",
+      "producer_sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0",
+      "gzip": false
+    },
+    {
+      "path": "frozen-inputs.json.gz",
+      "bytes": 25918,
+      "sha256": "cb5a568504948d145b2305712b75ef9ca6eeece7cab21f2ffe19e64d3ec4d43c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/frozen-inputs.json",
+      "producer_sha256": "99c52c679cdb90b95a6b37c4410fb36cb395f2a7d5d7724dce3f1f7c76340111",
+      "gzip": true
+    },
+    {
+      "path": "build-events.jsonl",
+      "bytes": 2115,
+      "sha256": "d1b321fbb770a072103a2b4581ba311d71743f9529b686edcb802723443f6b18",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/stages/events.jsonl",
+      "producer_sha256": "d1b321fbb770a072103a2b4581ba311d71743f9529b686edcb802723443f6b18",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/audit-short.py",
+      "bytes": 5531,
+      "sha256": "fc66e65ba6bacca7aa52b25041b5d28f0fb829b3dafc0ec9de94055c41f921fc",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-driver/audit-short.py",
+      "producer_sha256": "fc66e65ba6bacca7aa52b25041b5d28f0fb829b3dafc0ec9de94055c41f921fc",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/audit-full8.py",
+      "bytes": 5561,
+      "sha256": "0791a823fcddb6ed432d1fa8706be1e80a3f16483826fd9e782a33920d980567",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-driver/audit-full8.py",
+      "producer_sha256": "0791a823fcddb6ed432d1fa8706be1e80a3f16483826fd9e782a33920d980567",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/build-canonical.py",
+      "bytes": 3211,
+      "sha256": "2e14895c61141dadb9f7287eec789ec7c7694e98056eee471e60b210de26e118",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-driver/build-canonical.py",
+      "producer_sha256": "2e14895c61141dadb9f7287eec789ec7c7694e98056eee471e60b210de26e118",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/package-and-screen.py",
+      "bytes": 7047,
+      "sha256": "88d23d219e72db0cf5a98c6b4711c4b7aa1cbdcce339511a9ba0e0f9d10d4cc6",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-driver/package-and-screen.py",
+      "producer_sha256": "88d23d219e72db0cf5a98c6b4711c4b7aa1cbdcce339511a9ba0e0f9d10d4cc6",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/run-full8.py",
+      "bytes": 2304,
+      "sha256": "8ad7564df33bcaf49f9f3aa3d1403a1b040ca8c6469251785b20f15514ac1607",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-driver/run-full8.py",
+      "producer_sha256": "8ad7564df33bcaf49f9f3aa3d1403a1b040ca8c6469251785b20f15514ac1607",
+      "gzip": false
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.build.json",
+      "bytes": 2469,
+      "sha256": "c49b7e2939b7e9e364a3643ead1423addc27106ade9cb706330e18077637df92",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "producer_sha256": "c49b7e2939b7e9e364a3643ead1423addc27106ade9cb706330e18077637df92",
+      "gzip": false
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 626,
+      "sha256": "69ad6d3d9856c2be285e109bd685fc90614ed8ec3e78a422c5e4543ca1f91bed",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "producer_sha256": "69ad6d3d9856c2be285e109bd685fc90614ed8ec3e78a422c5e4543ca1f91bed",
+      "gzip": false
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "565649291396a85420a7d80fc87fe2d474635e239c652cc42859f31e97737520",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "producer_sha256": "565649291396a85420a7d80fc87fe2d474635e239c652cc42859f31e97737520",
+      "gzip": false
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "5b03b848145c4166c45a2a2f6319e005b9cc1b9eb4bd2339a86dcbb40a7e5e3b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "producer_sha256": "5b03b848145c4166c45a2a2f6319e005b9cc1b9eb4bd2339a86dcbb40a7e5e3b",
+      "gzip": false
+    },
+    {
+      "path": "short-ordinary.json.gz",
+      "bytes": 26390,
+      "sha256": "d0d813aac1e40776f651157435abfd3b4a7ee7cc9880c048d6b2710636efdb82",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-41130bb3.json",
+      "producer_sha256": "649ca84a9ff0f4b5dbd79cc0c8188f2c6ac8d68ed70efe8ffe43f640395b8d15",
+      "gzip": true
+    },
+    {
+      "path": "short-ordinary-launch.json",
+      "bytes": 752,
+      "sha256": "4d19d0ce75aa1cbb26454081f825f89c7f25eebf97cd8257913ec832f66b96f6",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-ordinary/launch.json",
+      "producer_sha256": "4d19d0ce75aa1cbb26454081f825f89c7f25eebf97cd8257913ec832f66b96f6",
+      "gzip": false
+    },
+    {
+      "path": "short-ordinary-process.json",
+      "bytes": 832,
+      "sha256": "81ee18358dcbee04323062fe2601ad66986c061703aa235bad0b90ddea6953e4",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-ordinary/process-receipt.json",
+      "producer_sha256": "81ee18358dcbee04323062fe2601ad66986c061703aa235bad0b90ddea6953e4",
+      "gzip": false
+    },
+    {
+      "path": "short-ordinary-run.log.gz",
+      "bytes": 354,
+      "sha256": "5351fed6bbdb756ac08f26648f21ce2b4b38543a31ec96a812434bc85e34c6dd",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-ordinary/run.log",
+      "producer_sha256": "18c5dc0abad0d8d9961780969eb1d3c8e0e897d5a745ae8839fc84a8b951f751",
+      "gzip": true
+    },
+    {
+      "path": "short-observer.json.gz",
+      "bytes": 37517,
+      "sha256": "8c84532380bb0cec20cca8686bedfa08149e0a802718a3cb698736bf8673237a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e23ddd35.json",
+      "producer_sha256": "d8c79fb558b861ec1c070ac115aa422a7b3a6da6da62b193aff54bcb92c4390e",
+      "gzip": true
+    },
+    {
+      "path": "short-observer-launch.json",
+      "bytes": 689,
+      "sha256": "51e97bc12cc2489a12d2b273cf7e8a27768da8c114c94c44b86d98f1da9acba5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-observer/launch.json",
+      "producer_sha256": "51e97bc12cc2489a12d2b273cf7e8a27768da8c114c94c44b86d98f1da9acba5",
+      "gzip": false
+    },
+    {
+      "path": "short-observer-process.json",
+      "bytes": 770,
+      "sha256": "791cd642a7f17b199713a2cc65bec52051c4ffa20483bad1dd548075db8eabfc",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-observer/process-receipt.json",
+      "producer_sha256": "791cd642a7f17b199713a2cc65bec52051c4ffa20483bad1dd548075db8eabfc",
+      "gzip": false
+    },
+    {
+      "path": "short-observer-run.log.gz",
+      "bytes": 676,
+      "sha256": "4cbaf04d8a5aa962f43db6eb534f64ad4e8108999785163427c6c3e1a25d253b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-observer/run.log",
+      "producer_sha256": "e08aaead170c3542c3337108fddbf71e814b20fc3176c1960643d12425aa2439",
+      "gzip": true
+    },
+    {
+      "path": "full8-ordinary.json.gz",
+      "bytes": 31519,
+      "sha256": "eba8f9174f840778539c9e2d7c750711503e9edbc310d19762f1ae209211fd31",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-41130bb3.json",
+      "producer_sha256": "ce45cee48c6133777b51d15d01680e3c90cb37a2d42c8722ed130d274b3d208a",
+      "gzip": true
+    },
+    {
+      "path": "full8-ordinary-launch.json",
+      "bytes": 948,
+      "sha256": "eb7514918fc65869f5beb1afc448acc74094f40b12c16192a41c974ba4bddeac",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-ordinary-8/launch.json",
+      "producer_sha256": "eb7514918fc65869f5beb1afc448acc74094f40b12c16192a41c974ba4bddeac",
+      "gzip": false
+    },
+    {
+      "path": "full8-ordinary-process.json",
+      "bytes": 1029,
+      "sha256": "8381eafec2d3d9a4ada386ebad6de44eb6c7d72dc13e69e91dc267e4aa99732d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-ordinary-8/process-receipt.json",
+      "producer_sha256": "8381eafec2d3d9a4ada386ebad6de44eb6c7d72dc13e69e91dc267e4aa99732d",
+      "gzip": false
+    },
+    {
+      "path": "full8-ordinary-run.log.gz",
+      "bytes": 651,
+      "sha256": "d38e598fd236f0963a1b4b24a8d3001944ccfa003c13e6994ada768f7828f558",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-ordinary-8/run.log",
+      "producer_sha256": "a95ebe1b087d58867508971174468dd3ca5dfccd65d5c698bda5f7680a3d6685",
+      "gzip": true
+    },
+    {
+      "path": "full8-observer.json.gz",
+      "bytes": 42986,
+      "sha256": "99efbd8f8312e0eb604a14cbbc5ff5c2bcf0177af8bca5e227abf03e71caae2b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e23ddd35.json",
+      "producer_sha256": "54cdc3df99702345462bfbb50cac1e0d8b8fd43dc83df6fa2f9ec9d9341ebe2b",
+      "gzip": true
+    },
+    {
+      "path": "full8-observer-launch.json",
+      "bytes": 955,
+      "sha256": "8f38bf0618eccdafade7f6cd37d32a212f9eb6eb0f9c729144c55a38cb71bb47",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-observer-8/launch.json",
+      "producer_sha256": "8f38bf0618eccdafade7f6cd37d32a212f9eb6eb0f9c729144c55a38cb71bb47",
+      "gzip": false
+    },
+    {
+      "path": "full8-observer-process.json",
+      "bytes": 1036,
+      "sha256": "4265eb62ab3be177d9ee9beff0d4f7374a8ea712099ea9b70fed45cd1cb3f0e1",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-observer-8/process-receipt.json",
+      "producer_sha256": "4265eb62ab3be177d9ee9beff0d4f7374a8ea712099ea9b70fed45cd1cb3f0e1",
+      "gzip": false
+    },
+    {
+      "path": "full8-observer-run.log.gz",
+      "bytes": 651,
+      "sha256": "d38e598fd236f0963a1b4b24a8d3001944ccfa003c13e6994ada768f7828f558",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-observer-8/run.log",
+      "producer_sha256": "a95ebe1b087d58867508971174468dd3ca5dfccd65d5c698bda5f7680a3d6685",
+      "gzip": true
+    },
+    {
+      "path": "short-independent-review.json",
+      "bytes": 5906,
+      "sha256": "f8b8ed1834bfb7748f3a3e5b9115cbb6ba61895a05924f3e817e66bd98fec906",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/body-inline-short-independent-review.json",
+      "producer_sha256": "f8b8ed1834bfb7748f3a3e5b9115cbb6ba61895a05924f3e817e66bd98fec906",
+      "gzip": false
+    },
+    {
+      "path": "full8-independent-review.json",
+      "bytes": 5786,
+      "sha256": "f19d81656788fab3c2a9d5c09dd8815c18eb0c28c3ee84e31f4a1a94d3ba1f4b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/body-inline-full8-independent-review.json",
+      "producer_sha256": "f19d81656788fab3c2a9d5c09dd8815c18eb0c28c3ee84e31f4a1a94d3ba1f4b",
+      "gzip": false
+    }
+  ],
+  "validation": "All copied bytes and deterministic gzip streams verified after writing; candidate canonical and raw identities are independently audited. No runtime edits or new build."
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "cdk-rsx.builder-curation-verification.v1",
+  "sdk_before": {
+    "manifest": "research/experiments/2026-10-17-trial-fixes/source-frozen.json",
+    "manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "source_file_count": 404,
+    "changed_files": {}
+  },
+  "sdk_after": {
+    "manifest": "research/experiments/2026-10-17-trial-fixes/source-frozen.json",
+    "manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "source_file_count": 404,
+    "changed_files": {}
+  },
+  "all_original_trees_unchanged": true,
+  "all_archived_blob_bytes_hash_verified": true,
+  "files": {
+    "fake-process-evidence.json": {
+      "bytes": 345700,
+      "sha256": "aaf59ff01e93c39c54685fe2827d794b7ac1dab6997f2f7df4e3ce500a90cdab"
+    },
+    "investigation-symlink-audit.json": {
+      "bytes": 3505,
+      "sha256": "c3b45eab8492e0fe7dfe00804e31a303b1c9c0342687388a103d7967c9af925a"
+    }
+  },
+  "totals": {
+    "test_cases": 18,
+    "regular_files": 1364,
+    "regular_file_bytes": 402026,
+    "zero_byte_files": 771,
+    "zero_event_marker_files": 650,
+    "events_jsonl_files": 16,
+    "event_records": 612,
+    "symlinks": 4
+  },
+  "distinct_content_blobs": 191,
+  "exact_jsonl_records": 612,
+  "investigation_generated_symlinks": 20,
+  "recommended_ignore_patterns": [
+    "/research/experiments/2026-10-17-trial-fixes/builder/fake-tests/",
+    "/research/experiments/2026-10-17-trial-fixes/builder/fake-tests-02/",
+    "/research/experiments/2026-10-17-trial-investigation/builder/evidence/interleavings-*/*/sdk/bin/"
+  ],
+  "no_builds_tests_child_workers_or_sdk_writes": true,
+  "on_disk_receipt_readback": {
+    "regular_files_recovered_exactly": 1364,
+    "zero_event_markers_recovered_with_existence": 650,
+    "exact_jsonl_streams": 16,
+    "exact_jsonl_records": 612,
+    "sdk_source_files_unchanged": 404
+  }
+}

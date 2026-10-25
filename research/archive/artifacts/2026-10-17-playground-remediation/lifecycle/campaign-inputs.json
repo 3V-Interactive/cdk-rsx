@@ -1,0 +1,14 @@
+{
+  "source_commit": "5077a883122b8e6cd2baac5c194d01a9e2fcbc00",
+  "driver_inputs": {
+    "research/artifacts/2026-10-17-playground-remediation/lifecycle/campaign.py": "1f31d43c03f89f289bd5d13179245e8573abfe42d809886137e5d22586cac016",
+    "research/artifacts/2026-10-17-playground-remediation/new-collections/build.sh": "ada4dd05305752e1b7458a2a21ee5160bfeeb5378a03af738c1c0396bc3f191a",
+    "bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f"
+  },
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "native_jobs": 4,
+  "scope": "Correctness qualification only; no performance comparison.",
+  "source_freeze_released": true,
+  "shared_target_build_requires_parent_slot": true
+}

@@ -1,0 +1,22 @@
+[package]
+name = "candid-cost-instrument"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+sha2 = "0.10"
+wasmparser = "=0.262.0"
+wasm-encoder = "=0.262.0"
+
+[dev-dependencies]
+wat = "=1.262.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

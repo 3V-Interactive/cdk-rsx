@@ -1,0 +1,68 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-store-next/final-qualification/memory.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792278696.4282541,
+  "elapsed_seconds": 187.85443305969238,
+  "runner_pid": 3424364,
+  "signalled_owned_descendants": [
+    3427884
+  ],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3427974,
+      "status": 0
+    },
+    {
+      "pid": 3428006,
+      "status": 0
+    },
+    {
+      "pid": 3428069,
+      "status": 0
+    },
+    {
+      "pid": 3428087,
+      "status": 0
+    },
+    {
+      "pid": 3428107,
+      "status": 0
+    },
+    {
+      "pid": 3428124,
+      "status": 0
+    },
+    {
+      "pid": 3428141,
+      "status": 0
+    },
+    {
+      "pid": 3428158,
+      "status": 0
+    },
+    {
+      "pid": 3428176,
+      "status": 0
+    },
+    {
+      "pid": 3428193,
+      "status": 0
+    },
+    {
+      "pid": 3428210,
+      "status": 0
+    },
+    {
+      "pid": 3428227,
+      "status": 0
+    },
+    {
+      "pid": 3427884,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

@@ -1,0 +1,11 @@
+{
+  "base": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "candidate": "packed inline Hash mutation; corrected test scope boundary",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "40ec0366449f03886447f80537748f51894dd446f47901c8728afd30138c6437",
+    "ver1/crates/cdk-rsx-collections/tests/hash_packed.rs": "0ffcb705bdee9d1a0cc7ebcbc9cfd570ecf557a84a6b611293c6d399ff0a72cd"
+  },
+  "patch_sha256": "7ec3539a6e391fc2f31f095015948069f1adb6ecb0cf2c484253b5c77c36a4bb",
+  "test_delta_sha256": "bc78e90713c2a6dada0b6844169d5b1593098888afc8b736dd479debb4aa6648",
+  "production_unchanged_from": "../v2/manifest.json"
+}

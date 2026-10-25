@@ -1,0 +1,9 @@
+{
+  "status": "complete",
+  "source_manifest_sha256": "309448038773756f5995fb4565ca431d46bc99dbcdc22807e60516c5a41e1468",
+  "frozen_source_count": 247,
+  "verified_archive_members": 247,
+  "archive_sha256": "16cff3050f1a6ae8c3b15f3581649922d2102689e02a65dcab04d5be12326637",
+  "archive_bytes": 573972,
+  "archival_script_sha256": "d5c15b86fc3bb09edd63395bda76a7db118e95d698f484298ff8678bbe54971b"
+}

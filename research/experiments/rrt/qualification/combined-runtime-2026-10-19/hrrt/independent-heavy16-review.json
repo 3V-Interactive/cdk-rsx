@@ -1,0 +1,239 @@
+{
+  "status": "PASS independent complete-work, source, artifact and accounting audit",
+  "reviewer": "perf_ic",
+  "source": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "rawPins": {
+    "ordinary": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/hrrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4e1bcb52.json",
+      "bytes": 365237,
+      "sha256": "b631998b6ac95be8e6e395444ba9283502a7020e85a95a6776fc2381fac4432f"
+    },
+    "observer": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/hrrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-745051eb.json",
+      "bytes": 749543,
+      "sha256": "646ae9275b9ed0cf70bb029bf6c91e3d40222e321904fe066864c3a2d118caa6"
+    },
+    "selectedOrdinary": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-hrrt-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2d7c448f.json",
+      "bytes": 356185,
+      "sha256": "017be3a4334bbd52c85f44e46133cae2295b655a54797a6f266adc887b1d383c"
+    },
+    "selectedObserver": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-hrrt-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-cee9fe21.json",
+      "bytes": 740337,
+      "sha256": "fda94132cc49077f8173ae2d486938e017e2fc42401f3279cd655e9400f9ea52"
+    }
+  },
+  "audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/independent-heavy16-audit.py",
+    "bytes": 11029,
+    "sha256": "b6f17507d84e5185e44ed2dd5650f8eae4902983eade50d375302c66030a7ee0"
+  },
+  "artifactProof": {
+    "normal": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-combined-candid-wire-admission/reactor_cell.wasm",
+      "bytes": 2474828,
+      "sha256": "4e1bcb523e2d522717f003ad14c9195d5173bf3ece495de60c4db8d81d831883"
+    },
+    "observer": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-combined-candid-wire-admission-outer/reactor_cell.wasm",
+      "bytes": 2476411,
+      "sha256": "745051eb100068a25b1a88ee89e43ca89021885edf805c27523200b24a880e41"
+    },
+    "sourceInputs": 335,
+    "currentGitSnapshotMatch": true,
+    "originalBodies": 2807,
+    "observerBodies": 2823,
+    "immutableSections": [
+      2,
+      4,
+      5,
+      11,
+      12
+    ],
+    "freshDidEqualsControl": true
+  },
+  "work": {
+    "canisters": 16,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": "202800",
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "complete": {
+    "primaryInstructions": 149790695594,
+    "tailInstructions": 0,
+    "combinedInstructions": 149790695594,
+    "controlCombinedInstructions": 158386064097,
+    "ordinaryPrimaryRounds": 52,
+    "observerPrimaryRounds": 52,
+    "ordinaryTailRounds": 0,
+    "observerTailRounds": 0,
+    "ordinaryCombinedRounds": 52,
+    "observerCombinedRounds": 52,
+    "controlOrdinaryCombinedRounds": 53,
+    "controlObserverCombinedRounds": 53,
+    "ordinaryBatches": "2379",
+    "observerBatches": "2379",
+    "ordinaryCycles": 484114070808,
+    "controlOrdinaryCycles": 502226541408,
+    "ordinaryLatency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 13800,
+      "maximum": 23400
+    },
+    "controlOrdinaryLatency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 14400,
+      "maximum": 22800
+    },
+    "ordinaryPrimaryCertifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724"
+    ],
+    "finalCertifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724"
+    ]
+  },
+  "ratios": {
+    "instructionsVersusSelected": 0.9457315354604938,
+    "ordinaryCyclesVersusSelected": 0.96393565630916,
+    "ordinaryCompleteRoundsVersusSelected": 0.9811320754716981
+  },
+  "callbackClosure": {
+    "receives": 2379,
+    "reactorTurns": 0,
+    "sdkCallbacks": 2379,
+    "timerExecutors": 875,
+    "timerReplies": 875,
+    "globalTimers": 496
+  },
+  "entries": [
+    {
+      "label": "canister_update reactor_receive",
+      "primaryInstructions": 23673105650,
+      "primaryCount": 2379,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 31920416499,
+      "combinedDeltaInstructions": -8247310849
+    },
+    {
+      "label": "canister_update start",
+      "primaryInstructions": 45753352861,
+      "primaryCount": 18000,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 45762916809,
+      "combinedDeltaInstructions": -9563948
+    },
+    {
+      "label": "canister_global_timer",
+      "primaryInstructions": 676170646,
+      "primaryCount": 496,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 680900411,
+      "combinedDeltaInstructions": -4729765
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "primaryInstructions": 47303496615,
+      "primaryCount": 875,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 48118219204,
+      "combinedDeltaInstructions": -814722589
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "primaryInstructions": 31644488862,
+      "primaryCount": 2379,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 31134441012,
+      "combinedDeltaInstructions": 510047850
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "primaryInstructions": 740080960,
+      "primaryCount": 875,
+      "tailInstructions": 0,
+      "tailCount": 0,
+      "controlCombinedInstructions": 769170162,
+      "combinedDeltaInstructions": -29089202
+    }
+  ],
+  "memory": {
+    "ordinary": {
+      "initialLogicalWasmBytes": 23068672,
+      "postTailAdministrativeLogicalWasmBytes": 239861760,
+      "growthBytes": 216793088,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    },
+    "observer": {
+      "initialLogicalWasmBytes": 23068672,
+      "postTailAdministrativeLogicalWasmBytes": 239861760,
+      "growthBytes": 216793088,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    },
+    "selected": {
+      "initialLogicalWasmBytes": 23068672,
+      "postTailAdministrativeLogicalWasmBytes": 239468544,
+      "growthBytes": 216399872,
+      "scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM."
+    }
+  },
+  "scope": [
+    "Fresh measured composition onto selected named optimized Candid. These are incremental results against selected Candid, not sums of standalone experiment gains.",
+    "Whole Counter0 and ordinary cycles include primary plus separate normal600ms publication tail, before administrative resource queries. Exact domain work,1024host canonical-output assertions,all16certifiedtips1724 and immediate workflow/transport/scheduler tails zero.",
+    "Candidate ordinary and observer per-canister state, round rows, latency and packing are exactly equal. Selected control has its own recorded perturbation; its ordinary latency/cycles and observer instructions are compared separately.",
+    "Logical Wasm memory sampled after measured tail is not resident RAM or live payload. No forced GC or full Store retired-backlog observation. HRRT is heap-only; no persistence claim.",
+    "RRT instructions and cycles improve, but complete rounds and latency regress. HRRT instructions, cycles and complete rounds improve; HRRT maximum latency rises600ms while p95 falls600ms. Acceptance is a measured tradeoff, not a claim that every metric improves.",
+    "Source contains no region, unrelated scheduler-priority, compactExchange or diagnostic probes. Native allocator failure came from unchanged optimized native test assumptions; test-only opacity correction is separate from compiled candidate."
+  ]
+}

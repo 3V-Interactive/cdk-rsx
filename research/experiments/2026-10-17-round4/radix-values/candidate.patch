@@ -1,0 +1,280 @@
+--- a/ver1/crates/cdk-rsx-collections/src/radix.rs
++++ b/ver1/crates/cdk-rsx-collections/src/radix.rs
+@@ -1120,10 +1120,7 @@
+         });
+         Ok(())
+     }
+-    fn next_payload<S: StoreRead + ?Sized>(
+-        &mut self,
+-        store: &S,
+-    ) -> Result<Option<(Vec<u8>, ValueRef)>> {
++    fn next_payload<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<ValueRef>> {
+         if self.done {
+             return Ok(None);
+         }
+@@ -1140,7 +1137,7 @@
+                 frame.value_done = true;
+                 if let Some(value) = frame.node.value {
+                     if !below(&self.key, borrowed(&self.lower)) {
+-                        return Ok(Some((self.key.clone(), value)));
++                        return Ok(Some(value));
+                     }
+                 }
+             }
+@@ -1180,27 +1177,48 @@
+         if self.done {
+             return Ok(None);
+         }
+-        let result = self.check(store).and_then(|()| {
+-            self.next_payload(store)
+-                .map(|next| next.map(|(key, _)| key))
+-        });
++        let result = self
++            .check(store)
++            .and_then(|()| self.next_key_admitted(store));
+         if result.is_err() {
+             self.done = true;
+         }
+         result
++    }
++    pub(crate) fn next_value<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<V>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self
++            .check(store)
++            .and_then(|()| self.next_value_admitted(store));
++        if result.is_err() {
++            self.done = true;
++        }
++        result
++    }
++    pub(crate) fn next_value_admitted<S: StoreRead + ?Sized>(
++        &mut self,
++        store: &S,
++    ) -> Result<Option<V>> {
++        // The working key remains in the cursor for traversal and bounds.
++        // Values never need a separately owned copy of that key.
++        self.next_payload(store)?
++            .map(|value| self.map.value(store, value))
++            .transpose()
+     }
+     pub(crate) fn next_admitted<S: StoreRead + ?Sized>(
+         &mut self,
+         store: &S,
+     ) -> Result<Option<(Vec<u8>, V)>> {
+         self.next_payload(store)?
+-            .map(|(key, value)| Ok((key, self.map.value(store, value)?)))
++            .map(|value| Ok((self.key.clone(), self.map.value(store, value)?)))
+             .transpose()
+     }
+     pub(crate) fn next_key_admitted<S: StoreRead + ?Sized>(
+         &mut self,
+         store: &S,
+     ) -> Result<Option<Vec<u8>>> {
+-        Ok(self.next_payload(store)?.map(|(key, _)| key))
+-    }
+-}
++        Ok(self.next_payload(store)?.map(|_| self.key.clone()))
++    }
++}
+--- a/ver1/crates/cdk-rsx-collections/src/binding/radix.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/radix.rs
+@@ -44,6 +44,20 @@
+         }
+         next
+     }
++    fn try_next_value(&mut self) -> Result<Option<V>> {
++        if self.done {
++            return Ok(None);
++        }
++        let next = if let Some(scope) = self.scope.immutable_scope() {
++            scope.read(|r| self.cursor.next_value_admitted(r))
++        } else {
++            self.scope.read(|r| self.cursor.next_value(r))
++        };
++        if !matches!(&next, Ok(Some(_))) {
++            self.done = true;
++        }
++        next
++    }
+     pub fn keys(self) -> RadixKeys<V, A, N> {
+         RadixKeys { iter: self }
+     }
+@@ -72,7 +86,7 @@
+ impl<V: Codec, A: Access, const N: usize> FusedIterator for RadixKeys<V, A, N> {}
+ impl<V: Codec, A: Access, const N: usize> RadixValues<V, A, N> {
+     pub fn try_next(&mut self) -> Result<Option<V>> {
+-        Ok(self.iter.try_next()?.map(|(_, value)| value))
++        self.iter.try_next_value()
+     }
+ }
+ impl<V: Codec, A: Access, const N: usize> Iterator for RadixValues<V, A, N> {
+--- a/ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs
+@@ -291,3 +291,165 @@
+     }
+     Ok(())
+ }
++
++#[test]
++fn value_streams_match_byte_order_for_empty_long_prefix_and_range_keys() -> Result<()> {
++    let long = vec![b'x'; 300];
++    let mut long_zero = long.clone();
++    long_zero.push(0);
++    let mut long_zero_ff = long_zero.clone();
++    long_zero_ff.push(255);
++    let mut long_one = long.clone();
++    long_one.push(1);
++    let additional = [
++        vec![],
++        vec![0],
++        vec![0, 0],
++        vec![0, 255],
++        vec![0, 255, 0],
++        vec![1],
++        vec![255],
++        vec![255, 0],
++        vec![255, 255],
++        vec![255, 255, 0],
++        long.clone(),
++        long_zero.clone(),
++        long_zero_ff,
++        long_one.clone(),
++    ];
++    let mut model = fixture();
++    model.extend(
++        additional
++            .iter()
++            .enumerate()
++            .map(|(i, key)| (key.clone(), 1_000 + i as u64)),
++    );
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            for key in &additional {
++                app.map().put(key, model[key])?;
++            }
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        actor.read(&store, |app| {
++            assert_eq!(
++                app.map().values()?.collect::<Result<Vec<_>>>()?,
++                model.values().copied().collect::<Vec<_>>()
++            );
++            for prefix in [
++                b"".as_slice(),
++                b"\0".as_slice(),
++                b"\xff".as_slice(),
++                b"\xff\xff".as_slice(),
++                long.as_slice(),
++                long_zero.as_slice(),
++                b"missing".as_slice(),
++            ] {
++                let expected: Vec<_> = model
++                    .iter()
++                    .filter(|(key, _)| key.starts_with(prefix))
++                    .map(|(_, value)| *value)
++                    .collect();
++                assert_eq!(
++                    app.map()
++                        .prefix_iter(prefix)?
++                        .values()
++                        .collect::<Result<Vec<_>>>()?,
++                    expected
++                );
++            }
++            for (lower, upper) in [
++                (Included(b"".as_slice()), Included(b"\0\xff".as_slice())),
++                (Excluded(b"\0".as_slice()), Excluded(b"\xff".as_slice())),
++                (Included(b"\xff".as_slice()), Unbounded),
++                (Excluded(long.as_slice()), Included(long_one.as_slice())),
++                (Excluded(long.as_slice()), Included(long.as_slice())),
++            ] {
++                let expected: Vec<_> = model
++                    .iter()
++                    .filter(|(key, _)| match lower {
++                        Included(bound) => key.as_slice() >= bound,
++                        Excluded(bound) => key.as_slice() > bound,
++                        Unbounded => true,
++                    })
++                    .filter(|(key, _)| match upper {
++                        Included(bound) => key.as_slice() <= bound,
++                        Excluded(bound) => key.as_slice() < bound,
++                        Unbounded => true,
++                    })
++                    .map(|(_, value)| *value)
++                    .collect();
++                assert_eq!(
++                    app.map()
++                        .range_iter(lower, upper)?
++                        .values()
++                        .collect::<Result<Vec<_>>>()?,
++                    expected
++                );
++            }
++            let mut mixed = app.map().iter()?;
++            assert_eq!(mixed.try_next_key()?, Some(vec![]));
++            assert_eq!(mixed.try_next()?, Some((vec![0], model[&vec![0]])));
++            assert_eq!(
++                mixed.values().collect::<Result<Vec<_>>>()?,
++                model.values().copied().skip(2).collect::<Vec<_>>()
++            );
++            // Bounds exclude the unreadable values before any decoder runs.
++            assert!(
++                app.unreadable()
++                    .prefix_iter(b"missing")?
++                    .values()
++                    .next()
++                    .is_none()
++            );
++            assert!(
++                app.unreadable()
++                    .range_iter(Unbounded, Excluded(b"first"))?
++                    .values()
++                    .next()
++                    .is_none()
++            );
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn bounded_value_streams_check_alias_revision_and_fuse_after_exhaustion() -> Result<()> {
++    let prefix_values: Vec<_> = fixture()
++        .into_iter()
++        .filter(|(key, _)| key.starts_with(b"group/2/"))
++        .map(|(_, value)| value)
++        .collect();
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            let mut values = app.map().prefix_iter(b"group/2/")?.values();
++            assert_eq!(values.try_next()?, Some(prefix_values[0]));
++            app.other().put(b"unrelated", 777)?;
++            assert_eq!(values.try_next()?, Some(prefix_values[1]));
++            app.alias().put(b"group/2/item/002", 999)?;
++            assert_eq!(values.try_next(), Err(Error::StaleCursor));
++            assert_eq!(values.try_next()?, None);
++
++            let mut values = app
++                .map()
++                .range_iter(Included(b"group/1/"), Excluded(b"group/3/"))?
++                .values();
++            assert!(values.try_next()?.is_some());
++            assert!(app.alias().remove(b"group/1/item/001")?);
++            assert_eq!(values.next(), Some(Err(Error::StaleCursor)));
++            assert_eq!(values.try_next()?, None);
++
++            let mut exhausted = app.map().prefix_iter(b"new/")?.values();
++            assert_eq!(exhausted.try_next()?, None);
++            app.alias().put(b"new/item", 123)?;
++            assert_eq!(exhausted.try_next()?, None);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}

@@ -1,0 +1,368 @@
+{
+  "source": "643736b1cb9cc962892280a746a782d3f805b06a",
+  "decision": "Improvement against first region517; remains regression versus selected Wake. Do not adopt.",
+  "units": "Complete returning-entry Counter0 with normal Reactor maintenance/publication tail. Native timing not used. Management resource inspection after both intervals.",
+  "selection_unit": [
+    "d21 allocator/replacement metadata batching",
+    "9dab callback-free fused head access",
+    "d372 test-only admission fix"
+  ],
+  "focused_evidence": [
+    "typed-region-native/d21-focused/receipts.json",
+    "typed-region-native/access-d372-focused/receipt.json"
+  ],
+  "rows": {
+    "new-ordinary": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-batched-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-3d9949ee.json",
+      "raw_sha256": "95ee392daf2c8dfe0156b7c5fac54e9e7a03c41c8f3df6a09a3be155640de72c",
+      "rounds": 224,
+      "simulated_millis": 134400,
+      "deliveries_per_simulated_second": 1339.2857142857142,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 54000,
+        "p95": 95400,
+        "maximum": 99000
+      },
+      "complete_entry_instructions": null,
+      "cycles_charged": 2772694701856,
+      "normal_tail_rounds": 0,
+      "normal_tail_instructions": null,
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 224,
+        "simulatedMillis": 134400,
+        "cyclesCharged": 2772694701856,
+        "instructions": null,
+        "messageInstructions": null
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    },
+    "new-observer": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-batched-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-587d6ed2.json",
+      "raw_sha256": "29e323405ffb710433f6a51a6eb80d788f2d6e2dbc18a2747b57ce912f260d3c",
+      "rounds": 224,
+      "simulated_millis": 134400,
+      "deliveries_per_simulated_second": 1339.2857142857142,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 54000,
+        "p95": 95400,
+        "maximum": 99000
+      },
+      "complete_entry_instructions": "1276731405427",
+      "cycles_charged": 2772709515173,
+      "normal_tail_rounds": 0,
+      "normal_tail_instructions": "0",
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 224,
+        "simulatedMillis": 134400,
+        "cyclesCharged": 2772709515173,
+        "instructions": null,
+        "messageInstructions": "1276731405427"
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    },
+    "first-ordinary": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ff763c4b.json",
+      "raw_sha256": "bee29a33502cae0d72e15027f523483d4f6184fe5cbdca5e04d1d7787b625c70",
+      "rounds": 270,
+      "simulated_millis": 162000,
+      "deliveries_per_simulated_second": 1111.111111111111,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 79800,
+        "p95": 132000,
+        "maximum": 138000
+      },
+      "complete_entry_instructions": null,
+      "cycles_charged": 3619532893267,
+      "normal_tail_rounds": 0,
+      "normal_tail_instructions": null,
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 270,
+        "simulatedMillis": 162000,
+        "cyclesCharged": 3619532893267,
+        "instructions": null,
+        "messageInstructions": null
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    },
+    "first-observer": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-06905436.json",
+      "raw_sha256": "03ccf88195a9df1eeb65ca89fcf51ea8688e18dc441e9a7525c8a967e9fd0cb6",
+      "rounds": 270,
+      "simulated_millis": 162000,
+      "deliveries_per_simulated_second": 1111.111111111111,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 79800,
+        "p95": 132000,
+        "maximum": 138000
+      },
+      "complete_entry_instructions": "1686605790584",
+      "cycles_charged": 3619550160369,
+      "normal_tail_rounds": 0,
+      "normal_tail_instructions": "0",
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 270,
+        "simulatedMillis": 162000,
+        "cyclesCharged": 3619550160369,
+        "instructions": null,
+        "messageInstructions": "1686605790584"
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    },
+    "control-ordinary": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-87285fc4.json",
+      "raw_sha256": "38639b3d2118079c25e3061a7318c083e851af5037ba8b16eb0e10c84226d1f9",
+      "rounds": 85,
+      "simulated_millis": 51000,
+      "deliveries_per_simulated_second": 3529.4117647058824,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 32400,
+        "p95": 44400,
+        "maximum": 47400
+      },
+      "complete_entry_instructions": null,
+      "cycles_charged": 1257369525194,
+      "normal_tail_rounds": 1,
+      "normal_tail_instructions": null,
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 86,
+        "simulatedMillis": 51600,
+        "cyclesCharged": 1257442104838,
+        "instructions": null,
+        "messageInstructions": null
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1406",
+        "1724",
+        "1724",
+        "1574",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1156",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    },
+    "control-observer": {
+      "raw_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5830672f.json",
+      "raw_sha256": "0ef9455b426f19b67527a00431486db963aa88115903dcb8bd1611f2a765c2f8",
+      "rounds": 85,
+      "simulated_millis": 51000,
+      "deliveries_per_simulated_second": 3529.4117647058824,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 32400,
+        "p95": 44400,
+        "maximum": 47400
+      },
+      "complete_entry_instructions": "534798757204",
+      "cycles_charged": 1257381517102,
+      "normal_tail_rounds": 1,
+      "normal_tail_instructions": "10810665",
+      "completed_with_maintenance": {
+        "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+        "rounds": 86,
+        "simulatedMillis": 51600,
+        "cyclesCharged": 1257454101432,
+        "instructions": null,
+        "messageInstructions": "534809567869"
+      },
+      "traps": 0,
+      "canonical_samples": 1024,
+      "certified_through": [
+        "1724",
+        "1406",
+        "1724",
+        "1724",
+        "1574",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1156",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ]
+    }
+  },
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "taskAttempts": "202800",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "verifiedCanonicalBlocks": 1024,
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0
+  },
+  "comparison": {
+    "combined_vs_first_percent": -24.301729986061403,
+    "combined_vs_selected_ratio": 2.3872635833989633,
+    "combined_vs_selected_percent": 138.72635833989634
+  },
+  "region_stats": {
+    "live_objects": 196784,
+    "allocated_objects": 2701449,
+    "live_bytes": 19655296,
+    "cycles": 128,
+    "allocation_bytes": 130944,
+    "allocation_objects": 576,
+    "regions": 112,
+    "pending_regions": 48,
+    "needs_collection_regions": 0,
+    "phases": [
+      "Idle"
+    ]
+  },
+  "logical_wasm_memory": {
+    "new-ordinary": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 18334351360,
+      "logical_growth_bytes": 1098907648
+    },
+    "new-observer": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 18334351360,
+      "logical_growth_bytes": 1098907648
+    },
+    "first-ordinary": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 18323865600,
+      "logical_growth_bytes": 1088421888
+    },
+    "first-observer": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 18323865600,
+      "logical_growth_bytes": 1088421888
+    },
+    "control-ordinary": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 17829986304,
+      "logical_growth_bytes": 594542592
+    },
+    "control-observer": {
+      "initial_wasm_logical_bytes": 17235443712,
+      "after_wasm_logical_bytes": 17829986304,
+      "logical_growth_bytes": 594542592
+    }
+  },
+  "stats_limits": "live_objects includes not-fully-swept/DYING; live_bytes payload only; allocated_objects retained header inventory/high-water. 48unused bootstrap regions pending=true with subthreshold debt; allIdle/needs_collection=false. Does not prove Store retirement backlog empty or all floating garbage gone.",
+  "independent_review": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-batched-heavy16-independent-review.json",
+    "sha256": "cf92590b0be22dd0b2aef5ee8aaac4743d82b4249d5dc7f8cbee2d549c7068f7",
+    "scope": "Independent source/artifact/work/counter/callback/tail/stats accounting PASS; performance regression. No reviewer execution or lifecycle inference."
+  }
+}

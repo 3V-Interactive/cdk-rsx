@@ -1,0 +1,31 @@
+{
+  "suite": "full",
+  "label": "full-private",
+  "artifacts": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/private-set",
+  "started_unix_ms": 1792284654541,
+  "temporary": "/srv/shared/code/icrustmem/tmp/hb-pu441o4w",
+  "pid": 3568567,
+  "exit_code": -15,
+  "status": "failed",
+  "error": "",
+  "driver_cleanup": {
+    "pid": 3568567,
+    "signals": [],
+    "reaped": true,
+    "exit_code": -15
+  },
+  "server_cleanup": [
+    {
+      "pid": 3568604,
+      "start": "38456424",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "zombie",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792285049920
+}

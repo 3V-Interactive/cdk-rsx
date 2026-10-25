@@ -1,0 +1,130 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/allocator/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized] target(s) in 6.99s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/targets/allocator/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/f463d60fafcc848b/out/cdk_rsx_store-f463d60fafcc848b)
+
+running 34 tests
+test storage::free_head_tests::previous_unreleased_free_head_format_is_rejected ... ok
+test storage::hybrid_allocator_tests::inline_cache_promotes_and_replaces_without_losing_entries ... ok
+
+thread 'storage::directory::tests::metadata_insert_update_and_owner_creation_roll_back' (3446704) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (3446701) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::directory::tests::maximum_depth_lookup_has_a_fixed_validation_cost ... ok
+test storage::directory::tests::metadata_insert_update_and_owner_creation_roll_back ... ok
+test storage::hybrid_allocator_tests::new_descriptor_page_keeps_live_scope_admissions ... ok
+test storage::hybrid_allocator_tests::publication_preflight_rejects_bounds_and_revision_overflow_before_writing ... ok
+test storage::free_head_tests::proven_shared_head_reopens_and_does_not_read_free_payload_links ... ok
+
+thread 'storage::graph::tests::reverse_pointer_foreign_owner_is_rejected' (3446712) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (3446701) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::graph::tests::reverse_pointer_wrong_target_is_rejected' (3446714) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::graph::tests::reverse_pointer_stale_incarnation_is_rejected' (3446713) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::reverse_pointer_foreign_owner_is_rejected ... ok
+
+thread 'storage::graph::tests::broken_reverse_neighbors_prevent_unlink' (3446711) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::reverse_pointer_wrong_target_is_rejected ... ok
+test storage::graph::tests::reverse_pointer_stale_incarnation_is_rejected ... ok
+
+thread 'storage::graph::tests::broken_reverse_neighbors_prevent_unlink' (3446711) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::broken_reverse_neighbors_prevent_unlink ... ok
+
+thread 'storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena' (3446716) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::free_head_tests::singleton_claim_rolls_back_with_the_whole_failed_scope' (3446710) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::free_head_tests::shared_singleton_coalesces_eagerly_and_larger_reuse_is_initialized ... ok
+test storage::hybrid_allocator_tests::freed_interior_headers_do_not_regain_authority_in_reused_extents ... ok
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::hybrid_allocator_tests::immutable_admission_preserves_bounds_and_control_kind ... ok
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (3446701) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries ... ok
+test storage::pool::tests::capacity_one_slabs_cycle_between_full_and_reusable ... ok
+test storage::pool::tests::private_release_control_cache_rejects_retirement_and_resource_reuse ... ok
+test storage::pool::tests::active_slab_is_not_dirtied_when_full_slabs_become_reusable ... ok
+test storage::pool::tests::slab_retirement_does_not_follow_a_reclaimed_control ... ok
+test storage::pool::tests::promoted_pool_metadata_revokes_cached_public_payload_authority ... ok
+test storage::placement::tests::bounded_trim_drains_all_retained_classes_largest_first ... ok
+test storage::pool::tests::active_and_listed_empty_slabs_share_one_retention_budget ... ok
+test storage::pool::tests::unclaimed_reused_slab_bytes_are_not_public_payload ... ok
+test storage::pool::tests::private_release_requires_exact_control_and_class_on_cache_miss ... ok
+test storage::pool::tests::valid_looking_slot_bytes_do_not_create_public_allocation_authority ... ok
+test storage::placement::tests::group_return_threshold_preserves_small_fragments_and_returns_large_results ... ok
+test storage::free_head_tests::shared_proof_retains_node_authority_and_group_isolation ... ok
+
+thread 'storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena' (3446716) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena ... ok
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::free_head_tests::singleton_claim_rolls_back_with_the_whole_failed_scope' (3446710) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (3446727) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::free_head_tests::singleton_claim_rolls_back_with_the_whole_failed_scope ... ok
+test storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image ... ok
+test storage::directory::tests::exact_keys_zero_values_and_all_branch_bits_survive_reopen ... ok
+test storage::pool::tests::slab_address_resolution_works_after_first_arena ... ok
+test storage::free_head_tests::head_proof_survives_all_list_transitions_in_both_domains ... ok
+test storage::hybrid_allocator_tests::compact_authority_bands_cross_boundaries_and_reject_metadata ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.23s
+

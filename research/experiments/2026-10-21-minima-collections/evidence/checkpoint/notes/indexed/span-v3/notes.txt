@@ -1,0 +1,61 @@
+FixedVec minimal grouped spans, 2026-10-21
+Source base667d9a7a; candidateedc4996f. Foundation in this isolated worktree is
+6c529e16. Parent will adapt the same Collection/read_at/Workspace API to its latest
+thin workspace and use exact-source canonical artifacts for actualIC qualification.
+Only src/indexed.rs and tests/indexed.rs changed in candidatecommit. No main-tree,
+sharedengine,SlotArena,lib.rs,or protected user draft changes were made.
+
+Trigger supplied by parent: actualv2 u64 distant32 baseline was about0.993M scalar
+versus1.129M grouped instructions because grouped lookup fetched4KiB pernode.
+Those figures are parent-supplied measured context, not measurements rerun here.
+
+Implementation:
+- get_many preflight and callback contract unchanged: sortednondecreasing, bounds
+  rejection before payload, duplicates visited in order, false callback returns
+  exact visited count and causes no future node fetch.
+- Discover each contiguous sorted group sharing one logical4KiBnode. Fetch exactly
+  firstrequestedslotstart..lastrequestedslotend in one Collection::read_at call.
+- Read into workspaceprefix of exactlyspanbytes. Decode offset relative to the
+  group's firstrequestedindex, not the source node or stale workspace offsets.
+- No heap allocation, cache, API change, schema change, or perslot metadata.
+- Span contains all selected fields in this logicalnode and is atmost4096B.
+  Same-index duplicates and singletonnodes read exactlyT::WIDTH once.
+- scan partial boundarynodes fetch just their selected contiguous values; complete
+  nodes still fetch4096B. Decode fromprefix0 after either kind of read. For10B
+  records complete node retains4096Bread including6Btail; selected get_many span
+  fromslot0..408 is4090B. No record crosses a4KiBnode.
+
+Pinned focused verification:
+CARGO_TARGET_DIR=playground/minima-collections-20261021/targets/indexed
+TMPDIR=playground/minima-collections-20261021/tmp/indexed
+source ver1/tools/env.sh
+cargo fmt --manifest-path ver1/Cargo.toml -p cdk-rsx-collections-minima
+cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections-minima --offline --locked
+Result:19passed (8FixedVec,6SlotArena,1saturationunit,2exampledocs,2compilefaildocs),0failed.
+Existing20kmixedoperationmodel and callback/preflight tests continue passing.
+Only preexisting redundant-homepage manifestwarnings appeared.
+
+New asserted native countcases (offsets below modulo4096):
+1) u64 indices[7,7,7,37,41,510,513,513,514,1059,1059]:
+   onecall/node, spans[(56,4032),(8,16),(280,8)],3reads4056Btotal.
+2) u64 index17 ineachof32nodes:32reads8Beach,256Btotal versusold131072B.
+3) u64 repeatedindices[37,37,37]:1read8B,3callbackvisits.
+4) Existingu64indices[0,1,511,512,513,1023,1024,1024]:
+   spans[(0,4096),(0,4096),(0,8)],3reads8200Bversusold12288B.
+5) Existingu64scan509..1026:
+   spans[(4072,24),(0,4096),(0,16)],3reads4136Bversusold12288B.
+6)10Bindices[407,408,408,409,411,817,818,820]:
+   spans[(4070,20),(0,4090),(0,30)],3reads4140Bversusold12288B.
+7)10Bscan407..821:
+   spans[(4070,20),(0,4096),(0,30)],3reads4146Bversusold12288B.
+8)10Bscan411..413:1read20Batnodeoffset20.
+All bytecounts above are counting-provider assertions, not IC instruction/pagefees.
+Workspace was poisoned with0xa5,0x5a,or0xff before narrowread cases, proving source
+nodeoffsets cannot accidentally decode old scratch. Values encode their actual
+index plus markers, so wrongindex/offset silently returningzero cannot pass.
+
+Qualification:
+No actualPocketIC run here. Parent combines only actualv3 measured winners. One
+read perlogicalnode preserves first-read opportunity, but repeated sourcepages
+withinonephysicalexecution still follow the replica fallback accounting. Fewer
+bytes alone do not prove lower complete-call instructions, latency, or pagefees.

@@ -1,0 +1,1 @@
+This initial qualification stopped after the all-features native run found two obsolete zero-prefetch assertions in tree_access. All other executed targets passed. Runtime source and point Wasms were not changed. The reviewed test-only correction and refrozen qualification are recorded separately.

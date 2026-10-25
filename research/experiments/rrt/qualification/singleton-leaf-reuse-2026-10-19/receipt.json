@@ -1,0 +1,215 @@
+{
+  "created_utc": "2026-10-19T00:30:31.552332+00:00",
+  "base": "8efd07be36f47c0da408f5ffa4b368ff047da92f",
+  "relevant_runtime_same_as": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "scope": "Isolated singleton ranked-target leaf-reuse trial; native mechanism screen only. No IC/application build or throughput claim.",
+  "branch": "perf/rrt-round1-rechain-replace",
+  "worktree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain-replace",
+  "build": {
+    "target_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain-replace/rrt/tmp/target-singleton-leaf-reuse",
+    "exclusive": true,
+    "jobs": 16,
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "profile": "release thin LTO codegen-units1; default compiler overflow checks disabled"
+  },
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "ab9ad7773b2b1cd6cc96cfe8eb6b075aaee22de4958350819629177d467bc0ff",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "4d5427d83be19b351731a34b8f71db3c010b198ce42f20384b13c6f8688af79e",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "d45c35c562d24de9b66b5b50b0dc6f63ce97388ea57aeb4512ad96dee93900cc",
+    "ver1/crates/cdk-rsx-store/src/module/migration.rs": "27f9bdf6fbf333c0999db7d7b40cfadbccf34ad8de764245022478aecc8a5a65",
+    "ver1/crates/cdk-rsx-bench/src/bin/locality.rs": "e5a78f8489410c26a08253d0fd28848b2153d446f19dc866c10cd0eadfee02c2",
+    "ver1/crates/cdk-rsx-store/tests/singleton_replacement.rs": "8d1ec65853e8c6eee1d98fa1aa2867a27f9dbd48ec469ba6c90f0d8660fb6211",
+    "rrt/research/experiments/singleton-leaf-reuse/Cargo.toml": "d8cc9e789adfc226ead9bc5e31e4f9f4af444331511fce46106a2e2630f6891a",
+    "rrt/research/experiments/singleton-leaf-reuse/README.md": "217f890e5f89889769b7d3eafa825fefc20bc7ade833fde3e497907fb4a8df91",
+    "rrt/research/experiments/singleton-leaf-reuse/Cargo.lock": "780cd6cba4b94afdd8e338343edd578847c09b0d113e5aae35a7f1d893e34c78",
+    "rrt/research/experiments/singleton-leaf-reuse/src/main.rs": "8f5a2a26d2be8ffdee94f5019203f1edcbb80e86881868a5f508e1c6621bd1c9"
+  },
+  "benchmark": {
+    "run_seconds": 0.6843611719668843,
+    "pairs": 11,
+    "source_count": 16,
+    "native_only": true,
+    "binaries": {
+      "control": "b59176e152892f7a927bc25fa570121748f8012a61115a5d1529f9d675d61310",
+      "candidate": "de5c8f275e0933a8f8868a4dea61b33c385860e2c77c03b7caa17b6695087479"
+    },
+    "cases": [
+      {
+        "steps": 8,
+        "case": "single",
+        "median_work_ns": {
+          "control": 421981,
+          "candidate": 165041
+        },
+        "delta_percent": -60.888997371919594
+      },
+      {
+        "steps": 8,
+        "case": "aliases2",
+        "median_work_ns": {
+          "control": 588972,
+          "candidate": 165251
+        },
+        "delta_percent": -71.94246925150941
+      },
+      {
+        "steps": 8,
+        "case": "varying",
+        "median_work_ns": {
+          "control": 500251,
+          "candidate": 166961
+        },
+        "delta_percent": -66.62455447365423
+      },
+      {
+        "steps": 8,
+        "case": "multi",
+        "median_work_ns": {
+          "control": 446491,
+          "candidate": 448522
+        },
+        "delta_percent": 0.45488038952632426
+      },
+      {
+        "steps": 128,
+        "case": "single",
+        "median_work_ns": {
+          "control": 6644471,
+          "candidate": 2631528
+        },
+        "delta_percent": -60.39522183180572
+      },
+      {
+        "steps": 128,
+        "case": "aliases2",
+        "median_work_ns": {
+          "control": 9496390,
+          "candidate": 2725899
+        },
+        "delta_percent": -71.29541857484791
+      },
+      {
+        "steps": 128,
+        "case": "varying",
+        "median_work_ns": {
+          "control": 8060385,
+          "candidate": 2683688
+        },
+        "delta_percent": -66.70521321252025
+      },
+      {
+        "steps": 128,
+        "case": "multi",
+        "median_work_ns": {
+          "control": 7188663,
+          "candidate": 7152492
+        },
+        "delta_percent": -0.5031672788110897
+      }
+    ]
+  },
+  "safety": {
+    "existing_library_tests_passed_before_fixture_correction": 97,
+    "graph_scaling": 11,
+    "inline_values": 9,
+    "native_cell_set": 3,
+    "native_references": 4,
+    "corrected_singleton_units": 4,
+    "corrected_singleton_integration": 7,
+    "distinct_passed_tests": 133,
+    "initial_failure": "One new test attempted to set revision u64::MAX through set_meta, which intentionally derives its own revision. Corrected fixture writes raw descriptor in unit test; runtime unchanged.",
+    "checks": [
+      "same allocation BlockId/incarnation and no allocation-incarnation counter change",
+      "independent retain/release still allocate leaf+branch",
+      "exact aliases and shared sibling custody in both identity orders",
+      "all retained/stable source/target combinations",
+      "unsupported partial/multi/unrestricted and zero-count forms decline without mutation",
+      "no-op and partial-old typed fallback",
+      "same-scope reattachment and descendant custody",
+      "budget-one reclaim across reopen",
+      "rank/owner/stale resource, stale leaf incarnation, inbound and revision overflow traps",
+      "whole-execution native host restoration at each failing backing-write position",
+      "fresh pending-disposal next target survives first attachment, finalization and reopen, then drains"
+    ],
+    "pending": [
+      "full SDK native gate",
+      "matched application performance",
+      "actual IC rollback and same-format KEEP"
+    ],
+    "followup_singleton_integration_passed": 1,
+    "independent_source_review": "SDK reviewer2dca5aa3 found no blocker at runtime d9edb282; no source changes requested"
+  },
+  "timing_caveat": "Native microseconds are not IC instructions or RRT/Motoko throughput; prepared children omit per-transition child creation and all app/transport work.",
+  "files": {
+    "control-build.log.gz": {
+      "bytes": 495,
+      "sha256": "530969a641590be1d04b84df0062a4e36d9c7350673773a300db948716b2804d"
+    },
+    "corrected-focused-tests.log.gz": {
+      "bytes": 733,
+      "sha256": "089dfcb4b83f89ff198d9d0e432df66218acf33418cbe6fadcce4a173ae34bd6"
+    },
+    "control-build-final.log.gz": {
+      "bytes": 211,
+      "sha256": "ecda6457f18e0cc580ffa8ac317ca56b3401f319d37e9792bb5718e5361ae0a3"
+    },
+    "compiler.txt": {
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    "matched-final.csv": {
+      "bytes": 9797,
+      "sha256": "4c29bf2f5f9c71f23cc9e6509a74d26f27d96dd498cdb8ef6ed8379d491bff01"
+    },
+    "candidate-build.json": {
+      "bytes": 222,
+      "sha256": "3d9a6faf2c551b932b84d229a5b0c160d0a19ec8415094ae5198c21e23031b4a"
+    },
+    "matched-final-summary.json": {
+      "bytes": 1824,
+      "sha256": "b72cca4ed3635d270d6f56b7c3ccf2a481939b50e585cda6a03a0a5bc4083702"
+    },
+    "control-build.json": {
+      "bytes": 223,
+      "sha256": "e029b592969cdfc1d329a2fcbafe689dca578dfb789984961b989524c286319e"
+    },
+    "focused-tests.log.gz": {
+      "bytes": 4454,
+      "sha256": "ffe543a4fea2528db5f421414285a50185f05597771f95fbbd281c1ae3de3092"
+    },
+    "candidate-build-final.log.gz": {
+      "bytes": 211,
+      "sha256": "0ebbc56155b27199f3325e81f8e4e06989fe94f3059f324a6d793ccfcab151b0"
+    },
+    "pending-next-test.log.gz": {
+      "bytes": 371,
+      "sha256": "13e488cbb8b17f08dec43b62a530bb6418429bddd8f278475cd339ebc0303367"
+    },
+    "corrected-focused-tests.json": {
+      "bytes": 665,
+      "sha256": "0785f425dfa150ff7863bb3f6746dafe2c78706b8bdef273a11e07804344f28e"
+    },
+    "pending-next-test.json": {
+      "bytes": 274,
+      "sha256": "045d47ab82326e08c95263b194ab5d249d7433cc2bb370c8e4ddba27a264c349"
+    },
+    "focused-tests.json": {
+      "bytes": 402,
+      "sha256": "78a398fb030250ca9dc5992aac20327afc156bd5e52683b976cdfea965c8d0b0"
+    },
+    "final-builds.json": {
+      "bytes": 1703,
+      "sha256": "d1aa1cf3e94d18c77f6cccfd7caa8e4a2bb5fd9073472192c92899f0be595433"
+    }
+  },
+  "candidate_runtime_commit": "d9edb282698affc2a06168a12be9d7c9fcc6b98a",
+  "motoko_source": {
+    "commit": "b7d4291088472309775676a0e7ffaa1da9ce421d",
+    "path": "/srv/shared/code/takt/src/Engine.mo",
+    "sha256": "1b86aa44161a4e8cabaed3b51e84d28a6e009d8569ac841bd4ba465563711209",
+    "scope": "Source assignment/admission comparison only; no Motoko runtime cost assertion"
+  },
+  "selection": "unselected after short IC screen: -0.1494% complete-entry instructions and unchanged20-round drain",
+  "research_only_import": "Report, native probe and evidence only. SDK runtime, SDK tests and kernel production changes are excluded."
+}

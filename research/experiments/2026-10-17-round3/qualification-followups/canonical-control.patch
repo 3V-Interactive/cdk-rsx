@@ -1,0 +1,400 @@
+--- a/research/experiments/2026-10-17-round3/qualification/README.md
++++ b/research/experiments/2026-10-17-round3/qualification/README.md
+@@ -63,15 +63,24 @@
+ entire difference to Radix. Counts and widths stay separate in the summary;
+ memory statistics describe committed usage, not intra-call peaks.
+ 
+-After the selected build, while holding the measurement owner's target grant:
++For a combined timing run, use a fresh output directory and this build sequence
++instead of the earlier standalone build. While holding the measurement owner's
++target grant, build the control first at
++the canonical committed baseline paths. The owner then restores the selected
++sources before the second build:
+ 
+ ```sh
+ bash research/experiments/2026-10-17-round3/qualification/build-control.sh
++# Wait for the measurement owner to restore and freeze selected sources.
++bash research/experiments/2026-10-17-round3/qualification/build.sh
+ python3 research/experiments/2026-10-17-round3/qualification/run.py --timing
+ python3 research/experiments/2026-10-17-round3/qualification/summarize-timing.py
+ ```
+ 
+-The control builder captures a small immutable source closure directly from the
+-commit, copies the already frozen fixture, and records its own source, artifact
+-and compiler-input manifests. It does not check out or change canonical sources.
++Both variants compile at identical canonical crate and fixture paths, using the
++same build script. The measurement owner controls source switching. The control
++builder checks baseline identity and captures immutable source copies after
++building, with separate source, artifact and compiler-input manifests. Those
++copies serve later verification and are never compiler inputs. It does not check
++out or change canonical sources itself.
+ Timing uses at most four owned PocketIC workers and separate execution receipts.
+--- a/research/experiments/2026-10-17-round3/qualification/build-control.sh
++++ b/research/experiments/2026-10-17-round3/qualification/build-control.sh
+@@ -1,33 +1,13 @@
+ #!/usr/bin/env bash
+-# Run only after the measurement owner grants bench/target and selected build.sh completes.
++# Measurement owns the canonical baseline window and the shared build target.
++# Run this first; restore selected sources only after capture succeeds, then run
++# the identical build.sh with the parent OUT for the selected artifacts.
+ set -euo pipefail
+ Q="$(cd "$(dirname "$0")" && pwd)"
+ ROOT="$(cd "$Q/../../../.." && pwd)"
+ OUT="${RSX_ROUND3_QUALIFICATION_OUT:-$ROOT/research/artifacts/2026-10-17-round3/qualification}"
+ OUT="$(realpath -m "$OUT")"
+ export RSX_ROUND3_QUALIFICATION_OUT="$OUT"
+-python3 "$Q/prepare-control.py" prepare
+-source "$ROOT/ver1/tools/env.sh"
+-export CARGO_TARGET_DIR="$ROOT/bench/target" TMPDIR="$ROOT/bench/tmp" CARGO_INCREMENTAL=0
+-CONTROL="$OUT/control"
+-PROBE_MANIFEST="$OUT/control-source/research/experiments/2026-10-17-round3/qualification/pooling-canister/Cargo.toml"
+-mkdir "$CONTROL/wasm"
+-cp "$OUT/cdk-rsx-wasm.bin" "$CONTROL/cdk-rsx-wasm.bin"
+-WASM_TOOL="$CONTROL/cdk-rsx-wasm.bin"
+-source "$ROOT/ver1/tools/wasm-retain/env.sh"
+-export CARGO_TARGET_DIR="$ROOT/bench/target" TMPDIR="$ROOT/bench/tmp" CARGO_INCREMENTAL=0
+-for placement in retained stable; do
+-    features=()
+-    if [[ "$placement" == stable ]]; then features=(--features stable); fi
+-    output="$CONTROL/wasm/pooling-$placement"
+-    RUSTFLAGS='' cargo build --locked --manifest-path "$PROBE_MANIFEST" --bin cdk-rsx-radix-pooling-candid "${features[@]}" --release --target "$ICRUSTMEM_HOST_TARGET"
+-    "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-radix-pooling-candid" > "$output.did"
+-    cargo build --locked -Zbuild-std=std,panic_abort --manifest-path "$PROBE_MANIFEST" --lib "${features[@]}" --release --target wasm64-unknown-unknown
+-    cp "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/cdk_rsx_radix_pooling_probe.d" "$output.d"
+-    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/cdk_rsx_radix_pooling_probe.wasm" "$output.wasm" --candid "$output.did"
+-    "$WASM_TOOL" check-candid "$output.wasm" "$output.did"
+-    "$WASM_TOOL" inspect "$output.wasm" > "$output.inspect.json"
+-done
+-rustc -Vv > "$CONTROL/toolchain.txt"
+-python3 "$Q/prepare-control.py" verify
+-python3 "$Q/prepare-control.py" artifacts
++python3 "$Q/prepare-control.py" assert-baseline
++RSX_ROUND3_QUALIFICATION_OUT="$OUT/control" bash "$Q/build.sh"
++python3 "$Q/prepare-control.py" capture
+--- a/research/experiments/2026-10-17-round3/qualification/prepare-control.py
++++ b/research/experiments/2026-10-17-round3/qualification/prepare-control.py
+@@ -1,11 +1,10 @@
+ #!/usr/bin/env python3
+-"""Freeze the baseline Store/collections with the selected IC fixture unchanged."""
++"""Qualify a canonical-path baseline build, then preserve it across source restore."""
+ import hashlib
+ import io
+ import json
+ import os
+ from pathlib import Path
+-import shlex
+ import subprocess
+ import sys
+ import tarfile
+@@ -16,18 +15,25 @@
+                          ROOT / "research/artifacts/2026-10-17-round3/qualification")).resolve()
+ assert OUT.is_relative_to(ROOT / "research/artifacts")
+ CONTROL = OUT / "control"
+-SOURCE = OUT / "control-source"
++SNAPSHOT = CONTROL / "source-snapshot"
+ FIXTURE = HERE / "pooling-canister"
+ BASELINE = "1f0076f4e40a2863da31446490a54646f12af445"
+-# Preserve all declared members: inherited workspace metadata must resolve
+-# without rewriting the baseline manifest or leaving missing path dependencies.
+-PATHS = ["ver1/crates", "ver1/canisters", "ver1/examples/custom-collections", "ver1/tests",
+-         "ver1/Cargo.toml", "ver1/Cargo.lock",
+-         "ver1/.cargo/config.toml", "ver1/rust-toolchain.toml"]
++PATHS = ["ver1/crates", "ver1/Cargo.toml", "ver1/Cargo.lock",
++         "ver1/.cargo/config.toml", "ver1/rust-toolchain.toml",
++         "ver1/tools/env.sh", "ver1/tools/wasm-retain/env.sh",
++         "bench/tools/run-api-shards.py"]
++
++
++def sha(content):
++    return hashlib.sha256(content).hexdigest()
+ 
+ 
+ def digest(path):
+-    return hashlib.sha256(path.read_bytes()).hexdigest()
++    return sha(path.read_bytes())
++
++
++def load(path):
++    return json.loads(path.read_text())
+ 
+ 
+ def dump(path, value):
+@@ -36,126 +42,137 @@
+         stream.write("\n")
+ 
+ 
+-def verify_selected():
+-    subprocess.run([sys.executable, str(HERE / "freeze.py"), "verify"], check=True)
+-    manifest = json.loads((OUT / "sources.json").read_text())
+-    # Control compilation follows a completed selected build, never its scratch Wasm.
+-    artifacts = json.loads((OUT / "artifacts.json").read_text())
+-    for relative, expected in artifacts.items():
+-        assert digest(ROOT / relative) == expected, f"selected artifact changed: {relative}"
+-    for placement in ["retained", "stable"]:
+-        assert str((OUT / "wasm" / f"pooling-{placement}.wasm").relative_to(ROOT)) in artifacts
+-    return manifest
+-
+-
+ def fixture_files():
+-    result = {}
++    files = {}
+     for path in sorted(FIXTURE.rglob("*")):
+         if {"target", ".git", "tmp"}.intersection(path.relative_to(FIXTURE).parts):
+             continue
+         assert not path.is_symlink(), f"fixture symlink: {path}"
+         if path.is_file():
+-            result[str(path.relative_to(ROOT))] = digest(path)
+-    assert result
+-    return result
++            files[str(path.relative_to(ROOT))] = digest(path)
++    assert files
++    return files
+ 
+ 
+-def prepare():
+-    selected = verify_selected()
+-    fixture = fixture_files()
+-    for relative, expected in fixture.items():
+-        assert selected.get(relative) == expected, f"fixture not selected/frozen: {relative}"
+-    assert subprocess.check_output(["git", "rev-parse", BASELINE], cwd=ROOT, text=True).strip() == BASELINE
+-    CONTROL.mkdir(exist_ok=False)
+-    SOURCE.mkdir(exist_ok=False)
++def baseline_files():
+     archive = subprocess.check_output(["git", "archive", BASELINE, "--", *PATHS], cwd=ROOT)
+-    baseline = {}
++    files = {}
+     with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
+         for member in stream:
+             if member.isdir():
+                 continue
+             assert member.isfile(), f"unsupported baseline input: {member.name}"
+-            target = SOURCE / member.name
+-            assert target.resolve().is_relative_to(SOURCE)
+-            target.parent.mkdir(parents=True, exist_ok=True)
+-            with target.open("xb") as output:
+-                output.write(stream.extractfile(member).read())
+-            target.chmod(member.mode & 0o777)
+-            baseline[member.name] = digest(target)
+-    for relative in ["ver1/.cargo/config.toml", "ver1/rust-toolchain.toml"]:
+-        assert baseline[relative] == selected[relative], f"control build profile differs: {relative}"
+-    for relative, expected in fixture.items():
+-        target = SOURCE / relative
+-        target.parent.mkdir(parents=True, exist_ok=True)
+-        with target.open("xb") as output:
+-            output.write((ROOT / relative).read_bytes())
+-        assert digest(target) == expected
+-    sources = {str(path.relative_to(ROOT)): digest(path)
+-               for path in sorted(SOURCE.rglob("*")) if path.is_file()}
+-    dump(CONTROL / "sources.json", sources)
++            files[member.name] = sha(stream.extractfile(member).read())
++    assert files
++    return files
++
++
++def check_live(files):
++    for relative, expected in files.items():
++        assert digest(ROOT / relative) == expected, f"canonical baseline differs: {relative}"
++
++
++def assert_baseline():
++    baseline = baseline_files()
++    check_live(baseline)
++    CONTROL.mkdir(parents=True, exist_ok=False)
+     dump(CONTROL / "preparation.json", {
+         "baseline_commit": BASELINE,
+         "baseline_inputs": baseline,
+-        "fixture_inputs": fixture,
+-        "fixture_matches_selected_sources": True,
+-        "selected_sources_sha256": digest(OUT / "sources.json"),
+-        "selected_artifacts_sha256": digest(OUT / "artifacts.json"),
+-        "control_sources_sha256": digest(CONTROL / "sources.json"),
+-        "source_root": str(SOURCE.relative_to(ROOT)),
++        "baseline_assertion": "canonical tracked compiler/library inputs equal git commit",
++        "fixture_inputs": fixture_files(),
++        "canonical_compiler_source_root": str(ROOT),
++        "canonical_fixture_manifest": str(FIXTURE / "Cargo.toml"),
++        "canonical_build_script": str(HERE / "build.sh"),
++        "build_script_sha256": digest(HERE / "build.sh"),
++        "control_build_uses_same_script_and_source_paths_as_selected": True,
++    })
++
++
++def archive_members(sources):
++    receipt = load(CONTROL / "source-archive.json")
++    assert receipt["source_manifest_sha256"] == digest(CONTROL / "sources.json")
++    assert receipt["archive_sha256"] == digest(CONTROL / "source-snapshot.tar.gz")
++    with tarfile.open(CONTROL / "source-snapshot.tar.gz", "r:gz") as archive:
++        members = archive.getmembers()
++        assert len(members) == len(sources)
++        assert {member.name for member in members} == set(sources)
++        for member in members:
++            assert member.isfile()
++            assert (SNAPSHOT / member.name).resolve().is_relative_to(SNAPSHOT)
++            content = archive.extractfile(member).read()
++            assert sha(content) == sources[member.name], member.name
++            yield member.name, content
++
++
++def capture():
++    preparation = load(CONTROL / "preparation.json")
++    check_live(preparation["baseline_inputs"])
++    assert fixture_files() == preparation["fixture_inputs"]
++    subprocess.run([sys.executable, str(HERE / "freeze.py"), "verify"], check=True,
++                   env={**os.environ, "RSX_ROUND3_QUALIFICATION_OUT": str(CONTROL)})
++    sources = load(CONTROL / "sources.json")
++    dependencies = load(CONTROL / "compiler-inputs.json")
++    assert set(dependencies) == {f"pooling-{p}.d" for p in ["retained", "stable"]}
++    for paths in dependencies.values():
++        for relative in paths:
++            assert relative in sources
++            if relative.startswith("ver1/"):
++                assert sources[relative] == preparation["baseline_inputs"][relative]
++    SNAPSHOT.mkdir(exist_ok=False)
++    archived = {}
++    for relative, content in archive_members(sources):
++        assert digest(ROOT / relative) == sources[relative]
++        target = SNAPSHOT / relative
++        target.parent.mkdir(parents=True, exist_ok=True)
++        with target.open("xb") as stream:
++            stream.write(content)
++        archived[str(target.relative_to(ROOT))] = sources[relative]
++    dump(CONTROL / "archived-sources.json", archived)
++    evidence = ["sources.json", "artifacts.json", "compiler-inputs.json", "source-archive.json",
++                "source-snapshot.tar.gz", "archived-sources.json", "preparation.json"]
++    dump(CONTROL / "capture.json", {
++        "status": "complete",
++        "baseline_commit": BASELINE,
++        "canonical_inputs_verified_before_source_handoff": True,
++        "captured_source_count": len(sources),
++        "evidence_sha256": {name: digest(CONTROL / name) for name in evidence},
+     })
+     verify()
+ 
+ 
+ def verify():
+-    selected = verify_selected()
+-    preparation = json.loads((CONTROL / "preparation.json").read_text())
+-    assert preparation["baseline_commit"] == BASELINE
+-    for name in ["sources", "artifacts"]:
+-        assert digest(OUT / f"{name}.json") == preparation[f"selected_{name}_sha256"]
+-    assert digest(CONTROL / "sources.json") == preparation["control_sources_sha256"]
+-    sources = json.loads((CONTROL / "sources.json").read_text())
++    # Canonical libraries may now contain the selected candidate. Only the
++    # fixture must remain byte-identical; baseline library checks use snapshots.
++    preparation = load(CONTROL / "preparation.json")
++    capture = load(CONTROL / "capture.json")
++    assert preparation["baseline_commit"] == capture["baseline_commit"] == BASELINE
++    for name, expected in capture["evidence_sha256"].items():
++        assert digest(CONTROL / name) == expected, f"control evidence changed: {name}"
++    assert fixture_files() == preparation["fixture_inputs"], "current fixture changed"
++    assert digest(HERE / "build.sh") == preparation["build_script_sha256"]
++    sources = load(CONTROL / "sources.json")
++    expected = {str((SNAPSHOT / relative).relative_to(ROOT)): value
++                for relative, value in sources.items()}
++    assert load(CONTROL / "archived-sources.json") == expected
+     actual = {str(path.relative_to(ROOT)): digest(path)
+-              for path in sorted(SOURCE.rglob("*")) if path.is_file()}
+-    assert actual == sources, "control source closure changed"
+-    assert fixture_files() == preparation["fixture_inputs"], "current fixture changed"
+-    for relative, expected in preparation["fixture_inputs"].items():
+-        assert selected.get(relative) == expected
+-        assert digest(SOURCE / relative) == expected
+-    for relative, expected in preparation["baseline_inputs"].items():
+-        assert digest(SOURCE / relative) == expected
+-    return sources
+-
+-
+-def artifacts():
+-    sources = verify()
+-    dependencies = {}
+-    for info in sorted((CONTROL / "wasm").glob("*.d")):
+-        words = shlex.split(info.read_text().replace("\\\n", "").splitlines()[0].split(": ", 1)[1])
+-        local = []
+-        for word in words:
+-            path = Path(word).resolve()
+-            if not path.is_relative_to(ROOT) or "target" in path.relative_to(ROOT).parts:
+-                continue
+-            relative = str(path.relative_to(ROOT))
+-            assert relative in sources, f"control compiler input not frozen: {relative}"
+-            assert digest(path) == sources[relative]
+-            local.append(relative)
+-        assert local, f"empty control compiler closure: {info}"
+-        dependencies[info.name] = sorted(set(local))
+-    assert set(dependencies) == {f"pooling-{placement}.d" for placement in ["retained", "stable"]}
+-    files = list((CONTROL / "wasm").iterdir())
+-    for placement in ["retained", "stable"]:
+-        for suffix in ["wasm", "did", "d", "inspect.json", "memory.json"]:
+-            assert (CONTROL / "wasm" / f"pooling-{placement}.{suffix}").is_file()
+-    files += [CONTROL / "cdk-rsx-wasm.bin", CONTROL / "toolchain.txt", CONTROL / "preparation.json"]
+-    assert (CONTROL / "toolchain.txt").read_bytes() == (OUT / "toolchain.txt").read_bytes()
+-    dump(CONTROL / "artifacts.json", {str(path.relative_to(ROOT)): digest(path)
+-                                    for path in sorted(files) if path.is_file()})
+-    dump(CONTROL / "compiler-inputs.json", dependencies)
++              for path in sorted(SNAPSHOT.rglob("*")) if path.is_file()}
++    assert actual == expected, "archived control closure changed"
++    for relative, expected_hash in preparation["fixture_inputs"].items():
++        assert sources[relative] == expected_hash
++    for relative, _ in archive_members(sources):
++        if relative in preparation["baseline_inputs"]:
++            assert sources[relative] == preparation["baseline_inputs"][relative]
++    for relative, expected_hash in load(CONTROL / "artifacts.json").items():
++        assert digest(ROOT / relative) == expected_hash, f"control artifact changed: {relative}"
++    if (OUT / "sources.json").exists():
++        selected = load(OUT / "sources.json")
++        for relative, expected_hash in preparation["fixture_inputs"].items():
++            assert selected[relative] == expected_hash, "selected fixture differs"
+ 
+ 
+ if __name__ == "__main__":
+-    commands = {"prepare": prepare, "verify": verify, "artifacts": artifacts}
++    commands = {"assert-baseline": assert_baseline, "capture": capture, "verify": verify}
+     if len(sys.argv) != 2 or sys.argv[1] not in commands:
+-        raise SystemExit("expected prepare, verify or artifacts")
++        raise SystemExit("expected assert-baseline, capture or verify")
+     commands[sys.argv[1]]()
+--- a/research/experiments/2026-10-17-round3/qualification/runner/src/timing.rs
++++ b/research/experiments/2026-10-17-round3/qualification/runner/src/timing.rs
+@@ -8,7 +8,7 @@
+ pub(super) fn run(root: &Path, out: &Path, kind: &str, placement: &str) {
+     let sources = verify(root, &out.join("sources.json"));
+     let artifacts = verify(root, &out.join("artifacts.json"));
+-    let control_sources = verify(root, &out.join("control/sources.json"));
++    let control_sources = verify(root, &out.join("control/archived-sources.json"));
+     let control_artifacts = verify(root, &out.join("control/artifacts.json"));
+     let selected = kind == "timing-selected";
+     let artifact_dir = if selected {
+@@ -92,7 +92,7 @@
+     assert_eq!(observations.len(), 36);
+     verify(root, &out.join("sources.json"));
+     verify(root, &out.join("artifacts.json"));
+-    verify(root, &out.join("control/sources.json"));
++    verify(root, &out.join("control/archived-sources.json"));
+     verify(root, &out.join("control/artifacts.json"));
+     let report = json!({
+         "status":"complete","kind":kind,"placement":placement,
+--- a/research/experiments/2026-10-17-round3/qualification/source-ready.json
++++ b/research/experiments/2026-10-17-round3/qualification/source-ready.json
+@@ -1,7 +1,7 @@
+ {
+-  "README.md": "13f27bd5ee1ab5c0c0b462fabb1892c308a691ce54c52ee27d8af1cdf7331f97",
++  "README.md": "5adac77c695cfcefe7a5aa10c93d39fd175e4f8f4d0ff81d75a12800db3e1def",
+   "archive-sources.py": "b674650a35e2e9e6569e72f24f934b85c9b62e787be425ab4a7115a9426789a0",
+-  "build-control.sh": "206aee135e3c1c51a567be9e0b17441f6a1ea69ff22239d3302c7b9b352c163c",
++  "build-control.sh": "02bd023f83dcfe3a13663da029f6f5e285bb7dccf17983fc9d0750e71c9e0d90",
+   "build.sh": "caae43e3c22119304f3be68495851f9df599b6f3e9a306f3b227f69a2e8ef030",
+   "freeze.py": "0040da7c89749b9328358a7adf3a8c7ade5f80974ebbae764c475f19a6aa7df5",
+   "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+@@ -18,11 +18,11 @@
+   "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+   "pooling-canister/src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e",
+-  "prepare-control.py": "ab3b4f97b10141d14daea12629f9242872678a6030624bdbd0b15c56502658b0",
++  "prepare-control.py": "611abe067eb1e7265bbacae3f8b48176a4bef719f2d4867be6b648cb0843a60d",
+   "run.py": "8537e43941e862ffd139c4db74e11cef8254e2ca67b6fa0b7392249cf4b12a97",
+   "runner/Cargo.lock": "8f92ecd3107ec4ecadc0003342bdf62e3ee912ae9e2434c1faae80130b76cf55",
+   "runner/Cargo.toml": "01b7070b2bda6846361d6059e0258ca8ac544682bf452a22b5492de2c65c2bc2",
+   "runner/src/main.rs": "eaeb0fd262fab37a8982c36134b3fa5c089491f20809b6f04cc50eae9b0439c9",
+-  "runner/src/timing.rs": "60c04b48720dbb51e771e1bd13019a5c5b572df61827ad83e2ad362794cabf91",
++  "runner/src/timing.rs": "4a950658bdef935a38f99628da5d39b3b203e192981cd99c96c9b42cf9713959",
+   "summarize-timing.py": "40f3294eb4cabfcd8e1fc925256ccc522c1d0b94209a7d030e4e4b5e3904ec76"
+ }

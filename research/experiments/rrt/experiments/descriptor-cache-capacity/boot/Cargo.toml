@@ -1,0 +1,21 @@
+[package]
+name = "descriptor-root-boot"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "3"
+
+[features]
+default = ["heap"]
+heap = ["app-scenarios-rsx-canister/heap"]
+retained = ["app-scenarios-rsx-canister/retained"]
+stable = ["app-scenarios-rsx-canister/stable"]
+
+[dependencies]
+app-scenarios-rsx-canister = { path = "../../../../../bench/app-scenarios/rsx-canister", default-features = false }
+cdk-rsx-store = { path = "../../../../../ver1/crates/cdk-rsx-store" }
+
+[profile.release]
+lto = false
+codegen-units = 16

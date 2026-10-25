@@ -1,0 +1,1 @@
+Error: private Candid metadata is not supported

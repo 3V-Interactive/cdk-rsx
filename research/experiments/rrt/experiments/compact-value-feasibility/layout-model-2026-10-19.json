@@ -1,0 +1,448 @@
+{
+  "assumptions": [
+    "repr(C) explicit Native record/enum/Option slots",
+    "Error::Slot is 4 bytes; all selected data thresholds remain 384/64",
+    "hypothetical raw selected byte buffer has alignment 1",
+    "slab4096 - block_header64 - slab_meta64 = 3968 usable bytes",
+    "class stride is max(64, align_up(size, 8)); pools are resource-private"
+  ],
+  "baseline": {
+    "execution": {
+      "alignment": 8,
+      "bytes": 968,
+      "if_private_capacity": 4,
+      "if_private_stride": 968,
+      "offsets": {
+        "created_at": 432,
+        "expiry": 880,
+        "finished_at": 864,
+        "history": 912,
+        "id": 0,
+        "input": 48,
+        "next_node": 904,
+        "nodes": 440,
+        "signature": 12,
+        "status": 472,
+        "trace_generation": 960,
+        "trace_sequence": 952,
+        "version": 8
+      }
+    },
+    "node": {
+      "alignment": 8,
+      "bytes": 1632,
+      "if_private_capacity": 2,
+      "if_private_stride": 1632,
+      "offsets": {
+        "children": 1544,
+        "continuation": 1500,
+        "data": 24,
+        "id": 0,
+        "parent": 4,
+        "phase": 420,
+        "producer": 1508,
+        "queued": 1496,
+        "remaining": 1624,
+        "results": 1584,
+        "step": 16,
+        "task": 432,
+        "visit": 408,
+        "visit_finished": 416,
+        "wake": 1472
+      }
+    },
+    "outcome": {
+      "alignment": 8,
+      "bytes": 392,
+      "if_private_capacity": 10,
+      "if_private_stride": 392,
+      "offsets": {
+        "payload": 8,
+        "tag": 0
+      }
+    },
+    "task": {
+      "alignment": 8,
+      "bytes": 1032,
+      "if_private_capacity": 3,
+      "if_private_stride": 1032,
+      "offsets": {
+        "attempt": 512,
+        "external": 968,
+        "handler": 960,
+        "input": 40,
+        "key": 0,
+        "next": 1016,
+        "reply": 520,
+        "request": 920,
+        "resolved_through": 1024,
+        "retries": 448,
+        "safe_until": 432,
+        "safety": 424,
+        "uncertain": 516
+      }
+    }
+  },
+  "cases": {
+    "fallback1024": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 264,
+          "if_private_capacity": 15,
+          "if_private_stride": 264
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 576,
+          "if_private_capacity": 6,
+          "if_private_stride": 576
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 40,
+          "if_private_capacity": 62,
+          "if_private_stride": 64
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 328,
+          "if_private_capacity": 12,
+          "if_private_stride": 328
+        }
+      },
+      "data_slot": 1024,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 264,
+          "if_private_capacity": 15,
+          "if_private_stride": 264
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 568,
+          "if_private_capacity": 6,
+          "if_private_stride": 568
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 36,
+          "if_private_capacity": 62,
+          "if_private_stride": 64
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 320,
+          "if_private_capacity": 12,
+          "if_private_stride": 320
+        }
+      },
+      "selected_data_bytes": 32
+    },
+    "four_fanout320": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 840,
+          "if_private_capacity": 4,
+          "if_private_stride": 840
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1440,
+          "if_private_capacity": 2,
+          "if_private_stride": 1440
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 328,
+          "if_private_capacity": 12,
+          "if_private_stride": 328
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 904,
+          "if_private_capacity": 4,
+          "if_private_stride": 904
+        }
+      },
+      "data_slot": 320,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 840,
+          "if_private_capacity": 4,
+          "if_private_stride": 840
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1432,
+          "if_private_capacity": 2,
+          "if_private_stride": 1432
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 324,
+          "if_private_capacity": 12,
+          "if_private_stride": 328
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 896,
+          "if_private_capacity": 4,
+          "if_private_stride": 896
+        }
+      },
+      "selected_data_bytes": 320
+    },
+    "four_parallel_relay304": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 808,
+          "if_private_capacity": 4,
+          "if_private_stride": 808
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1392,
+          "if_private_capacity": 2,
+          "if_private_stride": 1392
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 312,
+          "if_private_capacity": 12,
+          "if_private_stride": 312
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 872,
+          "if_private_capacity": 4,
+          "if_private_stride": 872
+        }
+      },
+      "data_slot": 304,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 808,
+          "if_private_capacity": 4,
+          "if_private_stride": 808
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1384,
+          "if_private_capacity": 2,
+          "if_private_stride": 1384
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 308,
+          "if_private_capacity": 12,
+          "if_private_stride": 312
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 864,
+          "if_private_capacity": 4,
+          "if_private_stride": 864
+        }
+      },
+      "selected_data_bytes": 304
+    },
+    "four_simple264": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 728,
+          "if_private_capacity": 5,
+          "if_private_stride": 728
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1272,
+          "if_private_capacity": 3,
+          "if_private_stride": 1272
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 272,
+          "if_private_capacity": 14,
+          "if_private_stride": 272
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 792,
+          "if_private_capacity": 5,
+          "if_private_stride": 792
+        }
+      },
+      "data_slot": 264,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 728,
+          "if_private_capacity": 5,
+          "if_private_stride": 728
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1264,
+          "if_private_capacity": 3,
+          "if_private_stride": 1264
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 268,
+          "if_private_capacity": 14,
+          "if_private_stride": 272
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 784,
+          "if_private_capacity": 5,
+          "if_private_stride": 784
+        }
+      },
+      "selected_data_bytes": 264
+    },
+    "medium304": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 808,
+          "if_private_capacity": 4,
+          "if_private_stride": 808
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1392,
+          "if_private_capacity": 2,
+          "if_private_stride": 1392
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 312,
+          "if_private_capacity": 12,
+          "if_private_stride": 312
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 872,
+          "if_private_capacity": 4,
+          "if_private_stride": 872
+        }
+      },
+      "data_slot": 304,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 808,
+          "if_private_capacity": 4,
+          "if_private_stride": 808
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 1384,
+          "if_private_capacity": 2,
+          "if_private_stride": 1384
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 308,
+          "if_private_capacity": 12,
+          "if_private_stride": 312
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 864,
+          "if_private_capacity": 4,
+          "if_private_stride": 864
+        }
+      },
+      "selected_data_bytes": 304
+    },
+    "scalar_u64": {
+      "alternative_align8": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 224,
+          "if_private_capacity": 17,
+          "if_private_stride": 224
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 512,
+          "if_private_capacity": 7,
+          "if_private_stride": 512
+        },
+        "outcome": {
+          "alignment": 8,
+          "bytes": 24,
+          "if_private_capacity": 62,
+          "if_private_stride": 64
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 288,
+          "if_private_capacity": 13,
+          "if_private_stride": 288
+        }
+      },
+      "data_slot": 8,
+      "raw_align1": {
+        "execution": {
+          "alignment": 8,
+          "bytes": 216,
+          "if_private_capacity": 18,
+          "if_private_stride": 216
+        },
+        "node": {
+          "alignment": 8,
+          "bytes": 496,
+          "if_private_capacity": 8,
+          "if_private_stride": 496
+        },
+        "outcome": {
+          "alignment": 4,
+          "bytes": 12,
+          "if_private_capacity": 62,
+          "if_private_stride": 64
+        },
+        "task": {
+          "alignment": 8,
+          "bytes": 272,
+          "if_private_capacity": 14,
+          "if_private_stride": 272
+        }
+      },
+      "selected_data_bytes": 8
+    }
+  },
+  "kind": "source-derived layout arithmetic, not a compiled candidate or cost measurement",
+  "source_commit": "ab4c53ac4131d0236c63681c9b2c48babd9e155b",
+  "source_sha256": {
+    "rrt/bench/fourcans/src/workflows/child/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/fanout/memory/v1.rs": "d88a4b93818bcf1642b6badfc116d09acd0552f8b771abe46d59aa1d7fcb7144",
+    "rrt/bench/fourcans/src/workflows/local/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/parallel/memory/v1.rs": "85772f02b273ea0c526faecf514cb2242cab8656abe515db0c6b53abd2314bee",
+    "rrt/bench/fourcans/src/workflows/relay/memory/v1.rs": "a93b5e74ab420b8e2d88ae58d5e3ada8edcf983864a83a7972a38a63834c984f",
+    "rrt/bench/fourcans/src/workflows/scheduled/memory/v1.rs": "a7ea42cb371b46d01f8115c85bf03af79c7fcc063a8fc9205617c5bb58017f77",
+    "rrt/bench/fourcans/src/workflows/sequence/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "5cfff346f00de7a32d25a232bbb789a0da53401f707597226fbfb1bcb4d63c66",
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce",
+    "rrt/research/compact-value-feasibility-2026-10-19.md": "bef9151ccbfd398f2ef36eb332f4695a04b9a31ab27354974e778766f218b40d",
+    "rrt/research/experiments/tiny-vectors/evidence/transition-shapes.json": "0dc0da28cb0c2e1d532a7527686c1c6b81213dfad5965f409ec6fd92377d61f1",
+    "rrt/research/qualification/takt-embedded-payloads/head-layout.csv": "6bf0c41265f2989da6ac5b128b36c9077177bc36df1efec562355367b6462b19",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "51663a1569d77b3e5b96db6fdd75ef36fd362b1b794af2c12dab325870d1dd1b",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+    "ver1/crates/cdk-rsx-store-derive/src/native.rs": "e0d6316d700e27f4e47b6c8e17fd6ef410264e052cd5e10a041f94ca3aa23475",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65",
+    "ver1/crates/cdk-rsx-store/src/retained/cell.rs": "03632d0555ab4046a3bb7d323ddea4a0ca80a0132861ed4d051671be8739ad66",
+    "ver1/crates/cdk-rsx-store/src/retained/inline.rs": "193b69223bb5c7219da80d48d47f56a4c483d0b274ae21d5b75f67ff5dba9f53",
+    "ver1/crates/cdk-rsx-store/src/retained/value.rs": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f"
+  }
+}

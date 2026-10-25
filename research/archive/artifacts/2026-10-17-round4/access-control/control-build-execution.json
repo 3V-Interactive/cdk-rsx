@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "exit_code": 1,
+  "started_unix_ms": 1792210022613,
+  "finished_unix_ms": 1792210054000,
+  "source_ready_sha256": "2e696e3f50134b8169dd92c5ebfff8bbeaf243b167609afbd2a610fa97aa16ca",
+  "build_log_sha256": "c82329a5f5a237ebe3c89919432c5a5d293bcd4c7917ffe330bc3f7c303be348"
+}

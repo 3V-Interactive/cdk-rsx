@@ -1,0 +1,28 @@
+[package]
+name = "upstream-four-way-map"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+business-two = []
+
+[dependencies]
+ic-cdk = "=0.20.3"
+ic-stable-structures = "=0.7.2"
+ic0 = "=1.2.0"
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+retained-native-protocol = { path = "protocol" }
+
+[workspace]
+members = ["protocol"]
+resolver = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"

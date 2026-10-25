@@ -1,0 +1,275 @@
+{
+  "_context": {
+    "phase": "before research snapshot freshness repair",
+    "old_build_records": "evidence/pre-freshness-*-build.json; stream128-build.json remains original",
+    "authoritative_final_checks": "evidence/fresh-fixture-attribution.json"
+  },
+  "baseline": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": true,
+    "artifact_sha256": "1a839b4b9666b9c9df7f16917e1c8e29d0447d8637f841e131eef068806f4cd4"
+  },
+  "dense8": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": true,
+    "artifact_sha256": "f055453aae714eeecbfa7371b4d040d7b14e66f7ed40de660e316c93477f148d"
+  },
+  "stack-baseline": {
+    "declared_fixture_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "artifact_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "matches": true,
+    "artifact_sha256": "df913c2df67187a72a7d4d17aa9545f2a00dd251de42e21adefcd71c3f723c58"
+  },
+  "stack-dense8": {
+    "declared_fixture_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "artifact_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "matches": true,
+    "artifact_sha256": "a6f576e53e8f8cacb65c11a008658065ad22ac823ed1923fd6ac24471385cc96"
+  },
+  "stack-topology128": {
+    "declared_fixture_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "artifact_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "matches": true,
+    "artifact_sha256": "2ca1c1988cb265e429324a342b7af2eba97f63686f6f519bba4af9bac92c3f33"
+  },
+  "payload-baseline": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": true,
+    "artifact_sha256": "565a0da2a54f38b62ee5fb7c90ae966304416661c21edb56f3b94f34f41812b6"
+  },
+  "payload-topology128": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": true,
+    "artifact_sha256": "37fcc83656091c3ead81eef8b79770a9f8bc73fe4eb86611dc97b458572cd446"
+  },
+  "stream128": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": false,
+    "artifact_sha256": "78f75654fe8bbaee7590c454bc32d1c493f7234a84bb294a2ae78e53dea39e71"
+  },
+  "final": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": true,
+    "artifact_sha256": "df0084d12751446369526edf32d691cc4b808de4f1af06a0ead872d57a4a5d5e"
+  },
+  "payload-final": {
+    "declared_fixture_methods": [
+      "info",
+      "observe",
+      "payload_fill",
+      "payload_read",
+      "payload_scan",
+      "payload_seed",
+      "payload_verify",
+      "payload_write",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "artifact_methods": [
+      "info",
+      "observe",
+      "scalar_read",
+      "scalar_scan",
+      "scalar_write",
+      "seed",
+      "stats",
+      "verify"
+    ],
+    "matches": false,
+    "artifact_sha256": "df0084d12751446369526edf32d691cc4b808de4f1af06a0ead872d57a4a5d5e"
+  },
+  "stack-final": {
+    "declared_fixture_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "artifact_methods": [
+      "drain",
+      "info",
+      "seed",
+      "stats"
+    ],
+    "matches": true,
+    "artifact_sha256": "831b88b986ffd64e817f21612de462f0d6f08b59f5113e5d41286f4d27f8af5b"
+  }
+}

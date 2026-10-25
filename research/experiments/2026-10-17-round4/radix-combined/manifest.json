@@ -1,0 +1,18 @@
+{
+  "base": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "baseline_benchmark": "032600",
+  "inputs": {
+    "inline_patch_sha256": "c27112cf1e25b1ab4db6ad87f04b35be098edc957345605b50f6f474ad932ea4",
+    "specialized_patch_sha256": "ec1ce5ab26b8e43154040217228aaf89778e81d37080be116769cf37059e2f7f"
+  },
+  "patch_sha256": "8089474939b1ba085edb1dc860af7b6310bc67a026ebd07004258afe41156cf3",
+  "composition_from_inline_sha256": "757cab56bfb3340a2dd687ac011b5c7b4c37749460fd3aa0da7b4e9cfd20c094",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5eb5911b8670c6eddfa221aa3e38ccc6f80f3435c7e97bbc1b6cc6bf9f746a06",
+    "ver1/crates/cdk-rsx-collections/src/binding/radix.rs": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs": "9c7877c9615c92517d3fae80de84a96bdd6e33307a6b43568c0939d668449805",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_values.rs": "5bab0aaa4fee756699e4ddab731c1902be9e2ebb96cc40085fa234f1ec80a5e2"
+  },
+  "status": "frozen exact composition for review; no combined build or measurements",
+  "composition": "inline prefix plus specialized RadixCursor impl; cursor tail proved untouched by inline; other files copied byte-identically from selected inputs"
+}

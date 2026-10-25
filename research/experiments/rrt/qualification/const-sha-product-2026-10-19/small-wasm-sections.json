@@ -1,0 +1,145 @@
+{
+  "all_standard_sections_equal": false,
+  "function_count": 1162,
+  "parser": "wasmparser 0.262.0",
+  "sections": [
+    {
+      "candidate_bytes": 438,
+      "control_bytes": 438,
+      "custom_name": "",
+      "equal": true,
+      "id": 1,
+      "index": 0
+    },
+    {
+      "candidate_bytes": 284,
+      "control_bytes": 284,
+      "custom_name": "",
+      "equal": true,
+      "id": 2,
+      "index": 1
+    },
+    {
+      "candidate_bytes": 1164,
+      "control_bytes": 1164,
+      "custom_name": "",
+      "equal": false,
+      "id": 3,
+      "index": 2
+    },
+    {
+      "candidate_bytes": 7,
+      "control_bytes": 7,
+      "custom_name": "",
+      "equal": true,
+      "id": 4,
+      "index": 3
+    },
+    {
+      "candidate_bytes": 8,
+      "control_bytes": 8,
+      "custom_name": "",
+      "equal": true,
+      "id": 5,
+      "index": 4
+    },
+    {
+      "candidate_bytes": 25,
+      "control_bytes": 25,
+      "custom_name": "",
+      "equal": true,
+      "id": 6,
+      "index": 5
+    },
+    {
+      "candidate_bytes": 249,
+      "control_bytes": 249,
+      "custom_name": "",
+      "equal": true,
+      "id": 7,
+      "index": 6
+    },
+    {
+      "candidate_bytes": 752,
+      "control_bytes": 752,
+      "custom_name": "",
+      "equal": false,
+      "id": 9,
+      "index": 7
+    },
+    {
+      "candidate_bytes": 1,
+      "control_bytes": 1,
+      "custom_name": "",
+      "equal": true,
+      "id": 12,
+      "index": 8
+    },
+    {
+      "candidate_bytes": 617035,
+      "control_bytes": 617035,
+      "custom_name": "",
+      "equal": false,
+      "id": 10,
+      "index": 9
+    },
+    {
+      "candidate_bytes": 66840,
+      "control_bytes": 66840,
+      "custom_name": "",
+      "equal": false,
+      "id": 11,
+      "index": 10
+    },
+    {
+      "candidate_bytes": 154185,
+      "control_bytes": 154185,
+      "custom_name": "name",
+      "equal": false,
+      "id": 0,
+      "index": 11
+    },
+    {
+      "candidate_bytes": 70,
+      "control_bytes": 70,
+      "custom_name": "producers",
+      "equal": true,
+      "id": 0,
+      "index": 12
+    },
+    {
+      "candidate_bytes": 167,
+      "control_bytes": 167,
+      "custom_name": "target_features",
+      "equal": true,
+      "id": 0,
+      "index": 13
+    },
+    {
+      "candidate_bytes": 45,
+      "control_bytes": 45,
+      "custom_name": "icp:private enhanced-orthogonal-persistence",
+      "equal": true,
+      "id": 0,
+      "index": 14
+    },
+    {
+      "candidate_bytes": 588,
+      "control_bytes": 588,
+      "custom_name": "icp:public icrustmem-memory-profile",
+      "equal": true,
+      "id": 0,
+      "index": 15
+    },
+    {
+      "candidate_bytes": 215,
+      "control_bytes": 215,
+      "custom_name": "icp:public candid:service",
+      "equal": true,
+      "id": 0,
+      "index": 16
+    }
+  ],
+  "whole_equal": false,
+  "different_body_indexes_count": 447
+}

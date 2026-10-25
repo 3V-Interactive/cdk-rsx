@@ -1,0 +1,270 @@
+{
+  "status": "REJECTED_OPTIONAL_STATIC_INLINE_DEFAULT_CORRECTNESS_PASS",
+  "time": "2026-10-24T09:54:24.829832+00:00",
+  "decision": "Root rejected9261a7e9 as default after actual matched full Heavy16 costs. Main keeps selected app+degree-adaptive Native Graph with original platform.",
+  "candidateSource": "ef6bc370 =625308c1+9261a7e9",
+  "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "inputs": {
+    "comparison": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/comparison.json",
+      "bytes": 17052,
+      "sha256": "fd78e0c457dd409a327dd278bf191a4fdbe0918b31efa73e483633929a79fb93"
+    },
+    "strictCurrentLiveVerification": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/strict-live-verification.json",
+      "bytes": 1602,
+      "sha256": "b68df4a534e08c2775d64dc5d3d008d5373e15e218f521d6f88cfe5c5318be34"
+    },
+    "freshCandidateSourceProof": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/candidate-source-proof.json",
+      "bytes": 4813,
+      "sha256": "ef76cf61c33951cd746e792dfdc4e68007be73ddeea8bb74f843bd5af1a8f4c3"
+    },
+    "canonicalBuildClass": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/build-class.json",
+      "bytes": 1714,
+      "sha256": "1ce09e37e1b7e674120351671d5b85d69bdd0d7c9d5a0ee2b30bbb17d132252d"
+    },
+    "unchangedCurrentPinBaselineAcceptance": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/baseline-controls-acceptance.json",
+      "bytes": 7613,
+      "sha256": "db0f0494662b7e3f5e928e4de795ac90101c8bed97cf15a7d094847167256589"
+    },
+    "ownedClosure": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/owned-control-closure.json",
+      "bytes": 3035,
+      "sha256": "952d1e5426b412f5b12bdcb25e3a6b8787acdb5802ed08a397a93da09bd227c1"
+    },
+    "costTable": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/costs.csv",
+      "bytes": 3827,
+      "sha256": "cb466547dd11505d6b252a9d2d362459c623ffa363a51797730818a5bf0e89b2"
+    },
+    "workTable": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-sdk-qualification/exact-work.csv",
+      "bytes": 877,
+      "sha256": "834bb6c20c2a0348b23e87cc1430b360c2d41cfa76041d34cd1a3431b9ca5a79"
+    }
+  },
+  "controls": [
+    {
+      "engine": "nyxus",
+      "correctness": "PASS_EXACT_FULL_HEAVY16",
+      "sourceGuard": "PASS_UNCHANGED",
+      "originalStrictCurrentLiveVerifier": "PASS",
+      "completeInstructionNonregression": true,
+      "replicatedInstructions": {
+        "before": 91441531990,
+        "after": 91395596761,
+        "delta": -45935229,
+        "percent": -0.050234535664850366
+      },
+      "discardedInstructions": {
+        "before": 8706780754,
+        "after": 8704666707,
+        "delta": -2114047,
+        "percent": -0.024280466681425583
+      },
+      "replicatedHeapFees": {
+        "before": 47281280000,
+        "after": 47281280000,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "discardedHeapFees": {
+        "before": 7891200000,
+        "after": 7891200000,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "latencyMillis": {
+        "p50": {
+          "before": 4800,
+          "after": 4800,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "before": 11400,
+          "after": 11400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "before": 18600,
+          "after": 18600,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": {
+          "before": 269484032,
+          "after": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "before": 0,
+          "after": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "completeSimulatedMillis": {
+        "before": 29400,
+        "after": 29400,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "physicalCalls": {
+        "before": 2434,
+        "after": 2434,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "auditCaveats": [
+        "Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.",
+        "Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput."
+      ]
+    },
+    {
+      "engine": "hylix",
+      "correctness": "PASS_EXACT_FULL_HEAVY16",
+      "sourceGuard": "PASS_UNCHANGED",
+      "originalStrictCurrentLiveVerifier": "PASS",
+      "completeInstructionNonregression": false,
+      "replicatedInstructions": {
+        "before": 370896428086,
+        "after": 370907688275,
+        "delta": 11260189,
+        "percent": 0.0030359389164624773
+      },
+      "discardedInstructions": {
+        "before": 16749259458,
+        "after": 16957294837,
+        "delta": 208035379,
+        "percent": 1.2420571758510413
+      },
+      "replicatedHeapFees": {
+        "before": 52249120000,
+        "after": 52813280000,
+        "delta": 564160000,
+        "percent": 1.0797502426835193
+      },
+      "discardedHeapFees": {
+        "before": 13593680000,
+        "after": 13816720000,
+        "delta": 223040000,
+        "percent": 1.640762471972268
+      },
+      "latencyMillis": {
+        "p50": {
+          "before": 21600,
+          "after": 19800,
+          "delta": -1800,
+          "percent": -8.333333333333337
+        },
+        "p95": {
+          "before": 28800,
+          "after": 28200,
+          "delta": -600,
+          "percent": -2.083333333333337
+        },
+        "maximum": {
+          "before": 31200,
+          "after": 31200,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": {
+          "before": 269484032,
+          "after": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "before": 272891904,
+          "after": 275513344,
+          "delta": 2621440,
+          "percent": 0.9606147934678289
+        }
+      },
+      "completeSimulatedMillis": {
+        "before": 40200,
+        "after": 39000,
+        "delta": -1200,
+        "percent": -2.985074626865669
+      },
+      "physicalCalls": {
+        "before": 2061,
+        "after": 2032,
+        "delta": -29,
+        "percent": -1.4070839398350299
+      },
+      "auditCaveats": [
+        "Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.",
+        "Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput."
+      ]
+    }
+  ],
+  "sameWorkPerEngine": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "sourceVerification": {
+    "beforeMode": "NEW_PIN_REPLAY_BINDING",
+    "beforeOriginalCurrentLiveChecker": "NOT_RUN",
+    "beforeImmutableSourceAndOutputs": "PASS_WITH_FRESH146_PACKAGE_CLOSURE_AND_REVIEWED_ADAPTER",
+    "afterMode": "FRESH_CANONICAL_BUILD_ORIGINAL_RUNNER_AND_VERIFIER",
+    "afterOriginalCurrentLiveChecker": "PASS822_NYXUS_754_HYLIX_AFTER_COMPLETED_WORKLOADS",
+    "changedReachablePlatformFiles": 2,
+    "allCandidateSourceRows": {
+      "nyxus": 802,
+      "hylix": 734
+    },
+    "allCandidateOutputsPerEngine": 18,
+    "newControlSpecificMetadataConstProbe": "NOT_CLAIMED",
+    "rawSdkArchives": "LOCAL_ONLY"
+  },
+  "forumSmall": {
+    "primaryRows": 107,
+    "primaryPhysicalCalls": 2147,
+    "lifecycleRows": 21,
+    "cheaper": 86,
+    "tied": 20,
+    "costlier": 1,
+    "onlyCostlierInstructions": 2,
+    "heapFees": "ALL_IDENTICAL",
+    "installedCodeBytesDelta": 198,
+    "privateTwoQueriesStaticInstructionsDeltaEach": -1077,
+    "privatePage21Fee": "RETAINED80000_NO_PAGE_SAVINGS",
+    "source": "../../static-config-small-publication"
+  },
+  "forumLarge": {
+    "selected5b": "RUNNING_ROOT_OWNED_FRESH_FINAL_300K",
+    "optional616f": "RUNNING_ROOT_OWNED_NEGATIVE_EXPERIMENT_NO_RESTART",
+    "qualification": "NOT_YET_COMPLETED_NO_LARGE_WIN_CLAIM"
+  },
+  "measurementScope": {
+    "ordinaryTrace": "Complete finished replicated entries plus discarded queries and normal maintenance; aborted DTS attempts and scheduler-only accounting are absent, as stated by unchanged auditors.",
+    "heapFeeColumn": "Heap access+dirty fee only; whole instructions include all recorded charges.",
+    "capacity": "Sum across16canisters; grown logical capacity is not live payload or host RSS.",
+    "latency": "Simulated admission-to-completion, all19200 executions retained.",
+    "sourceAttribution": "Origin diagnostics not run for these full Heavy16 controls. No stack-completeness claim.",
+    "upgrade": "Fresh independent guests only; no cross-artifact KEEP compatibility claim."
+  }
+}

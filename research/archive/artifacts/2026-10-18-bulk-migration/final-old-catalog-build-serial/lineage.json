@@ -1,0 +1,197 @@
+{
+  "status": "passed",
+  "created_utc": "2026-10-18T00:55:35.400007+00:00",
+  "sdk_inventory_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "sdk_files": 361,
+  "provisional_measurements": "bench/results/2026-10-18-003642",
+  "final_build": "research/artifacts/2026-10-18-bulk-migration/final-old-catalog-build-serial",
+  "source_before_after_equal": true,
+  "source_manifest_sha256": "e84c09b25b5afe6311527522c6c1793370d63d13b166c85bde8b00c6e7725675",
+  "prior_archive_receipt": "research/experiments/2026-10-17-bulk-migration/map/evidence/canonical-003642/artifact-archive.json",
+  "prior_archive_sha256": "9215d7756beb3e6a1946d5f0c325213c1d19786070a1cda7f77e5e56c9ca3015",
+  "wasms": [
+    {
+      "path": "bench/artifacts/api/append-log-retained.wasm",
+      "bytes": 1032267,
+      "old_sha256": "0681811e3d80032dca92db52908d271481b4b84a4e93ae0ea557b6d1b7b36350",
+      "final_sha256": "0681811e3d80032dca92db52908d271481b4b84a4e93ae0ea557b6d1b7b36350",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/append-log-stable.wasm",
+      "bytes": 1032685,
+      "old_sha256": "6521b13f8b25e7d124a86d1f15ce32bbfdec3fa020c2a98824860debd9a9e405",
+      "final_sha256": "6521b13f8b25e7d124a86d1f15ce32bbfdec3fa020c2a98824860debd9a9e405",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/blob-retained.wasm",
+      "bytes": 984022,
+      "old_sha256": "0f479d82ae59b69c7540ee9ee2f31e9f9674455fc9959ff473cc54a73534aeab",
+      "final_sha256": "0f479d82ae59b69c7540ee9ee2f31e9f9674455fc9959ff473cc54a73534aeab",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/blob-stable.wasm",
+      "bytes": 983695,
+      "old_sha256": "3c7de4dce13ca1a82aa3da3858e95bbce35db51a8215547ed7a8bec57b803d03",
+      "final_sha256": "3c7de4dce13ca1a82aa3da3858e95bbce35db51a8215547ed7a8bec57b803d03",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/bloom-filter-retained.wasm",
+      "bytes": 1027275,
+      "old_sha256": "07b67a12f1a2d9a5a486f821d0ae21a1d3e2dea697950d728dead5255b0b649f",
+      "final_sha256": "07b67a12f1a2d9a5a486f821d0ae21a1d3e2dea697950d728dead5255b0b649f",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/bloom-filter-stable.wasm",
+      "bytes": 1027328,
+      "old_sha256": "ecb476f1644c82d159a5f4a215497b894117066d5205f6ae75971e78609e7177",
+      "final_sha256": "ecb476f1644c82d159a5f4a215497b894117066d5205f6ae75971e78609e7177",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/cell-retained.wasm",
+      "bytes": 983299,
+      "old_sha256": "32d0ce09762e79fe7c65e8417b6f22135994e6bfaa0e8e01876def182d7ce536",
+      "final_sha256": "32d0ce09762e79fe7c65e8417b6f22135994e6bfaa0e8e01876def182d7ce536",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/cell-stable.wasm",
+      "bytes": 983344,
+      "old_sha256": "4531da19a577d8bc70c687c094ef8178357f6740d7bb3fa2d0d15f13fb93530e",
+      "final_sha256": "4531da19a577d8bc70c687c094ef8178357f6740d7bb3fa2d0d15f13fb93530e",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/deque-retained.wasm",
+      "bytes": 1032217,
+      "old_sha256": "6c65d2ddeee86b37a81de66e7dd174e91f58fc606efe217e1e7852842aed3d78",
+      "final_sha256": "6c65d2ddeee86b37a81de66e7dd174e91f58fc606efe217e1e7852842aed3d78",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/deque-stable.wasm",
+      "bytes": 1032262,
+      "old_sha256": "2d7e6cfb03d1d4e5b50a4358ce0d78c1423ed67b041744ca52e0b8b22e29be4d",
+      "final_sha256": "2d7e6cfb03d1d4e5b50a4358ce0d78c1423ed67b041744ca52e0b8b22e29be4d",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/hash-map-retained.wasm",
+      "bytes": 1099308,
+      "old_sha256": "73dff87e2a8efb2ad8edc6e394c8425c706dcb7c80ad394fbbc74b84ae7fd4ea",
+      "final_sha256": "73dff87e2a8efb2ad8edc6e394c8425c706dcb7c80ad394fbbc74b84ae7fd4ea",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/hash-map-stable.wasm",
+      "bytes": 1099361,
+      "old_sha256": "d9c9cc167c953ab74fb3e8a6693c033091a2cafb918b7ff56e8873b027c4a445",
+      "final_sha256": "d9c9cc167c953ab74fb3e8a6693c033091a2cafb918b7ff56e8873b027c4a445",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/hash-set-retained.wasm",
+      "bytes": 1078449,
+      "old_sha256": "c59130d98fadf60359a47bfbaa5c42ffb2c39c01717137ccac3257ef83981574",
+      "final_sha256": "c59130d98fadf60359a47bfbaa5c42ffb2c39c01717137ccac3257ef83981574",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/hash-set-stable.wasm",
+      "bytes": 1078502,
+      "old_sha256": "69ad0e7f791e90655248cbade10d98a849adc1cacb1d6b2ea8068efa04ec1f6a",
+      "final_sha256": "69ad0e7f791e90655248cbade10d98a849adc1cacb1d6b2ea8068efa04ec1f6a",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/history-ring-retained.wasm",
+      "bytes": 1029039,
+      "old_sha256": "79d647756b40fcc581b518d35888efe2930e1422dad24016074adcd16d3f00a1",
+      "final_sha256": "79d647756b40fcc581b518d35888efe2930e1422dad24016074adcd16d3f00a1",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/history-ring-stable.wasm",
+      "bytes": 1029084,
+      "old_sha256": "79ef686d2f3f586e1af1062fa2a288f28ce1265ee12a92a486c8c8e433745ab0",
+      "final_sha256": "79ef686d2f3f586e1af1062fa2a288f28ce1265ee12a92a486c8c8e433745ab0",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/map-retained.wasm",
+      "bytes": 1275185,
+      "old_sha256": "b74b330f407e111223a746f11f1316a8d985f379de40e4b9a94892fd39ac9996",
+      "final_sha256": "b74b330f407e111223a746f11f1316a8d985f379de40e4b9a94892fd39ac9996",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/map-stable.wasm",
+      "bytes": 1274155,
+      "old_sha256": "76353795c603c99b676c2fb6cfabb036e24e56c7d7e775cf92c893a2f5a3b219",
+      "final_sha256": "76353795c603c99b676c2fb6cfabb036e24e56c7d7e775cf92c893a2f5a3b219",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/node-store-retained.wasm",
+      "bytes": 1097530,
+      "old_sha256": "ea63be70d25f44a7f870dbaf1fa8fed3e7ffc4fa2868223655fb4c1a8b957f6b",
+      "final_sha256": "ea63be70d25f44a7f870dbaf1fa8fed3e7ffc4fa2868223655fb4c1a8b957f6b",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/node-store-stable.wasm",
+      "bytes": 1097585,
+      "old_sha256": "e92b715ac721fa648ba12d0a4e453937604c273e39c5dea986b49b996b997fb5",
+      "final_sha256": "e92b715ac721fa648ba12d0a4e453937604c273e39c5dea986b49b996b997fb5",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/radix-map-retained.wasm",
+      "bytes": 1091895,
+      "old_sha256": "5bb06f0273a4657fba3bab6c68a4aa6bf9c9434f08f305e0506baaacd243a674",
+      "final_sha256": "5bb06f0273a4657fba3bab6c68a4aa6bf9c9434f08f305e0506baaacd243a674",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/radix-map-stable.wasm",
+      "bytes": 1092369,
+      "old_sha256": "2706ba2b0636d18f1c57cd4c63019fd32ada2774f049852a03150680c3479d7e",
+      "final_sha256": "2706ba2b0636d18f1c57cd4c63019fd32ada2774f049852a03150680c3479d7e",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/rtree-retained.wasm",
+      "bytes": 1011288,
+      "old_sha256": "9c17c1223c8b12073718e76bb996c18963919c721602cb3c34385cf5de973198",
+      "final_sha256": "9c17c1223c8b12073718e76bb996c18963919c721602cb3c34385cf5de973198",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/rtree-stable.wasm",
+      "bytes": 1011312,
+      "old_sha256": "ecfa31f76ee3f87c4503cd3edc5114eacc5b17505961d97b41bb5d28ee83acde",
+      "final_sha256": "ecfa31f76ee3f87c4503cd3edc5114eacc5b17505961d97b41bb5d28ee83acde",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/set-retained.wasm",
+      "bytes": 1198660,
+      "old_sha256": "59f2c4c2e77b6c1076e18a68f03f34a36422a573d75f128a6cbd2dc86b321efe",
+      "final_sha256": "59f2c4c2e77b6c1076e18a68f03f34a36422a573d75f128a6cbd2dc86b321efe",
+      "equal": true
+    },
+    {
+      "path": "bench/artifacts/api/set-stable.wasm",
+      "bytes": 1198732,
+      "old_sha256": "d4c90ce296fd04ef3393df7f230220f70b4de802e6fd4f9c52bd087626a1c1cd",
+      "final_sha256": "d4c90ce296fd04ef3393df7f230220f70b4de802e6fd4f9c52bd087626a1c1cd",
+      "equal": true
+    }
+  ],
+  "scope": "Byte-identical old fixtures inherit actual old-catalog measurements; excludes two new extend_batch methods. Current canonical API coverage still requires expanded suite."
+}

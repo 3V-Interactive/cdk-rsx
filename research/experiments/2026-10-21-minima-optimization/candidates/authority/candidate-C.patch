@@ -1,0 +1,182 @@
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+index 3bb3aaef..325e575c 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+@@ -11,6 +11,7 @@ type RetainedVec<T> = std::vec::Vec<T, Nyxus>;
+ const FORMAT: [u8; 8] = *b"MINIMA01";
+ const HEADER_BYTES: usize = 16;
+ const LIVE: u64 = u64::MAX;
++const INLINE_OWNERS: usize = 32;
+ static NEXT_DOMAIN: AtomicU64 = AtomicU64::new(1);
+ 
+ /// Nonowning collection identity. Fields are private; copying an identity never
+@@ -56,6 +57,54 @@ struct Owner {
+     // intact for the next incarnation; exhausted entries are never linked.
+     next_free: u64,
+ }
++/// Common owner checks stay in the same retained allocation as Root. Larger
++/// domains continue in a directly indexed vector; the prefix is not a limit.
++struct Owners {
++    inline: [Owner; INLINE_OWNERS],
++    overflow: RetainedVec<Owner>,
++    len: usize,
++}
++impl Owners {
++    fn new() -> Self {
++        Self {
++            inline: [Owner {
++                generation: 0,
++                next_free: 0,
++            }; INLINE_OWNERS],
++            overflow: RetainedVec::new_in(Nyxus),
++            len: 0,
++        }
++    }
++    fn len(&self) -> usize {
++        self.len
++    }
++    fn get(&self, index: usize) -> Option<&Owner> {
++        if index >= self.len {
++            None
++        } else if index < INLINE_OWNERS {
++            Some(&self.inline[index])
++        } else {
++            self.overflow.get(index - INLINE_OWNERS)
++        }
++    }
++    fn get_mut(&mut self, index: usize) -> Option<&mut Owner> {
++        if index >= self.len {
++            None
++        } else if index < INLINE_OWNERS {
++            Some(&mut self.inline[index])
++        } else {
++            self.overflow.get_mut(index - INLINE_OWNERS)
++        }
++    }
++    fn push(&mut self, owner: Owner) {
++        if self.len < INLINE_OWNERS {
++            self.inline[self.len] = owner;
++        } else {
++            self.overflow.push(owner);
++        }
++        self.len += 1;
++    }
++}
+ #[repr(C)]
+ #[derive(Clone, Copy)]
+ struct Slot {
+@@ -75,7 +124,7 @@ struct Page {
+ struct Authority {
+     slots: RetainedVec<Slot>,
+     free: u64,
+-    owners: RetainedVec<Owner>,
++    owners: Owners,
+     free_owners: u64,
+     linear: RetainedVec<Page>,
+ }
+@@ -115,7 +164,10 @@ impl Root {
+         let mut authority = self.inner.authority.borrow_mut();
+         let index = if authority.free_owners != 0 {
+             let index = authority.free_owners - 1;
+-            let owner = &mut authority.owners[index as usize];
++            let owner = authority
++                .owners
++                .get_mut(index as usize)
++                .expect("Minima owner slot");
+             owner.generation = owner.generation.checked_add(1).ok_or(Error::Overflow)?;
+             let next = owner.next_free;
+             owner.next_free = LIVE;
+@@ -135,7 +187,11 @@ impl Root {
+         Ok(CollectionId {
+             domain: self.inner.domain,
+             owner: index,
+-            generation: authority.owners[index as usize].generation,
++            generation: authority
++                .owners
++                .get(index as usize)
++                .expect("Minima owner slot")
++                .generation,
+         })
+     }
+     fn validate(&self, id: CollectionId) -> Result<()> {
+@@ -189,7 +245,10 @@ impl Root {
+     fn retire_owner(&self, id: CollectionId) {
+         let mut authority = self.inner.authority.borrow_mut();
+         let next_free = authority.free_owners;
+-        let owner = &mut authority.owners[id.owner as usize];
++        let owner = authority
++            .owners
++            .get_mut(id.owner as usize)
++            .expect("Minima owner slot");
+         assert!(
+             owner.next_free == LIVE && owner.generation == id.generation,
+             "Minima owner retirement"
+@@ -431,7 +490,7 @@ impl<M: Memory> Arena<M> {
+                     authority: RefCell::new(Authority {
+                         slots: RetainedVec::new_in(Nyxus),
+                         free: 0,
+-                        owners: RetainedVec::new_in(Nyxus),
++                        owners: Owners::new(),
+                         free_owners: 0,
+                         linear: RetainedVec::new_in(Nyxus),
+                     }),
+@@ -703,7 +762,13 @@ mod tests {
+         let mut id = root.owner().unwrap();
+         // Model the last two incarnations without iterating u64::MAX times.
+         id.generation = u64::MAX - 1;
+-        root.inner.authority.borrow_mut().owners[id.owner as usize].generation = id.generation;
++        root.inner
++            .authority
++            .borrow_mut()
++            .owners
++            .get_mut(id.owner as usize)
++            .unwrap()
++            .generation = id.generation;
+         root.retire_owner(id);
+         let last = root.owner().unwrap();
+         assert_eq!(last.owner, id.owner);
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+index 5193d9fd..fa6929f6 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+@@ -143,3 +143,40 @@ fn direct_block_access_checks_foreign_authority_and_range_before_io() {
+     assert!(accesses.borrow().is_empty());
+     assert!(foreign_accesses.borrow().is_empty());
+ }
++
++#[test]
++fn many_owner_generations_reuse_and_restore_without_provider_metadata_io() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let root = arena.root();
++    // Exceed both sides of the inline prefix and several vector capacities.
++    let mut owners = (0..131)
++        .map(|_| Some(Collection::new(&mut arena).unwrap()))
++        .collect::<Vec<_>>();
++    let original = owners
++        .iter()
++        .map(|owner| owner.as_ref().unwrap().identity())
++        .collect::<Vec<_>>();
++    accesses.borrow_mut().clear();
++    for index in (0..owners.len()).step_by(3) {
++        drop(owners[index].take());
++    }
++    for index in (0..owners.len()).step_by(3).rev() {
++        assert!(arena.validate(original[index]).is_err());
++        owners[index] = Some(Collection::new(&mut arena).unwrap());
++        assert_ne!(original[index], owners[index].as_ref().unwrap().identity());
++    }
++    let arena = Arena::open(arena.into_memory().unwrap(), root).unwrap();
++    // Open reads only the one startup marker; all owner checks are retained.
++    assert_eq!(accesses.borrow().as_slice(), &[Access::Read(0, 16)]);
++    accesses.borrow_mut().clear();
++    for (index, owner) in owners.iter().enumerate() {
++        owner.as_ref().unwrap().validate(&arena).unwrap();
++        assert_eq!(arena.validate(original[index]).is_ok(), index % 3 != 0);
++    }
++    drop(owners);
++    assert!(accesses.borrow().is_empty());
++    for id in original {
++        assert!(arena.validate(id).is_err());
++    }
++}

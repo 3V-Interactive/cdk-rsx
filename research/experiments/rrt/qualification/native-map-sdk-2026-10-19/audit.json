@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "sources": 352,
+  "artifacts": 4,
+  "cohorts": 8,
+  "counts": {
+    "intervals": 288,
+    "measured_updates": 2568
+  },
+  "raw_sha256": "da5c58e37e7052301b75a134d1c04898519769463b094c96d58fd4e0007a1524",
+  "current_sources_exact": true,
+  "observer_deltas_exact": true
+}

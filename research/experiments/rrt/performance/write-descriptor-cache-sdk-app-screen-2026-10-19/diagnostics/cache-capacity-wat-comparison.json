@@ -1,0 +1,41 @@
+{
+  "tool": "WABT wasm2wat1.0.36 --enable-memory64 --enable-all",
+  "scope": "Text comparison of decoded existing16/64heapartifacts; directcallclosure doesnotprove complete dynamiccallees nor trace accessedaddresses.",
+  "inputs": {
+    "16": {
+      "wasm_sha256": "d84d75fb48a00331fd3721368955c2d2ebd7e95d9ca8e271707b8b734d70bcad",
+      "wat_sha256": "7d58a7b1867a497c802d14b0ecda967ae917743bd2150f75d646cb6c0cd5fb2f"
+    },
+    "64": {
+      "wasm_sha256": "1f1aefc0121d4f3b27fa5a4bf31c9e069699ffd3169f136645173815f01a5a76",
+      "wat_sha256": "f9c6684f6dd09e0a63e6e017d8061809f904c40c212bfc9f44c939b64c839972"
+    }
+  },
+  "globals": {
+    "16": [
+      "  (global $__stack_pointer (mut i64) (i64.const 1048576))",
+      "  (global (;1;) i64 (i64.const 1118064))",
+      "  (global (;2;) i64 (i64.const 1118049))"
+    ],
+    "64": [
+      "  (global $__stack_pointer (mut i64) (i64.const 1048576))",
+      "  (global (;1;) i64 (i64.const 1118064))",
+      "  (global (;2;) i64 (i64.const 1118049))"
+    ]
+  },
+  "root_functions_identical": {
+    "$canister_query_inspect": true,
+    "$canister_query_instruction_probe": true,
+    "$canister_update_benchmark_warmup": true,
+    "$canister_update_checkout": true,
+    "$canister_update_preview": true,
+    "$canister_update_seed_accounts": true,
+    "$canister_update_seed_inventory": true,
+    "$canister_update_seed_receipts": true,
+    "$canister_update_transfer": true
+  },
+  "direct_defined_call_closure_functions": 373,
+  "direct_call_closure_changed": [],
+  "indirect_call_operators_in_closure": 44,
+  "element_text_identical": true
+}

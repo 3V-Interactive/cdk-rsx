@@ -1,0 +1,70 @@
+[
+  {
+    "command": [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "--offline",
+      "--format-version",
+      "1"
+    ],
+    "status": 0
+  },
+  {
+    "command": [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version",
+      "1"
+    ],
+    "status": 0
+  },
+  {
+    "command": [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version",
+      "1",
+      "--filter-platform",
+      "wasm64-unknown-unknown"
+    ],
+    "status": 0
+  },
+  {
+    "command": [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version",
+      "1"
+    ],
+    "status": 0
+  },
+  {
+    "command": [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version",
+      "1",
+      "--filter-platform",
+      "wasm64-unknown-unknown"
+    ],
+    "status": 0
+  }
+]

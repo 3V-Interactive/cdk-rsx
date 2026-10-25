@@ -1,0 +1,7 @@
+{
+  "stage": "post-build artifact publication",
+  "failed_expected_path": "ver1/target/x86_64-unknown-linux-gnu/release/cdk-rsx-apps-tests",
+  "actual_built_path": "ver1/target/x86_64-unknown-linux-gnu/release/cdk-rsx-app-tests",
+  "reason": "package name is singular app; no compiler/source/runtime failure",
+  "build_steps_unchanged": true
+}

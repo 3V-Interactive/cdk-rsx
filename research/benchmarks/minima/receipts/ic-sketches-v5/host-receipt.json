@@ -1,0 +1,186 @@
+{
+  "argv": [
+    "--artifact",
+    "playground/minima-collections-20261021/results/artifacts/good-v5",
+    "--reject-artifact",
+    "playground/minima-collections-20261021/results/artifacts/reject-v5",
+    "--pocket-ic",
+    "/home/devbox/.local/bin/pocket-ic",
+    "--out",
+    "playground/minima-collections-20261021/results/ic-sketches-v5"
+  ],
+  "node": "v24.11.1",
+  "started": "2026-10-21T21:25:21.752Z",
+  "hostChecks": {
+    "status": "PASS",
+    "readRows": 120,
+    "mutationRows": 30,
+    "baseline": {
+      "rows": 4,
+      "width": 2048,
+      "totalWeight": 399995,
+      "matrixSha256": "39a78a3797209192182213d08951f0c5854e88384e7cb98e82010f4d8ddfe6ab",
+      "rowSums": [
+        399995,
+        399995,
+        399995,
+        399995
+      ],
+      "numericScope": "All independent JS counters are exact integers below 2^53; saved matrix digest encodes u64 little endian."
+    },
+    "checks": [
+      "official C XXH64 8-byte vectors including nonzero seeds",
+      "4×2048 independent matrix and exact safe integers",
+      "positive weighted population/merge linearity",
+      "exact requested miss rates for count100",
+      "admitted insertion/removal checksums",
+      "supported batching only"
+    ]
+  },
+  "provenance": {
+    "/srv/shared/code/icrustmem/bench/minima/sketches.mjs": {
+      "bytes": 36368,
+      "sha256": "ff553e93eb2ed17dabc82546a07559847709ee515da546e6648ed952ae7ba5cb"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/README.md": {
+      "bytes": 6768,
+      "sha256": "80b70e4f51961974dc6ead75e793db2abdb40dc5e1c67b04e2365ac8415ea6d9"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/run.mjs": {
+      "bytes": 43287,
+      "sha256": "bdb056ddef71d38e740cef6da6dcceea7514e66f3def585d3ddf3529c2543323"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/measurement.mjs": {
+      "bytes": 17451,
+      "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/pic-http.mjs": {
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+    },
+    "/srv/shared/code/icrustmem/ver1/tools/wire-client.mjs": {
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/package-lock.json": {
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs": {
+      "bytes": 23331,
+      "sha256": "3aff276d74d9ffc2ec997538aced090478c3470b33a76c723d84c8f3572ad4e7"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs": {
+      "bytes": 20514,
+      "sha256": "1f8a8b9e78e5c3aad02f66fec8ab58e44b26e55e1e5e6b0dbe1385bd11fba38e"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs": {
+      "bytes": 14923,
+      "sha256": "228f400c02ca3750de20bb5ceef1ff8d512a8d53558a22c111af85c6bca8c7bf"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs": {
+      "bytes": 34877,
+      "sha256": "d2890639e9fe1e4052568778afac37cde201eb91b71fef26f7c316892ae86bea"
+    },
+    "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/hash.rs": {
+      "bytes": 3037,
+      "sha256": "eebbe67d447465d8966a057c5ced583e278c1e42562c34303bf96ab22075ab23"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/api.rs": {
+      "bytes": 556,
+      "sha256": "4eaf038e889e949a3bcb2c2a13bb488e274495c89f5417a8898b19153114244c"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/lib.rs": {
+      "bytes": 3226,
+      "sha256": "bf98114b19ff0c28dacc5e33db704b24aff8cf880bd09eda1aefbdc3ee967d76"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/root/memory/mod.rs": {
+      "bytes": 35,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/root/memory/v1.rs": {
+      "bytes": 347,
+      "sha256": "f8d6ddd773a9d9b18f1da926faf9ade6de3773b7c2a7a3c1209d0635db38a84b"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/root/mod.rs": {
+      "bytes": 4140,
+      "sha256": "93cb40152b2a96823567c1fef26d3398de658cefcd0a42575884375c33d0dcff"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/sketches/memory/mod.rs": {
+      "bytes": 857,
+      "sha256": "7ca3719d034d6e657c503cc914543a156372dc381bf7c9e7b268f30297f04535"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/sketches/memory/v1.rs": {
+      "bytes": 1314,
+      "sha256": "9bbad486a4e09f09ebe38f49b182cc0ee7fb43059aacb255f3fc118fd66edab4"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/sketches/mod.rs": {
+      "bytes": 19522,
+      "sha256": "3a3fca1f2322be0e95b932858647aba6ae563d43c57362d000e773e3c5a87ebb"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/baseline/memory/mod.rs": {
+      "bytes": 460,
+      "sha256": "e6d2f3e69f16efb66f8044c3bf4f7d084a048ef18b5e09e439b58c07fc004491"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/baseline/memory/v1.rs": {
+      "bytes": 387,
+      "sha256": "e464e200fd5f1112c0d12a26826902073a8d85b44e08ef773daaa0046e67ddb4"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/baseline/mod.rs": {
+      "bytes": 2489,
+      "sha256": "a27df0633b81fe92cca18470e0c87bbef016959f4803c36e8dd7eba678fcfece"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/memory/mod.rs": {
+      "bytes": 1125,
+      "sha256": "653bd0f2755743cdcb18edb6253eeb59a8df6c6f1fbf7bec215c20cd36a66d8d"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/memory/v1.rs": {
+      "bytes": 1922,
+      "sha256": "78e98287cf442cfb7fe1d39ba06452574e8575f3454e33fdb9ef3b26416271e4"
+    },
+    "/srv/shared/code/icrustmem/bench/minima/src/tables/mod.rs": {
+      "bytes": 21780,
+      "sha256": "b6716ad8b4074a274a983f0dafcf07205eee8a7a8add55cd2e399f56dc48e6ce"
+    }
+  },
+  "population": 100000,
+  "samples": 32,
+  "starts": [
+    "7936",
+    "15855",
+    "23774",
+    "31693",
+    "39612",
+    "47531",
+    "55450",
+    "63369",
+    "71288",
+    "79207",
+    "87126",
+    "95045",
+    "102964",
+    "110883",
+    "118802",
+    "126721",
+    "134640",
+    "142559",
+    "150478",
+    "158397",
+    "166316",
+    "174235",
+    "182154",
+    "190073",
+    "197992",
+    "205911",
+    "213830",
+    "221749",
+    "229668",
+    "237587",
+    "245506",
+    "253425"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "command": [
+    "bun",
+    "bench/benchmark.mjs",
+    "--canisters=16",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-full-ordinary-16",
+    "--tail-max-rounds=100",
+    "--expected-wasm-sha256=a8711d200ff3ea3e0ad3b4e626b8dc3fab2927ac84a5dae29c8883afa0220872"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/takt-coordinated-inline/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans",
+  "wasm_sha256": "a8711d200ff3ea3e0ad3b4e626b8dc3fab2927ac84a5dae29c8883afa0220872",
+  "started_at": "2026-10-19T13:44:52.948361+00:00",
+  "RRT_PIC_STATE_DIR": "/srv/shared/code/icrustmem/rrt/tmp/pic",
+  "runtime": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
+  "control_launch": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-ordinary-16/launch.json",
+  "control_launch_sha256": "00530bc2f2bbd2e7391432ef460a4d1d6eeb281b956b4a29f21fac226f2c4e21",
+  "driver_sha256": "0a5129b94829086fdae62c64b33483864bf203f7b9fc859452c74890d7899375",
+  "host_commit": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
+  "scope": "Matched actual16 coordinated-admission parity candidate. Exact work/settings; ordinary600ms rounds and normal publication/maintenance tail included. Same public interface and Wire bytes. No control rebuild or extra benchmark suite.",
+  "returncode": 0,
+  "wall_seconds": 115.31970503501361,
+  "changed_inputs": []
+}

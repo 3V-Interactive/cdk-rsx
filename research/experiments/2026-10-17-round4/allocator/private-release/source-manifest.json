@@ -1,0 +1,10 @@
+{
+  "baseline_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "patch_sha256": "4673221b01b63d643b09c0e6756dee708920a6ec74cc8c0c4c9b1ec37027ca42",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": {
+      "baseline_sha256": "b120c7b73ab4939596b87327f7d11f978dfde4d128dfd277a7a413e513d047c1",
+      "candidate_sha256": "08de32a5081c042f68754936392f153447ad847e2bab9128d3f43698fb28298d"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "label": "round7-selected-five",
+  "base_commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "standalone": false,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round7/baseline.json",
+    "sha256": "c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e"
+  },
+  "patches": {
+    "research/experiments/2026-10-17-round7/access/source.patch": "f90fd23da7fca35271f8a51b0704d481c25a62ff0a1fe3ec20e37a37e96a1212",
+    "research/experiments/2026-10-17-round7/access/tests.patch": "4e8a8a75a2618f088d720a73b90915e0ce5406b6c9330c25d2f1a8068610e503",
+    "research/experiments/2026-10-17-round7/hash-object32/candidate.patch": "158ba36b3f2745c46a5e879f3ce86ee500c9b404b7ee1c49e4b8eb6c0edf3b7a",
+    "research/experiments/2026-10-17-round7/hash-object32-cleanup/cleanup.patch": "cbc88ac6aef32ab38150191ee3d5bee74dc7e1856694457c999194082b5b2bfc",
+    "research/artifacts/2026-10-17-round7/sequences/candidate.patch": "7da20b0595d4aa00704e6a7cf910e7bcab871f630a112c67c0c9b088011c01cd",
+    "research/experiments/2026-10-17-round7/rtree/caller.patch": "123ef1514fab638f91bc9ecf77c5a68c887c09ecea08529a5dade8735976c5ed",
+    "research/experiments/2026-10-17-round7/radix-object/candidate.patch": "277b00bcc8b4b5943ecc36ad0a91734120ec3d19b75b160a853c3e917b0370b4"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "58bb3a9f59158f34d3ab39f77d23059e263d99beba6d267c7de82b4977982102",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "96c6ce8cdd99c878ec4783ff693b9408e54c93fa3863c370ea773eb0ee9b2a82",
+    "ver1/crates/cdk-rsx-collections/src/sequence.rs": "010b3621ab6ac68110c20aea6bdd87fc92c6f5bfc39c1b162939f648197bae78",
+    "ver1/crates/cdk-rsx-collections/src/spatial.rs": "fb4efc247b93ffd33ef13edd37324fcdfa7120aae12d32091ab83d5fadcd08c5",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "32eaccbf0609fee766662dbbe7ed444cb7b86d191a1e5ed6702cac818fc35f1d",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_objects.rs": "1f3638abe45a1c651c60dd77287cab07586647a4402f966b04be0bb2b37f9216",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_values.rs": "b459e047c4d82cac0223144be2cc8fabf68b86c119388f19551741a27344c79a",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs": "9f5472b889efb633c114bea3253deb00e881305644994c297cdfb7ac7a08e361",
+    "ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs": "1ac2d2808a48c039f1045d96baad50dd957aadaac2110ea03205ac7837d0c8ba",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "c1196f67e84b22b72cbb0b8738e80f888bab8cff5ca89259445cbe4bf6884573",
+    "ver1/crates/cdk-rsx-store/tests/read_admission.rs": "35459efcf4a988a1ced9010377576f421645d357091854c5feb30947a556e515"
+  },
+  "trials": 3,
+  "scope": "Full13 families/all3sizes/both placements; selected Hash object32 plus direct-mask cleanup, sequence byte window, caller-owned RTree buffer, Radix object inline profile and compact immutable Read admission. Unchanged benchmark fixture."
+}

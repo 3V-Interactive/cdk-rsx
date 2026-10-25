@@ -1,0 +1,20 @@
+type Entity = record { id : nat64; area : Rect; name : text; energy : nat32 };
+type Rect = record {
+  max_x : int64;
+  max_y : int64;
+  min_x : int64;
+  min_y : int64;
+};
+type SearchPage = record {
+  next : opt blob;
+  entities : vec Entity;
+  visited_index_nodes : nat32;
+};
+service : () -> {
+  build_revision : () -> (nat32) query;
+  move_entity : (nat64, Rect) -> ();
+  reclaim : (nat32) -> (nat32, bool);
+  remove : (nat64) -> (bool);
+  search : (Rect, nat8, nat8, opt blob) -> (SearchPage) query;
+  spawn : (nat64, text, Rect) -> ();
+}

@@ -1,0 +1,8 @@
+{
+  "tmp/2026-10-18-candid-cost/instrument/src/lib.rs": "fbec96b243e124df1fc880911e171eb76cd5fc42c446fd707cd1a38ed7217ac3",
+  "tmp/2026-10-18-candid-cost/instrument/src/main.rs": "d3b70ea4f28e8b74135db04e37cbe4416ce9798f1927d20247da5ada543d3eb2",
+  "tmp/2026-10-18-candid-cost/instrument/Cargo.toml": "1adb38d8fc7e2179a9d57d745eb441a9e8a3b1490d230b05d9c995faf1358657",
+  "tmp/2026-10-18-candid-cost/instrument/Cargo.lock": "bba0d2779c588935192f1d765fbc7cf1ea66d002d7398a319f65d6305844c600",
+  "tmp/2026-10-18-candid-cost/phase-plan-probes.json": "4d2b96498e7eba4a069f2ae84cb36296b58c48e6a66a6b7d1b923431cd246c8a",
+  "bench/target/x86_64-unknown-linux-gnu/debug/candid-cost-instrument": "334aeef3f702ece0883cccdd2b80a651667daefc8f26935f96851709a38a4ea3"
+}

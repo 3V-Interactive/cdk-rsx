@@ -1,0 +1,783 @@
+{
+  "status": "complete",
+  "recorded_unix_ms": 1792217848406,
+  "scope": "Exact ignored artifact/reporter logs for round6, including preserved failures, candidate native/bench/comparison logs, and six canonical plus merged build-log pairs. No binaries, target directories, worker logs, broad force-add or cleanup.",
+  "logs": [
+    {
+      "path": "bench/results/2026-10-17-052712/build.log",
+      "sha256": "8c5ef0d6af4461f0d934a192afd5a0effed2cd546c3267ed81ba1ae3ace11f94",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/scratch/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-052712/merged/orchestration/07-build.log",
+      "sha256": "8c5ef0d6af4461f0d934a192afd5a0effed2cd546c3267ed81ba1ae3ace11f94",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/scratch/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-053710/build.log",
+      "sha256": "7323d531daba93c2bd030ccb693b8b38d90c62153c3094e287d5dc187a0cbe89",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/pool-batch/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-053710/merged/orchestration/07-build.log",
+      "sha256": "7323d531daba93c2bd030ccb693b8b38d90c62153c3094e287d5dc187a0cbe89",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/pool-batch/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-054332/build.log",
+      "sha256": "91c30a702c8e03db168f0d72b3f396fddcfda46c070ccae0a1e2448138affe40",
+      "bytes": 7519,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/packed-map/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-054332/merged/orchestration/07-build.log",
+      "sha256": "91c30a702c8e03db168f0d72b3f396fddcfda46c070ccae0a1e2448138affe40",
+      "bytes": 7519,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/packed-map/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-054624/build.log",
+      "sha256": "1f9d0c92269b77b312dcbbb3dc3d635c32c502820264850a9dee6d9d3635c973",
+      "bytes": 5946,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/radix-parent/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-054624/merged/orchestration/07-build.log",
+      "sha256": "1f9d0c92269b77b312dcbbb3dc3d635c32c502820264850a9dee6d9d3635c973",
+      "bytes": 5946,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/radix-parent/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-055038/build.log",
+      "sha256": "8ed7d0d8519cb8345cfda5e2891ea10bc1a91c4fccc31a1bb8fa0e2ecf83fd1e",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-055038/merged/orchestration/07-build.log",
+      "sha256": "8ed7d0d8519cb8345cfda5e2891ea10bc1a91c4fccc31a1bb8fa0e2ecf83fd1e",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-055802/build.log",
+      "sha256": "b30d95e6aa17c082303079bf53c2de47ecb7aef2b1ecb0b2a83f805d8003cca2",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/final-comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "bench/results/2026-10-17-055802/merged/orchestration/07-build.log",
+      "sha256": "b30d95e6aa17c082303079bf53c2de47ecb7aef2b1ecb0b2a83f805d8003cca2",
+      "bytes": 13411,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/final-comparison/summary.json"
+      ],
+      "reason": "Canonical run build log and exact merged provenance copy; both recorded paths retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/baseline-diagnostics/baseline.log",
+      "sha256": "d33bf6216d0201f409021b92ea1698aca747eacbd6c67a2e470897c14764a065",
+      "bytes": 8410,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/baseline-diagnostics/baseline-execution.json",
+        "research/artifacts/2026-10-17-round6/pool-batch/report.md",
+        "research/artifacts/2026-10-17-round6/radix-parent/report.md",
+        "research/experiments/2026-10-17-round6/hash-radix/README.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/clear-qualification/build.log",
+      "sha256": "5beb2ff1a14dbceb8c72ff7604333043f34212cba5be2a4d34903ea9759fd7ad",
+      "bytes": 9319,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/clear-qualification/build-execution.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/clear-qualification/execution.log",
+      "sha256": "5eddc94a5d5b782164e4872f4697ed1ab11654dd52c2ff47c16e639b98cb33bc",
+      "bytes": 52,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/clear-qualification/execution.json"
+      ],
+      "reason": "Qualification driver completion log; per-worker logs and execution receipt retained separately."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/clear-qualification/pooling-retained.log",
+      "sha256": "fd74fbea2dbba418ad7caf8e9ab1d1c4f2925c54add44862cbd6ef8ea6b63c36",
+      "bytes": 228,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/clear-qualification/pooling-stable.log",
+      "sha256": "28672b0c90b1b16d61c8994a40267877c7218ebd4f79eafaa609bb1b042939da",
+      "bytes": 226,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/combined/bench.log",
+      "sha256": "59d8a4e9ff0c94d0b84e188237828dad8c607e875211127824ff8058bc52dd4e",
+      "bytes": 18725,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/combined/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/combined/comparison.log",
+      "sha256": "79bceb6d43c1975d737a9af2c4a085cd472d585b105982a201a2c75205b96350",
+      "bytes": 269,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/combined/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/bloom-filter-retained.log",
+      "sha256": "68d0ed6994598ab9c8a890cfdbc329f52b82b33a7ec7f2af60fa8356aabcf3fc",
+      "bytes": 200,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/bloom-filter-stable.log",
+      "sha256": "a36cff9c83f547abbe347d96074174148d5d273974679916da66af70bf0288b6",
+      "bytes": 198,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/build.log",
+      "sha256": "5be42383fd43cdea465ee74604d17821dac14e381ec09cf8f361cf4d0c5b9d24",
+      "bytes": 14298,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/new-collection-qualification/build-execution.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/conversion-retained.log",
+      "sha256": "a94e2d21c3eb1485a30917cb7303e6b588155426f122e1db63f8ad9121bd771d",
+      "bytes": 189,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/conversion-stable.log",
+      "sha256": "8dea422cb92500672e1c967b1cd6aeb8d5e5f6cbb2ff95aee30bba8f7f47abd4",
+      "bytes": 187,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/execution.log",
+      "sha256": "0b9aff095f52683e84b029f94d9da20428d987c1c9f7727b71ef7c7cd01c0b33",
+      "bytes": 284,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/new-collection-qualification/execution.json"
+      ],
+      "reason": "Qualification driver completion log; per-worker logs and execution receipt retained separately."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/hash-map-retained.log",
+      "sha256": "1ef86ad8252440d050adfb1f27decc1c1f3542dabf60c7ab02c168dad2ca6cc6",
+      "bytes": 196,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/hash-map-stable.log",
+      "sha256": "e0bbea312506da8d832b8024dca631681585cbfd4fd000d3a1908dcd8de18a53",
+      "bytes": 194,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/hash-set-retained.log",
+      "sha256": "ec6a5f4ebfc079ec8e9dfa6c880d389acff2d37343cdb7ce9074f5b30535f720",
+      "bytes": 196,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/hash-set-stable.log",
+      "sha256": "d7b8cbd5f35744e9ba7ad9551d1b6d062130047aa154396f5d7942fd9cf81940",
+      "bytes": 194,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/radix-map-retained.log",
+      "sha256": "b65adec431b826528ad54a4936427585c4a023c0af607b1522902d46344ba748",
+      "bytes": 197,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/radix-map-stable.log",
+      "sha256": "a6d35f824dcdf2e702010f5911651011b46ba1f8a948ad3684dccdc108565ef8",
+      "bytes": 195,
+      "status": "complete",
+      "evidence": [],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/packed-map/bench.log",
+      "sha256": "67017cb8fa310d283f469d0d8d42a0297311a7ff30bf448c580c5bc846e0a0f0",
+      "bytes": 9249,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/packed-map/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/packed-map/comparison.log",
+      "sha256": "0aba2b026662384a81027a40a25394b88f72ca415c1837bbe1b0370d3b9bc17f",
+      "bytes": 305,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/packed-map/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/packed-map/native.log",
+      "sha256": "196aa078d75d85a94781ae0af41306ee3dff750bd2ec1b47af2698bd92f04aa5",
+      "bytes": 8184,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/packed-map/candidate.json",
+        "research/artifacts/2026-10-17-round6/packed-map/report.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/pool-batch/bench.log",
+      "sha256": "8a5b164a9aa055a0e0696aadc6401319fdd712225781c3d979ca68db0be9ea84",
+      "bytes": 18725,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/pool-batch/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/pool-batch/comparison.log",
+      "sha256": "64a08c7e1b37aad473afa90ccccd7fd9f174f091112d88c47df3f7d3cdad3d7b",
+      "bytes": 302,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/pool-batch/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/pool-batch/native.log",
+      "sha256": "ebf51dbfff360661e15e96d7435b0a8fb488646fa55a19a09f479ecc4d41c3b1",
+      "bytes": 51798,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/pool-batch/candidate.json",
+        "research/artifacts/2026-10-17-round6/pool-batch/report.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final/format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json",
+        "research/artifacts/2026-10-17-round6/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round6/range-trace/execution.json",
+        "research/experiments/2026-10-17-round6/range-trace/source.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final/native-all.log",
+      "sha256": "70d9e5089e2eb880692b6b64e84f7959e8012dfe51815d69ac5dd2cb1e9cdb06",
+      "bytes": 54399,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final/build-execution.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/apps-build.log",
+      "sha256": "6a1f0f60a39c7f2f06cff0ae0086a23357add588b99d2e74e1ad0aaa61d2d647",
+      "bytes": 8861,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/apps-run.log",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json"
+      ],
+      "reason": "Completed final qualification runtime or runner build evidence.",
+      "sha256": "d02712beec9800c683c4eec7e26d96b47e40dadbdd011aa7717c45f9311e3682",
+      "bytes": 738,
+      "status": "complete"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/apps-runner-build.log",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json"
+      ],
+      "reason": "Completed final qualification runtime or runner build evidence.",
+      "sha256": "a0f70f36c83c5ed4581359efb672653c54717cbcdfc8cb176c7344b29e491ace",
+      "bytes": 672,
+      "status": "complete"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/collections-no-derive.log",
+      "sha256": "a1f4739be3ff9a013b5595b14b090b19cb84c3df77c9fd3e3e3e92a29f5c61cd",
+      "bytes": 38830,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json",
+        "research/artifacts/2026-10-17-round6/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round6/range-trace/execution.json",
+        "research/experiments/2026-10-17-round6/range-trace/source.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/ic-build.log",
+      "sha256": "29d4789bc1f3a62b834ae46f195d26e08db6c85c0fbf290293fbcaf93b223ed5",
+      "bytes": 1021,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/ic-run.log",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json"
+      ],
+      "reason": "Completed final qualification runtime or runner build evidence.",
+      "sha256": "703450c894ff99f651efce696992c6776662a4207695674f8b9eb5d7e85464da",
+      "bytes": 4313,
+      "status": "complete"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/ic-runner-build.log",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json"
+      ],
+      "reason": "Completed final qualification runtime or runner build evidence.",
+      "sha256": "b65d97c967cb13bb2fd061b2f5b86011ef366acea387375a92a9808f93395384",
+      "bytes": 62,
+      "status": "complete"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/native-all.log",
+      "sha256": "1166d53e2c93dab96ed8d6d8f0b86933e65bb3ff5100093aca7b0314515f7c3d",
+      "bytes": 94140,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/shop-v1.log",
+      "sha256": "4a29726ae7008db9afcbcc7acb730b6637a283257a6f872249a0dffd71aca0fe",
+      "bytes": 1126,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/source-policy.log",
+      "sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432",
+      "bytes": 151,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/static-contracts.log",
+      "sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866",
+      "bytes": 8808,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/store-no-derive.log",
+      "sha256": "04dc2ef5fe15bec011768cf98553304d9fd6ae5b0f1eac976881a72e913a11bd",
+      "bytes": 19153,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/tree-access.log",
+      "sha256": "4f15bb7f3cda3584c978648359dce05177d16df73ad05bdfcdc2265590875e69",
+      "bytes": 1143,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/native-summary.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/wasm-contracts.log",
+      "sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5",
+      "bytes": 245,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+        "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/radix-parent/bench.log",
+      "sha256": "abba13543d7abddf55786efbcb4b276fd2de7aeebca0453745627e180e7e3e49",
+      "bytes": 7057,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/radix-parent/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/radix-parent/comparison.log",
+      "sha256": "3720a61d8a979acd2952262cf1a23a9ac5ee150f44b3a9c310f5619090403bf6",
+      "bytes": 297,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/radix-parent/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/radix-parent/native.log",
+      "sha256": "42d6a512882cec63b4de0f951f2ca8928e2f39ca8fb1a4943a0dc617a37313e6",
+      "bytes": 12692,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/radix-parent/candidate.json",
+        "research/artifacts/2026-10-17-round6/radix-parent/report.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/range-trace/build.log",
+      "sha256": "68c1b300469eb19741c4fde97e81c1214be56a92c4d8adbbaa1dac20e243a6ac",
+      "bytes": 1416,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/range-trace/execution.json",
+        "research/experiments/2026-10-17-round6/range-trace/source.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/range-trace-retry/build.log",
+      "sha256": "e507387546e8af6f436eae8a2e25c7144db77137108fb5758d12a96098620205",
+      "bytes": 260,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/range-trace-retry/execution.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/root-admission/bench.log",
+      "sha256": "19678da8718981a4d2bc4aaf4b4da787787485fd84d7a9cebfce9e6762954e19",
+      "bytes": 18725,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/root-admission/comparison.log",
+      "sha256": "c48ae0d4612ae727c18a9d82162c74acc05664449b4ce652f02483c38dea1306",
+      "bytes": 303,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/root-admission/native.log",
+      "sha256": "806e89884f6691df1f8e14bc19913fce39f7994dda548856f47869db2d372227",
+      "bytes": 48609,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/candidate.json",
+        "research/artifacts/2026-10-17-round6/root-admission/report.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/root-admission/range-trace/build.log",
+      "sha256": "9d115e8cd7eee1b603014487c1a0108ae47e87817c580dde1ff21e1fb7868341",
+      "bytes": 451,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/root-admission/range-trace/execution.json"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/scratch/bench.log",
+      "sha256": "42a300fe2b784c589f68c9f60652813d1f213b8e83f6bf91c25499b8fd50829c",
+      "bytes": 18725,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/scratch/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/scratch/comparison.log",
+      "sha256": "4af47a92703c926e45b8293738703b37ee52575ad5fc4f10da381bc4ad73e05c",
+      "bytes": 308,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/scratch/completed.json"
+      ],
+      "reason": "Requested candidate/final benchmark or comparison orchestration log; associated completed receipt retained."
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/scratch/native.log",
+      "sha256": "9d6313cc4dd7e158d2f36f217b02eac65d488da08a69e6aeff8e6268a598405a",
+      "bytes": 46988,
+      "status": "complete",
+      "evidence": [
+        "research/artifacts/2026-10-17-round6/scratch/candidate.json",
+        "research/artifacts/2026-10-17-round6/scratch/report.md"
+      ],
+      "reason": "Referenced native, build, runtime, diagnostic or reporting evidence."
+    },
+    {
+      "path": "research/experiments/2026-10-17-round6/reporting/offline-checks-policy-successor.log",
+      "sha256": "9fe195c166e331712b26de649139b5d3af5e4904c1729344bedd57875d50b3d5",
+      "bytes": 2230,
+      "status": "complete",
+      "evidence": [
+        "research/experiments/2026-10-17-round6/reporting/README.md"
+      ],
+      "reason": "Recorded offline reporter policy/oracle checks."
+    },
+    {
+      "path": "research/experiments/2026-10-17-round6/reporting/offline-checks.log",
+      "sha256": "657cb91f997781a03299de0f6739ef12c6ea531525154d2e78580598a1f1c9a8",
+      "bytes": 2214,
+      "status": "complete",
+      "evidence": [
+        "research/experiments/2026-10-17-round6/reporting/README.md"
+      ],
+      "reason": "Recorded offline reporter policy/oracle checks."
+    }
+  ],
+  "files": 68,
+  "bytes": 670475,
+  "all_listed_paths_verified_ignored": true,
+  "path_list": {
+    "path": "research/artifacts/2026-10-17-round6/ignored-log-inventory.txt",
+    "sha256": "69b42a8beee84107b6399de58e7d1d3cefe885e252f4dae6873dd95836f56616"
+  },
+  "benchmark_runs": [
+    "bench/results/2026-10-17-055802",
+    "bench/results/2026-10-17-054332",
+    "bench/results/2026-10-17-053710",
+    "bench/results/2026-10-17-054624",
+    "bench/results/2026-10-17-055038",
+    "bench/results/2026-10-17-052712"
+  ],
+  "pending": [],
+  "excluded": {
+    "benchmark_run_logs": [
+      "bench/results/2026-10-17-055802/run.log",
+      "bench/results/2026-10-17-054332/run.log",
+      "bench/results/2026-10-17-053710/run.log",
+      "bench/results/2026-10-17-054624/run.log",
+      "bench/results/2026-10-17-055038/run.log",
+      "bench/results/2026-10-17-052712/run.log"
+    ],
+    "reason": "Run stdout is already represented by the explicitly retained artifact bench.log and worker outcome/provenance receipts; individual worker logs and duplicate worker plaintext are outside this inventory.",
+    "already_tracked_control_logs": "Round5/control045958 logs remain tracked historical evidence and need no force-add."
+  },
+  "nonignored_scan": {
+    "scope": "Read-only direct file-header and path scan of new nonignored untracked or staged-added files, including both inventory text files as they existed immediately before final rewrite; no archive extraction, cleanup or source edits. Counts are a read-time snapshot.",
+    "regular_files": 1031,
+    "bytes": 297090114,
+    "path_set_sha256": "c68c60c9596f79aece6fea2bdda8ecdffa382eed9e6ec1ec16a580c96b6faee4",
+    "binary_magic": [],
+    "symlinks": [],
+    "nonregular": [],
+    "vanished_during_scan": [],
+    "unexpected_temp_cache": [],
+    "suffix_counts": {
+      ".csv": 66,
+      ".d": 170,
+      ".did": 14,
+      ".gz": 342,
+      ".json": 207,
+      ".jsonl": 3,
+      ".lock": 4,
+      ".md": 41,
+      ".patch": 28,
+      ".py": 56,
+      ".rs": 40,
+      ".sh": 1,
+      ".sha256": 2,
+      ".toml": 4,
+      ".txt": 53
+    }
+  },
+  "qualification_closure": {
+    "build": {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/build-execution.json",
+      "sha256": "1c0520fb95a597bc92eb26f7bd24c93928c1ea558c860d32f8f3892d8812cff8"
+    },
+    "execution": {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json",
+      "sha256": "1a044d54ffda1c9ac7c5554632b6bf6541d4057a5d0a0123f383cc023a735195"
+    },
+    "provenance": {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/execution-provenance.json",
+      "sha256": "53402464d838eaf909ca7cab0b9c02f927db4c4398cd0c9c453e98a07876a2cc"
+    },
+    "summary": {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/qualification.md",
+      "sha256": "3550efcd76129c9fe3e4b8893f45f88a5e6de4f73f73dfd0cea8f0523038b286"
+    },
+    "all_build_steps_and_workers_complete": true,
+    "actual_runtime_log_names": [
+      "apps-run.log",
+      "ic-run.log"
+    ],
+    "direct_log_receipt_hash_checks": 28
+  },
+  "staging_scope": "Force-stage only exact paths in the companion .txt list. All files are ignored logs; no directory, binary, target or cache path is included."
+}

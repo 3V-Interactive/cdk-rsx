@@ -1,0 +1,133 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.89s
+     Running unittests src/lib.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-memory-abi/6eb7407ab3cccdb3/out/cdk_rsx_memory_abi-6eb7407ab3cccdb3)
+
+running 10 tests
+test tests::actual_private_alignment_is_included ... ok
+test tests::explicit_tags_and_generic_payload_layouts_are_checked ... ok
+test catalog::tests::each_catalog_dimension_is_framed_and_checked ... ok
+test tests::field_order_and_element_shape_change_digest ... ok
+test tests::nullary_byte_tags_have_no_unmeasured_discriminator ... ok
+test tests::refcell_infrastructure_is_part_of_the_measured_graph ... ok
+test tests::semantic_dependencies_change_independently_of_layout ... ok
+test tests::uninhabited_zst_wrappers_do_not_prove_a_sole_null_niche ... ok
+test tests::reaches_private_allocation_layouts_and_alignments ... ok
+test tests::zero_sized_set_values_and_array_lengths_are_certified ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nyxus_roots.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-memory-abi/73dbf7ece4f40762/out/nyxus_roots-73dbf7ece4f40762)
+
+running 2 tests
+test retained_allocator_certificate_visits_the_actual_three_by_two_head_tables ... ok
+test actual_private_allocator_and_native_module_roots_form_one_closed_catalog ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-platform/07fc0e6ab1fded2a/out/cdk_rsx_platform-07fc0e6ab1fded2a)
+
+running 41 tests
+test allocation::tests::all_numeric_priorities_map_to_at_most_three_monotone_bands ... ok
+test allocation::tests::priorities_nest_restore_on_unwind_and_do_not_follow_owned_results ... ok
+test memory::page_pool::tests::corrupt_saved_bounds_reject_before_recovery_writes ... ok
+test memory::page_pool::tests::failure_preserves_control_and_live_owners ... ok
+test memory::region::tests::bounded_loans_and_exclusive_reborrow ... ok
+test memory::region::tests::high_address_math_without_invalid_dereference ... ok
+test memory::tests::plain_byte_images_grow_zeroed_without_installing_a_provider ... ok
+test memory::region::tests::sparse_windows_keep_authority_through_every_safe_projection ... ok
+test profile::tests::profiles_keep_distinct_admission_and_bounded_shared_tables ... ok
+test profile::tests::initial_memory_reserves_controls_without_a_payload_quota ... ok
+test profile::tests::sdk_header_partitions_cover_only_the_startup_reset_gap ... ok
+test profile::tests::stack_reservation_and_linker_share_the_same_extended_bound ... ok
+test runtime_heap::tests::actual_runtime_header_has_only_natural_padding_and_fresh_flags ... ok
+test runtime_heap::tests::startup_storage_initializes_once_without_resetting_live_header_flags ... ok
+test stable_capacity::tests::acquisition_and_growth_cache_capacity ... ok
+test stable_capacity::tests::failed_growth_preserves_capacity_and_can_be_retried ... ok
+test stable_capacity::tests::overflow_never_calls_grow ... ok
+test transient::tests::failed_grow_preserves_live_allocation_and_alignment ... ok
+test transient::tests::global_geometry_and_origin_ignore_optional_nyxus_context ... ok
+test transient::tests::sparse_classes_share_pages_within_their_hot_or_mixed_cold_group ... ok
+test transient::tests::three_bands_keep_dense_geometry_and_reclaim_independently ... ok
+test transient::tests::dirty_reused_runs_and_zeroed_allocations_have_distinct_contracts ... ok
+test transient::tests::source_excluded_holes_are_never_runtime_headers_or_payload ... ok
+test transient::tests::realloc_moves_across_classes_and_domains_without_losing_bytes ... ok
+test memory::page_pool::tests::boundaries_and_summaries_cross_multiple_words ... ok
+test memory::page_pool::tests::absolute_alignment_and_addresses_above_four_gib_are_checked ... ok
+test transient::tests::allocation_bands_survive_scope_exit_and_alignment_changing_resize ... ok
+test memory::page_pool::tests::runtime_and_store_share_reused_pages_with_exact_run_authority ... ok
+test memory::page_pool::tests::native_growth_can_relocate_control_without_stale_table_pointers ... ok
+test transient::tests::every_layout_derives_the_same_header_for_every_slot ... ok
+test transient::tests::default_control_and_cold_payload_share_pages_separate_from_hot_allocations ... ok
+test memory::page_pool::tests::dense_store_can_exceed_four_gib_without_alignment_holes ... ok
+test transient::tests::burst_drain_restores_contiguous_large_run ... ok
+test transient::tests::every_class_spills_reuses_slots_and_reclaims_all_pages ... ok
+test memory::page_pool::protected_tests::protected_bootstrap_hole_never_becomes_a_payload_run ... ok
+test transient::tests::compact_alignment_is_derived_from_layout_without_object_tags ... ok
+test memory::page_pool::tests::validated_keep_recovery_changes_only_runtime_metadata ... ok
+test memory::tests::native_provider_excludes_runtime_holes_and_reopens_exact_ownership ... ok
+test memory::page_pool::tests::repeated_interleaved_claim_release_has_no_temporal_overlap ... ok
+test transient::tests::mixed_churn_keeps_pinned_payloads_and_returns_only_empty_pages ... ok
+test transient::tests::page_bins_split_coalesce_exhaust_fail_and_preserve_survivors ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running unittests src/lib.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-wasm/b98003b2e69ab06c/out/cdk_rsx_wasm-b98003b2e69ab06c)
+
+running 1 test
+test profile_tests::memory32_constants_preserve_unsigned_bits_and_reject_narrowing_overflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-wasm/989246b2b28c6238/out/cdk_rsx_wasm-989246b2b28c6238)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/memory_profiles.rs (/tmp/showtime-cdk-integration-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-wasm/31d4c963dcff1d64/out/memory_profiles-31d4c963dcff1d64)
+
+running 5 tests
+test exact_memory_geometry_and_linker_types_are_required_for_both_profiles ... FAILED
+test memory32_profile_diagnostics_reject_on_every_final_artifact_path ... ok
+test unused_integer_globals_preserve_all_constant_bits_on_both_profiles ... ok
+test one_host_process_alternates_profiles_with_guarded_width_correct_startup ... ok
+test both_import_abis_distinguish_pointer_operands_from_fixed_quantities ... ok
+
+failures:
+
+---- exact_memory_geometry_and_linker_types_are_required_for_both_profiles stdout ----
+
+thread 'exact_memory_geometry_and_linker_types_are_required_for_both_profiles' (687496) panicked at crates/cdk-rsx-wasm/tests/memory_profiles.rs:210:13:
+assertion failed: transform(&wat::parse_str(raw.replace(&format!("{memory} {expected}"),
+                        &format!("{memory} {bad}"))).unwrap(), None).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact_memory_geometry_and_linker_types_are_required_for_both_profiles
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p cdk-rsx-wasm --test memory_profiles`

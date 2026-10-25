@@ -1,0 +1,7 @@
+[workspace]
+[package]
+name = "invalid-log-object-layout"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+cdk-rsx-store = { path = "../../../../../ver1/crates/cdk-rsx-store" }

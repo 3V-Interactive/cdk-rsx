@@ -1,0 +1,415 @@
+{
+  "status": "PASS",
+  "baselineSource": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "candidateSource": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "summary": {
+    "families": 26,
+    "rows": 426,
+    "targetFamilyRows": 383,
+    "controlRows": 43,
+    "savedRepliesCompared": 13600,
+    "primaryPhysicalExecutionsPerSide": 13632,
+    "instructions": {
+      "lower": 12,
+      "equal": 396,
+      "higher": 18
+    },
+    "heapPageFees": {
+      "lower": 2,
+      "equal": 424,
+      "higher": 0
+    },
+    "accessedHeapRegions": {
+      "lower": 2,
+      "equal": 424,
+      "higher": 0
+    },
+    "dirtyHeapRegions": {
+      "lower": 2,
+      "equal": 424,
+      "higher": 0
+    },
+    "bodyCounter0": {
+      "lower": 12,
+      "equal": 395,
+      "higher": 18
+    }
+  },
+  "comparison": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/comparison.json",
+    "bytes": 6289527,
+    "sha256": "84748ffc57f2148d7399dfdc87b419d0beef956625d7f0c7e4123e4f59b0029f"
+  },
+  "functions": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/functions.csv",
+    "bytes": 87210,
+    "sha256": "85f4d8d08d62b46ed4a9ba2b1424f912d7e85909dfbec3ca97d9479647a57dc8"
+  },
+  "coverage": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/coverage.md",
+    "bytes": 2694,
+    "sha256": "a3bfc4ca8eaca1eddb19cca9a5d128cdd56e28831ab751ff06b0db84126a705d"
+  },
+  "invocation": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-invocation.json",
+    "bytes": 5040,
+    "sha256": "3b958ebaefea8d29ad0a1587ab31797c56e3e4682b6749033285587cf926ac4d"
+  },
+  "memoryCsv": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/memory-comparison.csv",
+    "bytes": 6808,
+    "sha256": "e1197e3595e13009940b3b966c9df40aabd2f77188aa78ebfd04d75717a9e850"
+  },
+  "primaryAudit": "13632 complete committed reply executions audited for the new candidate. Exact baseline result/compressed-trace/receipt hashes revalidated against the prior PASS426 proof; no baseline remeasurement or redundant raw decompression. Every metric count/mean/min/max/total checked; captured5000-per4KiB price and64KiB heap-region ledgers yield80000 per accessed/dirty region separately.",
+  "business": "All13600 saved non-noop primary replies match exactly after excluding only named diagnostic body counters; request order, inputs, host protocol and fixtures identical.",
+  "regressions": [
+    {
+      "lane": "papers",
+      "family": "SetSketch",
+      "label": "set-sketch-duplicate-32",
+      "instructionDeltaMean": "5959.125",
+      "instructionPercent": "0.1865727169541836651130681032683686686749268916376"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-99miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020330873961161169064220275192780100038912445641914"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-50miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020328763540227065512489822912752673825327809782404"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-0miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020326669912158295974607923945731856668519781406992"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-99miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020322335097269681578222382486414836523961112703733"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-50miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020253432893583484608192699261922710705956188617858"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-1-0miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0020193807543674472793324835947400684645802508853407"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-99miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0016578372442462254413430415821846046671226870364208"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-50miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0016435943683060767176434308306664302630100253092988"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-99miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.0016329647686490359996608876497105501907370889980768"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-0miss-batch-only",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.001631405535399766749793576218348948263440181559122"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-insert-1-batch",
+      "instructionDeltaMean": "13",
+      "instructionPercent": "0.0014441209212436158399514108853113878793542502214434"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-remove-1-batch",
+      "instructionDeltaMean": "13",
+      "instructionPercent": "0.0014441080876023737248976870248415750942454097844155"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-50miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.00098938211602780889292923230048985957534730197970415"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-100-0miss-batch-plus-exact",
+      "instructionDeltaMean": "15",
+      "instructionPercent": "0.00068273078145919964579927057896722375933842363180431"
+    },
+    {
+      "lane": "operations",
+      "family": "BlockedBloomFilter",
+      "label": "bloom-split256-build-verify-drop-32",
+      "instructionDeltaMean": "4",
+      "instructionPercent": "0.00039320335709653726077953179924633975289012147219023"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-remove-32-batch",
+      "instructionDeltaMean": "13",
+      "instructionPercent": "0.00031386734592791447899491829150233585963852290103664"
+    },
+    {
+      "lane": "sketches",
+      "family": "BlockedCountingBloom",
+      "label": "counting-insert-32-batch",
+      "instructionDeltaMean": "13",
+      "instructionPercent": "0.00031384866277836339389908377314897943355748364591956"
+    }
+  ],
+  "hllActualSelectedCoverage": {
+    "family": "MinimaHll",
+    "rows": 31,
+    "instructionPercentMin": "0",
+    "instructionPercentMax": "0",
+    "instructions": {
+      "lower": 0,
+      "equal": 31,
+      "higher": 0
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 31,
+      "higher": 0
+    },
+    "accessedHeapRegions": {
+      "lower": 0,
+      "equal": 31,
+      "higher": 0
+    },
+    "dirtyHeapRegions": {
+      "lower": 0,
+      "equal": 31,
+      "higher": 0
+    },
+    "bodyCounter0": {
+      "lower": 0,
+      "equal": 31,
+      "higher": 0
+    }
+  },
+  "controls": "All43 unchanged control endpoint instruction/page/access/dirty rows equal; body counters42 equal, noop has none.",
+  "memory": {
+    "scope": "Saved inspection capacities/accounting bytes, not live allocations or host RSS.",
+    "inspectionCheckpoints": 10,
+    "metricRows": 100,
+    "changedRows": [
+      {
+        "lane": "core",
+        "inspection": "after-lifecycle.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "49518423",
+        "after": "49520340",
+        "delta": "1917"
+      },
+      {
+        "lane": "core",
+        "inspection": "after-lifecycle.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "core",
+        "inspection": "populated.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "49517655",
+        "after": "49519572",
+        "delta": "1917"
+      },
+      {
+        "lane": "core",
+        "inspection": "populated.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "sketches",
+        "inspection": "sketches-after-lifecycle.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "21730967",
+        "after": "21732884",
+        "delta": "1917"
+      },
+      {
+        "lane": "sketches",
+        "inspection": "sketches-after-lifecycle.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "sketches",
+        "inspection": "sketches-populated.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "21533783",
+        "after": "21535700",
+        "delta": "1917"
+      },
+      {
+        "lane": "sketches",
+        "inspection": "sketches-populated.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "papers",
+        "inspection": "empty.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "17618878",
+        "after": "17619744",
+        "delta": "866"
+      },
+      {
+        "lane": "papers",
+        "inspection": "empty.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "685152",
+        "after": "686018",
+        "delta": "866"
+      },
+      {
+        "lane": "papers",
+        "inspection": "final.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "19455230",
+        "after": "19456096",
+        "delta": "866"
+      },
+      {
+        "lane": "papers",
+        "inspection": "final.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "685152",
+        "after": "686018",
+        "delta": "866"
+      },
+      {
+        "lane": "papers",
+        "inspection": "populated.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "19257470",
+        "after": "19258336",
+        "delta": "866"
+      },
+      {
+        "lane": "papers",
+        "inspection": "populated.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "685152",
+        "after": "686018",
+        "delta": "866"
+      },
+      {
+        "lane": "operations",
+        "inspection": "operations-finished.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "21533783",
+        "after": "21535700",
+        "delta": "1917"
+      },
+      {
+        "lane": "operations",
+        "inspection": "operations-finished.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "operations",
+        "inspection": "operations-populated.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "21337175",
+        "after": "21339092",
+        "delta": "1917"
+      },
+      {
+        "lane": "operations",
+        "inspection": "operations-populated.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      },
+      {
+        "lane": "batches",
+        "inspection": "batches-populated.json",
+        "metric": "memory_size",
+        "unit": "bytes",
+        "before": "49517655",
+        "after": "49519572",
+        "delta": "1917"
+      },
+      {
+        "lane": "batches",
+        "inspection": "batches-populated.json",
+        "metric": "wasm_binary_size",
+        "unit": "bytes",
+        "before": "203991",
+        "after": "205908",
+        "delta": "1917"
+      }
+    ],
+    "stableCapacityRowsEqual": true,
+    "wasmCapacityRowsEqual": true,
+    "meaning": "Inspector memory_size includes installed code/custom sections/history/log metadata. Stable and Wasm sizes are retained capacities, not live collection allocations or RSS; full same-named checkpoint metrics retained in CSV."
+  }
+}

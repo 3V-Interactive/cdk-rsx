@@ -1,0 +1,295 @@
+{
+  "scope": "Merged SDK Candid lifecycle correctness and independent evidence review; no performance qualification",
+  "createdUtc": "2026-10-21T15:00:11.943551+00:00",
+  "status": "PASS",
+  "source": {
+    "reviewed_main_commit": "e3a3429137673a984748128f2b0c79087bb7465c",
+    "implementation_main_commit": "1d722b233cf0330e332fb27db97694b99c419f3b",
+    "isolated_implementation_commit": "e07e4fb0459d1432f5b7bbdc40db70325bfcaca9",
+    "isolated_fixture_commit": "4df0aa5a9a3c6f083e94a9ba4d04548870720321",
+    "selected_source_sha256": {
+      "ver1/Cargo.lock": "d771a609ec7e567aba08d0eda671ec46c353441c68d6b1e8992f954cfa655b02",
+      "ver1/crates/cdk-rsx/Cargo.toml": "eecaeab4f788e1ec45cabed4a8b781db107c311b3148256bb192bd8ab9621347",
+      "ver1/crates/cdk-rsx-wire/Cargo.toml": "7f1ad91dfc7db4a73fc2fe1730f7b9d5f4490ba10445a9f5f0dc6779df5dadba",
+      "ver1/crates/cdk-rsx-executor/src/lifecycle.rs": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+      "ver1/crates/cdk-rsx/src/transient.rs": "6a1de7784fb124dc2aafe482193ebb6f6c19bd315be2dfcd1bcd87d30de4c9be",
+      "ver1/crates/cdk-rsx-candid/Cargo.toml": "b4b2bfa6b2b0d748e6575c7f253e906489f8de3351d04d54e4f53bd8db932c99",
+      "ver1/crates/cdk-rsx-candid/src/lib.rs": "024b18152e17a685c4dfba91050b2d54edc735cc445a40e9726a3479297ef733",
+      "ver1/crates/cdk-rsx-candid/src/lifecycle.rs": "a08f5a31b76ff6aaf4ef1aaed227e35374974bb640e9889fb8c2e2d622dae3a5",
+      "ver1/crates/cdk-rsx-candid/src/ser.rs": "db6a3d1e2d96fe4980fb66f33b872c2fcb8dac325d854edd6cfc4c2d8518a1e4",
+      "ver1/crates/cdk-rsx-candid/src/de.rs": "2abf86021c23db7d5c134ea79823acd2846a3ef34dc3283fcd4d0483b781c883",
+      "ver1/crates/cdk-rsx-candid/src/types/internal.rs": "425e1ceecb07694d7e19d1d3aa38599985b0a19972252a14daa835fa223dbbd5",
+      "ver1/crates/cdk-rsx-candid/tests/conformance.rs": "5258aeeaa3fc624e51742456dbd024568069c420602dc9b9186555e0b263be07",
+      "ver1/crates/cdk-rsx-candid/tests/lifecycle.rs": "3574387abf356abaf5be54041e8072eddf2f69935a19a129ff82930653fce608",
+      "ver1/crates/cdk-rsx-candid/UPSTREAM.json": "5f880936c0234345812de78310ac14342e131baf7dd9f5521d683b81c1faf038",
+      "ver1/canisters/candid-probe/src/codec.rs": "1bcd9cba2264a93342a33828346eb51f2f9989128eff117b057cfb5f18e2af5a",
+      "ver1/canisters/candid-probe/src/lib.rs": "b3274685ca9eecab1623d5ad3d3a6d3a2429c66f094e68547a4b68a9ba756ef5",
+      "ver1/canisters/candid-probe/src/root/mod.rs": "08f5d4b25ea2db936429a31016318b8582acb495b1c6a802aacd17702064483c"
+    },
+    "findings": [
+      "All six owning codec TLS roots are reset; both NAME maps are included and env_clear retains its ordinary narrow semantics.",
+      "Allocation-free TLS-linked registration persists after explicit resets; callbacks execute outside TLS access closures and new registrations during teardown are rejected.",
+      "Providers clear after application/timer/executor destruction; final root/provider inspection precedes the unchanged real live-allocation assertion and clean marker.",
+      "No SDK persisted format, Candid format, counter reset, or readiness-gate bypass was added."
+    ]
+  },
+  "original_failure": {
+    "failure": {
+      "path": "playground/forum-comparison-20261021/results/rsx-conformance-02/failure.json",
+      "bytes": 13472,
+      "sha256": "1addc6ba7b47c06d2334b38307b174598a1dafd9a59cc20b6cee72414eaec626"
+    },
+    "frozen_wasm": {
+      "path": "playground/forum-comparison-20261021/rsx/baseline/canister.wasm",
+      "bytes": 1001284,
+      "sha256": "65c193b380560e813e2c9a320546089b935746fe94292fce0f64bebf6aa50fc8"
+    },
+    "fixture": "Small: 100 users, 16 categories, 200 topics, 2000 posts, 6000 likes",
+    "business_conformance_passed": true,
+    "remaining_transient_blocks": 491,
+    "attribution": "Aggregate allocator count; not a measured attribution of each block to a cache"
+  },
+  "native": {
+    "command": "export CARGO_TARGET_DIR=\"$PWD/playground/forum-comparison-20261021/candid-cleanup-target\"; source ver1/tools/env.sh; cargo test --manifest-path ver1/Cargo.toml --workspace --offline --locked > playground/forum-comparison-20261021/candid-cleanup-main-native.log 2>&1",
+    "exit_status": 0,
+    "exit_status_provenance": "Root agent confirmed completed tool session 2780; source unchanged during the run",
+    "log": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-main-native.log",
+      "bytes": 67991,
+      "sha256": "3a79b39924a51e68de08daf28f01b0d850c2408b884f398b501e69c4528e513e"
+    },
+    "reported_result_rows": 93,
+    "reported_passes": 445,
+    "reported_failures": 0,
+    "reported_ignored": 9,
+    "harness_free_allocator_test_completed": true,
+    "focused_native_log": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-native-final.log",
+      "bytes": 11632,
+      "sha256": "de4c14f02c33a1ea19a75e6bfd72b07a90da21e97f05f4c4e97804a02a64f18f"
+    },
+    "locked_offline_metadata": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-main-metadata.json",
+      "bytes": 584822,
+      "sha256": "f5f1cf9f05cc4ef3713afffe811858e35263d7e1a700c5d4a29d736c264fb460"
+    },
+    "independent_metadata_review_core_and_wire_transitively_candid_free": true,
+    "boundaries": {
+      "command": "export CARGO_TARGET_DIR=\"$PWD/playground/forum-comparison-20261021/candid-cleanup-target\"; source ver1/tools/env.sh; python3 ver1/tools/check-rsx.py > playground/forum-comparison-20261021/candid-cleanup-main-boundaries.log 2>&1",
+      "exit_status": 0,
+      "exit_status_provenance": "Root agent confirmed completed command; PASS output independently read",
+      "checker": {
+        "path": "ver1/tools/check-rsx.py",
+        "bytes": 4723,
+        "sha256": "34a9203fcdeb7fadf9a170cc4d4626cb74914a595312177b4ad3e094017d7f26"
+      },
+      "log": {
+        "path": "playground/forum-comparison-20261021/candid-cleanup-main-boundaries.log",
+        "bytes": 117,
+        "sha256": "8a7228713343fe122afb42cd3074a78ff56dc4bef47096875a2399b0b909e275"
+      }
+    },
+    "entire_check_sh_pass_claimed": false,
+    "formatting_limit": "Whole-workspace formatting check reported pre-existing formatting differences in unrelated files; no unrelated source was reformatted"
+  },
+  "ic": {
+    "result": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-results-02/result.json",
+      "bytes": 4763,
+      "sha256": "88414504ea35dc7017115387ee54e6b47e04b0d81b664b2404721a94cd0e7044"
+    },
+    "runner": {
+      "path": "rrt/tools/candid-lifecycle.mjs",
+      "bytes": 7870,
+      "sha256": "c1c9e9092499d7c0dd358ff3f415317adc6d5518c4cf8287d9975ca494b77823"
+    },
+    "runner_helpers": {
+      "rrt/bench/chat-rsx/scripts/verify-build.mjs": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f",
+      "rrt/bench/chat-rsx/bench/session.mjs": "b3dc4946fc216808f3af66943b943cd43998d0e37a89b74767bfa94c32ba4829",
+      "rrt/bench/chat-rsx/bench/strict-tick.mjs": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955",
+      "ver1/tools/wire-client.mjs": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979",
+      "rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+    },
+    "log": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-ic-02.log",
+      "bytes": 725,
+      "sha256": "0081c01b44e5929c82c238833e9f9dbff78cf818d4cc1004a5f56758b217e670"
+    },
+    "owned_instance": "/instances/0",
+    "checks": [
+      "committed updates warm every codec root; real raw_rand callback completes; reset/refill trap rolls back data, caches and module",
+      "trap after generic codec cleanup rolls back old module and committed cache ownership; old codec remains reusable",
+      "two same-code KEEP upgrades pass the unchanged real live-block gate and preserve retained data; cold/warm Candid and management calls work again",
+      "admitted restoration trap after app save restores old retained state and caches; a successful KEEP retry remains usable",
+      "timer future Drop can initialize Candid for the first time; library cleanup follows timer/executor destruction",
+      "unresolved physical callback still rejects KEEP; original call completes normally and drained KEEP succeeds"
+    ],
+    "warm_cache_counts": [
+      "2",
+      "1",
+      "9",
+      "9",
+      "9",
+      "3",
+      "2"
+    ],
+    "cache_count_order": [
+      "encoded_headers",
+      "decoded_header",
+      "types",
+      "docs",
+      "type_ids",
+      "type_names",
+      "name_indices"
+    ],
+    "artifacts": {
+      "normal": {
+        "build_commit": "4df0aa5a9a3c6f083e94a9ba4d04548870720321",
+        "features": [],
+        "source_unchanged_during_build": true,
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)",
+        "manifest": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.manifest.json",
+          "bytes": 94906,
+          "sha256": "6b8d8a8fcebc285c8bd5e7e0fab24a917a3001a868f613babc56055835f051f7"
+        },
+        "source_archive": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.source-archive.json.gz",
+          "bytes": 898266,
+          "sha256": "39857b43b0a4c3f1b869b55739d935513b346f53d37851dab127f85be26c90b1"
+        },
+        "wasm": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.wasm",
+          "bytes": 887312,
+          "sha256": "19cb97b5d86e4f9a94ec0ac9f245eccd37e4208a6299bc01bd83da7ac6922fb7"
+        },
+        "build_receipt": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.build.json",
+          "bytes": 1796,
+          "sha256": "b561dfc0bdb7df381ddaf0edd48c0601338d38a675139fadf038a29261353492"
+        },
+        "memory_receipt": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.memory.json",
+          "bytes": 1059,
+          "sha256": "e2c59db35373e157629fc5a231b1aef3afa80d2e330133dc7685ae429403a801"
+        },
+        "verified_archive_files": 332,
+        "verified_manifest_outputs": 14,
+        "all_archived_source_hashes_match_merged_ver1": true
+      },
+      "trap-after-save": {
+        "build_commit": "4df0aa5a9a3c6f083e94a9ba4d04548870720321",
+        "features": [
+          "trap-after-save"
+        ],
+        "source_unchanged_during_build": true,
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)",
+        "manifest": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.manifest.json",
+          "bytes": 95135,
+          "sha256": "f164ffb256a80e88158651caba9024492a384e0f67f5d103c74c319b720fd801"
+        },
+        "source_archive": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.source-archive.json.gz",
+          "bytes": 898266,
+          "sha256": "39857b43b0a4c3f1b869b55739d935513b346f53d37851dab127f85be26c90b1"
+        },
+        "wasm": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.wasm",
+          "bytes": 888806,
+          "sha256": "4cd91f89b46eaa304451e19f5de4f208cccdca908e8849e9f7d2e6e93ee93245"
+        },
+        "build_receipt": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.build.json",
+          "bytes": 1864,
+          "sha256": "adeef6764f30894c6c8df1920db3f15fa6a255b0ccb811c1feb413412e45a1de"
+        },
+        "memory_receipt": {
+          "path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.memory.json",
+          "bytes": 1059,
+          "sha256": "e2c59db35373e157629fc5a231b1aef3afa80d2e330133dc7685ae429403a801"
+        },
+        "verified_archive_files": 332,
+        "verified_manifest_outputs": 14,
+        "all_archived_source_hashes_match_merged_ver1": true
+      }
+    },
+    "binary": {
+      "reported_path": "/home/devbox/.local/bin/pocket-ic",
+      "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "reported_version": "pocket-ic-server 16.1.0",
+      "matching_archived_executable": {
+        "path": "playground/forum-comparison-20261021/results/rsx-conformance-02/session/pocket-ic",
+        "bytes": 316803936,
+        "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f"
+      }
+    },
+    "transform_closure_feature_enabled": false
+  },
+  "discarded_fixture_attempt": {
+    "failure": {
+      "path": "playground/forum-comparison-20261021/candid-cleanup-results-01/failure.json",
+      "bytes": 4210,
+      "sha256": "c034c17c67715977da77c241cdbb666b35b576f0bb89263dbac03abf6c6fcbc1"
+    },
+    "selected_for_qualification": false,
+    "reason": "Stopped-peer hold failed the original-callback completion assertion; final fixture keeps the original live peer request pending through self-calls",
+    "repair_scope": [
+      "rrt/tools/candid-lifecycle.mjs",
+      "ver1/canisters/candid-probe/src/lib.rs",
+      "ver1/canisters/candid-probe/README.md"
+    ],
+    "sdk_changed_for_repair": false
+  },
+  "ic_source_review": {
+    "checkout": "/srv/shared/ic",
+    "base_commit": "ee8086a9773725fd1058832a9400297cf0990112",
+    "branch": "pocketic-memory-access-tracing",
+    "dirty": true,
+    "read_only": true,
+    "reviewed_source_sha256": {
+      "rs/execution_environment/src/execution/upgrade.rs": "cd2c70caeb97d391c9b11f08b94dd8269ec33de5a260959656364922752b1fb3",
+      "rs/execution_environment/src/execution/install_code.rs": "b8ee4cc06cf84ef1cfbe63e33f897e0060541a78f2d000bb1c941d6cd9e97c13",
+      "rs/execution_environment/src/hypervisor.rs": "f263da700c56d1aea3a5fc6f490055df33bda6bf38e628de4fab71166517949f",
+      "rs/execution_environment/src/execution/common.rs": "ffe018d25ebbb272eef6c4f25ff195717a548273246f095c4064f05a0df7e463"
+    },
+    "findings": [
+      "Old-code pre-upgrade executes before KEEP memory is supplied to the new execution state.",
+      "Failed pre-upgrade and post-upgrade stages call finish_err with clean_canister, restoring the original execution/memory image while retaining diagnostics and charging.",
+      "SDK raw startup consumes the clean marker before replaying statics; allocator recovery later releases only old runtime runs."
+    ],
+    "binary_source_equality_established": false
+  },
+  "planning_evidence": {
+    "plan": {
+      "path": "playground/forum-comparison-20261021/measurement/candid-cleanup-plan.md",
+      "bytes": 18411,
+      "sha256": "ac202de504b70ee2cf8bd30e6785d91d1a005d3770de230b424d73818447fb75"
+    },
+    "read_only_research_receipt": {
+      "path": "playground/forum-comparison-20261021/measurement/candid-cleanup-research-receipt.json",
+      "bytes": 3031,
+      "sha256": "7feffa12d099e4e1832b5f17257e177291631216cb42ba48b64033c813786863"
+    }
+  },
+  "limits": [
+    "This receipt qualifies the focused SDK lifecycle fixture and selected native suites; it does not qualify the separate management transform-closure owner.",
+    "No performance conclusion: warmed Candid/TLS guard costs and matched frozen forum protection require separate evidence.",
+    "A newly rebuilt post-fix heavy forum artifact does not inherit an earlier artifact performance qualification."
+  ],
+  "durable_evidence": {
+    "manifest": {
+      "path": "research/experiments/2026-10-21-candid-cleanup/evidence/manifest.json",
+      "bytes": 3846,
+      "sha256": "6b248d576851a0f454ad265f86bc2039425d3f18fd809a805f4a2d123a97cd76"
+    },
+    "stored_files": 8,
+    "stored_bytes_including_manifest": 77914,
+    "all_stored_and_uncompressed_hashes_verified": true,
+    "source": "Exact copies of the evidence records already hashed above; ignored playground paths remain optional originals"
+  }
+}

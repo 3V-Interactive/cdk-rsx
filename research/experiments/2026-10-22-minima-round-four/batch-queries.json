@@ -1,0 +1,2053 @@
+{
+  "status": "PASS",
+  "scope": "48 new query cases over100k keys,32 fresh calls. Grouped before is the old scalar fallback; all preparation is in endpoints. No no-op subtraction. Profiles are separate.",
+  "sourceResults": {
+    "before": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches",
+    "after": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run"
+  },
+  "rows": [
+    {
+      "label": "frozen-hash-repeat-32-scalar",
+      "kind": 3,
+      "pattern": 0,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "8443771/8",
+          "after": "8445515/8",
+          "delta": "218",
+          "percent": 0.020654278757678293
+        },
+        "bodyCounter0": {
+          "before": "484988",
+          "after": "485205",
+          "delta": "217",
+          "percent": 0.044743375093816755
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-repeat-32-grouped",
+      "kind": 3,
+      "pattern": 0,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "8443787/8",
+          "after": "6783551/8",
+          "delta": "-415059/2",
+          "percent": -19.662220281018456
+        },
+        "bodyCounter0": {
+          "before": "484988",
+          "after": "553735/2",
+          "delta": "-416241/2",
+          "percent": -42.91250505167138
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-neighbor-32-scalar",
+      "kind": 3,
+      "pattern": 1,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "33624349/32",
+          "after": "33631325/32",
+          "delta": "218",
+          "percent": 0.02074687007323175
+        },
+        "bodyCounter0": {
+          "before": "15368881/32",
+          "after": "15375825/32",
+          "delta": "217",
+          "percent": 0.04518220942695828
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-neighbor-32-grouped",
+      "kind": 3,
+      "pattern": 1,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "33624413/32",
+          "after": "1971559/2",
+          "delta": "-2079469/32",
+          "percent": -6.184402386444635
+        },
+        "bodyCounter0": {
+          "before": "15368881/32",
+          "after": "3317625/8",
+          "delta": "-2098381/32",
+          "percent": -13.653440351317705
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-distant-32-scalar",
+      "kind": 3,
+      "pattern": 2,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "33787545/32",
+          "after": "33794521/32",
+          "delta": "218",
+          "percent": 0.020646661365896813
+        },
+        "bodyCounter0": {
+          "before": "15532077/32",
+          "after": "15539021/32",
+          "delta": "217",
+          "percent": 0.044707478594137796
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-distant-32-grouped",
+      "kind": 3,
+      "pattern": 2,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "33787609/32",
+          "after": "31534837/32",
+          "delta": "-563193/8",
+          "percent": -6.667450188617964
+        },
+        "bodyCounter0": {
+          "before": "15532077/32",
+          "after": "13260393/32",
+          "delta": "-567921/8",
+          "percent": -14.625758036095236
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-missing-32-scalar",
+      "kind": 3,
+      "pattern": 3,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "22539873/16",
+          "after": "22543361/16",
+          "delta": "218",
+          "percent": 0.015474798815414798
+        },
+        "bodyCounter0": {
+          "before": "13421915/16",
+          "after": "13425387/16",
+          "delta": "217",
+          "percent": 0.025868141766655504
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-missing-32-grouped",
+      "kind": 3,
+      "pattern": 3,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "22539905/16",
+          "after": "20661125/16",
+          "delta": "-469695/4",
+          "percent": -8.335350126808432
+        },
+        "bodyCounter0": {
+          "before": "13421915/16",
+          "after": "11533679/16",
+          "delta": "-472059/4",
+          "percent": -14.068305454176993
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-repeat-256-scalar",
+      "kind": 3,
+      "pattern": 0,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "17345187/8",
+          "after": "17359475/8",
+          "delta": "1786",
+          "percent": 0.08237443620527124
+        },
+        "bodyCounter0": {
+          "before": "1597496",
+          "after": "1599281",
+          "delta": "1785",
+          "percent": 0.11173736898245755
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-repeat-256-grouped",
+      "kind": 3,
+      "pattern": 0,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "17345203/8",
+          "after": "8070191/8",
+          "delta": "-2318753/2",
+          "percent": -53.47306687618473
+        },
+        "bodyCounter0": {
+          "before": "1597496",
+          "after": "874831/2",
+          "delta": "-2320161/2",
+          "percent": -72.6186794833915
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-neighbor-256-scalar",
+      "kind": 3,
+      "pattern": 1,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "128175381/32",
+          "after": "128232533/32",
+          "delta": "1786",
+          "percent": 0.04458890588357214
+        },
+        "bodyCounter0": {
+          "before": "109912265/32",
+          "after": "109969385/32",
+          "delta": "1785",
+          "percent": 0.0519687225079021
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-neighbor-256-grouped",
+      "kind": 3,
+      "pattern": 1,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "128175445/32",
+          "after": "61686733/32",
+          "delta": "-8311089/4",
+          "percent": -51.87320551139885
+        },
+        "bodyCounter0": {
+          "before": "109912265/32",
+          "after": "43403265/32",
+          "delta": "-8313625/4",
+          "percent": -60.51099028848145
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-distant-256-scalar",
+      "kind": 3,
+      "pattern": 2,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "3994809",
+          "after": "3996595",
+          "delta": "1786",
+          "percent": 0.044708019832737936
+        },
+        "bodyCounter0": {
+          "before": "27392693/8",
+          "after": "27406973/8",
+          "delta": "1785",
+          "percent": 0.052130690472820616
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-distant-256-grouped",
+      "kind": 3,
+      "pattern": 2,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "3994811",
+          "after": "62011883/32",
+          "delta": "-65822069/32",
+          "percent": -51.49028718129593
+        },
+        "bodyCounter0": {
+          "before": "27392693/8",
+          "after": "43728415/32",
+          "delta": "-65842357/32",
+          "percent": -60.0911682907555
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-missing-256-scalar",
+      "kind": 3,
+      "pattern": 3,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "44548295/8",
+          "after": "44562583/8",
+          "delta": "1786",
+          "percent": 0.03207305689252529
+        },
+        "bodyCounter0": {
+          "before": "9996991/2",
+          "after": "10000561/2",
+          "delta": "1785",
+          "percent": 0.03571074536327981
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-missing-256-grouped",
+      "kind": 3,
+      "pattern": 3,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "44548311/8",
+          "after": "83018381/16",
+          "delta": "-6078241/16",
+          "percent": -6.822077945895637
+        },
+        "bodyCounter0": {
+          "before": "9996991/2",
+          "after": "73886423/16",
+          "delta": "-6089505/16",
+          "percent": -7.6141723544614575
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-repeat-32-scalar",
+      "kind": 4,
+      "pattern": 0,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "11415259/8",
+          "after": "11417003/8",
+          "delta": "218",
+          "percent": 0.015277796149872727
+        },
+        "bodyCounter0": {
+          "before": "856424",
+          "after": "856641",
+          "delta": "217",
+          "percent": 0.02533791673283327
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-repeat-32-grouped",
+      "kind": 4,
+      "pattern": 0,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "11415275/8",
+          "after": "3416199/4",
+          "delta": "-4582877/8",
+          "percent": -40.14688213818765
+        },
+        "bodyCounter0": {
+          "before": "856424",
+          "after": "2263787/8",
+          "delta": "-4587605/8",
+          "percent": -66.95872897069675
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-neighbor-32-scalar",
+      "kind": 4,
+      "pattern": 1,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "45691301/32",
+          "after": "45698277/32",
+          "delta": "218",
+          "percent": 0.015267676444581869
+        },
+        "bodyCounter0": {
+          "before": "27435833/32",
+          "after": "27442777/32",
+          "delta": "217",
+          "percent": 0.025309965984994878
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-neighbor-32-grouped",
+      "kind": 4,
+      "pattern": 1,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "45691365/32",
+          "after": "1717261/2",
+          "delta": "-18215189/32",
+          "percent": -39.86571423287529
+        },
+        "bodyCounter0": {
+          "before": "27435833/32",
+          "after": "2300433/8",
+          "delta": "-18234101/32",
+          "percent": -66.46089805255777
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-distant-32-scalar",
+      "kind": 4,
+      "pattern": 2,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "5401673/4",
+          "after": "5402545/4",
+          "delta": "218",
+          "percent": 0.016143146762123514
+        },
+        "bodyCounter0": {
+          "before": "6239479/8",
+          "after": "6241215/8",
+          "delta": "217",
+          "percent": 0.027822835848954695
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-distant-32-grouped",
+      "kind": 4,
+      "pattern": 2,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "5401681/4",
+          "after": "43877023/32",
+          "delta": "663575/32",
+          "percent": 1.5355752218614909
+        },
+        "bodyCounter0": {
+          "before": "6239479/8",
+          "after": "25602579/32",
+          "delta": "644663/32",
+          "percent": 2.5830001190804555
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-missing-32-scalar",
+      "kind": 4,
+      "pattern": 3,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "21612981/16",
+          "after": "21616469/16",
+          "delta": "218",
+          "percent": 0.016138449388356006
+        },
+        "bodyCounter0": {
+          "before": "12495023/16",
+          "after": "12498495/16",
+          "delta": "217",
+          "percent": 0.02778706369728171
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-missing-32-grouped",
+      "kind": 4,
+      "pattern": 3,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "21613013/16",
+          "after": "43884403/32",
+          "delta": "658377/32",
+          "percent": 1.5231032341487973
+        },
+        "bodyCounter0": {
+          "before": "12495023/16",
+          "after": "25629511/32",
+          "delta": "639465/32",
+          "percent": 2.5588788432002088
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-repeat-256-scalar",
+      "kind": 4,
+      "pattern": 0,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "36777651/8",
+          "after": "36791939/8",
+          "delta": "1786",
+          "percent": 0.03884968074769104
+        },
+        "bodyCounter0": {
+          "before": "4026484",
+          "after": "4028269",
+          "delta": "1785",
+          "percent": 0.04433148126256058
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-repeat-256-grouped",
+      "kind": 4,
+      "pattern": 0,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "36777667/8",
+          "after": "3968995/4",
+          "delta": "-28839677/8",
+          "percent": -78.41627637772673
+        },
+        "bodyCounter0": {
+          "before": "4026484",
+          "after": "3367123/8",
+          "delta": "-28844749/8",
+          "percent": -89.54695026728034
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-neighbor-256-scalar",
+      "kind": 4,
+      "pattern": 1,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "147440537/32",
+          "after": "147497689/32",
+          "delta": "1786",
+          "percent": 0.0387627454178358
+        },
+        "bodyCounter0": {
+          "before": "129177421/32",
+          "after": "129234541/32",
+          "delta": "1785",
+          "percent": 0.04421825390057911
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-neighbor-256-grouped",
+      "kind": 4,
+      "pattern": 1,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "147440601/32",
+          "after": "8578607/8",
+          "delta": "-113126173/32",
+          "percent": -76.72660870393494
+        },
+        "bodyCounter0": {
+          "before": "129177421/32",
+          "after": "1001935/2",
+          "delta": "-113146461/32",
+          "percent": -87.58996744485246
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-distant-256-scalar",
+      "kind": 4,
+      "pattern": 2,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "206329911/32",
+          "after": "206387063/32",
+          "delta": "1786",
+          "percent": 0.02769932857674717
+        },
+        "bodyCounter0": {
+          "before": "188066795/32",
+          "after": "188123915/32",
+          "delta": "1785",
+          "percent": 0.030372187711286303
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-distant-256-grouped",
+      "kind": 4,
+      "pattern": 2,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "206329975/32",
+          "after": "122937153/32",
+          "delta": "-41696411/16",
+          "percent": -40.41721131406137
+        },
+        "bodyCounter0": {
+          "before": "188066795/32",
+          "after": "104651445/32",
+          "delta": "-41707675/16",
+          "percent": -44.354108336881055
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-missing-256-scalar",
+      "kind": 4,
+      "pattern": 3,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "206565801/32",
+          "after": "206622953/32",
+          "delta": "1786",
+          "percent": 0.027667697035677265
+        },
+        "bodyCounter0": {
+          "before": "188324477/32",
+          "after": "188381597/32",
+          "delta": "1785",
+          "percent": 0.030330629830980494
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-missing-256-grouped",
+      "kind": 4,
+      "pattern": 3,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "206565865/32",
+          "after": "123225777/32",
+          "delta": "-10417511/4",
+          "percent": -40.345527563327074
+        },
+        "bodyCounter0": {
+          "before": "188324477/32",
+          "after": "104961861/32",
+          "delta": "-10420327/4",
+          "percent": -44.26541750066828
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-repeat-32-scalar",
+      "kind": 10,
+      "pattern": 0,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "8435427/8",
+          "after": "8427171/8",
+          "delta": "-1032",
+          "percent": -0.09787293518158595
+        },
+        "bodyCounter0": {
+          "before": "484556",
+          "after": "483523",
+          "delta": "-1033",
+          "percent": -0.21318485376303256
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-repeat-32-grouped",
+      "kind": 10,
+      "pattern": 0,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "8435443/8",
+          "after": "6765843/8",
+          "delta": "-208700",
+          "percent": -19.79267715993102
+        },
+        "bodyCounter0": {
+          "before": "484556",
+          "after": "275265",
+          "delta": "-209291",
+          "percent": -43.19232451976655
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-neighbor-32-scalar",
+      "kind": 10,
+      "pattern": 1,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "35622005/32",
+          "after": "35589855/32",
+          "delta": "-16075/16",
+          "percent": -0.09025320163758328
+        },
+        "bodyCounter0": {
+          "before": "17386089/32",
+          "after": "17353907/32",
+          "delta": "-16091/16",
+          "percent": -0.1851020088531699
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-neighbor-32-grouped",
+      "kind": 10,
+      "pattern": 1,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "35622069/32",
+          "after": "7838183/8",
+          "delta": "-4269337/32",
+          "percent": -11.985089917152202
+        },
+        "bodyCounter0": {
+          "before": "17386089/32",
+          "after": "818615/2",
+          "delta": "-4288249/32",
+          "percent": -24.664828300372786
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-distant-32-scalar",
+      "kind": 10,
+      "pattern": 2,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "36505831/32",
+          "after": "36473709/32",
+          "delta": "-16061/16",
+          "percent": -0.08799142252096658
+        },
+        "bodyCounter0": {
+          "before": "18269915/32",
+          "after": "18237761/32",
+          "delta": "-16077/16",
+          "percent": -0.17599425065743327
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-distant-32-grouped",
+      "kind": 10,
+      "pattern": 2,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "36505895/32",
+          "after": "31306753/32",
+          "delta": "-2599571/16",
+          "percent": -14.241924489181816
+        },
+        "bodyCounter0": {
+          "before": "18269915/32",
+          "after": "13051861/32",
+          "delta": "-2609027/16",
+          "percent": -28.56091010822984
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-missing-32-scalar",
+      "kind": 10,
+      "pattern": 3,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "51640857/32",
+          "after": "51534885/32",
+          "delta": "-26493/8",
+          "percent": -0.20520960757874332
+        },
+        "bodyCounter0": {
+          "before": "33404941/32",
+          "after": "33298937/32",
+          "delta": "-26501/8",
+          "percent": -0.31733030152635205
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-missing-32-grouped",
+      "kind": 10,
+      "pattern": 3,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "51640921/32",
+          "after": "22779491/16",
+          "delta": "-6081939/32",
+          "percent": -11.777363536951636
+        },
+        "bodyCounter0": {
+          "before": "33404941/32",
+          "after": "13652045/16",
+          "delta": "-6100851/32",
+          "percent": -18.26331918981686
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-repeat-256-scalar",
+      "kind": 10,
+      "pattern": 0,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "17313211/8",
+          "after": "17247499/8",
+          "delta": "-8214",
+          "percent": -0.3795483114022003
+        },
+        "bodyCounter0": {
+          "before": "1594040",
+          "after": "1585825",
+          "delta": "-8215",
+          "percent": -0.5153572055908259
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-repeat-256-grouped",
+      "kind": 10,
+      "pattern": 0,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "17313227/8",
+          "after": "7978875/8",
+          "delta": "-1166794",
+          "percent": -53.914570634347946
+        },
+        "bodyCounter0": {
+          "before": "1594040",
+          "after": "426542",
+          "delta": "-1167498",
+          "percent": -73.24144939901132
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-neighbor-256-scalar",
+      "kind": 10,
+      "pattern": 1,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "102762917/32",
+          "after": "102506411/32",
+          "delta": "-128253/16",
+          "percent": -0.24960949677985494
+        },
+        "bodyCounter0": {
+          "before": "84517113/32",
+          "after": "84260575/32",
+          "delta": "-128269/16",
+          "percent": -0.303533794392622
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-neighbor-256-grouped",
+      "kind": 10,
+      "pattern": 1,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "102762981/32",
+          "after": "6988733/4",
+          "delta": "-46853117/32",
+          "percent": -45.593380557926785
+        },
+        "bodyCounter0": {
+          "before": "84517113/32",
+          "after": "9410927/8",
+          "delta": "-46873405/32",
+          "percent": -55.460253357210625
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-distant-256-scalar",
+      "kind": 10,
+      "pattern": 2,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "51390353/16",
+          "after": "51261993/16",
+          "delta": "-16045/2",
+          "percent": -0.24977450534344453
+        },
+        "bodyCounter0": {
+          "before": "42267451/16",
+          "after": "42139075/16",
+          "delta": "-16047/2",
+          "percent": -0.30372307050169645
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-distant-256-grouped",
+      "kind": 10,
+      "pattern": 2,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "51390385/16",
+          "after": "6964137/4",
+          "delta": "-23533837/16",
+          "percent": -45.79424147143478
+        },
+        "bodyCounter0": {
+          "before": "42267451/16",
+          "after": "9361735/8",
+          "delta": "-23543981/16",
+          "percent": -55.70239142171123
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-hash-set-missing-256-scalar",
+      "kind": 10,
+      "pattern": 3,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "71981723/16",
+          "after": "35779261/8",
+          "delta": "-423201/16",
+          "percent": -0.5879284106605783
+        },
+        "bodyCounter0": {
+          "before": "62861061/16",
+          "after": "15609461/4",
+          "delta": "-423217/16",
+          "percent": -0.6732578058139999
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-set-missing-256-grouped",
+      "kind": 10,
+      "pattern": 3,
+      "count": 256,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "71981755/16",
+          "after": "121603851/32",
+          "delta": "-22359659/32",
+          "percent": -15.531476691558854
+        },
+        "bodyCounter0": {
+          "before": "62861061/16",
+          "after": "103339935/32",
+          "delta": "-22382187/32",
+          "percent": -17.80290265861087
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    }
+  ],
+  "summary": {
+    "instructions": {
+      "lower": 30,
+      "equal": 0,
+      "higher": 18
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 48,
+      "higher": 0
+    }
+  },
+  "inputPins": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/results.json",
+      "bytes": 538552,
+      "sha256": "fc687369a30a9f2436dff6ddca43f18a1552bd8176bcf52b317f7afe46497aec"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2281834,
+      "sha256": "24ada311a8618441c0c63ba65f7ee7feaf46c74c4bf555b7bad134876c44842d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core/minima-bench-canister.wasm",
+      "bytes": 794399,
+      "sha256": "9efdb6c57db8e0fff3079e73fe586dc631d0ddabb61c1347984324b4d15185ac"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/session/receipt.json",
+      "bytes": 1641,
+      "sha256": "04fcba336b43a37d3fb99502cfaa5518bbe40003ab9d037b957917fa1cb75ff5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "3b439d95807394d697093857c538b7ef077bdc7f6e42610b390fed25a2313cf0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/results.json",
+      "bytes": 536124,
+      "sha256": "7a18eea126118aab76215379f2c73554c139602ecf1d50ab7aec466d29c1bd2b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2282214,
+      "sha256": "1ad2ee693407caf252366a63d151cf8073448d18ec0eec9c8c705f33753e2c67"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wasm",
+      "bytes": 811162,
+      "sha256": "db29d0fb312eb0935a3f8489194a3d903e12d157c613c6c04b6cd90bae22fa36"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/receipt.json",
+      "bytes": 1641,
+      "sha256": "7aae8a940ca3513bf23e0b36d1064b470d9b8b40ac97f87f27cdf7b9dc675c29"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "5701a6e5ddb36c2123fc7a26bd666798a165beaf1872461f9539fb216caa49dd"
+    }
+  ],
+  "profileScope": "Runner validates all three bounded profile ledgers; independent reviewer receipt is separate. This comparator replays complete primary ledgers only."
+}

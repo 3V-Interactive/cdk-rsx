@@ -1,0 +1,139 @@
+{
+  "status": "complete",
+  "qualification_only_not_performance_comparison": true,
+  "pocketic_version": "pocket-ic-server 16.0.0",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wasm64_artifacts": 2,
+  "cases_passed": 2,
+  "same_format_keep_not_old_format_migration": true,
+  "compiler_input_closures": 2,
+  "source_inputs": 245,
+  "source_archive_members": 245,
+  "source_archive_sha256": "019a647eeb420e653a7a24924eda69b9bb302911709d8ef6133505a5dab34c21",
+  "source_archive_bytes": 577011,
+  "receipts": {
+    "build-execution.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/build-execution.json",
+      "sha256": "4d7dc086c0e1e7b47edbf292f64c503ef892a442e7b0d2a341f3bd7369ab8719"
+    },
+    "sources.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/sources.json",
+      "sha256": "e4bca739289c78ffe92cd84a8dfc2e22044e539b3bfe652241e22e6a74da8359"
+    },
+    "artifacts.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/artifacts.json",
+      "sha256": "29f24f071186e95435d693320691521fc29df933cda6724e04619be876c4bea2"
+    },
+    "compiler-inputs.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/compiler-inputs.json",
+      "sha256": "195225fceeabcfb436764d1cf7d9b19ee5345a4964be30a38e00f64f65214c6e"
+    },
+    "source-archive.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/source-archive.json",
+      "sha256": "db308382361f5b976217570860510b9e3f651db5da72b59b12e1573570a8594d"
+    },
+    "execution.json": {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/execution.json",
+      "sha256": "bf5d5a493987e5991e19203fd96c9962d93ea6f82cac35467e18b171f75a5be5"
+    }
+  },
+  "cleanup": {
+    "drivers_reaped": 2,
+    "temporary_directories_removed": 2,
+    "remaining_owned_servers": 0
+  },
+  "cases": [
+    {
+      "label": "pooling-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round4/collection-qualification/pooling-retained.json",
+        "sha256": "8a7ee2a628ba8fb86c1b62879db2d95790874c4d503f7efc7c5d43a289ba1325"
+      },
+      "placement": "retained",
+      "encoded_boundary_widths": [
+        1024,
+        1025,
+        256,
+        2048,
+        2049
+      ],
+      "inline_private_slot_deltas": [
+        {
+          "kind": 0,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 1,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 2,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        },
+        {
+          "kind": 3,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        }
+      ],
+      "final_active_private_slots": 0,
+      "final_active_private_bytes": 0,
+      "final_pool_reserved_bytes": 49152,
+      "final_retired_resources": 0,
+      "hash_growth_control": [
+        191,
+        191,
+        191
+      ]
+    },
+    {
+      "label": "pooling-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round4/collection-qualification/pooling-stable.json",
+        "sha256": "90309c1fb133f8b06d8b5f2c763be92461a35112cc755fb556bdced6fec7d8f7"
+      },
+      "placement": "stable",
+      "encoded_boundary_widths": [
+        1024,
+        1025,
+        256,
+        2048,
+        2049
+      ],
+      "inline_private_slot_deltas": [
+        {
+          "kind": 0,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 1,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 2,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        },
+        {
+          "kind": 3,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        }
+      ],
+      "final_active_private_slots": 0,
+      "final_active_private_bytes": 0,
+      "final_pool_reserved_bytes": 49152,
+      "final_retired_resources": 0,
+      "hash_growth_control": [
+        191,
+        191,
+        191
+      ]
+    }
+  ]
+}

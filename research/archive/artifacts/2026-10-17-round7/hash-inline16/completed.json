@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "run": "bench/results/2026-10-17-112421",
+  "candidate_sha256": "29b0b30532fbe69c0ab2bf0b94287f2102648bf7be7bd4540297e67513bd2bf8",
+  "started_unix_ms": 1792236261353,
+  "finished_unix_ms": 1792236329715,
+  "log_sha256": "a60dcc159fd776c8cbe6bdb95f3566813f0ea93037fa63e210d2870c5de72827",
+  "raw": "bench/results/2026-10-17-112421/merged/api.json.gz",
+  "raw_sha256": "f88dece200cecca844b9a71693555e82dc76ca2b5818319c0315cd6cfa87f7d3",
+  "execution_sha256": "df4f9841a857e986b00f1d4bcb52256217c159a9253ecf45ec1372767a68420e",
+  "source_manifest_sha256": "375ebee1fd296718358bdb113cda86914aae74862e95b19476239c1c50d3b583",
+  "source_guard": "verified before and after build/runtime by frozen launcher"
+}

@@ -1,0 +1,13 @@
+{
+  "base_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "benchmark_baseline": "2026-10-17-041451",
+  "status": "frozen for independent source review; candidate execution pending",
+  "parent_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "cfce9bf2ad2edc40992e884bf308675921e9af0cecb444b24c0668fb79024ea3"
+  },
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "be4dd0532e35ab187729ecdbc2dd63356f0f9ee8f54eced75f9e096f5ffd8ff3",
+    "ver1/crates/cdk-rsx-collections/tests/hash_clear.rs": "115320c2c8665761f4229a2d238b049b37340b78d935ff16f9c0ed5657846164"
+  },
+  "patch_sha256": "7a6e5fb4f7ef271589744fe55076f0548bc780c78c6cc30e191c378959db4a86"
+}

@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/final-value-lifecycle/ver1/research/experiments/partial-join-ic/canister/Cargo.toml",
+  "package": "partial-join-lifecycle",
+  "library": "partial_join_lifecycle",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/partial_join_lifecycle.wasm",
+  "raw_wasm_sha256": "84ffcedd3a3d4a91c083aeff0d28c22d412ed262c968aba3924dc65dc21a4914",
+  "wasm_tool_sha256": "0b43ce70986862de7e5bf65ce8f610020ef99f8d35da45891e343390807201dc",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 35.76721464301227,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "did_sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da"
+      },
+      "wasm": {
+        "seconds": 45.888095660018735,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/partial_join_lifecycle.wasm",
+        "raw_sha256": "84ffcedd3a3d4a91c083aeff0d28c22d412ed262c968aba3924dc65dc21a4914"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/frozen-v1.json",
+    "input_manifest_sha256": "7633be907001676f7c689ca120b5086fada0321814586c0f6c22298967390be2"
+  }
+}

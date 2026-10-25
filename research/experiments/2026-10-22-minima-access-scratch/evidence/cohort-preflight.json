@@ -1,0 +1,14 @@
+{
+  "status": "PASS_COHORT_PREFLIGHT_ONLY",
+  "createdUtc": "2026-10-22T09:55:48.182217+00:00",
+  "scope": "Ran existing helper preflight through prior packet, source snapshots,20 installed artifact identities,14 completed590-row-cohort runs,8 supplementary completed runs and5 required PASS proofs. Stopped at intentionally unset final report/review gates. No archive created; no raw suite rerun.",
+  "freezeAuthorized": false,
+  "archiveCreated": false,
+  "pending": [
+    "Parent final report/review paths",
+    "Final publication dependencies and report review",
+    "Parent explicit final freeze authorization"
+  ],
+  "planSha256": "9a87ba2e3e883aadd271d7cf55ceeeda89758054f970cca609e97440f9ca9634",
+  "helperSha256": "e719452f31c00ab00293c685243510aff91b5003523d501dc8c31f8c10698c4b"
+}

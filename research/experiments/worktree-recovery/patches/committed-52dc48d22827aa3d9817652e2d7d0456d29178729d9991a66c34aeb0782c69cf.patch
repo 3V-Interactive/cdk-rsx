@@ -1,0 +1,1074 @@
+diff --git a/rrt/crates/cdk-rsx-takt/src/engine.rs b/rrt/crates/cdk-rsx-takt/src/engine.rs
+index fbce65c82998d94dfda7e5a6320c4e031aefe754..7300eb2e6e82ae0f9df2f662ac2f5980f0c36774 100644
+--- a/rrt/crates/cdk-rsx-takt/src/engine.rs
++++ b/rrt/crates/cdk-rsx-takt/src/engine.rs
+@@ -3,7 +3,7 @@ use M::{
+     CallIdentity, Event, EventKind, Execution, ExternalAddress, Node, Parent, SavedOutcome,
+     StoredOutcome, StoredStatus as Status, Task, Wake, WakeKey, Work,
+ };
+-use cdk_rsx_collections::retained::{Cell, HistoryRing, Map, NativeMap, Vec as NativeVec};
++use cdk_rsx_collections::retained::{HistoryRing, Map, NativeMap, Vec as NativeVec};
+ use cdk_rsx_store::binding::{Access, Memory, MutAccess};
+ use cdk_rsx_store::codec::to_bytes;
+ use cdk_rsx_store::retained::ValueSlot;
+@@ -218,7 +218,7 @@ impl<A: Access, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineView
+                     request: n
+                         .task
+                         .and_then(|t| t.request)
+-                        .map(|r| self.memory.bind(r).get())
++                        .map(|r| self.memory.service(&r).get())
+                         .transpose()?,
+                 })
+             })
+@@ -471,7 +471,7 @@ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineV
+             false
+         } else {
+             self.memory
+-                .bind(task.request.expect("prepared request"))
++                .service(&task.request.expect("prepared request"))
+                 .get()?
+                 .transport
+                 == Transport::Reactor
+@@ -1145,7 +1145,7 @@ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineV
+                                 .task
+                                 .as_mut()
+                                 .ok_or(Error::Corrupt("generated remote node kind mismatch"))?;
+-                            t.request = Some(self.memory.create(|tx| Cell::new(tx, request))?);
++                            t.request = Some(self.memory.create(|tx| ValueSlot::new(tx, request))?);
+                             t.next = next;
+                             n.phase = Phase::QueuedCall;
+                             self.queue_call_to(&e, &n, coordinated)?;
+@@ -1362,7 +1362,7 @@ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineV
+             let handler = task.handler;
+             let request = task
+                 .request
+-                .map(|request| self.memory.bind(request).get())
++                .map(|request| self.memory.service(&request).get())
+                 .transpose()?;
+             let native = handler
+                 || request.as_ref().expect("prepared request").transport != Transport::Reactor;
+@@ -2098,7 +2098,7 @@ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineV
+                         addresses.push((
+                             CallTicket {
+                                 context: self.context(&e, &n, def, now)?,
+-                                request: self.memory.bind(request).get()?,
++                                request: self.memory.service(&request).get()?,
+                             },
+                             address,
+                         ));
+diff --git a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+index 3bb47716ccdbb83f8f728c0fb007f46aabccd1c0..6fff7b5e50f4c0f63fbb92ef3a81b322d9670423 100644
+--- a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+@@ -151,7 +151,7 @@ pub(crate) struct Task<D: Native, E: Native> {
+     pub attempt: u32,
+     pub uncertain: bool,
+     pub reply: Option<StoredOutcome<D, E>>,
+-    pub request: Option<Cell<Request>>,
++    pub request: Option<ValueSlot<Request>>,
+     pub handler: bool,
+     pub external: Option<ExternalAddress>,
+     pub next: Option<u32>,
+diff --git a/rrt/tests/takt-ic/request-lifecycle.mjs b/rrt/tests/takt-ic/request-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfd699ae7ad817eec120f1af71dc5cfa30963a98
+--- /dev/null
++++ b/rrt/tests/takt-ic/request-lifecycle.mjs
+@@ -0,0 +1,81 @@
++import assert from 'node:assert/strict';
++import {readFile,writeFile,mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve} from 'node:path';
++import {pathToFileURL} from 'node:url';
++import {gzipSync} from 'node:zlib';
++const [outputArg,toolsArg] = process.argv.slice(2);
++assert.ok(outputArg && toolsArg,'usage: node request-lifecycle.mjs TAKT_LIFECYCLE_DIR TOOL_ROOT');
++const output=resolve(outputArg),tools=resolve(toolsArg);
++const {IDL}=await import(pathToFileURL(`${tools}/rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js`));
++const {Principal}=await import(pathToFileURL(`${tools}/rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js`));
++const {createSession}=await import(pathToFileURL(`${tools}/rrt/bench/chat-rsx/bench/session.mjs`));
++const binary=`${tools}/ver1/tmp/pocketic16/pocket-ic`,owner=Principal.fromUint8Array(Uint8Array.of(10,1));
++const hash=b=>createHash('sha256').update(b).digest('hex');
++const replacer=(_,v)=>typeof v==='bigint'?v.toString():ArrayBuffer.isView(v)?Array.from(v):v;
++const build=JSON.parse(await readFile(`${output}/build-receipt.json`,'utf8'));
++assert.equal(build.status,'built_with_unchanged_sources');assert.equal(build.source_unchanged,true);
++async function artifact(directory,stem) {
++ const marker=await readFile(`${directory}/${stem}.SHA256SUMS`,'utf8');const lines=marker.trimEnd().split('\n');assert.equal(lines.length,6);
++ for(const line of lines){const [expected,file]=line.split('  ');assert.equal(hash(await readFile(`${directory}/${file}`)),expected);}
++ const receipt=JSON.parse(await readFile(`${directory}/${stem}.build.json`,'utf8'));
++ assert.equal(receipt.cargo_fingerprint,'content');assert.equal(receipt.candid_source,"root::candid() from the application's native rlib");
++ return {bytes:await readFile(`${directory}/${stem}.wasm`),path:`${directory}/${stem}.wasm`,build:receipt};
++}
++const current=await artifact(`${output}/v1`,'rrt-takt-probe'),replacement=await artifact(`${output}/changed`,'rrt-takt-probe');
++const old=await artifact(`${tools}/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1`,'rrt-takt-probe');
++assert.notEqual(hash(current.bytes),hash(replacement.bytes));assert.notEqual(hash(old.bytes),hash(current.bytes));
++const definitions=await import(pathToFileURL(`${output}/v1/bindings.mjs`));
++const request=IDL.Record({canister_id:IDL.Principal});
++const statusType=IDL.Record({memory_size:IDL.Nat,module_hash:IDL.Opt(IDL.Vec(IDL.Nat8))});
++const session=await createSession({binary,subnets:1}),{pic}=session;
++const checks=[],rejections=[],started=performance.now();
++const reportDir=`${output}/request-ic`;await mkdir(reportDir,{recursive:false});
++function checked(name,details={}){checks.push({name,...details});console.log(JSON.stringify({passed:name,...details},replacer));}
++async function status(id){const result=await pic.client.updateCall({canisterId:Principal.managementCanister(),sender:owner,effectivePrincipal:{canisterId:id},method:'canister_status',payload:new Uint8Array(IDL.encode([request],[{canister_id:id}]))});return IDL.decode([statusType],result.body)[0];}
++async function install(a){const id=await pic.createCanister({sender:owner,cycles:100_000_000_000_000n});await pic.installCode({sender:owner,canisterId:id,wasm:gzipSync(a.bytes),arg:IDL.encode([],[])});const actor=pic.createActor(definitions.idlFactory,id);actor.setPrincipal(owner);return{id,actor};}
++async function upgrade(id,a){await pic.upgradeCanister({sender:owner,canisterId:id,wasm:gzipSync(a.bytes),arg:IDL.encode([],[]),upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});}
++async function reject(body,pattern){let error;try{await body();}catch(e){error=String(e);}assert.ok(error,'operation must reject');assert.match(error,pattern);rejections.push(error);return error;}
++async function until(body){for(let i=0;i<200;i++){if(await body())return;await pic.tick();}assert.fail('condition did not become true');}
++async function advance(seconds){await pic.advanceTime(seconds*1000);}
++try {
++ // No extra root fields or stored type changes exist in the fixture extension:
++ // this old-root negative is attributable to Cell<Request> -> ValueSlot<Request>.
++ const prior=await install(old);await prior.actor.readonly_effect();
++ await until(async()=>{const s=await prior.actor.effect_snapshot();return s[1].length===1&&s[4].length===1;});
++ const saved=await prior.actor.effect_snapshot();assert.deepEqual(Buffer.from(saved[4][0]),Buffer.from([2,0,0,0,0,0,0,0]));
++ await pic.stopCanister({sender:owner,canisterId:prior.id});const oldStatus=await status(prior.id);
++ await reject(()=>upgrade(prior.id,current),/SchemaMismatch/);
++ assert.deepEqual(await status(prior.id),oldStatus);await pic.startCanister({sender:owner,canisterId:prior.id});
++ assert.deepEqual(await prior.actor.effect_snapshot(),saved);
++ await prior.actor.readonly_release();await advance(65);await until(async()=>(await prior.actor.effect_snapshot())[0]===2);
++ assert.deepEqual((await prior.actor.effect_snapshot())[7],[202n]);
++ checked('old_selected_Cell_Request_Task_root_rejected_and_old_program_operable',{oldSha256:hash(old.bytes),newSha256:hash(current.bytes)});
++
++ const {id,actor}=await install(current);assert.equal(await actor.request_fixture_revision(),1);
++ const initial=await actor.effect_snapshot(),beforeAbort=await status(id);
++ await reject(()=>actor.large_effect(true),/intentional maximum Request publication rollback/);
++ assert.deepEqual(await actor.effect_snapshot(),initial);assert.equal((await status(id)).memory_size,beforeAbort.memory_size);
++ checked('late_root_finalization_abort_rolls_back_maximum_prepared_request');
++ const admitted=await actor.large_effect(false);assert.deepEqual(admitted,{Ok:0n});
++ const bytes=Buffer.from(Array.from({length:65_536},(_,i)=>i%251));
++ await until(async()=>{const s=await actor.effect_snapshot();return s[1].length===1&&s[4].length===1;});
++ const calling=await actor.effect_snapshot();assert.equal(calling[0],1);assert.equal(calling[2].length,5);assert.equal(calling[3],1);
++ assert.deepEqual(Buffer.from(calling[4][0]),bytes);assert.deepEqual(calling.slice(5,7),[1,1]);
++ await advance(2);await until(async()=>(await actor.effect_snapshot())[0]===3);
++ const timed=await actor.effect_snapshot();assert.deepEqual(timed[1],calling[1]);assert.deepEqual(timed[2],calling[2]);assert.equal(timed[3],calling[3]);assert.deepEqual(timed[4],calling[4]);assert.deepEqual(timed.slice(5,7),[1,0]);assert.deepEqual(timed[7],[]);
++ checked('maximum_65536_exact_remote_bytes_timeout_keeps_original_request_and_address',{bytes:65_536,requestSha256:hash(bytes)});
++ await pic.stopCanister({sender:owner,canisterId:id});await upgrade(id,replacement);await pic.startCanister({sender:owner,canisterId:id});
++ const nextActor=pic.createActor(definitions.idlFactory,id);nextActor.setPrincipal(owner);
++ assert.equal(await nextActor.request_fixture_revision(),2);assert.deepEqual(await nextActor.effect_snapshot(),timed);
++ checked('changed_binary_KEEP_preserves_large_prepared_request_and_unresolved_address');
++ await nextActor.large_release();await advance(65);await until(async()=>(await nextActor.effect_snapshot())[0]===2);
++ const settled=await nextActor.effect_snapshot();assert.deepEqual(settled[1],[]);assert.deepEqual(settled.slice(5,7),[0,0]);assert.deepEqual(settled[7],[303n]);
++ await nextActor.large_release();await advance(65);for(let i=0;i<8;i++)await pic.tick();assert.deepEqual(await nextActor.effect_snapshot(),settled);
++ checked('late_reply_settles_original_large_request_once_without_replacement_effect');
++ const result={status:'passed',scope:'Actual IC correctness/lifecycle, no performance claim',runtime:'f297780a',testEngineMaxDataBytes:70_000,benchmarkSettingsChanged:false,fixture:'bc94b710 (8f82 with bounded70000 envelope budget)',checks,rejections,wallMillis:performance.now()-started,source:resolve(process.argv[1]),sourceSha256:hash(await readFile(resolve(process.argv[1]))),serverSha256:hash(await readFile(binary)),buildReceiptSha256:hash(await readFile(`${output}/build-receipt.json`)),artifacts:{old:{path:old.path,sha256:hash(old.bytes)},current:{path:current.path,sha256:hash(current.bytes)},replacement:{path:replacement.path,sha256:hash(replacement.bytes)}}};
++ await writeFile(`${reportDir}/results.json`,JSON.stringify(result,replacer,2)+'\n',{flag:'wx'});console.log(JSON.stringify({status:'passed',checks:checks.length}));
++} catch(error) {
++ await writeFile(`${reportDir}/failure.json`,JSON.stringify({status:'failed',checks,error:String(error),stack:error.stack,sourceSha256:hash(await readFile(resolve(process.argv[1])))},replacer,2)+'\n',{flag:'wx'});
++ throw error;
++} finally {await session.shutdown();}
+diff --git a/ver1/canisters/native-map-screen/src/tests.rs b/ver1/canisters/native-map-screen/src/tests.rs
+index 67584c03e55fb3425ec51021b1611343ce5029cc..1aadfe56eb03a1e711e69e3f279e9721169b4809 100644
+--- a/ver1/canisters/native-map-screen/src/tests.rs
++++ b/ver1/canisters/native-map-screen/src/tests.rs
+@@ -3,7 +3,9 @@ use cdk_rsx_store::{Result, Store, VecMemory};
+ #[test]
+ fn native_map_large_alias_move_stale_reuse_and_budgeted_cleanup() -> Result<()> {
+     let layout = lifecycle::layout();
+-    assert_eq!(layout, [512, 4136, 384, 2_000_000]);
++    // ABI2 uses the exact 32-byte Cell fallback for this large native value.
++    // The inline policy remains384; it no longer pads every fallback to384.
++    assert_eq!(layout, [160, 4136, 32, 2_000_000]);
+     let mut store = Store::format(VecMemory::new())?;
+     let app = root::create(&mut store, ())?;
+     app.update(&mut store, |app| app.lifecycle().populate(7))?;
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+index 149a294d279d71fbba45e0b0bace1c4035868e78..48976f2fd1c46dc35632eecab4da43f479b0d3b5 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+@@ -164,30 +164,32 @@ impl<K: Retained + Ord, V: Retained> IndirectMap<K, V> {
+         })
+     }
+     pub fn put(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<()> {
+-        self.insert(write, key, next).map(|_| ())
++        self.assign(write, key, next, true, |_| ())
+     }
+     pub fn insert(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<Option<V>> {
+-        self.assign(write, key, next, true)
++        self.assign(write, key, next, true, |old| old)
+     }
+     /// Replace an existing key only. A missing key returns false and is never
+     /// recreated by an operation holding an older detached application value.
+     pub fn replace(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<bool> {
+-        self.assign(write, key, next, false)
+-            .map(|old| old.is_some())
++        self.assign(write, key, next, false, |old| old.is_some())
+     }
+-    fn assign(
++    // Choose the result inside the mutation so put/replace do not return a
++    // discarded wide previous value across its callback boundary.
++    fn assign<R>(
+         self,
+         write: &mut dyn StoreWrite,
+         key: K,
+         next: V,
+         insert_missing: bool,
+-    ) -> Result<Option<V>> {
++        output: impl FnOnce(Option<V>) -> R,
++    ) -> Result<R> {
+         mutation(write, |write| {
+             let () = Self::VALIDATE;
+             let index = self.index();
+             let address = index.with_reader_for(write, Self::contract(), |r| Ok(r.get(&key)))?;
+             if address.is_none() && !insert_missing {
+-                return Ok(None);
++                return Ok(output(None));
+             }
+             let mut changes = ReferenceChanges::default();
+             let previous = if let Some(address) = address {
+@@ -229,7 +231,7 @@ impl<K: Retained + Ord, V: Retained> IndirectMap<K, V> {
+             // a revision. An empty checked batch performs that explicit tail,
+             // using Store's current descriptor and checked revision increment.
+             write.write_blocks(self.id, &[], None)?;
+-            Ok(previous)
++            Ok(output(previous))
+         })
+     }
+     pub fn remove(self, write: &mut dyn StoreWrite, key: &K) -> Result<Option<V>> {
+diff --git a/ver1/crates/cdk-rsx-store/src/codec.rs b/ver1/crates/cdk-rsx-store/src/codec.rs
+index 42d5d52ce750afa0eb31710acfc234800ea35734..9a1841a7ff4ac014bac93df0f75c9a8f5381f020 100644
+--- a/ver1/crates/cdk-rsx-store/src/codec.rs
++++ b/ver1/crates/cdk-rsx-store/src/codec.rs
+@@ -701,15 +701,70 @@ impl<T: Codec> Codec for Option<T> {
+     }
+ }
+ 
+-#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+-pub struct BoundedBytes<const N: usize>(Vec<u8>);
++// A soft optimization only: owned bytes remain authoritative, including after
++// their original backing is retired, changed, or restored from a snapshot.
++#[derive(Clone, Copy)]
++pub(crate) struct NativeOrigin {
++    pub session: crate::storage::NativeOriginSession,
++    pub resource: ResourceId,
++    pub revision: u64,
++}
++
++macro_rules! owned_value_traits {
++    ($name:ident) => {
++        impl<const N: usize> Default for $name<N> {
++            fn default() -> Self {
++                Self(Default::default(), None)
++            }
++        }
++        impl<const N: usize> core::fmt::Debug for $name<N> {
++            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++                f.debug_tuple(stringify!($name)).field(&self.0).finish()
++            }
++        }
++        impl<const N: usize> PartialEq for $name<N> {
++            fn eq(&self, other: &Self) -> bool {
++                self.0 == other.0
++            }
++        }
++        impl<const N: usize> Eq for $name<N> {}
++        impl<const N: usize> PartialOrd for $name<N> {
++            fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
++                Some(self.cmp(other))
++            }
++        }
++        impl<const N: usize> Ord for $name<N> {
++            fn cmp(&self, other: &Self) -> core::cmp::Ordering {
++                self.0.cmp(&other.0)
++            }
++        }
++        impl<const N: usize> core::hash::Hash for $name<N> {
++            fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
++                core::hash::Hash::hash(&self.0, state)
++            }
++        }
++        impl<const N: usize> $name<N> {
++            pub(crate) fn with_native_origin(mut self, origin: Option<NativeOrigin>) -> Self {
++                self.1 = origin;
++                self
++            }
++            pub(crate) fn native_origin(&self) -> Option<NativeOrigin> {
++                self.1
++            }
++        }
++    };
++}
++
++#[derive(Clone)]
++pub struct BoundedBytes<const N: usize>(Vec<u8>, Option<NativeOrigin>);
++owned_value_traits!(BoundedBytes);
+ impl<const N: usize> BoundedBytes<N> {
+     pub fn new(value: impl AsRef<[u8]>) -> Result<Self> {
+         let value = value.as_ref();
+         if value.len() > N {
+             return Err(Error::Codec("bytes exceed declared bound"));
+         }
+-        Ok(Self(value.to_vec()))
++        Ok(Self(value.to_vec(), None))
+     }
+     pub fn as_slice(&self) -> &[u8] {
+         &self.0
+@@ -724,7 +779,7 @@ impl<const N: usize> TryFrom<Vec<u8>> for BoundedBytes<N> {
+         if value.len() > N {
+             Err(Error::Codec("bytes exceed declared bound"))
+         } else {
+-            Ok(Self(value))
++            Ok(Self(value, None))
+         }
+     }
+ }
+@@ -787,8 +842,9 @@ impl<const N: usize> Codec for BoundedBytes<N> {
+     }
+ }
+ 
+-#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+-pub struct BoundedString<const N: usize>(String);
++#[derive(Clone)]
++pub struct BoundedString<const N: usize>(String, Option<NativeOrigin>);
++owned_value_traits!(BoundedString);
+ impl<const N: usize> BoundedString<N> {
+     /// The bound counts UTF-8 bytes, not Unicode characters.
+     pub fn new(value: impl AsRef<str>) -> Result<Self> {
+@@ -796,7 +852,7 @@ impl<const N: usize> BoundedString<N> {
+         if value.len() > N {
+             return Err(Error::Codec("string exceeds declared UTF-8 bound"));
+         }
+-        Ok(Self(value.to_owned()))
++        Ok(Self(value.to_owned(), None))
+     }
+     pub fn as_str(&self) -> &str {
+         &self.0
+@@ -811,7 +867,7 @@ impl<const N: usize> TryFrom<String> for BoundedString<N> {
+         if value.len() > N {
+             Err(Error::Codec("string exceeds declared UTF-8 bound"))
+         } else {
+-            Ok(Self(value))
++            Ok(Self(value, None))
+         }
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-store/src/module/migration.rs b/ver1/crates/cdk-rsx-store/src/module/migration.rs
+index dfe77b0a734d96491290c1110eba88d4e6856d21..959f1a1c06ed4e9f3684792dd10e93fe60f9b81d 100644
+--- a/ver1/crates/cdk-rsx-store/src/module/migration.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/migration.rs
+@@ -1523,3 +1523,40 @@ impl<S: MemoryContract, T: MemoryContract> Migration<S, T> {
+         })
+     }
+ }
++
++#[cfg(all(test, feature = "derive"))]
++mod native_origin_defaults {
++    use super::*;
++    use crate::{Native, Retained, VecMemory, codec::BoundedBytes};
++    #[test]
++    fn constructors_and_migration_do_not_forward_soft_origins() -> Result<()> {
++        let mut store = Store::format(VecMemory::new())?;
++        store.write(OwnerId(982), |write| {
++            assert!(write.native_origin_session().is_some());
++            let slot = BoundedBytes::<128>::new([7; 96])?.lower(write)?;
++            let owned = BoundedBytes::<128>::lift(slot, write)?;
++            let mut original = None;
++            slot.visit_references(&mut |id| original = Some(id));
++            let mut birth = BirthWrite::new(write);
++            assert!(birth.native_origin_session().is_none());
++            let copied = owned.lower(&mut birth)?;
++            let mut fresh = None;
++            copied.visit_references(&mut |id| fresh = Some(id));
++            assert_ne!(original, fresh);
++            birth.validate_result(&crate::retained::dynamic::NativeBytes::from_id(
++                fresh.unwrap(),
++            ))?;
++            let mut migration = MigrationWrite {
++                inner: write,
++                created: Vec::new(),
++                superseded: Vec::new(),
++            };
++            assert!(migration.native_origin_session().is_none());
++            let copied = owned.lower(&mut migration)?;
++            let mut fresh = None;
++            copied.visit_references(&mut |id| fresh = Some(id));
++            assert_ne!(original, fresh);
++            Ok(())
++        })
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs b/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
+index 9913ba15cc9fb6a63e9927273acbcc78d14c61f8..1bbf55b94b2f032351cf044406f9d158c861d15d 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
+@@ -6,7 +6,9 @@
+ use super::value::Native;
+ use super::{ReferenceChanges, Retained};
+ use crate::codec::graph::{ContractGraph, ContractNode, ReferenceGraph, ReferenceNode, Shape};
+-use crate::codec::{BoundedBytes, BoundedNat, BoundedString, BoundedVec, ContractHash, ContractId};
++use crate::codec::{
++    BoundedBytes, BoundedNat, BoundedString, BoundedVec, ContractHash, ContractId, NativeOrigin,
++};
+ use crate::memory::RetainedRegion;
+ use crate::storage::{MAX_ALLOCATION, mutation, with_storage};
+ use crate::{Codec, Error, FixedCodec, ResourceId, Result, Storage, StoreRead, StoreWrite};
+@@ -675,24 +677,102 @@ unsafe impl<const N: usize, const TEXT: bool, const INLINE: usize> Retained
+         Ok(())
+     }
+ }
++// Soft origins are a builtin bytes/text optimization on the default32 policy.
++// Direct wider ByteSlot users keep their existing API and representation.
++impl<const N: usize, const TEXT: bool> ByteSlot<N, TEXT> {
++    fn lower_owned(
++        bytes: &[u8],
++        origin: Option<NativeOrigin>,
++        store: &mut dyn StoreWrite,
++    ) -> Result<Self> {
++        if bytes.len() > 32 {
++            if let Some(origin) = origin {
++                if Some(origin.session) == store.native_origin_session()
++                    && origin.resource.store_id() == store.store_id()
++                {
++                    let meta = match store.meta(origin.resource) {
++                        Ok(meta) => Some(meta),
++                        Err(
++                            Error::WrongOwner
++                            | Error::WrongStore
++                            | Error::StaleHandle
++                            | Error::Retired
++                            | Error::NotFound,
++                        ) => None,
++                        Err(error) => return Err(error),
++                    };
++                    if let Some(meta) = meta {
++                        // Safe raw writes publish a revision. A changed original
++                        // must not replace the authoritative owned snapshot.
++                        if meta.revision == origin.revision {
++                            if meta.kind != KIND
++                                || meta.schema != NativeBytes::SCHEMA
++                                || meta.len != bytes.len() as u64
++                                || store.storage(origin.resource)? != Storage::Retained
++                            {
++                                return Err(Error::Corrupt("native byte origin metadata"));
++                            }
++                            let root =
++                                meta.root.ok_or(Error::Corrupt("native byte origin root"))?;
++                            if store.block_len(origin.resource, root)? < HEADER as u64 {
++                                return Err(Error::Corrupt("native byte origin extent"));
++                            }
++                            let mut data = [0; 32];
++                            // SAFETY: the complete initialized identity fits the
++                            // same external ByteSlot representation as lower_bytes.
++                            unsafe {
++                                data.as_mut_ptr()
++                                    .cast::<ResourceId>()
++                                    .write_unaligned(origin.resource);
++                            }
++                            return Ok(Self {
++                                len: bytes.len() as u64,
++                                data,
++                            });
++                        }
++                    }
++                }
++            }
++        }
++        Self::lower_bytes(bytes, store)
++    }
++    fn native_origin(self, store: &dyn StoreRead) -> Result<Option<NativeOrigin>> {
++        if self.len <= 32 {
++            return Ok(None);
++        }
++        let Some(session) = store.native_origin_session() else {
++            return Ok(None);
++        };
++        let resource = self.external().id();
++        // Called only after builtin lift and bound/UTF-8 validation succeeded.
++        let revision = store.meta(resource)?.revision;
++        Ok(Some(NativeOrigin {
++            session,
++            resource,
++            revision,
++        }))
++    }
++}
+ impl<const N: usize> Native for BoundedBytes<N> {
+     type Slot = ByteSlot<N, false>;
+     fn lower(&self, store: &mut dyn StoreWrite) -> Result<Self::Slot> {
+-        ByteSlot::lower_bytes(self.as_slice(), store)
++        ByteSlot::lower_owned(self.as_slice(), self.native_origin(), store)
+     }
+     fn lift(slot: Self::Slot, store: &dyn StoreRead) -> Result<Self> {
+-        slot.lift_bytes(store)?.try_into()
++        let value: Self = slot.lift_bytes(store)?.try_into()?;
++        Ok(value.with_native_origin(slot.native_origin(store)?))
+     }
+ }
+ impl<const N: usize> Native for BoundedString<N> {
+     type Slot = ByteSlot<N, true>;
+     fn lower(&self, store: &mut dyn StoreWrite) -> Result<Self::Slot> {
+-        ByteSlot::lower_bytes(self.as_str().as_bytes(), store)
++        ByteSlot::lower_owned(self.as_str().as_bytes(), self.native_origin(), store)
+     }
+     fn lift(slot: Self::Slot, store: &dyn StoreRead) -> Result<Self> {
+-        String::from_utf8(slot.lift_bytes(store)?)
++        let value: Self = String::from_utf8(slot.lift_bytes(store)?)
+             .map_err(|_| Error::Corrupt("native text UTF-8"))?
+-            .try_into()
++            .try_into()?;
++        Ok(value.with_native_origin(slot.native_origin(store)?))
+     }
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index b0bc428c8721d11564a023454cbd5c9f78550e49..d1c200d330fb68d45fd29fb451e414d534d14d27 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -21,7 +21,9 @@ use pool::{H_POOL_RESERVED, H_PRIVATE_BYTES, H_PRIVATE_SLOTS, POOL_CONTROL, POOL
+ pub use pool::{MAX_PRIVATE_SLOT, PRIVATE_SLOT_ALIGNMENT};
+ use std::cell::RefCell;
+ use std::collections::{BTreeMap, BTreeSet, VecDeque};
++use std::num::NonZeroU64;
+ use std::rc::Rc;
++use std::sync::atomic::{AtomicU64, Ordering};
+ 
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub struct OwnerId(pub u64);
+@@ -109,7 +111,32 @@ fn retained_root(meta: &ResourceMeta, storage: Storage, kind: u32, schema: u64)
+     meta.root.ok_or(Error::Corrupt("retained collection root"))
+ }
+ 
++/// Opaque transient identity of one Store opening. It owns no persistent resource.
++/// Reopening after a native rollback always invalidates earlier origin hints.
++#[doc(hidden)]
++#[derive(Clone, Copy, PartialEq, Eq)]
++pub struct NativeOriginSession(NonZeroU64);
++
++static NEXT_ORIGIN_SESSION: AtomicU64 = AtomicU64::new(1);
++fn new_origin_session(counter: &AtomicU64) -> Option<NativeOriginSession> {
++    // Never wrap or fail Store opening: exhaustion permanently disables reuse.
++    counter
++        .try_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
++            next.checked_add(1)
++        })
++        .ok()
++        .and_then(NonZeroU64::new)
++        .map(NativeOriginSession)
++}
++
+ pub trait StoreRead {
++    /// Optional immutable-payload reuse identity. Adapters default to copying.
++    /// Forward only when the underlying Store's admission and mutation authority
++    /// are preserved. This token is transient and must never be encoded.
++    #[doc(hidden)]
++    fn native_origin_session(&self) -> Option<NativeOriginSession> {
++        None
++    }
+     /// Admit a typed retained resource and its current root allocation together,
+     /// then lend the backing and current root bytes for private-link traversal.
+     /// Root bytes may come from a coherent bounded transient copy; they need
+@@ -518,6 +545,9 @@ pub trait StoreWrite: StoreRead {
+     /// detect changed payload. Such collections must use revision-publishing
+     /// operations such as [`Self::with_retained_block_mut`] or their own explicit
+     /// mutation protocol.
++    /// Immutable NativeBytes can have detached owned snapshots carrying private
++    /// origin hints. Mutating that backing must publish the resource revision
++    /// even when no borrowed view remains; owned deep clones are observers too.
+     unsafe fn with_retained_arena_mut(
+         &mut self,
+         _resource: ResourceId,
+@@ -1363,6 +1393,7 @@ pub struct Store<M: Memory> {
+     memory: M,
+     id: StoreId,
+     actor_owner: Option<OwnerId>,
++    origin_session: Option<NativeOriginSession>,
+     // Derived, bounded caches of immutable metadata locations. No startup scan.
+     descriptor_pages: RefCell<InlineCache<u64, u64>>,
+     owner_records: RefCell<InlineCache<OwnerId, u64>>,
+@@ -1582,6 +1613,7 @@ impl<M: Memory> Store<M> {
+             memory,
+             id,
+             actor_owner: None,
++            origin_session: new_origin_session(&NEXT_ORIGIN_SESSION),
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+             controls: RefCell::new(control::ControlCache::default()),
+@@ -1597,6 +1629,7 @@ impl<M: Memory> Store<M> {
+             memory,
+             id: StoreId::default(),
+             actor_owner: None,
++            origin_session: new_origin_session(&NEXT_ORIGIN_SESSION),
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+             controls: RefCell::new(control::ControlCache::default()),
+@@ -2332,6 +2365,9 @@ fn with_private<M: Memory>(
+ }
+ 
+ impl<M: Memory> StoreRead for Read<'_, M> {
++    fn native_origin_session(&self) -> Option<NativeOriginSession> {
++        self.store.origin_session
++    }
+     unsafe fn with_retained_root(
+         &self,
+         resource: ResourceId,
+@@ -2519,6 +2555,9 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+ }
+ // Command-local caches retain checked allocation facts, never allocator list links.
+ impl<M: Memory> StoreRead for Write<'_, M> {
++    fn native_origin_session(&self) -> Option<NativeOriginSession> {
++        self.store.origin_session
++    }
+     unsafe fn with_retained_root(
+         &self,
+         resource: ResourceId,
+@@ -4591,3 +4630,16 @@ mod hybrid_allocator_tests {
+         Ok(())
+     }
+ }
++
++#[cfg(test)]
++mod origin_session_tests {
++    use super::*;
++    #[test]
++    fn exhaustion_disables_reuse_without_wrapping() {
++        let counter = AtomicU64::new(u64::MAX - 1);
++        assert!(new_origin_session(&counter).is_some());
++        assert!(new_origin_session(&counter).is_none());
++        assert!(new_origin_session(&counter).is_none());
++        assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-store/tests/native_origins.rs b/ver1/crates/cdk-rsx-store/tests/native_origins.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba120408cfba998e18910786d5d4c207f1fdf03e
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-store/tests/native_origins.rs
+@@ -0,0 +1,439 @@
++#![cfg(feature = "derive")]
++use cdk_rsx_store::{
++    Bindings, Codec, Error, HybridMemory, MemoryContract, Native, OwnerId, Persistent, ResourceId,
++    Result, Retained, Store, StoreRead, StoreWrite, VecMemory,
++    binding::Actor,
++    codec::{BoundedBytes, BoundedString, to_bytes},
++    module::Module,
++    retained::Cell,
++};
++use std::{
++    cell::RefCell,
++    collections::hash_map::DefaultHasher,
++    hash::{Hash, Hasher},
++};
++mod support;
++const OWNER: OwnerId = OwnerId(981);
++type Bytes = BoundedBytes<8192>;
++fn id<T: Retained>(slot: &T) -> ResourceId {
++    let mut found = Vec::new();
++    slot.visit_references(&mut |id| found.push(id));
++    assert_eq!(found.len(), 1);
++    found[0]
++}
++fn hash<T: Hash>(value: &T) -> u64 {
++    let mut hasher = DefaultHasher::new();
++    value.hash(&mut hasher);
++    hasher.finish()
++}
++
++#[test]
++fn boundaries_traits_deep_clone_and_codecs_are_value_only() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OWNER, |write| {
++        for len in [0, 16, 32, 33, 96, 250, 4096] {
++            let fresh = Bytes::new(vec![b'a'; len])?;
++            let slot = fresh.lower(write)?;
++            assert_eq!(size_of_val(&slot), 40);
++            let lifted = Bytes::lift(slot, write)?;
++            let cloned = lifted.clone();
++            assert_eq!(fresh, lifted);
++            assert_eq!(fresh.cmp(&lifted), std::cmp::Ordering::Equal);
++            assert_eq!(hash(&fresh), hash(&lifted));
++            assert_eq!(format!("{fresh:?}"), format!("{lifted:?}"));
++            assert_eq!(to_bytes(&fresh)?, to_bytes(&lifted)?);
++            assert_eq!(Bytes::decode(&to_bytes(&lifted)?)?, fresh);
++            if len != 0 {
++                assert_ne!(lifted.as_slice().as_ptr(), cloned.as_slice().as_ptr());
++            }
++            assert_eq!(cloned.into_vec(), fresh.as_slice());
++            if len > 32 {
++                assert_eq!(id(&slot), id(&lifted.lower(write)?));
++            }
++            let text = BoundedString::<8192>::new("a".repeat(len))?;
++            let text_slot = text.lower(write)?;
++            let lifted_text = BoundedString::<8192>::lift(text_slot, write)?;
++            assert_eq!(text, lifted_text);
++            assert_eq!(text.cmp(&lifted_text), std::cmp::Ordering::Equal);
++            assert_eq!(hash(&text), hash(&lifted_text));
++            assert_eq!(format!("{text:?}"), format!("{lifted_text:?}"));
++            assert_eq!(text.to_string(), lifted_text.to_string());
++            assert_eq!(to_bytes(&text)?, to_bytes(&lifted_text)?);
++            let cloned_text = lifted_text.clone();
++            if len != 0 {
++                assert_ne!(lifted_text.as_ptr(), cloned_text.as_ptr());
++            }
++            assert_eq!(cloned_text.into_string(), text.as_str());
++            if len > 32 {
++                assert_eq!(id(&text_slot), id(&lifted_text.lower(write)?));
++            }
++        }
++        assert!(Bytes::new(vec![0; 8193]).is_err());
++        assert!(BoundedString::<32>::new("é".repeat(17)).is_err());
++        assert!(BoundedString::<8192>::decode(&[255; 33]).is_err());
++        Ok(())
++    })
++}
++
++#[test]
++fn aliases_and_zero_inbound_reattach_use_ordinary_publication() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let (a, b, child) = store.write(OWNER, |write| {
++        let a = Cell::new(write, Bytes::new(vec![7; 96])?)?;
++        let owned = a.get(write)?;
++        let child = id(&owned.lower(write)?);
++        let b = Cell::new(write, owned.clone())?;
++        assert_eq!(write.inbound_refs(child)?, 2);
++        write.dispose(child)?;
++        Ok((a, b, child))
++    })?;
++    store.write(OWNER, |write| {
++        let old_slot = a.get(write)?.lower(write)?;
++        a.set(write, Bytes::default())?;
++        b.set(write, Bytes::default())?;
++        assert_eq!(write.inbound_refs(child)?, 0);
++        let owned = Bytes::lift(old_slot, write)?;
++        assert_eq!(id(&owned.lower(write)?), child);
++        b.set(write, owned)?;
++        assert_eq!(write.inbound_refs(child)?, 1);
++        Ok(())
++    })?;
++    store.read(OWNER, |read| {
++        assert_eq!(b.get(read)?.as_slice(), &[7; 96]);
++        assert_eq!(read.inbound_refs(child)?, 1);
++        Ok(())
++    })
++}
++
++#[test]
++fn retired_and_reclaimed_origins_are_soft_misses() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let (cell, original) = store.write(OWNER, |write| {
++        let cell = Cell::new(write, Bytes::new(vec![9; 250])?)?;
++        let owned = cell.get(write)?;
++        Ok((cell, owned))
++    })?;
++    let old = store.write(OWNER, |write| Ok(id(&original.lower(write)?)))?;
++    store.write(OWNER, |write| {
++        write.dispose(old)?;
++        cell.set(write, Bytes::default())
++    })?;
++    let mut units = 0;
++    loop {
++        let progress = store.reclaim(OWNER, 1)?;
++        assert!(progress.work_units <= 1);
++        units += progress.work_units;
++        if !progress.pending {
++            break;
++        }
++        assert!(units < 256);
++    }
++    store.write(OWNER, |write| {
++        let fresh = original.lower(write)?;
++        assert_ne!(id(&fresh), old);
++        assert_eq!(
++            id(&fresh).slot(),
++            old.slot(),
++            "reclaimed descriptor is reused"
++        );
++        assert_ne!(id(&fresh).serial(), old.serial());
++        assert_eq!(Bytes::lift(fresh, write)?, original);
++        Ok(())
++    })
++}
++
++#[test]
++fn changed_backing_cannot_change_owned_snapshot() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OWNER, |write| {
++        let old = Bytes::new(vec![3; 96])?.lower(write)?;
++        let owned = Bytes::lift(old, write)?;
++        let resource = id(&old);
++        let root = write.meta(resource)?.root.unwrap();
++        write.write_block(resource, root, 16, &[8; 96])?;
++        assert_eq!(Bytes::lift(old, write)?.as_slice(), &[8; 96]);
++        let fresh = owned.lower(write)?;
++        assert_ne!(id(&fresh), resource);
++        assert_eq!(Bytes::lift(fresh, write)?.as_slice(), &[3; 96]);
++        Ok(())
++    })
++}
++
++#[test]
++fn cross_owner_store_and_reopen_copy_from_owned_bytes() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let (old, owned) = store.write(OWNER, |write| {
++        let slot = Bytes::new(vec![4; 96])?.lower(write)?;
++        Ok((id(&slot), Bytes::lift(slot, write)?))
++    })?;
++    store.write(OwnerId(982), |write| {
++        let slot = owned.lower(write)?;
++        assert_ne!(id(&slot), old);
++        assert_eq!(Bytes::lift(slot, write)?, owned);
++        Ok(())
++    })?;
++    let mut other = Store::format(VecMemory::new())?;
++    other.write(OWNER, |write| {
++        let slot = owned.lower(write)?;
++        assert_ne!(id(&slot), old);
++        assert_eq!(Bytes::lift(slot, write)?, owned);
++        Ok(())
++    })?;
++    let mut reopened = Store::open(store.into_memory())?;
++    reopened.write(OWNER, |write| {
++        let slot = owned.lower(write)?;
++        assert_ne!(id(&slot), old);
++        assert_eq!(Bytes::lift(slot, write)?, owned);
++        Ok(())
++    })
++}
++
++#[test]
++fn native_trap_restore_invalidates_identical_reissued_resource_identity() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let leaked = RefCell::new(None);
++    let result: Result<()> = support::call(&mut store, |store| {
++        store.write(OWNER, |write| {
++            let slot = Bytes::new(vec![11; 96])?.lower(write)?;
++            *leaked.borrow_mut() = Some((id(&slot), Bytes::lift(slot, write)?));
++            Ok(())
++        })?;
++        std::panic::panic_any(Error::Capacity)
++    });
++    assert_eq!(result, Err(Error::Capacity));
++    let (aborted_id, owned) = leaked.into_inner().unwrap();
++    store.write(OWNER, |write| {
++        let replacement = Bytes::new(vec![22; 96])?.lower(write)?;
++        assert_eq!(
++            id(&replacement),
++            aborted_id,
++            "the rollback really recreates the ABA"
++        );
++        let fresh = owned.lower(write)?;
++        assert_ne!(id(&fresh), aborted_id);
++        assert_eq!(Bytes::lift(fresh, write)?.as_slice(), &[11; 96]);
++        Ok(())
++    })
++}
++
++#[derive(Persistent)]
++struct Root {
++    body: Cell<Bytes>,
++}
++impl MemoryContract for Root {
++    const VERSION: u32 = 1;
++}
++#[derive(Bindings)]
++struct App {
++    body: Cell<Bytes>,
++}
++
++#[test]
++fn ordinary_bound_query_and_update_forward_the_same_session() -> Result<()> {
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    let root = Module::create(&mut store, |write| {
++        Ok(Root {
++            body: Cell::new(write, Bytes::new(vec![5; 250])?)?,
++        })
++    })?;
++    let cell = root.read(&store, |_, root| Ok(root.body))?;
++    let actor = Actor::bind(&store, root, |_, saved| Ok(App { body: saved.body }))?;
++    let owned = actor.read(&store, |app| app.body().get())?;
++    let before = store.stats()?.live_resources;
++    let old = actor.update(&mut store, |app| {
++        app.body().set(owned.clone())?;
++        Ok(())
++    });
++    old?;
++    root.read(&store, |read, _| {
++        let original = cell.get(read)?;
++        assert_eq!(original, owned);
++        Ok(())
++    })?;
++    // No new immutable resource was created by the bound set operation.
++    assert_eq!(store.stats()?.live_resources, before);
++    Ok(())
++}
++
++#[test]
++fn alias_bookkeeping_revision_conservatively_misses_without_changing_bytes() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OWNER, |write| {
++        let a = Cell::new(write, Bytes::new([6; 96])?)?;
++        let owned = a.get(write)?;
++        let old = id(&owned.lower(write)?);
++        let b = Cell::new(write, owned.clone())?;
++        assert_eq!(write.inbound_refs(old)?, 2);
++        let fresh = owned.lower(write)?;
++        assert_ne!(id(&fresh), old);
++        assert_eq!(Bytes::lift(fresh, write)?, b.get(write)?);
++        Ok(())
++    })
++}
++
++// An otherwise transparent custom reader deliberately keeps the conservative
++// default hook. It can lift bytes but cannot accidentally authorize reuse.
++struct ConservativeRead<'a>(&'a dyn StoreRead);
++impl StoreRead for ConservativeRead<'_> {
++    fn store_id(&self) -> cdk_rsx_store::StoreId {
++        self.0.store_id()
++    }
++    fn owner(&self) -> OwnerId {
++        self.0.owner()
++    }
++    fn storage(&self, id: ResourceId) -> Result<cdk_rsx_store::Storage> {
++        self.0.storage(id)
++    }
++    fn inbound_refs(&self, id: ResourceId) -> Result<u64> {
++        self.0.inbound_refs(id)
++    }
++    fn reference_depth(&self, id: ResourceId) -> Result<Option<u32>> {
++        self.0.reference_depth(id)
++    }
++    fn meta(&self, id: ResourceId) -> Result<cdk_rsx_store::ResourceMeta> {
++        self.0.meta(id)
++    }
++    fn read_block(
++        &self,
++        id: ResourceId,
++        block: cdk_rsx_store::BlockId,
++        offset: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.0.read_block(id, block, offset, out)
++    }
++    fn block_len(&self, id: ResourceId, block: cdk_rsx_store::BlockId) -> Result<u64> {
++        self.0.block_len(id, block)
++    }
++    unsafe fn read_private_block(
++        &self,
++        id: ResourceId,
++        address: u64,
++        offset: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        unsafe { self.0.read_private_block(id, address, offset, out) }
++    }
++    unsafe fn with_retained_root(
++        &self,
++        id: ResourceId,
++        kind: u32,
++        schema: u64,
++        f: &mut dyn FnMut(cdk_rsx_store::memory::RetainedRegion<'_>, &[u8]) -> Result<()>,
++    ) -> Result<()> {
++        unsafe { self.0.with_retained_root(id, kind, schema, f) }
++    }
++}
++#[test]
++fn custom_reader_default_hook_does_not_attach_an_origin() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OWNER, |write| {
++        let original = Bytes::new([5; 96])?.lower(write)?;
++        let read = ConservativeRead(write);
++        assert!(read.native_origin_session().is_none());
++        let owned = Bytes::lift(original, &read)?;
++        let copied = owned.lower(write)?;
++        assert_ne!(id(&original), id(&copied));
++        assert_eq!(Bytes::lift(copied, write)?, owned);
++        Ok(())
++    })
++}
++
++struct FailingReadMemory {
++    inner: VecMemory,
++    fail: std::rc::Rc<std::cell::Cell<bool>>,
++}
++// SAFETY: unique VecMemory owns all bytes; the shared switch only injects read
++// failure and never changes bytes, allocation identities or addressable length.
++unsafe impl cdk_rsx_store::Memory for FailingReadMemory {
++    fn len(&self) -> u64 {
++        self.inner.len()
++    }
++    fn grow_to(&mut self, len: u64) -> Result<()> {
++        self.inner.grow_to(len)
++    }
++    fn read(&self, offset: u64, out: &mut [u8]) -> Result<()> {
++        if self.fail.get() {
++            return Err(Error::Corrupt("injected backend read"));
++        }
++        self.inner.read(offset, out)
++    }
++    fn write(&mut self, offset: u64, bytes: &[u8]) -> Result<()> {
++        self.inner.write(offset, bytes)
++    }
++    fn with_retained_bytes<T>(
++        &self,
++        offset: u64,
++        len: usize,
++        f: impl FnOnce(&[u8]) -> Result<T>,
++    ) -> Result<T> {
++        if self.fail.get() {
++            return Err(Error::Corrupt("injected backend read"));
++        }
++        self.inner.with_retained_bytes(offset, len, f)
++    }
++    fn with_retained_bytes_mut<T>(
++        &mut self,
++        offset: u64,
++        len: usize,
++        f: impl FnOnce(&mut [u8]) -> Result<T>,
++    ) -> Result<T> {
++        self.inner.with_retained_bytes_mut(offset, len, f)
++    }
++}
++#[test]
++fn origin_probe_propagates_backend_corruption_instead_of_allocating() -> Result<()> {
++    let fail = std::rc::Rc::new(std::cell::Cell::new(false));
++    let mut store = Store::format(FailingReadMemory {
++        inner: VecMemory::new(),
++        fail: fail.clone(),
++    })?;
++    let owned = store.write(OWNER, |write| {
++        let slot = Bytes::new([1; 96])?.lower(write)?;
++        let owned = Bytes::lift(slot, write)?;
++        // Evict its descriptor/control page from the bounded selected caches.
++        for _ in 0..2048 {
++            write.create_ranked(17, 19, 0)?;
++        }
++        Ok(owned)
++    })?;
++    store.write(OWNER, |write| {
++        fail.set(true);
++        let result = owned.lower(write);
++        fail.set(false);
++        assert!(matches!(
++            result,
++            Err(Error::Corrupt("injected backend read"))
++        ));
++        Ok(())
++    })
++}
++
++#[test]
++fn retained_and_stable_parent_edges_share_and_detach_normally() -> Result<()> {
++    use cdk_rsx_store::retained::dynamic::NativeBytes;
++    use cdk_rsx_store::{Storage, object::Object};
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    store.write(OWNER, |write| {
++        let slot = Bytes::new([12; 96])?.lower(write)?;
++        let child = id(&slot);
++        let lifted = Bytes::lift(slot, write)?;
++        let retained = Cell::new(write, lifted)?;
++        let stable = cdk_rsx_store::storage::with_storage(write, Storage::Stable, |write| {
++            Object::new(write, Some(NativeBytes::from_id(child)))
++        })?;
++        assert_eq!(write.inbound_refs(child)?, 2);
++        write.dispose(child)?;
++        stable.set(write, None)?;
++        assert_eq!(write.inbound_refs(child)?, 1);
++        let saved = retained.get(write)?;
++        retained.set(write, Bytes::default())?;
++        assert_eq!(write.inbound_refs(child)?, 0);
++        let fresh_hint = Bytes::lift(slot, write)?;
++        assert_eq!(id(&fresh_hint.lower(write)?), child);
++        retained.set(write, fresh_hint)?;
++        assert_eq!(retained.get(write)?, saved);
++        assert_eq!(write.inbound_refs(child)?, 1);
++        Ok(())
++    })
++}

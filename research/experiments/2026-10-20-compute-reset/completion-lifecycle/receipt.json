@@ -1,0 +1,29 @@
+{
+  "source_commit": "bde237be64090bc4e8eab8f60d74111d1da25690",
+  "source_before_sha256": "1799af8566c46afab4c402fecf8314fa84a15dd9cc6c5b01f4573bcf87f78cf4",
+  "source_after_sha256": "1799af8566c46afab4c402fecf8314fa84a15dd9cc6c5b01f4573bcf87f78cf4",
+  "source_file_count": 898,
+  "source_unchanged": true,
+  "command": [
+    "python3",
+    "ver1/tools/build-app.py",
+    "--manifest-path",
+    "rrt/examples/takt-probe/Cargo.toml",
+    "--package",
+    "rrt-takt-probe",
+    "--features",
+    "completion-rollback",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/completion-rollback/canonical"
+  ],
+  "build_seconds": 94.37138764502015,
+  "returncode": 0,
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true"
+  }
+}

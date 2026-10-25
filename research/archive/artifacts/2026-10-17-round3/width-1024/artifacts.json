@@ -1,0 +1,15 @@
+{
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-retained.d": "54d9397119e965dad5d3683cb2bfb93efe184321d956fd87d6aeb5fa191cfa48",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-retained.did": "6d8689a8e8c8d588320f2389ca8e8d88d027515f57f36f6217777aef7c5f4c75",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-retained.inspect.json": "7d304079b603394cfe2207e73542c787590051a84c898d6ad8e82f559b9482ca",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-retained.memory.json": "eccda092ac52d7840c67e5fafd798b978aa349d7620c31c538f6dd75fa24cb78",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-retained.wasm": "9160836cb585f86d6d75aab9df265eb8859fb67e16cc918588fb25d6f7484bc5",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-stable.d": "54d9397119e965dad5d3683cb2bfb93efe184321d956fd87d6aeb5fa191cfa48",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-stable.did": "6d8689a8e8c8d588320f2389ca8e8d88d027515f57f36f6217777aef7c5f4c75",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-stable.inspect.json": "8e1c538ed7744e2a7e6198f81e69f4926e94bf901ebd9049f85be3a80b677694",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-stable.memory.json": "eccda092ac52d7840c67e5fafd798b978aa349d7620c31c538f6dd75fa24cb78",
+  "research/artifacts/2026-10-17-round3/width-1024/wasm/pooling-stable.wasm": "3357e0c53e7fb94180287a5f07e3ae8ff33747a573a13d1c27468ba3cbbb4639",
+  "research/artifacts/2026-10-17-round3/width-1024/runner.bin": "c690088eb0bd10e96cc1cd1a596a2f2fea5add713d9185f4d03916e0a57c82e3",
+  "research/artifacts/2026-10-17-round3/width-1024/cdk-rsx-wasm.bin": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "research/artifacts/2026-10-17-round3/width-1024/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+}

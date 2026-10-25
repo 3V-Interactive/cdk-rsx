@@ -1,0 +1,247 @@
+{
+  "status": "complete",
+  "checked": 14,
+  "equal": 14,
+  "rows": [
+    {
+      "artifact": "async-probe-v1",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 785,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/async-probe-v1.did",
+        "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+        "wasm_sha256": "26d6170dfa810703bf75d6393f668c74dbd16515fa675e65538258ec8189e56e"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/async-probe-v1.did",
+        "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+        "wasm_sha256": "ba25f4e1d1c30c32e3c7c81432038b829c772e84f5ef3af2e959412e6dbc3d1b"
+      }
+    },
+    {
+      "artifact": "async-probe-v2",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 785,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/async-probe-v2.did",
+        "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+        "wasm_sha256": "02216c124adba8d14dcc8ed8cb914e1b5a1e5d6bc3deec693682b8bb8ead4cc8"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/async-probe-v2.did",
+        "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+        "wasm_sha256": "107165383f5bb1bab645f25884e57b392cef644f82a4c18f3316b5b4ef5c7168"
+      }
+    },
+    {
+      "artifact": "quickstart-v1",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 189,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/quickstart-v1.did",
+        "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "wasm_sha256": "a1791bd58041fd5e371657c7fa75a0883b182b388ed5ff8495516571808db8cd"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/quickstart-v1.did",
+        "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "wasm_sha256": "a2c192941fb793503c459b21258af8d463c400b3f372f836379e714ef9ee20bd"
+      }
+    },
+    {
+      "artifact": "quickstart-v2",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 189,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/quickstart-v2.did",
+        "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "wasm_sha256": "7656da80cd1b17772e90801427f7aaf5fe3711b34d1c507fa7b10ebc0d33899d"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/quickstart-v2.did",
+        "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "wasm_sha256": "50ed30ff3e9867a234c13c246e9106bdef466242ad85724a640200bd4f1ed8b6"
+      }
+    },
+    {
+      "artifact": "shop-v1",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 1108,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/shop-v1.did",
+        "sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+        "wasm_sha256": "50694e3b1f87f0b785559b73051801a44bd5ca3a61e98721f7bba594b566d897"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/shop-v1.did",
+        "sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+        "wasm_sha256": "b75cd84dc0795f42f1a5a1093d859235245e4c59136a98526092754510f88b08"
+      }
+    },
+    {
+      "artifact": "shop-v2",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 1108,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/shop-v2.did",
+        "sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+        "wasm_sha256": "56dfc743f7dcd6d948aafd59eff44203e6b4a433729c9559f8bc2eabfc76a133"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/shop-v2.did",
+        "sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+        "wasm_sha256": "2fd5783da0164ff2f6554ba9003ed48f72461a8d7fb4d9da0b8f5ccab8e379a1"
+      }
+    },
+    {
+      "artifact": "workflow-v1",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 425,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/workflow-v1.did",
+        "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "wasm_sha256": "f29c0f4f729e56d2bcf8c8f8fa1494d3640477a6dc4d9d2669bc9c78def3408f"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/workflow-v1.did",
+        "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "wasm_sha256": "ac2322d10a8691d774604606667938d9da271e4d3a3ec7da1b4c6aec9d42ccac"
+      }
+    },
+    {
+      "artifact": "workflow-v2",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 425,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/workflow-v2.did",
+        "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "wasm_sha256": "903b1a5b9648f746280995c24d995f46f28b8f78c53330888c4d450894e20793"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/workflow-v2.did",
+        "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "wasm_sha256": "7d7e82c46534c386634414f8f72e7a4cd66d69a8e0652ec24683981e39ef809f"
+      }
+    },
+    {
+      "artifact": "world-v1",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 541,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/world-v1.did",
+        "sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+        "wasm_sha256": "35f311037161a49091c3ab6ff3adc25eeaba3ca5ed320a37c26a83e2ef9fd8ee"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/world-v1.did",
+        "sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+        "wasm_sha256": "1e7941ce89182be23118cfe1d163f7fd3368d983c01fec9847ac2cd315b539f6"
+      }
+    },
+    {
+      "artifact": "world-v2",
+      "kind": "canonical",
+      "equal": true,
+      "bytes": 541,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/world-v2.did",
+        "sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+        "wasm_sha256": "b60e4f43447f6287cfe7297c0fc960135dc8b45ef363346ce2ee604b132a11f3"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/world-v2.did",
+        "sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+        "wasm_sha256": "b5751ae9c9292d35be261974b09360228ede0eb2de291fc408110fe70f6a038b"
+      }
+    },
+    {
+      "artifact": "recursive-v1",
+      "kind": "standalone",
+      "equal": true,
+      "bytes": 668,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/standalone/recursive-v1.did",
+        "sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "wasm_sha256": "25cf8ff92a5b5e8971b2d114253a6d0df28109316cff7c2f71387db09c4894ba"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/recursive-v1.did",
+        "sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "wasm_sha256": "a65472f59c50f0ec835aec7dd3b7a6f5902699245e93fea11f7690b0580a61fd"
+      }
+    },
+    {
+      "artifact": "recursive-v2",
+      "kind": "standalone",
+      "equal": true,
+      "bytes": 668,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/standalone/recursive-v2.did",
+        "sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "wasm_sha256": "eeb17796ea64a8a3b7300ee801c94d981768e2b14e9d484fd0c0c454a0a4e48e"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/recursive-v2.did",
+        "sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "wasm_sha256": "b17fb8e2807d44e3130c75cfb365a76fc5f041e4bb535c1e0284aea54cf1c8f5"
+      }
+    },
+    {
+      "artifact": "standalone-v1",
+      "kind": "standalone",
+      "equal": true,
+      "bytes": 160,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/standalone/standalone-v1.did",
+        "sha256": "1d2bc209fabd15957a1d8a18fde5866323bb20b0bb83ab4552eb5538290f02fe",
+        "wasm_sha256": "57dee6aae6ae7a463c4d83c57ec5af155c7177ffe9cb7126f0e29096cf8dc69b"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/standalone-v1.did",
+        "sha256": "1d2bc209fabd15957a1d8a18fde5866323bb20b0bb83ab4552eb5538290f02fe",
+        "wasm_sha256": "1241f5597460f01d215142c86a1719b6fa19459453f6e7a61a9ce8d66ce76138"
+      }
+    },
+    {
+      "artifact": "standalone-v2",
+      "kind": "standalone",
+      "equal": true,
+      "bytes": 189,
+      "baseline": {
+        "path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/standalone/standalone-v2.did",
+        "sha256": "2819f0c140d24540ffc448cc2d1ebecf2a25ded9c5ca89f63b9cb76bdbc044ae",
+        "wasm_sha256": "edc1e26c69c7f05b2077964ff98b6c8dd69a91cb503f34828fb36bff4d3b08b4"
+      },
+      "candidate": {
+        "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/standalone-v2.did",
+        "sha256": "2819f0c140d24540ffc448cc2d1ebecf2a25ded9c5ca89f63b9cb76bdbc044ae",
+        "wasm_sha256": "29c5c5ec0a4558d8eafabb40438503061aef1381362fd9ca15c6f32e6a76d8f4"
+      }
+    }
+  ],
+  "unequal": 0,
+  "canonical": 10,
+  "standalone": 4,
+  "actual_ic_reports": [
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/apps-report.json",
+      "sha256": "fbbb03973a02f030bc4d661a61351ba9797299626fce1069ef8eb51bc078d472",
+      "bytes": 17838
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/report.json",
+      "sha256": "90445a49024e3e648c499ed8d431650e2a8513560a91d4a076cf277819cd73ff",
+      "bytes": 15010
+    }
+  ],
+  "guard": "Production cdk-rsx-wasm check_candid: wasmparser validation, exact public metadata bytes, exact exported public method names/modes; same-app DID byte equality is independently checked here."
+}

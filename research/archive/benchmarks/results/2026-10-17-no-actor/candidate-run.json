@@ -1,0 +1,40 @@
+{
+  "scope": "4-cohort EXPLORATORY one-trial screen; not a full suite or merged publication",
+  "status": "complete",
+  "plan_sha256": "5558112d4f6221f0f0a200c4b28d4682d3e428eccdc88c43c7b384981547e314",
+  "before": {
+    "source-before-build.json": "7dda05ca14d65706e84edbe201672a474e54fd1153c8858457111276c9b085c8",
+    "source-manifest.json": "7dda05ca14d65706e84edbe201672a474e54fd1153c8858457111276c9b085c8",
+    "source-inputs.tar.gz": "ea0fb6ed0f18a1eba5999dbf8b2533259fb9d71f1236672952b0b1d09f43acc7",
+    "compiler-input-audit.json": "c589f9d962b97523e89f0a423ac7b4dead52e75e03bb9c438b56df13382d88db",
+    "candidate-inputs/api-runner": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "candidate-inputs/artifacts/node-store-retained.wasm": "6bcae306d68f3283894a6f834f6c81092af11b89bc9047ae282d7d6df8ff54fb",
+    "candidate-inputs/artifacts/node-store-stable.wasm": "16fe3d1252eeb487772ccadad0e253a284b86f2f05b9f2850cd2f1cc378849bb",
+    "candidate-inputs/artifacts/rtree-retained.wasm": "d6fb7ee9cf31c53864afea2480f0ed76a565cfd222cea36ada9aba332596be90",
+    "candidate-inputs/artifacts/rtree-stable.wasm": "a41d83a0004d91494fd30b4bec4abbcbfe6b07de8929f27d4a11f20dca14d204",
+    "candidate-inputs/gate.py": "c0acab55981da296b1383db628134e26e85bde1b334b504252a9ead344ebcca6",
+    "candidate-inputs/planner.py": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+    "candidate-inputs/launcher.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "candidate-inputs/catalog.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+    "candidate-inputs/cohorts.json": "2af03b8d757cebb1ca68eb05b5418cea48ebb8713b8ca0366a317f7285bfa2b8",
+    "candidate-inputs/candidate.json": "ec09553aadb6f91c9833179d3bbf82586253eb9aea7f713f14201879679e9782"
+  },
+  "execution_sha256": "331cea640121b4a0358cefb345e3f7be25a40e01e369ed3521d1ccd5ddb53e63",
+  "after": {
+    "source-before-build.json": "7dda05ca14d65706e84edbe201672a474e54fd1153c8858457111276c9b085c8",
+    "source-manifest.json": "7dda05ca14d65706e84edbe201672a474e54fd1153c8858457111276c9b085c8",
+    "source-inputs.tar.gz": "ea0fb6ed0f18a1eba5999dbf8b2533259fb9d71f1236672952b0b1d09f43acc7",
+    "compiler-input-audit.json": "c589f9d962b97523e89f0a423ac7b4dead52e75e03bb9c438b56df13382d88db",
+    "candidate-inputs/api-runner": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "candidate-inputs/artifacts/node-store-retained.wasm": "6bcae306d68f3283894a6f834f6c81092af11b89bc9047ae282d7d6df8ff54fb",
+    "candidate-inputs/artifacts/node-store-stable.wasm": "16fe3d1252eeb487772ccadad0e253a284b86f2f05b9f2850cd2f1cc378849bb",
+    "candidate-inputs/artifacts/rtree-retained.wasm": "d6fb7ee9cf31c53864afea2480f0ed76a565cfd222cea36ada9aba332596be90",
+    "candidate-inputs/artifacts/rtree-stable.wasm": "a41d83a0004d91494fd30b4bec4abbcbfe6b07de8929f27d4a11f20dca14d204",
+    "candidate-inputs/gate.py": "c0acab55981da296b1383db628134e26e85bde1b334b504252a9ead344ebcca6",
+    "candidate-inputs/planner.py": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+    "candidate-inputs/launcher.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "candidate-inputs/catalog.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+    "candidate-inputs/cohorts.json": "2af03b8d757cebb1ca68eb05b5418cea48ebb8713b8ca0366a317f7285bfa2b8",
+    "candidate-inputs/candidate.json": "ec09553aadb6f91c9833179d3bbf82586253eb9aea7f713f14201879679e9782"
+  }
+}

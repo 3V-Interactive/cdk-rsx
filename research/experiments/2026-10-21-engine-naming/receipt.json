@@ -1,0 +1,168 @@
+{
+  "format": "engine-naming-qualification-v1",
+  "implementation_commit": "a093354ca8ef32d26437b8cd1b004410ad8fbfcb",
+  "changes": "API, namespace, crate, source-policy and documentation naming; no storage algorithm change. Certificates intentionally change.",
+  "heavy_scope": "Matched full Heavy16 on pinned old1fc binary and frozenv1 host. Finished replicated entries with normal maintenance; excludes queries, aborted DTS and scheduler-only. Exported page fees are heap only.",
+  "hylix": {
+    "engine": "Hylix",
+    "artifact_sha256": "96fb4fa8ddb846723a55e381db90f3d188cf047de0c8715af3ecac593e8222f4",
+    "build_manifest": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-build-final/manifest.json",
+      "sha256": "665c2c30b6b25bb0fbe2d94b6d82f39a47b7a6063f024e3a3c9dc2b94104e34f"
+    },
+    "source_archive": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-build-final/reactor_cell.source-archive.json.gz",
+      "sha256": "4cea2849138934eaf49c64828efaa94caeccee0de6d0e34c1cb5dc9609958079"
+    },
+    "guard": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-heavy16-final/process-receipt.json",
+      "sha256": "d930962ee38055e0e196693e4cdc7a9b57601f59cd63e618a06a4625df76695e"
+    },
+    "audit": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-heavy16-final/heavy16-audit.json",
+      "sha256": "837970566e1bbca2e118eedc0ea8bb4f4c4e10f899f33fffa76f18b3db363357"
+    },
+    "result": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-heavy16-final/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-96fb4fa8-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+      "sha256": "4f7bf455f111bc6091e2f6f5c8c35a6804e334e2ff4993a7f34b0d9b96773ae3"
+    },
+    "source_inputs": 604,
+    "trace_rows": 45294,
+    "complete_instructions": 513930901471,
+    "heap_page_instructions": 67241760000,
+    "complete_rounds": 85,
+    "physical_calls": 2570,
+    "admission_latency_ms": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 32400,
+      "p95": 41400,
+      "maximum": 45000
+    },
+    "root_receipt_latency_ms": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 33600,
+      "p95": 42600,
+      "maximum": 46200
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 288882688
+    },
+    "lifecycle": {
+      "path": "rrt/tmp/engine-naming-20261021/hylix-lifecycle-final/result.json",
+      "sha256": "c4f0fd261b1d23971c5c65c338077d71ab027d689c69d9855971a643e4cf595d"
+    },
+    "lifecycle_checks": {
+      "heavy_graphs_and_typed_block_bytes": true,
+      "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+      "fresh_heavy_work_after_keep": true,
+      "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+      "original_wait_continues_then_drained_keep_succeeds": true
+    }
+  },
+  "nyxus": {
+    "engine": "Nyxus",
+    "artifact_sha256": "2a939027db6a1e741f1e30dc0bb547c05db88f0405f7e6def42c1970a32382fa",
+    "build_manifest": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-build-final/manifest.json",
+      "sha256": "51f0e24b8a8afb91dcb9edb20d1108a3f34df9c3400d76c4c4c6f3a3b8518829"
+    },
+    "source_archive": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-build-final/reactor_cell.source-archive.json.gz",
+      "sha256": "dd2b5b0b4cb01539ba17bf87b1da5a61e029276183e854833f9671a3c40d3fc7"
+    },
+    "guard": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-heavy16/process-receipt.json",
+      "sha256": "fd424b62058c2bfc87afd06bdccc3e80a34f651ced38293cd7de81ee657897d3"
+    },
+    "audit": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-heavy16/heavy16-audit.json",
+      "sha256": "202ee4de15dc16285b39794f400eb8d545955b2fbe4508f584d0b23c9174785a"
+    },
+    "result": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-heavy16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2a939027-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+      "sha256": "f816d1e36dca5fba51245c81099850c636d4ea2604b0bf9acc9a07badb309c05"
+    },
+    "source_inputs": 672,
+    "trace_rows": 44272,
+    "complete_instructions": 105264785076,
+    "heap_page_instructions": 61367040000,
+    "complete_rounds": 49,
+    "physical_calls": 2434,
+    "admission_latency_ms": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "root_receipt_latency_ms": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 4800,
+      "p95": 12600,
+      "maximum": 19200
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "lifecycle": {
+      "path": "rrt/tmp/engine-naming-20261021/nyxus-lifecycle/result.json",
+      "sha256": "02a77e20bd839b9322c9612d0ece2510fa89db83b97bdf43feead9a9af36fb6d"
+    },
+    "lifecycle_checks": {
+      "heavy_graphs_and_typed_block_bytes": true,
+      "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+      "fresh_heavy_work_after_keep": true,
+      "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+      "original_wait_continues_then_drained_keep_succeeds": true
+    }
+  },
+  "nyxus_protection": {
+    "path": "rrt/tmp/engine-naming-20261021/nyxus-protection.json",
+    "sha256": "e18f735de89afdaedaa637097ecc0a6bd52a5ccc2a2b3419593c04413056458e"
+  },
+  "focused_sdk": {
+    "path": "rrt/tmp/engine-naming-20261021/native-integration-1.json",
+    "sha256": "4f6a159a26ea33daab33052b12d507a22667645f643ee5cd67f3363a94ca4e02"
+  },
+  "hylix_probe": {
+    "builds": {
+      "path": "rrt/tmp/engine-naming-20261021/probe-build-summary.json",
+      "sha256": "89558f6f10e54aac0c241e4561177b33e2c9db2b9c9e5741b76104b44d8cf6ec"
+    },
+    "receipt": {
+      "path": "rrt/tmp/engine-naming-20261021/probe-lifecycle-1.receipt.json",
+      "sha256": "97513de177ce391650c7601633e58745b0bbbb4ae0e42e86cca9e0246c904e95"
+    },
+    "result": {
+      "path": "rrt/tmp/engine-naming-20261021/probe-lifecycle-1/result.json",
+      "sha256": "ddca7e5a5f7343f2bd37c1147b5c7b1cbf5e9c61793a16b8b7f1e1468765ea07"
+    },
+    "checks": 10,
+    "expected_rejections": 7
+  },
+  "comparison": {
+    "previous_hylix_instructions": 514077364944,
+    "instruction_delta": -146463473,
+    "previous_hylix_admission_ms": {
+      "p50": 31800,
+      "p95": 41400,
+      "maximum": 43800
+    },
+    "nyxus_instructions_unchanged": true
+  },
+  "scope_limits": [
+    "Grown logical capacities are not live bytes or RSS.",
+    "Naming changes source certificates and static/code layout; it is not itself a performance optimization.",
+    "Two initial guard-rejected builds/runs are preserved and excluded. One probe README changed inside the shared SDK metadata closure; final rebuilt artifacts use all frozen documents.",
+    "Archived research remains under its original names; historical source paths may point to files moved by this commit."
+  ]
+}

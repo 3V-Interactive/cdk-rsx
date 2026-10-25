@@ -1,0 +1,103 @@
+{
+  "entries": 18000,
+  "files": [
+    {
+      "name": "w6rxj-w3777-77777-aaafq-cai.json.gz",
+      "raw_sha256": "457bdd6d601ca116d46a49bd9cf5c6c4772e154fac133c6aeb239bd08fc0dd06"
+    },
+    {
+      "name": "wcvny-b3777-77777-aaahq-cai.json.gz",
+      "raw_sha256": "4e28f7cd23f8f2c231da3e8127ad72400badc7adfb5bd7ddc73e04953b95cf89"
+    },
+    {
+      "name": "wfulm-md777-77777-aaaha-cai.json.gz",
+      "raw_sha256": "429cd49e9c720c4d0eef8f673514babae8c1d889ebdcbbafd75f9f756b218b37"
+    },
+    {
+      "name": "wlwge-xt777-77777-aaaga-cai.json.gz",
+      "raw_sha256": "18c2a7ee56991808d55dbe038f7c2a2027bf228cbed6d182f4a24f6bf3d4bae4"
+    },
+    {
+      "name": "wmxaq-2l777-77777-aaagq-cai.json.gz",
+      "raw_sha256": "d8b4a3b4439aaaa90a9f6042299cb728a88f63850e48e5e9c3cbbaa476b7d142"
+    },
+    {
+      "name": "wqt2b-nl777-77777-aaaeq-cai.json.gz",
+      "raw_sha256": "ccd445e8edd78780908c086804e4ab1a563cece65de84380f2551c999a5c355d"
+    },
+    {
+      "name": "wxs4v-at777-77777-aaaea-cai.json.gz",
+      "raw_sha256": "32b7943cec92d33504c3ff4720410165343acf4d37bc8c4a798bc27f8576ba84"
+    },
+    {
+      "name": "wzqr5-3d777-77777-aaafa-cai.json.gz",
+      "raw_sha256": "eb3d645a3d8b01e2f453c747c9ae8b627f2d512032116a7cb558de19751e9426"
+    },
+    {
+      "name": "x24y3-p3777-77777-aaadq-cai.json.gz",
+      "raw_sha256": "bdf47986ab92fa9246bef31fb68344ae771aa193a4b584cebff443a81230fe16"
+    },
+    {
+      "name": "x556p-cd777-77777-aaada-cai.json.gz",
+      "raw_sha256": "4cd393bcfebc5bb7909aa05505485fcbd38ac48d30dd7cdc502b26076c0d983b"
+    },
+    {
+      "name": "xbze6-vd777-77777-aaaba-cai.json.gz",
+      "raw_sha256": "1a82484421327812200803c8e4332d643f25a0cef699b43c60e6e3063d27d688"
+    },
+    {
+      "name": "xgyck-y3777-77777-aaabq-cai.json.gz",
+      "raw_sha256": "495e3b726f05b268b47b5b2eb2ec0e56d7f4354c33864e72cb20e6a65acc9f97"
+    },
+    {
+      "name": "xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "raw_sha256": "d0dcf1514f8ce57495340a12eeb7708731224558a87c5153b9eee9bea28ce9ff"
+    },
+    {
+      "name": "xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "raw_sha256": "fb0b373179a82c340d662ccabc5d367773f02c59fcc9a24e657d9ee1498d9b6c"
+    },
+    {
+      "name": "xt7th-zt777-77777-aaaca-cai.json.gz",
+      "raw_sha256": "b100048aaf0fab749c9bc88cc7ec8ea0003653a809e07cc23788b9d04db78623"
+    },
+    {
+      "name": "xu6vt-ul777-77777-aaacq-cai.json.gz",
+      "raw_sha256": "c8e14587ac6f162add2ffd7e378e68c4d8c824377f5e51fb73a70d791bd2b3ba"
+    }
+  ],
+  "instructions": {
+    "total": 25900414550,
+    "mean": 1438911.9194444444,
+    "min": 1305330,
+    "p50": 1465441,
+    "p95": 1545441,
+    "max": 299683352
+  },
+  "heap_page_instructions": {
+    "total": 25228080000,
+    "mean": 1401560.0,
+    "min": 1280000,
+    "p50": 1440000,
+    "p95": 1520000,
+    "max": 88720000
+  },
+  "accessed_regions": {
+    "total": 195137,
+    "mean": 10.840944444444444,
+    "min": 10,
+    "p50": 11,
+    "p95": 12,
+    "max": 558
+  },
+  "dirty_regions": {
+    "total": 120214,
+    "mean": 6.678555555555556,
+    "min": 6,
+    "p50": 7,
+    "p95": 7,
+    "max": 551
+  },
+  "heap_page_share": 0.9740415525511348,
+  "scope": "All completed start updates; whole-entry instructions include heap page charges. Access and write events are distinct charges. Queries and downstream work are excluded; compare complete Heavy16 separately to include deferred work."
+}

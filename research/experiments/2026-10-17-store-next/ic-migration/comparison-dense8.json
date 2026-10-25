@@ -1,0 +1,489 @@
+{
+  "candidate": "dense8",
+  "matched_cases": 6,
+  "post_upgrade_prefix_boundary": "post_upgrade entry through startup bind after conversion and cleanup; excludes tail, compile and pre_upgrade",
+  "rate_limiting_exception": "Disabled; instruction/page limits unchanged",
+  "runner_binary_sha256_baseline": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a",
+  "runner_binary_sha256_candidate": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a",
+  "rows": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 68965350,
+      "post_upgrade_prefix_candidate": 65128189,
+      "prefix_percent": -5.563896942450086,
+      "charged_cycles_baseline": "6146029294",
+      "charged_cycles_candidate": "6101176131",
+      "charged_cycle_percent": -0.7297909081524834,
+      "allocated_bytes_baseline": 38656,
+      "allocated_bytes_candidate": 34560,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "post_upgrade_prefix_baseline": 909528742,
+      "post_upgrade_prefix_candidate": 474899166,
+      "prefix_percent": -47.786238733288975,
+      "charged_cycles_baseline": "3559004786",
+      "charged_cycles_candidate": "3108473528",
+      "charged_cycle_percent": -12.6589112712702,
+      "allocated_bytes_baseline": 1341184,
+      "allocated_bytes_candidate": 683776,
+      "retained_capacity_baseline": 3424768,
+      "retained_capacity_candidate": 2376192,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "post_upgrade_prefix_baseline": 8657623219,
+      "post_upgrade_prefix_candidate": 4210498086,
+      "prefix_percent": -51.36658203420483,
+      "charged_cycles_baseline": "14734687163",
+      "charged_cycles_candidate": "10246546028",
+      "charged_cycle_percent": -30.459697483568494,
+      "allocated_bytes_baseline": 13217536,
+      "allocated_bytes_candidate": 6622976,
+      "retained_capacity_baseline": 24396288,
+      "retained_capacity_candidate": 17056256,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 70710766,
+      "post_upgrade_prefix_candidate": 65228297,
+      "prefix_percent": -7.753372378967017,
+      "charged_cycles_baseline": "6147792710",
+      "charged_cycles_candidate": "6101294239",
+      "charged_cycle_percent": -0.7563441578693042,
+      "allocated_bytes_baseline": 38656,
+      "allocated_bytes_candidate": 34560,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 1376256,
+      "stable_capacity_candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "post_upgrade_prefix_baseline": 1228030039,
+      "post_upgrade_prefix_candidate": 499939855,
+      "prefix_percent": -59.289281277915066,
+      "charged_cycles_baseline": "3877524083",
+      "charged_cycles_candidate": "3133532217",
+      "charged_cycle_percent": -19.18729194389378,
+      "allocated_bytes_baseline": 1341184,
+      "allocated_bytes_candidate": 683776,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 3473408,
+      "stable_capacity_candidate": 2424832
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "post_upgrade_prefix_baseline": 11974560761,
+      "post_upgrade_prefix_candidate": 4484360314,
+      "prefix_percent": -62.55094108666488,
+      "charged_cycles_baseline": "18051642705",
+      "charged_cycles_candidate": "10520426256",
+      "charged_cycle_percent": -41.720393939073375,
+      "allocated_bytes_baseline": 13217536,
+      "allocated_bytes_candidate": 6622976,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 24444928,
+      "stable_capacity_candidate": 17104896
+    }
+  ],
+  "operations": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "get_hit",
+      "baseline": 176252,
+      "candidate": 176200,
+      "delta": -52,
+      "percent": -0.029503211311077138
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "get_miss",
+      "baseline": 175813,
+      "candidate": 175755,
+      "delta": -58,
+      "percent": -0.032989596901256135
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "scan_256",
+      "baseline": 270785,
+      "candidate": 265700,
+      "delta": -5085,
+      "percent": -1.8778735897483245
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "insert_gap",
+      "baseline": 346499,
+      "candidate": 347559,
+      "delta": 1060,
+      "percent": 0.3059171887942025
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 346474,
+      "candidate": 346939,
+      "delta": 465,
+      "percent": 0.1342092047310839
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "overwrite",
+      "baseline": 344418,
+      "candidate": 344832,
+      "delta": 414,
+      "percent": 0.12020277685835801
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "remove",
+      "baseline": 483956,
+      "candidate": 379577,
+      "delta": -104379,
+      "percent": -21.567869806346028
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "get_hit",
+      "baseline": 337268,
+      "candidate": 417159,
+      "delta": 79891,
+      "percent": 23.6876905013224
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "get_miss",
+      "baseline": 336933,
+      "candidate": 336873,
+      "delta": -60,
+      "percent": -0.017807694704885524
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "scan_256",
+      "baseline": 731689,
+      "candidate": 641404,
+      "delta": -90285,
+      "percent": -12.339258892780947
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "insert_gap",
+      "baseline": 508584,
+      "candidate": 1320462,
+      "delta": 811878,
+      "percent": 159.63498655089424
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "insert_maximum",
+      "baseline": 1248498,
+      "candidate": 589759,
+      "delta": -658739,
+      "percent": -52.762519443363146
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "overwrite",
+      "baseline": 506521,
+      "candidate": 667164,
+      "delta": 160643,
+      "percent": 31.714973317986804
+    },
+    {
+      "placement": "retained",
+      "population": 10000,
+      "operation": "remove",
+      "baseline": 1480830,
+      "candidate": 545375,
+      "delta": -935455,
+      "percent": -63.17099194370724
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "get_hit",
+      "baseline": 497668,
+      "candidate": 417298,
+      "delta": -80370,
+      "percent": -16.14932043048779
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "get_miss",
+      "baseline": 417177,
+      "candidate": 417065,
+      "delta": -112,
+      "percent": -0.026847117650297125
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "scan_256",
+      "baseline": 731833,
+      "candidate": 641596,
+      "delta": -90237,
+      "percent": -12.330272070267402
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "insert_gap",
+      "baseline": 748987,
+      "candidate": 1400340,
+      "delta": 651353,
+      "percent": 86.96452675413593
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "insert_maximum",
+      "baseline": 1077507,
+      "candidate": 1077251,
+      "delta": -256,
+      "percent": -0.023758546348195964
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "overwrite",
+      "baseline": 746917,
+      "candidate": 587305,
+      "delta": -159612,
+      "percent": -21.36944265560966
+    },
+    {
+      "placement": "retained",
+      "population": 100000,
+      "operation": "remove",
+      "baseline": 1969715,
+      "candidate": 624799,
+      "delta": -1344916,
+      "percent": -68.27972574712585
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "get_hit",
+      "baseline": 106043,
+      "candidate": 105991,
+      "delta": -52,
+      "percent": -0.049036711522687515
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "get_miss",
+      "baseline": 105493,
+      "candidate": 105435,
+      "delta": -58,
+      "percent": -0.05497995127639044
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "scan_256",
+      "baseline": 284111,
+      "candidate": 277636,
+      "delta": -6475,
+      "percent": -2.2790388263742023
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_gap",
+      "baseline": 356391,
+      "candidate": 357451,
+      "delta": 1060,
+      "percent": 0.297426141513113
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 356366,
+      "candidate": 356831,
+      "delta": 465,
+      "percent": 0.13048382842357764
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "overwrite",
+      "baseline": 354310,
+      "candidate": 354724,
+      "delta": 414,
+      "percent": 0.1168468290480007
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "remove",
+      "baseline": 497001,
+      "candidate": 392891,
+      "delta": -104110,
+      "percent": -20.9476439685232
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "get_hit",
+      "baseline": 110552,
+      "candidate": 110443,
+      "delta": -109,
+      "percent": -0.0985961357551246
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "get_miss",
+      "baseline": 110106,
+      "candidate": 110046,
+      "delta": -60,
+      "percent": -0.054492943163864105
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "scan_256",
+      "baseline": 675458,
+      "candidate": 579613,
+      "delta": -95845,
+      "percent": -14.189631331629792
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "insert_gap",
+      "baseline": 361969,
+      "candidate": 1253223,
+      "delta": 891254,
+      "percent": 246.22384789857693
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "insert_maximum",
+      "baseline": 1098487,
+      "candidate": 363144,
+      "delta": -735343,
+      "percent": -66.9414385422859
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "overwrite",
+      "baseline": 359906,
+      "candidate": 520549,
+      "delta": 160643,
+      "percent": 44.6347101743233
+    },
+    {
+      "placement": "stable",
+      "population": 10000,
+      "operation": "remove",
+      "baseline": 1353495,
+      "candidate": 398853,
+      "delta": -954642,
+      "percent": -70.53162368534794
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "get_hit",
+      "baseline": 110952,
+      "candidate": 110582,
+      "delta": -370,
+      "percent": -0.333477539837046
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "get_miss",
+      "baseline": 110350,
+      "candidate": 110238,
+      "delta": -112,
+      "percent": -0.10149524241050978
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "scan_256",
+      "baseline": 675602,
+      "candidate": 579805,
+      "delta": -95797,
+      "percent": -14.17950213291257
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "insert_gap",
+      "baseline": 522372,
+      "candidate": 1253194,
+      "delta": 730822,
+      "percent": 139.90451249301265
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "insert_maximum",
+      "baseline": 930361,
+      "candidate": 930105,
+      "delta": -256,
+      "percent": -0.027516200700583582
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "overwrite",
+      "baseline": 520302,
+      "candidate": 360690,
+      "delta": -159612,
+      "percent": -30.67679924351626
+    },
+    {
+      "placement": "stable",
+      "population": 100000,
+      "operation": "remove",
+      "baseline": 1842137,
+      "candidate": 398277,
+      "delta": -1443860,
+      "percent": -78.37962105967145
+    }
+  ],
+  "increases": 13,
+  "decreases": 29,
+  "equal": 0
+}

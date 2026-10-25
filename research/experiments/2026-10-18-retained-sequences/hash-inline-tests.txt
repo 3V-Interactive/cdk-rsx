@@ -1,0 +1,10 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-retained-upgrades/worktrees/sequences/ver1/crates/cdk-rsx-collections)
+    Finished `release` profile [optimized] target(s) in 28.15s
+     Running unittests src/lib.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/61484a528842ad11/out/cdk_rsx_collections-61484a528842ad11)
+
+running 3 tests
+test hashing::tests::builtin_projections_match_canonical_bytes ... ok
+test hashing::tests::composite_hash_preserves_custom_key_equivalence ... ok
+test hashing::tests::frozen_xxh64_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s

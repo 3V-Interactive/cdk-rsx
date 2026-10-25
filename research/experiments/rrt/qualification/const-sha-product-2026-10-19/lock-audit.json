@@ -1,0 +1,87 @@
+{
+  "source_base": "830e9b5f",
+  "sdk_workspace_fixture_locks": 5,
+  "benchmark_consumer_locks": 5,
+  "records": [
+    {
+      "path": "ver1/Cargo.lock",
+      "control_sha256": "f905ab9a8c038dd93e16ad58f0fa96bd29b09bbdf4c7707f4670550323071163",
+      "candidate_sha256": "b5fae930c9df16f2c31c77658ebc550ab31ede2a633d08527d00433d2ad1f3f6",
+      "package_records": 189,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "988761be"
+    },
+    {
+      "path": "rrt/Cargo.lock",
+      "control_sha256": "8d788ce914cbf6f0016d3bb79b0d30bf65493daace94fac23b1027927fe9d804",
+      "candidate_sha256": "71405ba98d6aa144e2140a020b2b5826d5408e8c2c35cc0b26d20786507be609",
+      "package_records": 382,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "988761be"
+    },
+    {
+      "path": "ver1/tests/apps/Cargo.lock",
+      "control_sha256": "158e87060937d04a60494dbb94858cd5b704c316a562f9580e4525f30c416298",
+      "candidate_sha256": "ee205d4abdec1ebcd4f0ada455a4f9aae745d73f1336a04b58db66280a6c5553",
+      "package_records": 345,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "988761be"
+    },
+    {
+      "path": "ver1/tests/fixtures/standalone-app/Cargo.lock",
+      "control_sha256": "b903d44c597d0c7636a6c281938584f7b0d89b8bb579f110a9526b9c422f7d92",
+      "candidate_sha256": "3285b3418016426f23e5872ab2ac7f215e83f4c47b9cdf8998b063817a1e34f4",
+      "package_records": 77,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "988761be"
+    },
+    {
+      "path": "ver1/tests/fixtures/recursive-folders/Cargo.lock",
+      "control_sha256": "17c53b70d4f95493c961f45f0d5b7549543865c509cee8e8481e49aa5e75bec5",
+      "candidate_sha256": "5d40f95ebe0e52a9476a8de874ae5a45f489779c4c1e769a2d53b72a2de8ce8f",
+      "package_records": 78,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "988761be"
+    },
+    {
+      "path": "bench/Cargo.lock",
+      "control_sha256": "535a898b64045ae4558cb3eb6b9059815cdffbf389be4229937e23f2d4ef6c78",
+      "candidate_sha256": "097b9acd63c4f2a955821be3ea283b336b3630adff45a92737861036463f7ec7",
+      "package_records": 300,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "00a82795"
+    },
+    {
+      "path": "bench/app-scenarios/Cargo.lock",
+      "control_sha256": "b44107bbdb65964df3f36271a60f3a7aca87dcf348ef035f6551ccdb26c7dd8c",
+      "candidate_sha256": "52b8a6d94ee57c2baab31112a3c924657aef91586dcd85b8777b7616b65181ad",
+      "package_records": 297,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "00a82795"
+    },
+    {
+      "path": "bench/four-way/rsx-canister/Cargo.lock",
+      "control_sha256": "70a3992f078f24a90e30107ff01ec8a62a98a907d36318f862f40567440194e1",
+      "candidate_sha256": "ff1f4dc718ae7d585653d0b9adb642a0295f7851ef5de84568b8254930156f5b",
+      "package_records": 79,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "00a82795"
+    },
+    {
+      "path": "bench/heap-noop/canister/Cargo.lock",
+      "control_sha256": "2fd2adf8cb9abc23e67fcf5d070d5839e8b0a15393f389e63749af75a2204405",
+      "candidate_sha256": "c304c79e08ce5a2a0cc95f069f9ede20cd0739696642634089ca2abc0def195c",
+      "package_records": 77,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "00a82795"
+    },
+    {
+      "path": "bench/retained-native/Cargo.lock",
+      "control_sha256": "714b59e170e1d92c66997af9de5d56575a85f438645bf59e9c18ca00efd08448",
+      "candidate_sha256": "9e57ce7cfcc0dbb46cf30823c91fcebdd8b1219aba192f707b685e83ceecbe68",
+      "package_records": 282,
+      "only_sha_package_and_store_edge_changed": true,
+      "commit": "00a82795"
+    }
+  ]
+}

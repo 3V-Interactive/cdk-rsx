@@ -1,0 +1,24 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/selected-qualification/raw.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792285269.5494244,
+  "elapsed_seconds": 132.7856481075287,
+  "runner_pid": 3605119,
+  "signalled_owned_descendants": [
+    3621461
+  ],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3621682,
+      "status": 0
+    },
+    {
+      "pid": 3621461,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

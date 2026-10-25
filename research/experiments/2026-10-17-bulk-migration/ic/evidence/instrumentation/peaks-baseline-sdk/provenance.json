@@ -1,0 +1,9 @@
+{
+  "base_sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/ver1",
+  "base_git_head": "f7e1dce638c4e69125eeabbeeb17605f93fa88d5",
+  "base_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "instrumented_inventory_sha256": "b63504eba7d61402bd772e42613cb25e7ad3c7e262e10ea567532f2cf917c939",
+  "patch_sha256": "6d9d260030fab5b12c2ba30f17d2cca322bebd516b14597aa3a8b484c39b538f",
+  "added_research_module_sha256": "90674bee2a83301c05fbc08a47c767aea69f2327f7c72d03feca1306dc0629b3",
+  "scope": "research-only allocator high-water/reuse; instruction/cycle comparisons forbidden; not replica/Rust-heap peak"
+}

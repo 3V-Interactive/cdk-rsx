@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/worktrees/retained-locality/rrt/bench/fourcans/Cargo.toml",
+  "package": "rrt-fourcans-canister",
+  "library": "rrt_fourcans_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+  "raw_wasm_sha256": "673510667cd9e6e28e9642e9de426fbaab06cd88f55409b82e838e871d5bcefe",
+  "wasm_tool_sha256": "12ccecb8fbd9593446d98a2f40f20bfd8090c98aad0f6f5653ca6c827c98566d",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 95.38108050695155,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "did_sha256": "e3a00c28d236d7dc499841ad5a11a80a7fa6d7a68f8299360def5f01ba212a78"
+      },
+      "wasm": {
+        "seconds": 163.93885106104426,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+        "raw_sha256": "673510667cd9e6e28e9642e9de426fbaab06cd88f55409b82e838e871d5bcefe"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha",
+    "wasm_target": "/srv/shared/code/icrustmem/ver1/target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/retained-locality-build/frozen-inputs.json",
+    "input_manifest_sha256": "f1c68e54d156881f1fef867f25ae8e2a8148f0d77530268c5545b6c45a79c058"
+  }
+}

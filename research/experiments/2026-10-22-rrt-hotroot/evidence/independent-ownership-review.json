@@ -1,0 +1,289 @@
+{
+  "date": "2026-10-22",
+  "reviewer": "rrt_hylix_rounds, independent read-only peer review",
+  "result": "No blocking ownership, retirement, source-contract, or RootKey shutdown finding.",
+  "primary_commit": "409ce120d502ae3f4b269addb5e66f3b65c69a54",
+  "pure_hotroot_commit": "bff9a6c98b853de2166cff30d08a7fe18a8d38c1",
+  "verification_script": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/review-minima-hotroot.py",
+  "verification_script_sha256": "345f745b8b446ada0d872db31f12586924d8b0bc092d718c385f2aebb29406cd",
+  "scope": "Rechain permanent-byte ownership and synchronous dispatch/read contracts, Minima retirement/reopen, and the Fourcans manual HotRoot placement. This review does not qualify scheduler changes or a later combined artifact.",
+  "findings": [
+    {
+      "topic": "Permanent ownership and retirement",
+      "conclusion": "Each recorded chain owns a move-only Collection and offset/length records in retained Data. History owns the transient Arena and one reusable NodeBuffer. The retained allocator Root contains no physical capability or code pointer. Each Collection retains its own Root authority, so dropping Data.arena before Data.chains cannot invalidate Collection retirement. Collection Drop releases its own pages and retires its generation without a live provider. Runtime has a nonowning module Binding; a service clone does not pin a detached history module.",
+      "references": [
+        "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs:45",
+        "rrt/crates/cdk-rsx-rechain/src/history.rs:15",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs:81",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs:96",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs:716",
+        "rrt/crates/cdk-rsx-rechain/src/tests.rs:774"
+      ]
+    },
+    {
+      "topic": "One provider and exact reopen",
+      "conclusion": "Root construction acquires the physical stable capability once, formats one Arena, and passes History to Rechain. Reopen first admits the saved owner module, reads its retained descriptor, then opens that exact authority. Runtime::bind rejects a different Root. Arena::open rejects an already live provider and checks exact physical capacity, format and domain. ProviderLease clears provider_live only when the transient shared capability is actually dropped.",
+      "references": [
+        "rrt/bench/fourcans/src/root/mod.rs:16",
+        "rrt/bench/fourcans/src/root/mod.rs:69",
+        "rrt/bench/fourcans/src/root/mod.rs:118",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs:112",
+        "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs:54",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs:735",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs:791"
+      ]
+    },
+    {
+      "topic": "Bytes, scopes and atomic commit",
+      "conclusion": "Permanent payload encoding and parent hashes are unchanged. Offset/length are retained outside the byte stream. Reader holds a synchronous immutable Arena loan and scratch loan; each consecutive logical node is read into the reusable buffer once, and response payloads are fresh owned values. Append bounds payload length and checked end before writing. Expected rejections precede mutation; every later commit error traps, preserving the existing IC message rollback boundary across stable growth, offsets, reducers, sequence and notifications. No borrow or scratch reference escapes the synchronous read scope or crosses await.",
+      "references": [
+        "rrt/crates/cdk-rsx-rechain/src/history.rs:45",
+        "rrt/crates/cdk-rsx-rechain/src/history.rs:80",
+        "rrt/crates/cdk-rsx-rechain/src/history.rs:106",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs:267",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs:332",
+        "rrt/crates/cdk-rsx-rechain/src/tests.rs:606"
+      ]
+    },
+    {
+      "topic": "Source contracts",
+      "conclusion": "The fresh retained layout owns StoredBlock, chain Collections and the Arena Root. The owner contract explicitly includes block.rs and history.rs, the internal Wire policy and MINIMA_POLICY. The latter hashes the engine source/build contract. Chat and basic compose their History provider at their actor root and keep ordinary native/TLS service roots. No adapter to the previous payload layout is introduced.",
+      "references": [
+        "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs:63",
+        "ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "rrt/examples/chat/src/root/mod.rs:73",
+        "rrt/examples/chat/src/root/mod.rs:111",
+        "rrt/examples/rechain-basic/src/root/mod.rs:53",
+        "rrt/examples/rechain-basic/src/root/mod.rs:86"
+      ]
+    },
+    {
+      "topic": "HotRoot uniqueness, loans and destruction",
+      "conclusion": "The manual actor root fixes one Rc<Root> type for the executable lifetime and owns the unique init/admission exports. Its root macro has no state argument, so the macro does not generate another HotRoot. Only this Rc header changes placement; service/payload allocation stays with its existing allocator. current() clones under RootKey::with and releases the loan before application access. clear_app() keeps one local Rc, detaches APP, shuts down services/scheduler, then drops the Rc. The shared SDK Storage::clear takes its value out before Drop, outside its RefCell loan. The pure control uses the same lifetime pattern.",
+      "references": [
+        "rrt/bench/fourcans/src/root/mod.rs:4",
+        "rrt/bench/fourcans/src/root/mod.rs:316",
+        "rrt/bench/fourcans/src/root/mod.rs:389",
+        "ver1/crates/cdk-rsx-macros/src/root.rs:295",
+        "ver1/crates/cdk-rsx-executor/src/root_control.rs:50",
+        "ver1/crates/cdk-rsx-executor/src/root_control.rs:187"
+      ]
+    },
+    {
+      "topic": "Quiescence and observed lifecycle",
+      "conclusion": "The full business/transport drain check remains before teardown. Shutdown detaches the application root and breaks known driver/service cycles; scheduler shutdown releases driver values outside its loan. The declared root inventory is checked after all clears and again after SDK teardown. The reviewed actual-Wasm receipts demonstrate populated drained KEEP, pending-work rejection with preserved state, continuation on the original wait, and fresh work. The separate Minima probe demonstrates cross-node/block bytes and rollback after stable growth. These observations are specific to their recorded artifacts and fresh layouts.",
+      "references": [
+        "rrt/bench/fourcans/src/root/mod.rs:363",
+        "rrt/bench/fourcans/src/root/mod.rs:389",
+        "rrt/crates/cdk-rsx-reactor/src/scheduler.rs:838",
+        "ver1/crates/cdk-rsx/src/transient.rs:25",
+        "ver1/crates/cdk-rsx/src/transient.rs:64"
+      ]
+    }
+  ],
+  "reviewed_source_blobs": [
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/history.rs",
+      "bytes": 5302,
+      "sha256": "bfe091f8578474e343fd662800e1d5967144eff2f4f9e2df70783ca8915a9eab"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+      "bytes": 12943,
+      "sha256": "a8435dab90f97dfa278f2c4aba706b683681c0f8bcbe2f045a2d67d16bb587f6"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+      "bytes": 2026,
+      "sha256": "b5a9c65c0af8fb2d17c71d3be47c7f57b77b2c009cc957af2bbf38de297d8997"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+      "bytes": 1819,
+      "sha256": "66187f7f9a4a8547fffb05d82c46d2466dec2c1915b99a07981676f0cf44e667"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+      "bytes": 1364,
+      "sha256": "22b3b8e7753bc5b17e55f7354567e177c7fe52a755f9b469b07e9dbc4ae4ad8e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/tests.rs",
+      "bytes": 24464,
+      "sha256": "794845a40bf054a6d9dfe17b2662d542f1e44d5272c3f5eaa173fbf47ea57d11"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "bytes": 14921,
+      "sha256": "d0e7f9be8a7baeec01f521bc4bd7b8aba6fb8ac0e5d206fc36a9209e2c8a6e0e"
+    },
+    {
+      "path": "rrt/examples/chat/src/root/mod.rs",
+      "bytes": 12450,
+      "sha256": "d0a9e72d5592985f37365758f870e36fc49a064c30cd76763f8e4387a2581692"
+    },
+    {
+      "path": "rrt/examples/rechain-basic/src/root/mod.rs",
+      "bytes": 10033,
+      "sha256": "e682a5a7aeb59ecae8726cde40eaae8bf675ffbf712912788f8a2497664c99bb"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "bytes": 59457,
+      "sha256": "51c78ff54e20bdbf3c7ff3a1d095892e8248507bc44cf4f6b3299626f4188f14"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/build.rs",
+      "bytes": 1160,
+      "sha256": "beb1298147e3549d00e9eeee2318343e9b49c85ee3ad68bc06d6e40301c22f37"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/root_control.rs",
+      "bytes": 13751,
+      "sha256": "409fd74f44b77efdf63e61358ebb03db62dd105c38d443998e72c546ed742d5b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/transient.rs",
+      "bytes": 5633,
+      "sha256": "b617b11fac48a2a7501840a2632a1e85b12ef1e5017e2306a2e24581812e9d03"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/lib.rs",
+      "bytes": 4503,
+      "sha256": "b94dee2ee0418cfa388ac4ad8147356edc65565286daaf4b60abc81ef4714b20"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/root.rs",
+      "bytes": 17521,
+      "sha256": "ad010ca229be741553500473d0fc21889767eef2d62e508eea2849ef6501f2d7"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "bytes": 28231,
+      "sha256": "1809affa7b19adfec2114ee85e4554f4e221c65f9ee52f2e48c2c69937573164"
+    }
+  ],
+  "pure_control_root_source": {
+    "path": "rrt/bench/fourcans/src/root/mod.rs",
+    "sha256": "1e8810b92d10bad8eac924a8442955d25b91ee7dbf01a3bf64c8617e16e75b67",
+    "bytes": 13599
+  },
+  "observed_actual_wasm_evidence": [
+    {
+      "name": "history-probe-02",
+      "source_commit": "0802503bd44b6c0a61d5fe509c10f1ba447901e2",
+      "wasm_sha256": "42d50482cb59bcf99825146899667fde2670727f20bc9ee4bf4b0eadb333dc66",
+      "manifest_path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/artifacts/history-probe-02/history.manifest.json",
+      "manifest_sha256": "cb96f51ed75ba4d08b57a6d7760c8469f8dd9848739786d2b5088373a5ece217",
+      "source_unchanged_during_build": true,
+      "independently_checked_selected_source_records": [
+        "rrt/crates/cdk-rsx-rechain/src/history.rs",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+        "rrt/crates/cdk-rsx-rechain/src/block.rs",
+        "rrt/crates/cdk-rsx-rechain/src/tests.rs",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+        "ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "ver1/crates/cdk-rsx-executor/src/root_control.rs",
+        "ver1/crates/cdk-rsx/src/transient.rs",
+        "ver1/crates/cdk-rsx/src/lib.rs",
+        "ver1/crates/cdk-rsx-macros/src/root.rs",
+        "rrt/crates/cdk-rsx-reactor/src/scheduler.rs"
+      ],
+      "lifecycle_receipt": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/history-lifecycle-02/result.json",
+      "lifecycle_receipt_sha256": "2b9e4d8c5585886d59c916aabc923b2503473459c9601c835f67db65c5b6d625",
+      "checks": [
+        "all exact payload bytes and parent hashes span logical nodes and physical blocks",
+        "post-dispatch update trap rolls back stable growth, bytes, offsets and chain tip",
+        "populated KEEP reopens the exact saved Minima authority and permanent bytes",
+        "fresh append after rollback and KEEP retains original sequence and parent hash"
+      ],
+      "files_checked_by_original_runner": 8390,
+      "reported_server_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "reported_runner_sha256": "b791886e0ec893ed95eaa193a9673a287b2776d2f99c1eecb53ea4f386cd6bd3"
+    },
+    {
+      "name": "hotroot-control",
+      "source_commit": "bff9a6c98b853de2166cff30d08a7fe18a8d38c1",
+      "wasm_sha256": "53d52b402bd643a8e50d1bb71e5bda2387865b7a6c3b916b6f1a6c4cfc1720ee",
+      "manifest_path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/artifacts/hotroot-control/reactor_cell.manifest.json",
+      "manifest_sha256": "39ef7a44e432f33c6cfe16d0c4cbb3b49faf54dd49962ee4b03bff0cf950370f",
+      "source_unchanged_during_build": true,
+      "independently_checked_selected_source_records": [
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+        "rrt/crates/cdk-rsx-rechain/src/block.rs",
+        "rrt/crates/cdk-rsx-rechain/src/tests.rs",
+        "rrt/bench/fourcans/src/root/mod.rs",
+        "rrt/examples/chat/src/root/mod.rs",
+        "rrt/examples/rechain-basic/src/root/mod.rs",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+        "ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "ver1/crates/cdk-rsx-executor/src/root_control.rs",
+        "ver1/crates/cdk-rsx/src/transient.rs",
+        "ver1/crates/cdk-rsx/src/lib.rs",
+        "ver1/crates/cdk-rsx-macros/src/root.rs",
+        "rrt/crates/cdk-rsx-reactor/src/scheduler.rs"
+      ],
+      "lifecycle_receipt": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/runtime-control/lifecycle/result.json",
+      "lifecycle_receipt_sha256": "b2ce62977392e8ecdba093e2640cc976df81c950c361e505efdb4ccbc294e0a2",
+      "checks": {
+        "heavy_graphs_and_typed_block_bytes": true,
+        "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+        "fresh_heavy_work_after_keep": true,
+        "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+        "original_wait_continues_then_drained_keep_succeeds": true
+      },
+      "files_checked_by_original_runner": 12269,
+      "reported_server_sha256": null,
+      "reported_runner_sha256": "afa7203340c9f97a8bb7f2bf9c72795db0a04fd7215b34d0aeb717101ae6a31b"
+    },
+    {
+      "name": "minima-hotroot",
+      "source_commit": "409ce120d502ae3f4b269addb5e66f3b65c69a54",
+      "wasm_sha256": "757e7fde8baebfdbde04a82ce8cc4d2b6a8f46700583e5eb1cefc2a8f62f1308",
+      "manifest_path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/artifacts/minima-hotroot/reactor_cell.manifest.json",
+      "manifest_sha256": "964b295d3769a4d2dd6fc097ea00435718fe901339728cf56bae794cd85e050e",
+      "source_unchanged_during_build": true,
+      "independently_checked_selected_source_records": [
+        "rrt/crates/cdk-rsx-rechain/src/history.rs",
+        "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+        "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+        "rrt/crates/cdk-rsx-rechain/src/block.rs",
+        "rrt/crates/cdk-rsx-rechain/src/tests.rs",
+        "rrt/bench/fourcans/src/root/mod.rs",
+        "rrt/examples/chat/src/root/mod.rs",
+        "rrt/examples/rechain-basic/src/root/mod.rs",
+        "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+        "ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "ver1/crates/cdk-rsx-executor/src/root_control.rs",
+        "ver1/crates/cdk-rsx/src/transient.rs",
+        "ver1/crates/cdk-rsx/src/lib.rs",
+        "ver1/crates/cdk-rsx-macros/src/root.rs",
+        "rrt/crates/cdk-rsx-reactor/src/scheduler.rs"
+      ],
+      "lifecycle_receipt": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/runtime/lifecycle-minima-hotroot/result.json",
+      "lifecycle_receipt_sha256": "673d26748796621a02f57510cbd10cf1a680f7d056b8c4225dd4d5a70b760770",
+      "checks": {
+        "heavy_graphs_and_typed_block_bytes": true,
+        "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+        "fresh_heavy_work_after_keep": true,
+        "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+        "original_wait_continues_then_drained_keep_succeeds": true
+      },
+      "files_checked_by_original_runner": 12270,
+      "reported_server_sha256": null,
+      "reported_runner_sha256": "afa7203340c9f97a8bb7f2bf9c72795db0a04fd7215b34d0aeb717101ae6a31b"
+    }
+  ],
+  "limits": [
+    "This is a source review plus independent checks of selected source records, Wasm hashes and existing gate receipts; the reviewer did not rerun those gates.",
+    "The Minima stream placement was rejected by its performance lane. No performance recommendation follows from this ownership review.",
+    "The later scheduler-plus-HotRoot build is outside these artifact receipts and requires its own canonical and lifecycle/workload qualification.",
+    "No migration from the previous retained representation, unresolved-work KEEP, or arbitrary undeclared strong-reference collection is claimed.",
+    "No library SDK source or candidate source was changed by this review, and no shared build or Heavy lease was used."
+  ]
+}

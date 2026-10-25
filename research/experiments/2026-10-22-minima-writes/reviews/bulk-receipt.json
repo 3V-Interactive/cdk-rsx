@@ -1,0 +1,76 @@
+{
+  "status": "ready; production candidates already merged by parent; tests-only follow-up passed",
+  "base": "d524ceb03290fb0e37ea5fc68683cbce39b6d966",
+  "worktree": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/worktrees/filters-bulk",
+  "head": "512779771204a62d65939932df092a0c770f4c61",
+  "commits": [
+    {
+      "commit": "b3f20814885ff026a5f8c830ab35c3453be4974f",
+      "title": "Batch Memento mutations with exact input-order admission"
+    },
+    {
+      "commit": "d5031c7f2015650e4662f9a7333946a124be8735",
+      "title": "Batch Aeris mutations with validated exact backing"
+    },
+    {
+      "commit": "c40b3b8b426034fa2f8884668ded9923154c7655",
+      "title": "Exercise range filter bulk mutations in private mode one"
+    },
+    {
+      "commit": "512779771204a62d65939932df092a0c770f4c61",
+      "title": "Test bulk range filter allocation and late write aborts"
+    }
+  ],
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-collections-minima/src/memento.rs": "f4e8bd7ff589c2b1d9c3acd0e1b9ce470727af474a05dc3a39bb67cdcebe4868",
+    "ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs": "99b54abf5824ea83719f510f03ae5407e3fe7307df5029d0c9d51cd2389456d7",
+    "ver1/crates/cdk-rsx-collections-minima/src/aeris.rs": "0dd4834b0376b1f0653b4453b33b45538305418fafed50ceddb1a5c1e83897fb",
+    "ver1/crates/cdk-rsx-collections-minima/src/aeris_tests.rs": "1c0547bfc0036f877c6f90cc82699b4c3ee6bf4440e52ddd9fb6005f6b466ea7",
+    "bench/minima-writes/src/lab/pipelines.rs": "8cb964404949fb91b2655436b2c8adda0bd8c47b8ef5ee4dda7c35ba4905b352",
+    "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs": "1b59f9ab8d27af61105f775e5e5f8f233397548ccffbd0801eff71aecc3e5b43"
+  },
+  "input_limit": 1024,
+  "input_limit_rationale": "matches maximum pipeline input and bounds result/preparation vectors; complete proposed source is separately bounded by configured max_keys/geometry; caller chunks larger inputs explicitly",
+  "native_validation": [
+    {
+      "scope": "Memento incl Full/capacity/scalar byte/outcome tests",
+      "passed": 13,
+      "receipt": "native-final-receipt.json"
+    },
+    {
+      "scope": "Aeris incl scalar byte/outcome, backing and shared faults",
+      "passed": 16,
+      "receipt": "native-final-receipt.json"
+    },
+    {
+      "scope": "private mode1 pipeline at 1/32/256/1024 keys and 3 starts; scalar report comparison at 1/32",
+      "passed": 1,
+      "bulk_cases": 24,
+      "receipt": "native-final-receipt.json"
+    },
+    {
+      "scope": "parent-requested bulk allocation, late writes and last backing-key mismatch; CARGO_INCREMENTAL=0",
+      "passed": 3,
+      "receipt": "native-bulk-faults-receipt.json"
+    }
+  ],
+  "format_and_diff_checks": "PASS; clean worktree",
+  "peer_review": "sketches read-only source review at c40b3b8b found no established defect; direct bulk fault coverage gap addressed by51277977",
+  "pipeline_scope": "mode1 positive probes precede bulk removals; scalar interleaves positive probes with removals; equivalent logical inputs/work/results and final state, not identical IO/query state",
+  "limits": [
+    "Per-input fit preflight still scans decoded runs/boxes",
+    "Memento read_runs can refetch one source page for distinct runs though each source run is decoded once",
+    "Aeris backing removal adds bounded transient exact-set and identity-count maps",
+    "No actual IC instruction/page/lifecycle qualification by this agent"
+  ],
+  "notes": "notes.txt",
+  "patch": "candidate.patch",
+  "changed_files": [
+    "bench/minima-writes/src/lab/pipelines.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/aeris_tests.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/rrt/tmp/hrrt/worktree/rrt/bench/fourcans-rsx/scripts/heavy-screen.py",
+    "--build-dir=/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-candidate2-outer",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-short-observer",
+    "--expected-wasm-sha256",
+    "2f7161d660c43b7a752664e8b8afed25839d4b9e9a0fac6a271b1066ba47f3bc"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/worktree/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-candidate2-outer",
+  "wasmSha256": "2f7161d660c43b7a752664e8b8afed25839d4b9e9a0fac6a271b1066ba47f3bc",
+  "startedUtc": "2026-10-19T07:54:21.000893+00:00",
+  "control": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/request-value-slot-control-observer-requalified-v2/launch.json",
+  "scope": "Same unchanged reviewed observer binary, wrapper counters and original heavy-screen harness; matched short heavy8 work/settings."
+}

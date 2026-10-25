@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "nativeSourceReuse": "Exact normalized Rust/Cargo inputs from frozen E 8dd48fb1 equal actual Main canonical inputs; no new native run claimed. README/docs-only deltas are outside this equality set. Actual Main Wasm gates remain separate.",
+  "equalRustCargoInputs": 6698,
+  "differences": [],
+  "beforeManifest": {
+    "path": "playground/minima-all-20261022/results/e/core/minima-bench-canister.manifest.json",
+    "sha256": "7e2b319cb37e64f071ca534b6018e73218e30c7b401d13e3bd41ef58603106f1"
+  },
+  "afterManifest": {
+    "path": "playground/minima-all-20261022/results/main/core/minima-bench-canister.manifest.json",
+    "sha256": "b05da406eba60cfd22edcb2b1813880fcdb51a4272d991435923b8923a663e1b"
+  },
+  "nativeResults": [
+    {
+      "log": "native.log",
+      "passed": 317,
+      "ignored": 1,
+      "groups": [
+        [
+          252,
+          1
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "sha256": "0dd9b4a1ba561c74954e1cd16c79b9033eb83e6146b33abd6d251bb4935c485a"
+    },
+    {
+      "log": "native-core.log",
+      "passed": 1,
+      "ignored": 0,
+      "groups": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "sha256": "d45e80aca418e1cc2756d30f8f9315b014192295f57fd834f9b72c4676848400"
+    },
+    {
+      "log": "native-paper.log",
+      "passed": 5,
+      "ignored": 0,
+      "groups": [
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "sha256": "76850313536d8091cedf84e26c43cc7d2d5cccf9a84dacebf1bff88334178823"
+    }
+  ]
+}

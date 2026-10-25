@@ -1,0 +1,284 @@
+  (func $_RNvXs6_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_4ReadINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEENtB5_9StoreRead4metaCsipbiT55fiTI_26cdk_rsx_bench_map_retained (type 14) (param i64 i64 i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64)
+    global.get $__stack_pointer
+    i64.const 880
+    i64.sub
+    local.tee 3
+    global.set $__stack_pointer
+    block  ;; label = @1
+      block  ;; label = @2
+        block  ;; label = @3
+          block  ;; label = @4
+            local.get 2
+            i64.load
+            local.tee 4
+            i64x2.splat
+            local.get 2
+            i64.load offset=8
+            local.tee 5
+            i64x2.replace_lane 1
+            local.get 1
+            i64.load
+            local.tee 6
+            v128.load offset=32 align=8
+            i8x16.ne
+            v128.any_true
+            br_if 0 (;@4;)
+            local.get 1
+            i64.load offset=16
+            local.tee 7
+            i64.const 9223372036854775807
+            i64.ge_u
+            br_if 1 (;@3;)
+            local.get 1
+            local.get 7
+            i64.const 1
+            i64.add
+            i64.store offset=16
+            block  ;; label = @5
+              local.get 1
+              i64.const 120
+              i64.add
+              local.tee 8
+              local.get 2
+              call $_RNvMs3_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_11InlineCacheNtNtB7_8identity10ResourceIdNtB5_10DescriptorE3getCsipbiT55fiTI_26cdk_rsx_bench_map_retained
+              local.tee 9
+              i64.eqz
+              br_if 0 (;@5;)
+              local.get 0
+              local.get 9
+              i64.const 88
+              memory.copy
+              local.get 1
+              local.get 7
+              i64.store offset=16
+              br 4 (;@1;)
+            end
+            local.get 1
+            local.get 7
+            i64.store offset=16
+            block  ;; label = @5
+              block  ;; label = @6
+                block  ;; label = @7
+                  local.get 4
+                  local.get 6
+                  i64.load offset=32
+                  i64.xor
+                  local.get 5
+                  local.get 6
+                  i64.load offset=40
+                  i64.xor
+                  i64.or
+                  i64.const 0
+                  i64.eq
+                  br_if 0 (;@7;)
+                  i64.const 6
+                  local.set 7
+                  br 1 (;@6;)
+                end
+                local.get 3
+                i64.const 616
+                i64.add
+                local.set 4
+                local.get 1
+                i64.load offset=8
+                local.set 5
+                local.get 3
+                i64.const 600
+                i64.add
+                local.get 6
+                local.get 2
+                i64.load offset=16
+                call $_RNvMs5_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_5StoreINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1p_12StableMemoryEE15descriptor_slotCsipbiT55fiTI_26cdk_rsx_bench_map_retained
+                local.get 3
+                i64.load offset=608
+                local.set 6
+                block  ;; label = @7
+                  local.get 3
+                  i64.load offset=600
+                  local.tee 9
+                  i64.const 2
+                  i64.ne
+                  br_if 0 (;@7;)
+                  local.get 3
+                  local.get 4
+                  v128.load align=8
+                  v128.store offset=288 align=8
+                  local.get 6
+                  local.set 7
+                  br 1 (;@6;)
+                end
+                i64.const 9
+                local.set 7
+                local.get 2
+                i64.load offset=24
+                local.tee 10
+                i64.eqz
+                br_if 0 (;@6;)
+                local.get 3
+                i64.load offset=800
+                local.tee 11
+                local.get 10
+                i64.ne
+                br_if 0 (;@6;)
+                local.get 3
+                i64.load offset=816
+                local.tee 10
+                i64.eqz
+                br_if 0 (;@6;)
+                block  ;; label = @7
+                  local.get 3
+                  i64.load offset=808
+                  local.get 5
+                  i64.eq
+                  br_if 0 (;@7;)
+                  i64.const 5
+                  local.set 7
+                  br 1 (;@6;)
+                end
+                local.get 10
+                i64.const 2
+                i64.ne
+                br_if 1 (;@5;)
+                i64.const 13
+                local.set 7
+              end
+              local.get 0
+              local.get 3
+              v128.load offset=288 align=8
+              v128.store offset=16 align=8
+              local.get 0
+              local.get 7
+              i64.store offset=8
+              local.get 0
+              i64.const 2
+              i64.store
+              br 4 (;@1;)
+            end
+            local.get 3
+            i64.load offset=792
+            local.set 12
+            local.get 3
+            i64.load offset=784
+            local.set 13
+            local.get 3
+            local.get 6
+            i64.store offset=16
+            local.get 3
+            local.get 9
+            i64.store offset=8
+            local.get 3
+            local.get 3
+            i64.const 824
+            i64.add
+            local.tee 7
+            i64.load offset=48
+            i64.store offset=280
+            local.get 3
+            local.get 7
+            v128.load offset=32 align=8
+            v128.store offset=264 align=8
+            local.get 3
+            local.get 7
+            v128.load offset=16 align=8
+            v128.store offset=248 align=8
+            local.get 3
+            local.get 7
+            v128.load align=8
+            v128.store offset=232 align=8
+            local.get 3
+            local.get 4
+            v128.load align=8
+            v128.store offset=24 align=8
+            local.get 3
+            i64.const 40
+            i64.add
+            local.get 3
+            i64.const 632
+            i64.add
+            i64.const 152
+            memory.copy
+            local.get 3
+            local.get 10
+            i64.store offset=224
+            local.get 3
+            local.get 5
+            i64.store offset=216
+            local.get 3
+            local.get 11
+            i64.store offset=208
+            local.get 3
+            local.get 12
+            i64.store offset=200
+            local.get 3
+            local.get 13
+            i64.store offset=192
+            local.get 1
+            i64.load offset=16
+            i64.const 0
+            i64.ne
+            br_if 2 (;@2;)
+            local.get 1
+            i64.const -1
+            i64.store offset=16
+            block  ;; label = @5
+              local.get 1
+              i64.load offset=448
+              local.get 1
+              i64.load offset=152
+              i64.const 2
+              i64.ne
+              i64.extend_i32_u
+              i64.add
+              i64.const 64
+              i64.ne
+              br_if 0 (;@5;)
+              local.get 3
+              i64.const 288
+              i64.add
+              local.get 8
+              call $_RNvMs3_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_11InlineCacheNtNtB7_8identity10ResourceIdNtB5_10DescriptorE9pop_firstCsipbiT55fiTI_26cdk_rsx_bench_map_retained
+            end
+            local.get 3
+            i64.const 288
+            i64.add
+            local.get 8
+            local.get 2
+            local.get 3
+            i64.const 8
+            i64.add
+            call $_RNvMs3_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_11InlineCacheNtNtB7_8identity10ResourceIdNtB5_10DescriptorE6insertCsipbiT55fiTI_26cdk_rsx_bench_map_retained
+            local.get 0
+            local.get 3
+            i64.const 8
+            i64.add
+            i64.const 88
+            memory.copy
+            local.get 1
+            local.get 1
+            i64.load offset=16
+            i64.const 1
+            i64.add
+            i64.store offset=16
+            br 3 (;@1;)
+          end
+          local.get 0
+          i64.const 2
+          i64.store
+          local.get 0
+          i64.const 6
+          i64.store offset=8
+          br 2 (;@1;)
+        end
+        i64.const 1063472
+        call $_RNvNtCskWZPj53a0AE_4core4cell30panic_already_mutably_borrowed
+        unreachable
+      end
+      i64.const 1063496
+      call $_RNvNtCskWZPj53a0AE_4core4cell22panic_already_borrowed
+      unreachable
+    end
+    local.get 3
+    i64.const 880
+    i64.add
+    global.set $__stack_pointer)

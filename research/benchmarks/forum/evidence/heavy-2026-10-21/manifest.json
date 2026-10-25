@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "selectedRuns": [
+    "heap-heavy-small-02",
+    "stable-heavy-small-01",
+    "rsx-heavy-small-01",
+    "motoko-heavy-small-01",
+    "heap-heavy-large-02",
+    "stable-heavy-large-01",
+    "rsx-heavy-large-01",
+    "motoko-heavy-large-01"
+  ],
+  "originalRoot": "playground/forum-comparison-20261021",
+  "rsxSdkCommit": "e3a3429137673a984748128f2b0c79087bb7465c",
+  "round1RecordCommit": "9ae3a4cc",
+  "selectedRawTracesHashCheckedAtCapture": 32,
+  "additionalCalibrationRawTracesHashCheckedAtCapture": 5,
+  "rawTracesRetained": false,
+  "applicationSourcesOrWasmRetained": false,
+  "scope": "Retains exact results, per-execution counters and small frozen host oracle/harness/spec inputs. Full raw trace replay and rebuilding require ignored data.",
+  "files": {
+    "inputs/conformance.mjs": {
+      "sha256": "dde6fe56e98779d34fadc38de291034955656af9093a9c55538afd281d484983",
+      "bytes": 12820
+    },
+    "inputs/heavy-model.mjs": {
+      "sha256": "d3a56a5ac50d37f1299901a4b00cb4841a052a934c6f31d7d2f4e643b3387c4d",
+      "bytes": 7548
+    },
+    "inputs/heavy-scenarios.mjs": {
+      "sha256": "7a6e0b87a11ff2b6f5377c747cd5aca546403bfe2aa2e5afc25f0a0037f33178",
+      "bytes": 6163
+    },
+    "inputs/measurement/client.mjs": {
+      "sha256": "12d2d9d6f5c96df294a51dfa451dff9c99544771ccb917083043983149934bbd",
+      "bytes": 17913
+    },
+    "inputs/measurement/forum.idl.mjs": {
+      "sha256": "57b26a28a01aa8acabbb148c0e00b69f53f3ad4af2bf65c81e16181dc1e839e9",
+      "bytes": 6756
+    },
+    "inputs/measurement/pic-http.mjs": {
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f",
+      "bytes": 2642
+    },
+    "inputs/rsx-client.mjs": {
+      "sha256": "d91e0844de037c93784a08900da0671667b26c449074f9de7ccd06f5d9e0dbfb",
+      "bytes": 1893
+    },
+    "inputs/run-heavy.mjs": {
+      "sha256": "1d65f86f53ca021e4b1b635b2e6c3899910e361b24ce2c788d0cce12f8227bbd",
+      "bytes": 6233
+    },
+    "inputs/spec/HEAVY.md": {
+      "sha256": "a705e7da9d5220bfe429c831c3d6b4bbb7d1f7dae8792ded079b1e4e0670f4d4",
+      "bytes": 7431
+    },
+    "inputs/spec/SPEC.md": {
+      "sha256": "ca9e8c15c6453bf1b3fc77b26d899aab2d060736339b79aee631c73285bbbac4",
+      "bytes": 11515
+    },
+    "inputs/spec/forum.did": {
+      "sha256": "8809d5e1cdb65e06cf1472a8d21bb1f09a2e12740c86355b604a7a2deaca88e6",
+      "bytes": 4013
+    },
+    "receipts.json.gz": {
+      "sha256": "48653a61af546509779a3c096f5b566d954b0a96b7edacef9c82ad3d521addbf",
+      "bytes": 118929
+    },
+    "results/heap-heavy-large-02/result.json": {
+      "sha256": "18d7a53f4962de63235e07f74378cfe20d56dcadb48ab24de0cb57b1e9483828",
+      "bytes": 28025
+    },
+    "results/heap-heavy-small-02/result.json": {
+      "sha256": "40849e4fea1b70ca2b72c6ec576f2a3ff6b8a56b3b4cfd3b189ed0188891479e",
+      "bytes": 27842
+    },
+    "results/motoko-heavy-large-01/result.json": {
+      "sha256": "bdb4c03b00c1be1ccb60b4d0235cf9882df0a658df7007f375cbb41543d57505",
+      "bytes": 28213
+    },
+    "results/motoko-heavy-small-01/result.json": {
+      "sha256": "83f61936e24908cc241956508217f3975297d3f8da40b08dd2230d0cedf092db",
+      "bytes": 28013
+    },
+    "results/rsx-heavy-large-01/result.json": {
+      "sha256": "ec01f2f638f9fb205ea2caeb3e3bbeb5ec75dd92b623d27a1ceb9d61608ffeeb",
+      "bytes": 28170
+    },
+    "results/rsx-heavy-small-01/result.json": {
+      "sha256": "9f2a177a18d6d5492e0c20dac4c5af1ab00221ffdbbc430579facffbae97a5c4",
+      "bytes": 27973
+    },
+    "results/stable-heavy-large-01/result.json": {
+      "sha256": "94792e86514bc23f1492ee6d58f596a9d6a9a4d05a89924d67efd3e994d5d311",
+      "bytes": 28169
+    },
+    "results/stable-heavy-small-01/result.json": {
+      "sha256": "ae9132d1438479c03d06b313fe142d6a82a3b8c8df882ead7d8bdd801fea6107",
+      "bytes": 27964
+    },
+    "replay-oracle.mjs": {
+      "sha256": "0047157a1714695351e0e6aab3fa4436f6ed5048ed69997475abafb022ddd158",
+      "bytes": 4273
+    },
+    "oracle-replay.json": {
+      "sha256": "783f5bdbd8fb024f8c0fec1d3a6402adac569051fc8e7b51b7e3b646f3fd1ae4",
+      "bytes": 8748
+    }
+  }
+}

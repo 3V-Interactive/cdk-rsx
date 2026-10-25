@@ -1,0 +1,48 @@
+{
+  "status": "native_mechanism_source_and_evidence_audit_passed",
+  "sourceCommit": "24242a46",
+  "productionBase": "7bb846230c6e596540c5ff45b9790a8de1463c88",
+  "runtimeHashes": {
+    "ver1/research/experiments/tracing-arena/src/arena.rs": "ada643421a61853e0e95b008f3148775afe4fb3ce0b4a1ec22859e1640852ce9",
+    "ver1/research/experiments/tracing-arena/src/gc.rs": "39e1c34ea10cdb7502ff9f22eed35fdea2949bef8431ac96d7954bece38920d8",
+    "ver1/research/experiments/tracing-arena/src/trace.rs": "7577af5641ed4acdaaf119f7981758e8bbea7394739bb492a11fff83112256c0",
+    "ver1/research/experiments/tracing-arena/src/bin/churn.rs": "386aa1c37b61ae2624042c99e57b4ebcde6901bfb390578baaea2e83c232efc1"
+  },
+  "archiveSha256": "43857a3e8cc9648dd12c7f172ee91d8874ac0c44c6b3ec773041d70bcfce9a83",
+  "archiveFileCount": 73,
+  "sourceGuardCount": 301,
+  "allGuardedBytesCurrentAndUnchanged": true,
+  "binarySha256": "9224057e5fe1f0beb6075b7bff93c34b0ea58140efbc4f3ca7459136e7a2a6b6",
+  "tests": {
+    "library": 12,
+    "representation": 5,
+    "compileFailDoctests": 1,
+    "failed": 0,
+    "wallSecondsIncludingCompile": 7.23008478700649
+  },
+  "processCount": 30,
+  "matchedChecksumsSizes": [
+    1000,
+    10000
+  ],
+  "completeCleanupOracle": {
+    "storeFinalLive": 2,
+    "storeFinalRetired": 0,
+    "arenaFinalLive": 0,
+    "heapFinalLive": 0
+  },
+  "sourceConclusions": [
+    "One arena-owned descriptor catalog and sole monotonic active collector claim; no per-edge retain/release or explicit outgoing tree.",
+    "Incremental-update source publication, not SATB: dirty queue drains before sweep; grey-prefix edits rescan after EOF; Sweep resumes Mark before freeing.",
+    "Stable root tombstones, module attachment counts, qualified arena/module/type/generation admission, class-compatible alignment and HRTB exclusive loans address reviewed native hazards.",
+    "General pointer-bearing allocation/edit/raw publication remain explicitly unsafe trusted-author infrastructure; safe leaf-only access is narrower than a complete safe application API.",
+    "INTERFACE explicitly requires catalog-unique concrete representation plus valid-bit invariants; a source safety-comment-only follow-up remains planned.",
+    "Every final cleanup cycle/call is timed; warm payload/metadata capacity remains allocated, so zero live objects is not zero reserved bytes."
+  ],
+  "limits": [
+    "Native process-global arena/generation mint and static descriptor pointers are not a saved format. No IC rollback/query/KEEP qualification.",
+    "Operation-count budget is not a hard instruction/allocator bound; frontier Vec growth, whole-object rescan starvation and allocation pacing remain unresolved.",
+    "No generational collector, paged500GiB stable backing, structural persisted catalog, enums/conditional plans or production root conversion.",
+    "Native churn geometry is payload backing+logical headers versus Store allocated extents; not comparable totalmalloc/RSS. Native timing is not an IC/RRT or Motoko performance result."
+  ]
+}

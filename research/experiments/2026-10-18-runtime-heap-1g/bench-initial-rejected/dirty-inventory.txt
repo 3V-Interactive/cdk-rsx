@@ -1,0 +1,26 @@
+ M bench/four-way/report.py
+ M bench/tools/report.py
+ M ver1/.cargo/config.toml
+ M ver1/README.md
+ M ver1/canisters/async-probe/src/lib.rs
+ M ver1/canisters/memory-demo/src/lib.rs
+ M ver1/crates/cdk-rsx-platform/README.md
+ M ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+ M ver1/crates/cdk-rsx-platform/src/lib.rs
+ M ver1/crates/cdk-rsx-platform/src/profile.rs
+ M ver1/crates/cdk-rsx-platform/src/transient.rs
+ M ver1/crates/cdk-rsx-platform/src/wasm.rs
+ M ver1/crates/cdk-rsx-wasm/src/lib.rs
+ D ver1/crates/cdk-rsx-wasm/tests/fixtures/wasm64-profile.bin
+ M ver1/crates/cdk-rsx-wasm/tests/profile.rs
+ M ver1/design/kernel.md
+ M ver1/design/research/ic-execution.md
+ M ver1/docs/backends.md
+ M ver1/docs/runtime-memory.md
+ M ver1/docs/status.md
+ M ver1/research/wasm64.md
+ M ver1/tests/ic/src/main.rs
+ M ver1/tools/wasm-retain/README.md
+?? research/experiments/2026-10-18-runtime-heap-1g/
+?? ver1/canisters/async-probe/src/heap.rs
+?? ver1/tests/ic/src/bin/runtime_heap.rs

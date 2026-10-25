@@ -1,0 +1,23 @@
+[package]
+name = "tracing-arena-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[features]
+replacement-binary = []
+incompatible-trace = ["tracing-arena-experiment/incompatible-trace"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../crates/cdk-rsx-store" }
+tracing-arena-experiment = { path = ".." }

@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on build directory
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.190
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling getrandom v0.4.3
+   Compiling generic-array v0.14.7
+   Compiling sha2-const-stable v0.1.0
+   Compiling ic_principal v0.1.5
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/metadata/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/metadata/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized] target(s) in 55.36s
+     Running unittests src/lib.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/ef4b4a873663659a/out/cdk_rsx_store-ef4b4a873663659a)
+
+running 1 test
+test storage::hybrid_allocator_tests::new_descriptor_page_keeps_live_scope_admissions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 60 filtered out; finished in 0.01s

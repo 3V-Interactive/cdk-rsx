@@ -1,0 +1,2610 @@
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+index 425f8d2f4a23150377f3a5ab61191311025f088c..c8c92598c14c7f856dc411a414fb0120de5b6ac5 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+@@ -389,6 +389,10 @@ mod carrier_tests {
+         counts: std::rc::Rc<Counts>,
+     }
+     impl Storage for Counted {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+         fn allocate(&mut self, len: u64) -> Result<Block> {
+             self.counts.allocations.set(self.counts.allocations.get() + 1);
+             self.arena.allocate(len)
+@@ -414,6 +418,10 @@ mod carrier_tests {
+             self.counts.writes.set(self.counts.writes.get() + 1);
+             self.arena.write(block, at, bytes)
+         }
++        fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++            self.counts.writes.set(self.counts.writes.get() + 1);
++            self.arena.write_with(block, at, len, encode)
++        }
+     }
+ 
+     fn storage() -> (Counted, std::rc::Rc<Counts>) {
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+index 31c59496eb9837a58c9536d1f887aeb56431f5ba..fe23c6ae758adddec52aaee0ff0ba4ba5aa3b2e9 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+@@ -114,6 +114,10 @@ unsafe impl<M: Memory> Memory for CountedMemory<M> {
+ }
+ pub struct CountedStorage<S>(pub S);
+ impl<S: Storage> Storage for CountedStorage<S> {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.0.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.0.frame_finish() }
++    fn frame_discard(&self) { self.0.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+         count(8, len as usize);
+         self.0.allocate(len)
+@@ -148,4 +152,8 @@ impl<S: Storage> Storage for CountedStorage<S> {
+         count(2, bytes.len());
+         self.0.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        count(2, len);
++        self.0.write_with(block, at, len, encode)
++    }
+ }
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/transport_heap_tests.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/transport_heap_tests.rs
+index 655e06dfa6b52dd67558d9860bd068d180281c97..7ab5c774ab0a4cf341b36364e15f11e0a2d91f61 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/transport_heap_tests.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/transport_heap_tests.rs
+@@ -95,6 +95,10 @@ struct ObservedStorage {
+     trace: ServiceRc<RefCell<StorageTrace>>,
+ }
+ impl cdk_rsx_stable::Storage for ObservedStorage {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<cdk_rsx_stable::Block> {
+         let block = self.arena.allocate(len)?;
+         let mut trace = self.trace.borrow_mut();
+@@ -132,6 +136,17 @@ impl cdk_rsx_stable::Storage for ObservedStorage {
+         trace.writes.push((block, at, bytes.to_vec()));
+         Ok(())
+     }
++    fn write_with(&mut self, block: cdk_rsx_stable::Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> cdk_rsx_stable::Result<()> {
++        let mut saved = Vec::new();
++        self.arena.write_with(block, at, len, &mut |bytes| {
++            encode(bytes);
++            saved = bytes.to_vec();
++        })?;
++        let mut trace = self.trace.borrow_mut();
++        trace.calls += 1;
++        trace.writes.push((block, at, saved));
++        Ok(())
++    }
+ }
+ fn observed_store() -> (cdk_rsx_store::Store, ServiceRc<RefCell<StorageTrace>>) {
+     let trace = ServiceRc::new(RefCell::new(StorageTrace::default()));
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/ownership_tests.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/ownership_tests.rs
+index 6de404dc72cf63689e793a5d4f44a0f32ba999cc..0bbd28394e92f2cc608a893f227390742fdd7acf 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/ownership_tests.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/ownership_tests.rs
+@@ -16,6 +16,10 @@ struct ObservedStorage {
+     counts: Observer<RefCell<Counts>>,
+ }
+ impl Storage for ObservedStorage {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> {
+         let block = self.arena.allocate(len)?;
+         let mut counts = self.counts.borrow_mut();
+@@ -59,6 +63,10 @@ impl Storage for ObservedStorage {
+         self.counts.borrow_mut().writes += 1;
+         self.arena.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> cdk_rsx_stable::Result<()> {
++        self.counts.borrow_mut().writes += 1;
++        self.arena.write_with(block, at, len, encode)
++    }
+ }
+ fn frame(run: impl FnOnce(&RefCell<Counts>)) {
+     let counts = Observer::new(RefCell::new(Counts::default()));
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/tests/support/mod.rs b/rrts/crates/cdk-rsx-rrts-takt/tests/support/mod.rs
+index cd1fb0d2bb24dfc9b4d40e3a1346cde364eafd14..0a168350398dfa49e0850de707fa1b773c4cec88 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/tests/support/mod.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/tests/support/mod.rs
+@@ -58,6 +58,10 @@ impl CountedArena {
+     }
+ }
+ impl Storage for CountedArena {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> {
+         let block = self.arena.allocate(len)?;
+         self.allocated(block, len);
+@@ -92,6 +96,9 @@ impl Storage for CountedArena {
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> cdk_rsx_stable::Result<()> {
+         self.arena.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> cdk_rsx_stable::Result<()> {
++        self.arena.write_with(block, at, len, encode)
++    }
+ }
+ 
+ struct Root;
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+index 301f15d54f64be898ada3bbe2731cd889651c795..447585a2a1b2dcbcc440cd76a8cb521fa885636e 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+@@ -141,8 +141,8 @@ impl<T: Codec> Drop for Edit<'_, T> {
+                 must::<()>(Err(error));
+             }
+         }
+-        must(cdk_rsx_stable::with_encoded(&self.value, |bytes| {
+-            with_storage(|storage| storage.write(self.block, self.at, bytes))
++        must(with_storage(|storage| {
++            cdk_rsx_stable::write_value(storage, self.block, self.at, &self.value)
+         }));
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+index bdb053e3bb84f918959bfdc5232f699c9cfa407a..f9e55195cf4e7ed576763631ffa53e715731b2cb 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+@@ -222,10 +222,8 @@ impl<T: StableValue> Queue<T> {
+     pub fn push_back(&mut self, value: T) {
+         must(with_storage(|storage| {
+             self.grow_in(storage, self.len.checked_add(1).ok_or(Error::Overflow)?)?;
+-            let mut bytes = std::vec![0; T::SIZE];
+-            value.encode(&mut bytes);
+             let at = self.position(self.len);
+-            storage.write(self.block, at * T::SIZE as u64, &bytes)?;
++            cdk_rsx_stable::write_value(storage, self.block, at * T::SIZE as u64, &value)?;
+             self.len += 1;
+             Ok(())
+         }));
+@@ -238,9 +236,7 @@ impl<T: StableValue> Queue<T> {
+             } else {
+                 self.head - 1
+             };
+-            let mut bytes = std::vec![0; T::SIZE];
+-            value.encode(&mut bytes);
+-            storage.write(self.block, self.head * T::SIZE as u64, &bytes)?;
++            cdk_rsx_stable::write_value(storage, self.block, self.head * T::SIZE as u64, &value)?;
+             self.len += 1;
+             Ok(())
+         }));
+@@ -537,9 +533,7 @@ impl<T: StableValue> Vec<T> {
+                 at.checked_add(T::SIZE as u64).ok_or(Error::Overflow)?,
+                 len,
+             )?;
+-            let mut bytes = std::vec![0; T::SIZE];
+-            value.encode(&mut bytes);
+-            storage.write(self.values.block, at, &bytes)?;
++            cdk_rsx_stable::write_value(storage, self.values.block, at, &value)?;
+             self.values.len += 1;
+             Ok(())
+         }));
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/shared.rs b/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
+index 4348e5616bdc891b8b648ac0350331413ded468c..c1231053c657500c7812673e58e4b735b2950e71 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
+@@ -113,9 +113,10 @@ impl<T: StableValue> Cell<T> {
+     pub fn new(value: T) -> Self {
+         let block = must(with_storage(|storage| {
+             let block = storage.allocate(T::SIZE.max(1) as u64)?;
+-            let mut bytes = std::vec![0; T::SIZE.max(1)];
+-            value.encode(&mut bytes[..T::SIZE]);
+-            storage.write(block, 0, &bytes)?;
++            storage.write_with(block, 0, T::SIZE.max(1), &mut |bytes| {
++                bytes.fill(0);
++                value.encode(&mut bytes[..T::SIZE]);
++            })?;
+             Ok(block)
+         }));
+         Self {
+@@ -211,10 +212,11 @@ impl<T: StableValue> Shared<T> {
+     pub fn new(value: T) -> Self {
+         let block = must(with_storage(|storage| {
+             let block = storage.allocate((8 + T::SIZE) as u64)?;
+-            let mut bytes = std::vec![0; 8 + T::SIZE];
+-            1u64.encode(&mut bytes[..8]);
+-            value.encode(&mut bytes[8..]);
+-            storage.write(block, 0, &bytes)?;
++            storage.write_with(block, 0, 8 + T::SIZE, &mut |bytes| {
++                bytes.fill(0);
++                1u64.encode(&mut bytes[..8]);
++                value.encode(&mut bytes[8..]);
++            })?;
+             Ok(block)
+         }));
+         Self {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable.rs b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+index 3f7ecbba43fb2b7f344a49c8e836eb93f924e946..c9dec2271ace60d767588bf1b4bbfa88f58c3396 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+@@ -13,6 +13,10 @@ struct CountedStorage {
+     reads: std::rc::Rc<std::cell::Cell<usize>>,
+ }
+ impl Storage for CountedStorage {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+         self.arena.allocate(len)
+     }
+@@ -32,6 +36,9 @@ impl Storage for CountedStorage {
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+         self.arena.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        self.arena.write_with(block, at, len, encode)
++    }
+ }
+ fn pairs(map: &Map<u64, u64>) -> std::vec::Vec<(u64, u64)> {
+     map.iter().map(|(key, value)| (*key, *value)).collect()
+@@ -518,6 +525,10 @@ fn map_reads_decode_only_selected_values_and_replacements_write_one_row() {
+         bytes: Rc<Counter<usize>>,
+     }
+     impl Storage for Writes {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+         fn allocate(&mut self, n: u64) -> Result<Block> {
+             self.arena.allocate(n)
+         }
+@@ -537,6 +548,10 @@ fn map_reads_decode_only_selected_values_and_replacements_write_one_row() {
+             self.bytes.set(self.bytes.get() + bytes.len());
+             self.arena.write(b, a, bytes)
+         }
++        fn write_with(&mut self, b: Block, a: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++            self.bytes.set(self.bytes.get() + len);
++            self.arena.write_with(b, a, len, encode)
++        }
+     }
+     let bytes = Rc::new(Counter::new(0));
+     let mut arena = Writes {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+index 4f12cbe97491f5f8a05d48acc576dc7025d8347e..dca67d04f84ca86a2f4abac73c93c330d0a28742 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+@@ -38,7 +38,7 @@ fn vector_field_lookup_decodes_only_the_selected_initialized_field() {
+         assert_eq!(*rows.get_field(0, ProjectedRow::FIELDS.key).unwrap(), 17);
+         assert_eq!(COLD_DECODES.get(), 0);
+         assert_eq!(trace.logical.borrow().as_slice(), &[ReadCall { at: 0, len: 8, scoped: true }]);
+-        assert_eq!(trace.raw.borrow().as_slice(), &[24]);
++        assert_eq!(trace.raw.borrow().as_slice(), &[4096]);
+         assert!(trace.writes.borrow().is_empty());
+         assert!(rows.get_field(1, ProjectedRow::FIELDS.key).is_none());
+         assert_eq!(trace.logical.borrow().len(), 1);
+@@ -95,12 +95,13 @@ struct TracedStorage {
+ impl TracedStorage {
+     fn new() -> (Self, Trace) {
+         let trace = Trace::default();
+-        let arena = Arena::format(
++        let arena = Arena::format_with_config(
+             TracedMemory {
+                 memory: VecMemory::new(),
+                 trace: trace.clone(),
+             },
+             CONTRACT,
++            cdk_rsx_stable::WorkingSetConfig { retain_clean: false, ..Default::default() },
+         )
+         .unwrap();
+         (
+@@ -113,6 +114,9 @@ impl TracedStorage {
+     }
+ }
+ impl Storage for TracedStorage {
++    fn frame_begin(&self, writable: bool) -> Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+         self.arena.allocate(len)
+     }
+@@ -151,10 +155,14 @@ impl Storage for TracedStorage {
+         self.trace.writes.borrow_mut().push(bytes.len());
+         self.arena.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        self.trace.writes.borrow_mut().push(len);
++        self.arena.write_with(block, at, len, encode)
++    }
+ }
+ 
+ #[test]
+-fn prefix_windows_remove_quadratic_arena_prefix_reads_without_eager_decoding() {
++fn prefix_windows_keep_bounded_logical_batches_without_eager_decoding() {
+     let (mut storage, trace) = TracedStorage::new();
+     let queue: Queue<[u8; 20]> =
+         using(&mut storage, || Ok((0..128).map(|n| [n; 20]).collect())).unwrap();
+@@ -165,7 +173,7 @@ fn prefix_windows_remove_quadratic_arena_prefix_reads_without_eager_decoding() {
+             (0..128).sum()
+         );
+         assert_eq!(trace.logical.borrow().len(), 128);
+-        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 167_168);
++        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 4_096);
+ 
+         trace.reset();
+         let mut values = std::vec::Vec::new();
+@@ -192,7 +200,7 @@ fn prefix_windows_remove_quadratic_arena_prefix_reads_without_eager_decoding() {
+                 },
+             ]
+         );
+-        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 3_872);
++        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 0);
+ 
+         trace.reset();
+         assert_eq!(queue.for_each_prefix(3, |_| true), 3);
+diff --git a/ver1/crates/cdk-rsx-collections/tests/support_stable/counting.rs b/ver1/crates/cdk-rsx-collections/tests/support_stable/counting.rs
+index 22ea4616807cc8795a2ab0f370841270f8c6f08a..1e9f38adb620efe4982436ddbcde955fcabd50cc 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/support_stable/counting.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/support_stable/counting.rs
+@@ -134,6 +134,10 @@ impl Counted {
+     }
+ }
+ impl Storage for Counted {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena().frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena_mut().frame_finish() }
++    fn frame_discard(&self) { self.arena().frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+         let block = self.arena_mut().allocate(len)?;
+         self.allocated(block, len);
+@@ -159,6 +163,9 @@ impl Storage for Counted {
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+         self.arena_mut().write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        self.arena_mut().write_with(block, at, len, encode)
++    }
+ }
+ 
+ type Row = (u64, Shared<Blob>);
+diff --git a/ver1/crates/cdk-rsx-stable/Cargo.toml b/ver1/crates/cdk-rsx-stable/Cargo.toml
+index e4d0278522ba5b2aef5d2c7e7b5e9a9eee8e47f9..c1da71b6029e25187b70bee99dd740dbedb574ee 100644
+--- a/ver1/crates/cdk-rsx-stable/Cargo.toml
++++ b/ver1/crates/cdk-rsx-stable/Cargo.toml
+@@ -5,6 +5,9 @@ edition.workspace = true
+ rust-version.workspace = true
+ license.workspace = true
+ 
++[features]
++working-set-profile = []
++
+ [dependencies]
+ cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+ ic_principal = "=0.1.5"
+diff --git a/ver1/crates/cdk-rsx-stable/build.rs b/ver1/crates/cdk-rsx-stable/build.rs
+index 19ce9daa4bf528c44381e9ec26f95994c8e591a1..19185ef2ba89f24f1d36b541a2b1e2f4fc6f8422 100644
+--- a/ver1/crates/cdk-rsx-stable/build.rs
++++ b/ver1/crates/cdk-rsx-stable/build.rs
+@@ -10,6 +10,8 @@ fn main() {
+         "build.rs",
+         "src/lib.rs",
+         "src/arena.rs",
++        "src/working_set.rs",
++        "src/plain.rs",
+         "src/codec.rs",
+         "src/context.rs",
+         "../cdk-rsx-stable-derive/Cargo.toml",
+diff --git a/ver1/crates/cdk-rsx-stable/src/arena.rs b/ver1/crates/cdk-rsx-stable/src/arena.rs
+index e9bce36c9b0625331e388de8b816400cf9cd0f22..2b75f800d10dfc1f024b26b489ae8d639c4d6961 100644
+--- a/ver1/crates/cdk-rsx-stable/src/arena.rs
++++ b/ver1/crates/cdk-rsx-stable/src/arena.rs
+@@ -55,12 +55,38 @@ unsafe impl StableValue for Block {
+ /// allocated or newly exposed bytes have unspecified contents; initialize them
+ /// before publishing an owning record. Unused capacity is never eagerly zeroed.
+ pub trait Storage {
++    /// One synchronous Store frame. Publication follows module-record finalization.
++    fn frame_begin(&self, writable: bool) -> Result<()>;
++    fn frame_finish(&mut self) -> Result<()>;
++    fn frame_discard(&self);
+     fn allocate(&mut self, len: u64) -> Result<Block>;
+     fn deallocate(&mut self, block: Block) -> Result<()>;
+     fn resize(&mut self, block: Block, len: u64) -> Result<Block>;
+     fn len(&self, block: Block) -> Result<u64>;
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()>;
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()>;
++    /// Validate the live allocation, exact span and writable capability, then
++    /// synchronously lend initialized bytes to the encoder exactly once.
++    /// Contents need not be zero; an encoder replaces its complete contract.
++    /// The encoder is infallible and must not reenter Storage or invoke domain
++    /// callbacks. Its slice cannot escape this exclusive provider borrow.
++    /// Panic recovery is the enclosing frame/IC rollback, not a local undo.
++    ///
++    /// ```compile_fail
++    /// use cdk_rsx_stable::{Block,Storage};
++    /// fn escape(storage:&mut dyn Storage,block:Block)->Option<&mut [u8]> {
++    ///     let mut saved=None;
++    ///     storage.write_with(block,0,8,&mut |bytes| saved=Some(bytes)).unwrap();
++    ///     saved
++    /// }
++    /// ```
++    fn write_with(
++        &mut self,
++        block: Block,
++        at: u64,
++        len: usize,
++        encode: &mut dyn FnMut(&mut [u8]),
++    ) -> Result<()>;
+     /// Read initialized bytes and synchronously visit them exactly once after
+     /// validation. The slice belongs to this call and cannot escape it.
+     /// Providers may override this to lend their read workspace without copying.
+@@ -86,304 +112,203 @@ pub trait Storage {
+     }
+ }
+ 
+-/// One exclusive stable address-space owner. Opening is constant work: a fixed
+-/// anchor and the selected root are checked, never an allocation or schema scan.
++/// One stable offset space with class-local slabs and bounded working segments.
++/// Headers and application bytes share the same coherent segment buffers.
+ pub struct Arena<M: Memory> {
+-    memory: M,
++    working: crate::working_set::WorkingSet<M>,
+ }
+-
+ const MAGIC: [u8; 8] = crate::STABLE_FORMAT;
+ const ANCHOR_BYTES: u64 = 4096;
+ const HEADER_BYTES: u64 = 16;
+-const CONTRACT_AT: u64 = 8;
+ const END_AT: u64 = 40;
+ const GENERATION_AT: u64 = 48;
+ const ROOT_AT: u64 = 56;
+-const FREE_AT: u64 = 72;
++const BINS_AT: u64 = 80;
++const BIN_BYTES: u64 = 24;
+ const BINS: usize = 53;
+ const PAGE_BYTES: u64 = 65_536;
+ const LIVE: u64 = 1 << 63;
+ const LENGTH_MASK: u64 = (1 << 56) - 1;
+-
+ #[derive(Clone, Copy)]
+-struct Header {
+-    generation: u64,
+-    len: u64,
+-    class: usize,
+-}
+-
++struct Header { generation: u64, len: u64, class: usize }
+ impl<M: Memory> Arena<M> {
+-    pub fn format(mut memory: M, contract: [u8; 32]) -> Result<Self> {
+-        if memory.len() != 0 {
+-            return Err(Error::AlreadyExists);
+-        }
+-        if let Err(error) = memory.grow_to(PAGE_BYTES) {
+-            memory.abort(error);
+-        }
+-        let mut anchor = [0; (FREE_AT as usize) + BINS * 8];
++    pub fn format(memory: M, contract: [u8; 32]) -> Result<Self> {
++        Self::format_with_config(memory, contract, crate::WorkingSetConfig::default())
++    }
++    pub fn format_with_config(memory: M, contract: [u8; 32], config: crate::WorkingSetConfig) -> Result<Self> {
++        if memory.len() != 0 { return Err(Error::AlreadyExists); }
++        let mut arena = Self { working: crate::working_set::WorkingSet::new(memory, config)? };
++        arena.working.grow(PAGE_BYTES);
++        let mut anchor = [0; BINS_AT as usize + BINS * BIN_BYTES as usize];
+         anchor[..8].copy_from_slice(&MAGIC);
+         anchor[8..40].copy_from_slice(&contract);
+-        ANCHOR_BYTES.encode(&mut anchor[40..48]);
+-        if let Err(error) = memory.write(0, &anchor) {
+-            memory.abort(error);
+-        }
+-        Ok(Self { memory })
++        // The first data slab starts after the anchor segment, for every
++        // supported segment size. No payload ever aliases anchor metadata.
++        let frontier = ANCHOR_BYTES.max(arena.working.segment_bytes() as u64);
++        anchor[40..48].copy_from_slice(&frontier.to_le_bytes());
++        anchor[72..80].copy_from_slice(&(arena.working.segment_bytes() as u64).to_le_bytes());
++        arena.persist(0, &anchor);
++        Ok(arena)
+     }
+     pub fn open(memory: M, contract: [u8; 32]) -> Result<Self> {
+-        if memory.len() < ANCHOR_BYTES || !memory.len().is_multiple_of(PAGE_BYTES) {
+-            return Err(Error::UnsupportedFormat);
+-        }
+-        let mut anchor = [0; ROOT_AT as usize + Block::SIZE];
+-        memory.read(0, &mut anchor)?;
+-        if anchor[..8] != MAGIC || anchor[CONTRACT_AT as usize..40] != contract {
+-            return Err(Error::UnsupportedFormat);
+-        }
+-        let end = u64::decode(&anchor[40..48])?;
+-        if end < ANCHOR_BYTES || end > memory.len() || !end.is_multiple_of(32) {
+-            return Err(Error::Corrupt("stable arena end"));
+-        }
+-        let arena = Self { memory };
++        Self::open_with_config(memory, contract, crate::WorkingSetConfig::default())
++    }
++    pub fn open_with_config(memory: M, contract: [u8; 32], config: crate::WorkingSetConfig) -> Result<Self> {
++        if memory.len() < ANCHOR_BYTES || !memory.len().is_multiple_of(PAGE_BYTES) { return Err(Error::UnsupportedFormat); }
++        let arena = Self { working: crate::working_set::WorkingSet::new(memory, config)? };
++        let mut anchor = [0; BINS_AT as usize];
++        arena.working.read(0, &mut anchor)?;
++        if anchor[..8] != MAGIC || anchor[8..40] != contract { return Err(Error::UnsupportedFormat); }
++        let end = u64::from_le_bytes(anchor[40..48].try_into().unwrap());
++        let segment = arena.working.segment_bytes() as u64;
++        if u64::from_le_bytes(anchor[72..80].try_into().unwrap()) != segment { return Err(Error::UnsupportedFormat); }
++        if end < ANCHOR_BYTES.max(segment) || end > arena.working.len() || !end.is_multiple_of(segment) { return Err(Error::Corrupt("stable arena end")); }
+         let root = Block::decode(&anchor[56..72])?;
+         if !root.is_null() {
+-            if root.generation > u64::decode(&anchor[48..56])? {
+-                return Err(Error::Corrupt("stable root generation"));
+-            }
++            if root.generation > u64::from_le_bytes(anchor[48..56].try_into().unwrap()) { return Err(Error::Corrupt("stable root generation")); }
+             arena.header(root)?;
+         }
+         Ok(arena)
+     }
+-    pub fn into_memory(self) -> M {
+-        self.memory
+-    }
++    pub fn into_memory(self) -> M { self.working.into_memory() }
+     pub fn root(&self) -> Result<Block> {
+         let mut bytes = [0; Block::SIZE];
+-        self.memory.read(ROOT_AT, &mut bytes)?;
++        self.working.read(ROOT_AT, &mut bytes)?;
+         Block::decode(&bytes)
+     }
+     pub fn set_root(&mut self, root: Block) -> Result<()> {
+-        if !root.is_null() {
+-            self.header(root)?;
+-        }
++        if !root.is_null() { self.header(root)?; }
+         let mut bytes = [0; Block::SIZE];
+         root.encode(&mut bytes);
+         self.persist(ROOT_AT, &bytes);
+         Ok(())
+     }
+-    pub fn high_water(&self) -> Result<u64> {
+-        self.word(END_AT)
+-    }
+-    pub fn capacity_bytes(&self) -> u64 {
+-        self.memory.len()
+-    }
+-
++    pub fn high_water(&self) -> Result<u64> { self.word(END_AT) }
++    pub fn capacity_bytes(&self) -> u64 { self.working.len() }
++    pub fn working_set_stats(&self) -> crate::WorkingSetStats { self.working.stats() }
++    pub fn reset_working_set_stats(&self) { self.working.reset_stats(); }
++    pub(crate) fn working_active(&self) -> bool { self.working.active() }
++    pub(crate) fn segment_bytes(&self) -> usize { self.working.segment_bytes() }
+     fn word(&self, at: u64) -> Result<u64> {
+         let mut bytes = [0; 8];
+-        self.memory.read(at, &mut bytes)?;
++        self.working.read(at, &mut bytes)?;
+         Ok(u64::from_le_bytes(bytes))
+     }
+-    // A provider failure after mutation cannot be returned as an ordinary
+-    // business error. The IC rolls the complete message back on this abort.
+     fn persist(&mut self, at: u64, bytes: &[u8]) {
+-        if let Err(error) = self.memory.write(at, bytes) {
+-            self.memory.abort(error);
+-        }
+-    }
+-    fn persist_word(&mut self, at: u64, value: u64) {
+-        self.persist(at, &value.to_le_bytes());
++        if let Err(error) = self.working.write(at, bytes) { self.working.abort(error); }
+     }
++    fn persist_word(&mut self, at: u64, value: u64) { self.persist(at, &value.to_le_bytes()); }
+     fn grow(&mut self, end: u64) {
+-        if end > self.memory.len() {
+-            let Some(rounded) = end
+-                .checked_add(PAGE_BYTES - 1)
+-                .map(|n| n / PAGE_BYTES * PAGE_BYTES)
+-            else {
+-                self.memory.abort(Error::Capacity)
+-            };
+-            if let Err(error) = self.memory.grow_to(rounded) {
+-                self.memory.abort(error);
+-            }
++        if end > self.working.len() {
++            let Some(rounded) = end.checked_add(PAGE_BYTES - 1).map(|n| n / PAGE_BYTES * PAGE_BYTES) else { self.working.abort(Error::Capacity); };
++            self.working.grow(rounded);
+         }
+     }
+     fn layout(len: u64) -> Result<(usize, u64)> {
+-        if len > LENGTH_MASK {
+-            return Err(Error::Capacity);
+-        }
+-        let span = len
+-            .checked_add(HEADER_BYTES)
+-            .and_then(|n| n.max(32).checked_next_power_of_two())
+-            .ok_or(Error::Capacity)?;
++        if len > LENGTH_MASK { return Err(Error::Capacity); }
++        let span = len.checked_add(HEADER_BYTES).and_then(|n| n.max(32).checked_next_power_of_two()).ok_or(Error::Capacity)?;
+         let class = span.trailing_zeros() as usize - 5;
+-        if class >= BINS {
+-            return Err(Error::Capacity);
+-        }
++        if class >= BINS { return Err(Error::Capacity); }
+         Ok((class, span))
+     }
+     fn address(block: Block) -> Result<()> {
+-        if block.is_null()
+-            || block.generation == 0
+-            || block.offset < ANCHOR_BYTES + HEADER_BYTES
+-            || !(block.offset - HEADER_BYTES).is_multiple_of(32)
+-        {
+-            return Err(Error::Corrupt("stable block address"));
+-        }
++        if block.is_null() || block.generation == 0 || block.offset < ANCHOR_BYTES + HEADER_BYTES
++            || !(block.offset - HEADER_BYTES).is_multiple_of(32) { return Err(Error::Corrupt("stable block address")); }
+         Ok(())
+     }
+     fn decode_header(&self, block: Block, bytes: &[u8]) -> Result<Header> {
+         Self::address(block)?;
+-        if bytes.len() != HEADER_BYTES as usize {
+-            return Err(Error::Bounds);
+-        }
+         let generation = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+-        let packed = u64::from_le_bytes(bytes[8..].try_into().unwrap());
++        let packed = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
+         let class = ((packed >> 56) & 0x7f) as usize;
+         let len = packed & LENGTH_MASK;
+-        if generation != block.generation || packed & LIVE == 0 || class >= BINS || len == 0 {
+-            return Err(Error::Corrupt("stale stable block"));
+-        }
++        if generation != block.generation || packed & LIVE == 0 || class >= BINS || len == 0 { return Err(Error::Corrupt("stale stable block")); }
+         let capacity = (32u64 << class) - HEADER_BYTES;
+-        if len > capacity
+-            || block
+-                .offset
+-                .checked_add(capacity)
+-                .is_none_or(|end| end > self.memory.len())
+-        {
+-            return Err(Error::Corrupt("stable block capacity"));
+-        }
+-        Ok(Header {
+-            generation,
+-            len,
+-            class,
+-        })
++        if len > capacity || block.offset.checked_add(capacity).is_none_or(|end| end > self.working.len()) { return Err(Error::Corrupt("stable block capacity")); }
++        Ok(Header { generation, len, class })
+     }
+     fn header(&self, block: Block) -> Result<Header> {
+         Self::address(block)?;
+         let mut bytes = [0; 16];
+-        self.memory.read(block.offset - HEADER_BYTES, &mut bytes)?;
++        self.working.read(block.offset - HEADER_BYTES, &mut bytes)?;
+         self.decode_header(block, &bytes)
+     }
+     fn save_header(&mut self, block: Block, header: Header) {
+         let mut bytes = [0; 16];
+         bytes[..8].copy_from_slice(&header.generation.to_le_bytes());
+-        bytes[8..]
+-            .copy_from_slice(&(LIVE | (header.class as u64) << 56 | header.len).to_le_bytes());
++        bytes[8..].copy_from_slice(&(LIVE | (header.class as u64) << 56 | header.len).to_le_bytes());
+         self.persist(block.offset - HEADER_BYTES, &bytes);
+     }
+-    fn bounds(&self, block: Block, at: u64, len: usize) -> Result<u64> {
+-        if block.is_null() && at == 0 && len == 0 {
+-            return Ok(0);
+-        }
++    pub(crate) fn checked_address(&self, block: Block, at: u64, len: usize) -> Result<u64> {
++        if block.is_null() && at == 0 && len == 0 { return Ok(0); }
+         let header = self.header(block)?;
+-        if at
+-            .checked_add(len as u64)
+-            .is_none_or(|end| end > header.len)
+-        {
+-            return Err(Error::Bounds);
+-        }
++        if at.checked_add(len as u64).is_none_or(|end| end > header.len) { return Err(Error::Bounds); }
+         block.offset.checked_add(at).ok_or(Error::Bounds)
+     }
+-    fn visit_combined<const N: usize>(
+-        &self,
+-        block: Block,
+-        at: u64,
+-        len: usize,
+-        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
+-    ) -> Result<()> {
+-        Self::address(block)?;
+-        let total = HEADER_BYTES as usize + at as usize + len;
+-        assert!(total <= N);
+-        let mut workspace = core::mem::MaybeUninit::<[u8; N]>::uninit();
+-        // SAFETY: the bound above proves this allocation contains `total`
+-        // bytes. Initialize that exact prefix before lending an initialized
+-        // slice to Memory::read. The unused tail is never referenced or read.
+-        let bytes = unsafe {
+-            let pointer = workspace.as_mut_ptr().cast::<u8>();
+-            pointer.write_bytes(0, total);
+-            core::slice::from_raw_parts_mut(pointer, total)
+-        };
+-        self.memory
+-            .read(block.offset - HEADER_BYTES, bytes)?;
+-        let header = self.decode_header(block, &bytes[..HEADER_BYTES as usize])?;
+-        if at + len as u64 > header.len {
+-            return Err(Error::Bounds);
+-        }
+-        visit(&bytes[HEADER_BYTES as usize + at as usize..total])
++    pub(crate) fn visit_plain<R>(&self, block: Block, len: usize, f: impl FnOnce(&[u8]) -> Result<R>) -> Result<R> {
++        let offset = self.checked_address(block, 0, len)?;
++        self.working.visit(offset, len, f)
+     }
+-    fn read_combined<const N: usize>(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
+-        self.visit_combined::<N>(block, at, out.len(), &mut |bytes| {
+-            out.copy_from_slice(bytes);
+-            Ok(())
+-        })
++    pub(crate) fn edit_plain<R>(&mut self, block: Block, len: usize, f: impl FnOnce(&mut [u8]) -> Result<R>) -> Result<R> {
++        let offset = self.checked_address(block, 0, len)?;
++        self.working.edit(offset, len, f)
+     }
+ }
+-
+ impl<M: Memory> Storage for Arena<M> {
++    fn frame_begin(&self, writable: bool) -> Result<()> { self.working.begin(writable) }
++    fn frame_finish(&mut self) -> Result<()> { self.working.finish() }
++    fn frame_discard(&self) { self.working.discard(); }
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+-        if len == 0 {
+-            return Ok(Block::NULL);
+-        }
++        if len == 0 { return Ok(Block::NULL); }
+         let (class, span) = Self::layout(len)?;
+-        let head_at = FREE_AT + class as u64 * 8;
+-        let head = self.word(head_at)?;
+-        let generation = self
+-            .word(GENERATION_AT)?
+-            .checked_add(1)
+-            .ok_or(Error::Overflow)?;
+-        let offset;
++        let bin = BINS_AT + class as u64 * BIN_BYTES;
++        // Establish the fallible generation boundary before changing a bin.
++        let generation = self.word(GENERATION_AT)?.checked_add(1).ok_or(Error::Overflow)?;
++        let head = self.word(bin)?;
++        let base;
+         if head != 0 {
+-            if head < ANCHOR_BYTES || !head.is_multiple_of(32) {
+-                return Err(Error::Corrupt("stable free head"));
+-            }
+-            let mut bytes = [0; 16];
+-            self.memory.read(head, &mut bytes)?;
+-            let next = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+-            let packed = u64::from_le_bytes(bytes[8..].try_into().unwrap());
+-            if packed != (class as u64) << 56 {
+-                return Err(Error::Corrupt("stable free class"));
+-            }
+-            self.persist_word(head_at, next);
+-            offset = head + HEADER_BYTES;
++            if head < ANCHOR_BYTES || !head.is_multiple_of(32) { return Err(Error::Corrupt("stable free head")); }
++            let mut free = [0; 16];
++            self.working.read(head, &mut free)?;
++            let next = u64::from_le_bytes(free[..8].try_into().unwrap());
++            if u64::from_le_bytes(free[8..].try_into().unwrap()) != (class as u64) << 56 { return Err(Error::Corrupt("stable free class")); }
++            self.persist_word(bin, next);
++            base = head;
+         } else {
+-            let end = self.word(END_AT)?;
+-            let next = end.checked_add(span).ok_or(Error::Capacity)?;
+-            self.grow(next);
+-            self.persist_word(END_AT, next);
+-            offset = end + HEADER_BYTES;
++            let mut cursor = self.word(bin + 8)?;
++            let limit = self.word(bin + 16)?;
++            if cursor == limit {
++                cursor = self.word(END_AT)?;
++                let slab = span.max(self.working.segment_bytes() as u64);
++                let next = cursor.checked_add(slab).ok_or(Error::Capacity)?;
++                self.grow(next);
++                self.persist_word(END_AT, next);
++                self.persist_word(bin + 16, next);
++            } else if cursor > limit || limit > self.working.len() || !cursor.is_multiple_of(32) { return Err(Error::Corrupt("stable slab cursor")); }
++            self.persist_word(bin + 8, cursor + span);
++            base = cursor;
+         }
+         self.persist_word(GENERATION_AT, generation);
+-        let block = Block { offset, generation };
+-        self.save_header(
+-            block,
+-            Header {
+-                generation,
+-                len,
+-                class,
+-            },
+-        );
++        let block = Block { offset: base + HEADER_BYTES, generation };
++        self.save_header(block, Header { generation, len, class });
+         Ok(block)
+     }
+     fn deallocate(&mut self, block: Block) -> Result<()> {
+-        if block.is_null() {
+-            return Ok(());
+-        }
++        if block.is_null() { return Ok(()); }
+         let header = self.header(block)?;
+-        let head_at = FREE_AT + header.class as u64 * 8;
+-        let head = self.word(head_at)?;
+-        let mut bytes = [0; 16];
+-        bytes[..8].copy_from_slice(&head.to_le_bytes());
+-        bytes[8..].copy_from_slice(&((header.class as u64) << 56).to_le_bytes());
+-        self.persist(block.offset - HEADER_BYTES, &bytes);
+-        self.persist_word(head_at, block.offset - HEADER_BYTES);
++        let bin = BINS_AT + header.class as u64 * BIN_BYTES;
++        let head = self.word(bin)?;
++        let mut free = [0; 16];
++        free[..8].copy_from_slice(&head.to_le_bytes());
++        free[8..].copy_from_slice(&((header.class as u64) << 56).to_le_bytes());
++        self.persist(block.offset - HEADER_BYTES, &free);
++        self.persist_word(bin, block.offset - HEADER_BYTES);
+         Ok(())
+     }
+     fn resize(&mut self, block: Block, len: u64) -> Result<Block> {
+-        if block.is_null() {
+-            return self.allocate(len);
+-        }
++        if block.is_null() { return self.allocate(len); }
+         let mut header = self.header(block)?;
+-        if len == 0 {
+-            self.deallocate(block)?;
+-            return Ok(Block::NULL);
+-        }
++        if len == 0 { self.deallocate(block)?; return Ok(Block::NULL); }
+         Self::layout(len)?;
+         if len <= (32u64 << header.class) - HEADER_BYTES {
+             header.len = len;
+@@ -395,80 +320,32 @@ impl<M: Memory> Storage for Arena<M> {
+         let mut at = 0;
+         while at < header.len {
+             let count = (header.len - at).min(scratch.len() as u64) as usize;
+-            if let Err(error) = self.memory.read(block.offset + at, &mut scratch[..count]) {
+-                self.memory.abort(error);
+-            }
++            if let Err(error) = self.working.read(block.offset + at, &mut scratch[..count]) { self.working.abort(error); }
+             self.persist(target.offset + at, &scratch[..count]);
+             at += count as u64;
+         }
+-        if let Err(error) = self.deallocate(block) {
+-            self.memory.abort(error);
+-        }
++        if let Err(error) = self.deallocate(block) { self.working.abort(error); }
+         Ok(target)
+     }
+-    fn len(&self, block: Block) -> Result<u64> {
+-        if block.is_null() {
+-            return Ok(0);
+-        }
+-        Ok(self.header(block)?.len)
+-    }
++    fn len(&self, block: Block) -> Result<u64> { if block.is_null() { Ok(0) } else { Ok(self.header(block)?.len) } }
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
+-        // One stable64_read for ordinary fixed records: a separate header read
+-        // followed by payload can fault the same source page on the second call.
+-        // This bounded stack workspace combines both without a heap allocation.
+-        const COMBINED: usize = 4096;
+-        if !out.is_empty()
+-            && at
+-                .checked_add(out.len() as u64)
+-                .is_some_and(|end| end <= (COMBINED as u64 - HEADER_BYTES))
+-        {
+-            let total = HEADER_BYTES as usize + at as usize + out.len();
+-            return if total <= 256 {
+-                self.read_combined::<256>(block, at, out)
+-            } else if total <= 1024 {
+-                self.read_combined::<1024>(block, at, out)
+-            } else {
+-                self.read_combined::<COMBINED>(block, at, out)
+-            };
+-        }
+-        let offset = self.bounds(block, at, out.len())?;
+-        if out.is_empty() {
+-            return Ok(());
+-        }
+-        self.memory.read(offset, out)
++        let offset = self.checked_address(block, at, out.len())?;
++        self.working.read(offset, out)
+     }
+-    fn read_with(
+-        &self,
+-        block: Block,
+-        at: u64,
+-        len: usize,
+-        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
+-    ) -> Result<()> {
+-        if len != 0
+-            && at
+-                .checked_add(len as u64)
+-                .is_some_and(|end| end <= 4096 - HEADER_BYTES)
+-        {
+-            let total = HEADER_BYTES as usize + at as usize + len;
+-            return if total <= 256 {
+-                self.visit_combined::<256>(block, at, len, visit)
+-            } else if total <= 1024 {
+-                self.visit_combined::<1024>(block, at, len, visit)
+-            } else {
+-                self.visit_combined::<4096>(block, at, len, visit)
+-            };
+-        }
+-        let offset = self.bounds(block, at, len)?;
+-        let mut bytes = vec![0; len];
+-        if len != 0 {
+-            self.memory.read(offset, &mut bytes)?;
+-        }
+-        visit(&bytes)
++    fn read_with(&self, block: Block, at: u64, len: usize, visit: &mut dyn FnMut(&[u8]) -> Result<()>) -> Result<()> {
++        let offset = self.checked_address(block, at, len)?;
++        self.working.visit(offset, len, visit)
+     }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+-        let offset = self.bounds(block, at, bytes.len())?;
+-        if !bytes.is_empty() {
+-            self.persist(offset, bytes);
++        let offset = self.checked_address(block, at, bytes.len())?;
++        self.persist(offset, bytes);
++        Ok(())
++    }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        let offset = self.checked_address(block, at, len)?;
++        self.working.check_writable()?;
++        if let Err(error) = self.working.edit(offset, len, |bytes| { encode(bytes); Ok(()) }) {
++            self.working.abort(error);
+         }
+         Ok(())
+     }
+diff --git a/ver1/crates/cdk-rsx-stable/src/codec.rs b/ver1/crates/cdk-rsx-stable/src/codec.rs
+index b7c10bb2528925ad70157801d38a90c5718def6f..956205c128cb1e05e56d1f70e7b1f6b01163bad6 100644
+--- a/ver1/crates/cdk-rsx-stable/src/codec.rs
++++ b/ver1/crates/cdk-rsx-stable/src/codec.rs
+@@ -212,7 +212,12 @@ pub fn write_value<T: Codec>(
+     at: u64,
+     value: &T,
+ ) -> Result<()> {
+-    with_encoded(value, |bytes| storage.write(block, at, bytes))
++    storage.write_with(block, at, T::SIZE, &mut |bytes| {
++        // Preserve the canonical padding of partial custom encoders. The
++        // provider lends initialized existing contents, not a fresh buffer.
++        bytes.fill(0);
++        value.encode(bytes);
++    })
+ }
+ 
+ macro_rules! scalars {
+diff --git a/ver1/crates/cdk-rsx-stable/src/context.rs b/ver1/crates/cdk-rsx-stable/src/context.rs
+index ea4cbe2a1af48aa590240d3cd5a02c8522a7f374..478e7f21339fa688b2eaf47b4336ac9b5527cb48 100644
+--- a/ver1/crates/cdk-rsx-stable/src/context.rs
++++ b/ver1/crates/cdk-rsx-stable/src/context.rs
+@@ -143,19 +143,37 @@ fn enter<R>(active: Active, f: impl FnOnce() -> Result<R>) -> Result<R> {
+     result
+ }
+ 
+-/// Lend the one Store-owned provider to stable operations for one synchronous
+-/// frame. The capability is removed on ordinary return and unwinding.
++/// Discard on unwind; successful updates finish before disarming this guard.
++/// This stores no reference that could alias the exclusive operation capability.
++struct WorkingFrame { provider: *const dyn Storage, complete: bool }
++impl Drop for WorkingFrame {
++    fn drop(&mut self) {
++        // SAFETY: using/using_read keep the provider alive through this guard;
++        // all context operations and their borrowed views have ended first.
++        if !self.complete { unsafe { (&*self.provider).frame_discard(); } }
++    }
++}
++
++/// Lend one Store-owned provider for a synchronous frame, then flush only after
++/// Store has completed its normal owner retirement and module publication.
+ pub fn using<R>(storage: &mut dyn Storage, f: impl FnOnce() -> Result<R>) -> Result<R> {
+-    // SAFETY: enter always removes the pointer before this borrowed capability
+-    // ends. Access cannot escape with_storage's higher-ranked borrow.
+-    let pointer: *mut (dyn Storage + 'static) =
+-        unsafe { std::mem::transmute(storage as *mut dyn Storage) };
+-    enter(Active::Write(pointer), f)
++    storage.frame_begin(true)?;
++    // SAFETY: both guards are local and end before the provider borrow ends.
++    let pointer: *mut (dyn Storage + 'static) = unsafe { std::mem::transmute(storage as *mut dyn Storage) };
++    let mut working = WorkingFrame { provider: pointer, complete: false };
++    let result = enter(Active::Write(pointer), f);
++    // Ordinary returned errors finalize exactly as ordinary successful calls do.
++    storage.frame_finish()?;
++    working.complete = true;
++    result
+ }
+ pub fn using_read<R>(storage: &dyn Storage, f: impl FnOnce() -> Result<R>) -> Result<R> {
+-    // SAFETY: same scoped erasure as using; mutation is never granted here.
+-    let pointer: *const (dyn Storage + 'static) =
+-        unsafe { std::mem::transmute(storage as *const dyn Storage) };
++    storage.frame_begin(false)?;
++    // SAFETY: same scoped erasure; this frame can never publish stable writes.
++    let pointer: *const (dyn Storage + 'static) = unsafe { std::mem::transmute(storage as *const dyn Storage) };
++    let _working = WorkingFrame { provider: pointer, complete: false };
++    // A query may reuse coherent clean update buffers, but never publishes or
++    // leaves newly populated Global buffers attached after this read frame.
+     enter(Active::Read(pointer), f)
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx-stable/src/lib.rs b/ver1/crates/cdk-rsx-stable/src/lib.rs
+index b621072b11e956fc202f8a3311ea1b5ebbea407e..49d4464ca4333a580a458429d862856961b98596 100644
+--- a/ver1/crates/cdk-rsx-stable/src/lib.rs
++++ b/ver1/crates/cdk-rsx-stable/src/lib.rs
+@@ -9,14 +9,17 @@
+ mod arena;
+ mod codec;
+ mod context;
++mod working_set;
++pub mod plain;
+ 
+ pub use StableValue as Retire;
+ pub use StableValue as Value;
+ 
+ /// Stable allocator anchor layout, separate from application record contracts.
+-pub const STABLE_FORMAT: [u8; 8] = *b"RSXSTB01";
++pub const STABLE_FORMAT: [u8; 8] = *b"RSXBUF01";
+ include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+ pub use arena::{Arena, Block, Storage};
++pub use working_set::{WorkingSetConfig, WorkingSetStats};
+ pub use cdk_rsx_platform::memory::{MemoryError as Error, MemoryResult as Result};
+ pub use cdk_rsx_stable_derive::{Codec, StableValue};
+ // Collections exposes this authoring derive. Its generated code uses the
+diff --git a/ver1/crates/cdk-rsx-stable/src/plain.rs b/ver1/crates/cdk-rsx-stable/src/plain.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4da5af71ba37703836113f3832c205cab9b34cdd
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/src/plain.rs
+@@ -0,0 +1,94 @@
++//! Experimental native fixed-record views with stable offset identities.
++//!
++//! This is a distinct authoring proof, not the codec adapter used by RRts.
++//! Root catalogs must freeze each application's complete native record contract
++//! (physical field offsets, target endianness and meanings) before deployment.
++use crate::{Arena, Block, Error, Result, Storage};
++use cdk_rsx_platform::memory::Memory;
++use core::{marker::PhantomData, mem::{align_of, size_of}};
++
++/// Pointer-free, padding-free, immutable-layout native record certificate.
++///
++/// # Safety
++/// Every bit pattern must be valid, every byte initialized, and the complete
++/// representation must contain no heap/code/reference pointers or owning Rust
++/// containers. Copy alone is insufficient. Only integer fields, arrays and
++/// similarly certified stable offset carriers belong in this representation.
++/// Declared version contracts must freeze field offsets, size and endianness.
++/// No Drop or hidden ownership operation may be required on byte copying.
++pub unsafe trait Plain: Copy + 'static {}
++macro_rules! plain { ($($t:ty),*) => { $(unsafe impl Plain for $t {})* }; }
++plain!(u8, u16, u32, u64, i8, i16, i32, i64);
++// SAFETY: arrays concatenate identical padding-free valid representations.
++unsafe impl<T: Plain, const N: usize> Plain for [T; N] {}
++
++/// Nonowning typed stable identity; it never stores a native address.
++#[derive(Debug)]
++pub struct Offset<T: Plain> { block: Block, marker: PhantomData<fn() -> T> }
++impl<T: Plain> Copy for Offset<T> {}
++impl<T: Plain> Clone for Offset<T> { fn clone(&self) -> Self { *self } }
++impl<T: Plain> Offset<T> {
++    pub fn block(self) -> Block { self.block }
++}
++impl<M: Memory> Arena<M> {
++    fn plain_geometry<T: Plain>(&self) -> Result<()> {
++        if !self.working_active() { return Err(Error::InvalidInput("plain view requires active frame")); }
++        if size_of::<T>() == 0 || align_of::<T>() > align_of::<u64>()
++            || (size_of::<T>() + 16).next_power_of_two() > self.segment_bytes() {
++            return Err(Error::InvalidInput("plain record geometry"));
++        }
++        Ok(())
++    }
++    pub fn new_plain<T: Plain>(&mut self, value: T) -> Result<Offset<T>> {
++        self.plain_geometry::<T>()?;
++        let block = self.allocate(size_of::<T>() as u64)?;
++        let offset = Offset { block, marker: PhantomData };
++        self.write_plain(offset, |record| *record = value)?;
++        Ok(offset)
++    }
++    pub fn read_plain<T: Plain, R>(&self, offset: Offset<T>, f: impl FnOnce(&T) -> R) -> Result<R> {
++        self.plain_geometry::<T>()?;
++        self.visit_plain(offset.block, size_of::<T>(), |bytes| {
++            if !(bytes.as_ptr() as usize).is_multiple_of(align_of::<T>()) { return Err(Error::Corrupt("plain record alignment")); }
++            // SAFETY: Plain certifies every initialized bit pattern; the
++            // checked allocation and pinned view outlive this callback only.
++            Ok(f(unsafe { &*bytes.as_ptr().cast::<T>() }))
++        })
++    }
++    pub fn write_plain<T: Plain, R>(&mut self, offset: Offset<T>, f: impl FnOnce(&mut T) -> R) -> Result<R> {
++        self.plain_geometry::<T>()?;
++        self.edit_plain(offset.block, size_of::<T>(), |bytes| {
++            if !(bytes.as_ptr() as usize).is_multiple_of(align_of::<T>()) { return Err(Error::Corrupt("plain record alignment")); }
++            // SAFETY: the same certificate, with the arena's exclusive borrow.
++            Ok(f(unsafe { &mut *bytes.as_mut_ptr().cast::<T>() }))
++        })
++    }
++}
++
++/// An exclusive typed working capability. Its arena cannot be replaced, moved
++/// or reopened while native references are lent. Persistent outputs are offsets.
++pub struct Frame<'a, M: Memory> { arena: &'a mut Arena<M> }
++impl<M: Memory> Frame<'_, M> {
++    pub fn new<T: Plain>(&mut self, value: T) -> Result<Offset<T>> { self.arena.new_plain(value) }
++    pub fn read<T: Plain, R>(&self, offset: Offset<T>, f: impl FnOnce(&T) -> R) -> Result<R> { self.arena.read_plain(offset, f) }
++    pub fn write<T: Plain, R>(&mut self, offset: Offset<T>, f: impl FnOnce(&mut T) -> R) -> Result<R> { self.arena.write_plain(offset, f) }
++    pub fn retire<T: Plain>(&mut self, offset: Offset<T>) -> Result<()> { self.arena.deallocate(offset.block) }
++}
++struct Discard<M: Memory> { arena: *const Arena<M>, complete: bool }
++impl<M: Memory> Drop for Discard<M> {
++    fn drop(&mut self) {
++        // SAFETY: the outer exclusive arena borrow outlives this guard. Frame
++        // exposes no way to move/replace it; all callback views have ended.
++        if !self.complete { unsafe { (&*self.arena).frame_discard(); } }
++    }
++}
++impl<M: Memory> Arena<M> {
++    pub fn plain_frame<R>(&mut self, f: impl FnOnce(&mut Frame<'_, M>) -> Result<R>) -> Result<R> {
++        self.frame_begin(true)?;
++        let mut discard = Discard { arena: self as *const Self, complete: false };
++        let result = f(&mut Frame { arena: self });
++        self.frame_finish()?;
++        discard.complete = true;
++        result
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-stable/src/working_set.rs b/ver1/crates/cdk-rsx-stable/src/working_set.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5faf1a69b214147a883ac808aad57bb20501c62
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/src/working_set.rs
+@@ -0,0 +1,572 @@
++//! Bounded stable segments. Stable offsets remain authoritative; dirty data is
++//! published each frame, and optional clean buffers can outlive a frame only as
++//! a disposable cache. Native pointers never enter stable bytes.
++use crate::{Error, Result};
++use cdk_rsx_platform::memory::Memory;
++use core::{cell::{Cell, RefCell, UnsafeCell}, hash::{BuildHasherDefault, Hasher}, mem::MaybeUninit};
++use std::{collections::{HashMap, VecDeque}, rc::Rc};
++
++macro_rules! traffic {
++    ($state:expr, $stats:ident, $body:block) => {
++        #[cfg(feature = "working-set-profile")]
++        { let $stats = &mut $state.stats; $body }
++    };
++}
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct WorkingSetStats {
++    pub hits: u64,
++    pub misses: u64,
++    pub evictions: u64,
++    pub reads: u64,
++    pub read_bytes: u64,
++    pub writes: u64,
++    pub written_bytes: u64,
++    pub crossing_reads: u64,
++    pub peak_segments: usize,
++    pub uncached_reads: u64,
++    pub dirty_bytes: u64,
++    pub dirty_flush_visits: u64,
++    pub peak_dirty_segments: usize,
++}
++#[derive(Clone, Copy, Debug)]
++pub struct WorkingSetConfig {
++    pub segment_bytes: usize,
++    pub max_segments: usize,
++    /// Experimental clean cache only; every frame still publishes all writes.
++    pub retain_clean: bool,
++}
++impl Default for WorkingSetConfig {
++    fn default() -> Self { Self { segment_bytes: 4096, max_segments: 256, retain_clean: true } }
++}
++impl WorkingSetConfig {
++    fn check(self) -> Result<Self> {
++        if !self.segment_bytes.is_power_of_two() || self.segment_bytes < 512
++            || self.segment_bytes > 65_536 || self.max_segments == 0
++            || self.max_segments > 16_384 {
++            return Err(Error::InvalidInput("working set geometry"));
++        }
++        Ok(self)
++    }
++}
++
++#[derive(Default)]
++struct OffsetHash(u64);
++impl Hasher for OffsetHash {
++    fn write(&mut self, _: &[u8]) { unreachable!("offset-only hash") }
++    fn write_u64(&mut self, word: u64) {
++        // Keys are stable segment byte offsets. Avalanche their varying bits
++        // into both bucket and fingerprint bits instead of preserving zeros.
++        let mut mixed = word >> 9;
++        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
++        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
++        self.0 = mixed ^ (mixed >> 31);
++    }
++    fn finish(&self) -> u64 { self.0 }
++}
++const POOL_BYTES: usize = 65_536;
++const POOL_WORDS: usize = POOL_BYTES / core::mem::size_of::<u64>();
++
++/// Rc/control metadata stays outside this exact 64 KiB payload allocation.
++/// IC Global's direct-run path places the payload in one native page; ordinary
++/// native allocators promise only its u64 alignment, which is all Plain needs.
++struct Pool {
++    backing: Box<UnsafeCell<MaybeUninit<[u64; POOL_WORDS]>>>,
++    free: Cell<u128>,
++    initialized: Cell<u128>,
++    segment_bytes: usize,
++}
++impl Pool {
++    fn new(segment_bytes: usize) -> Self {
++        let count = POOL_BYTES / segment_bytes;
++        let free = if count == 128 { u128::MAX } else { (1u128 << count) - 1 };
++        let allocation = Box::<UnsafeCell<MaybeUninit<[u64; POOL_WORDS]>>>::new_uninit();
++        // SAFETY: UnsafeCell is transparent over MaybeUninit, whose value may
++        // remain wholly uninitialized. This forms no initialized array/u64
++        // reference and does not construct or copy a 64 KiB stack temporary.
++        let backing = unsafe { allocation.assume_init() };
++        Self { backing, free: Cell::new(free), initialized: Cell::new(0), segment_bytes }
++    }
++    fn pointer(&self, slot: usize) -> *mut u8 {
++        debug_assert!(slot < POOL_BYTES / self.segment_bytes);
++        // SAFETY: callers use an allocated slot in this fixed backing. Raw
++        // UnsafeCell pointers permit disjoint slot mutations without creating
++        // a reference over another live slot or the entire pool.
++        unsafe { self.backing.get().cast::<u8>().add(slot * self.segment_bytes) }
++    }
++    fn acquire(self: &Rc<Self>) -> Option<Buffer> {
++        let free = self.free.get();
++        if free == 0 { return None; }
++        let slot = free.trailing_zeros() as usize;
++        let bit = 1u128 << slot;
++        self.free.set(free & !bit);
++        if self.initialized.get() & bit == 0 {
++            // SAFETY: the newly reserved slot is disjoint from all live
++            // Buffers. Initialize only this complete slot before any slice
++            // reaches Memory::read, including a read that later fails.
++            unsafe { self.pointer(slot).write_bytes(0, self.segment_bytes); }
++            self.initialized.set(self.initialized.get() | bit);
++        }
++        Some(Buffer::Pooled { pool: Rc::clone(self), slot })
++    }
++}
++
++enum Buffer {
++    Pooled { pool: Rc<Pool>, slot: usize },
++    // All cache entries may be pinned by nested immutable reads. Scratch
++    // remains callback-local rather than increasing the retained pool budget.
++    Scoped(Vec<u64>),
++}
++impl Buffer {
++    fn len(&self) -> usize {
++        match self { Self::Pooled { pool, .. } => pool.segment_bytes, Self::Scoped(words) => words.len() * 8 }
++    }
++    fn pointer(&self) -> *const u8 {
++        match self {
++            Self::Pooled { pool, slot } => pool.pointer(*slot).cast_const(),
++            Self::Scoped(words) => words.as_ptr().cast(),
++        }
++    }
++    fn bytes(&self) -> &[u8] {
++        // SAFETY: acquire initialized this entire unique slot; scoped words
++        // start initialized. Buffer owns/pins its backing. Its enclosing
++        // Segment Rc prevents exclusive access during a live byte callback.
++        unsafe { core::slice::from_raw_parts(self.pointer(), self.len()) }
++    }
++    fn bytes_mut(&mut self) -> &mut [u8] {
++        let len = self.len();
++        let pointer = match self {
++            Self::Pooled { pool, slot } => pool.pointer(*slot),
++            Self::Scoped(words) => words.as_mut_ptr().cast(),
++        };
++        // SAFETY: Buffer exclusively owns one slot. Other pooled Buffers use
++        // disjoint slots, and no whole-pool mutable reference is formed. Scoped
++        // Vec writes derive from as_mut_ptr under this exclusive borrow.
++        unsafe { core::slice::from_raw_parts_mut(pointer, len) }
++    }
++}
++impl Drop for Buffer {
++    fn drop(&mut self) {
++        if let Self::Pooled { pool, slot } = self {
++            let bit = 1u128 << *slot;
++            debug_assert_eq!(pool.free.get() & bit, 0, "release one reserved pool slot");
++            // A Buffer drops only after its last Segment Rc pin is gone.
++            // Only now may a future fill reserve and overwrite this slot.
++            pool.free.set(pool.free.get() | bit);
++        }
++    }
++}
++struct Segment {
++    buffer: Buffer,
++    dirty_start: Cell<usize>,
++    dirty_end: Cell<usize>,
++    dirty_position: Cell<usize>,
++}
++impl Segment {
++    fn bytes(&self) -> &[u8] { self.buffer.bytes() }
++    fn bytes_mut(&mut self) -> &mut [u8] { self.buffer.bytes_mut() }
++    fn range(&self) -> Option<(usize, usize)> {
++        let start = self.dirty_start.get();
++        (start != usize::MAX).then(|| (start, self.dirty_end.get()))
++    }
++    fn mark(&self, start: usize, end: usize) {
++        if start == end { return; }
++        self.dirty_start.set(start.min(self.dirty_start.get()));
++        self.dirty_end.set(end.max(self.dirty_end.get()));
++    }
++    fn clear_dirty(&self) {
++        self.dirty_start.set(usize::MAX);
++        self.dirty_end.set(0);
++    }
++}
++#[derive(Default)]
++struct State {
++    segments: HashMap<u64, Rc<Segment>, BuildHasherDefault<OffsetHash>>,
++    fifo: VecDeque<u64>,
++    dirty: Vec<u64>,
++    pools: Vec<Rc<Pool>>,
++    stats: WorkingSetStats,
++}
++
++impl State {
++    fn buffer(&mut self, segment_bytes: usize) -> Buffer {
++        for pool in &self.pools {
++            if let Some(buffer) = pool.acquire() { return buffer; }
++        }
++        let pool = Rc::new(Pool::new(segment_bytes));
++        let buffer = pool.acquire().expect("new pool has a free slot");
++        self.pools.push(pool);
++        buffer
++    }
++    fn mark_dirty(&mut self, offset: u64, start: usize, end: usize) -> &mut Segment {
++        let segment = Rc::get_mut(self.segments.get_mut(&offset).expect("resident writable segment"))
++            .expect("exclusive writable segment");
++        if segment.range().is_none() && start != end {
++            segment.dirty_position.set(self.dirty.len());
++            self.dirty.push(offset);
++            #[cfg(feature = "working-set-profile")]
++            { self.stats.peak_dirty_segments = self.stats.peak_dirty_segments.max(self.dirty.len()); }
++        }
++        segment.mark(start, end);
++        segment
++    }
++    fn remove_dirty(&mut self, offset: u64, segment: &Segment) {
++        let position = segment.dirty_position.get();
++        debug_assert_eq!(self.dirty[position], offset);
++        self.dirty.swap_remove(position);
++        if position < self.dirty.len() {
++            // The moved entry may have a live immutable byte view. Only this
++            // independent Cell changes; neither its payload nor pin moves.
++            self.segments.get(&self.dirty[position]).expect("moved dirty segment")
++                .dirty_position.set(position);
++        }
++        segment.clear_dirty();
++    }
++}
++
++pub(crate) struct WorkingSet<M: Memory> {
++    memory: RefCell<M>,
++    state: RefCell<State>,
++    config: WorkingSetConfig,
++    active: Cell<bool>,
++    writable: Cell<bool>,
++    views: Cell<usize>,
++}
++struct View<'a>(&'a Cell<usize>);
++impl Drop for View<'_> {
++    fn drop(&mut self) { self.0.set(self.0.get() - 1); }
++}
++impl<M: Memory> WorkingSet<M> {
++    pub fn new(memory: M, config: WorkingSetConfig) -> Result<Self> {
++        Ok(Self { memory: RefCell::new(memory), state: RefCell::new(State::default()),
++            config: config.check()?, active: Cell::new(false), writable: Cell::new(false), views: Cell::new(0) })
++    }
++    pub fn len(&self) -> u64 { self.memory.borrow().len() }
++    pub fn segment_bytes(&self) -> usize { self.config.segment_bytes }
++    pub fn active(&self) -> bool { self.active.get() }
++    pub fn check_writable(&self) -> Result<()> {
++        if self.active.get() && !self.writable.get() { Err(Error::InvalidInput("read-only stable working set")) }
++        else { Ok(()) }
++    }
++    pub fn stats(&self) -> WorkingSetStats { self.state.borrow().stats }
++    pub fn reset_stats(&self) { self.state.borrow_mut().stats = WorkingSetStats::default(); }
++    pub fn abort(&self, error: Error) -> ! { self.memory.borrow().abort(error) }
++    pub fn grow(&mut self, bytes: u64) {
++        if !self.active.get() { self.discard(); }
++        if let Err(error) = self.memory.get_mut().grow_to(bytes) { self.abort(error); }
++    }
++    pub fn into_memory(self) -> M {
++        assert!(!self.active.get(), "active stable working set");
++        // Clean buffers carry no authority and never cross reopen/restore.
++        self.discard();
++        self.memory.into_inner()
++    }
++    pub fn begin(&self, writable: bool) -> Result<()> {
++        if self.active.replace(true) { return Err(Error::InvalidInput("working set already active")); }
++        if (!self.config.retain_clean && !self.state.borrow().segments.is_empty()) || self.views.get() != 0 {
++            self.active.set(false);
++            return Err(Error::InvalidInput("uncleared stable working set"));
++        }
++        self.writable.set(writable);
++        Ok(())
++    }
++    pub fn discard(&self) {
++        assert_eq!(self.views.get(), 0, "live stable segment view");
++        let mut state = self.state.borrow_mut();
++        // Release Global table/FIFO allocations as well as segment payloads;
++        // an inert provider may remain attached while transient heaps drain.
++        let stats = state.stats;
++        *state = State { stats, ..State::default() };
++        self.active.set(false);
++        self.writable.set(false);
++    }
++    pub fn finish(&mut self) -> Result<()> {
++        if !self.active.get() || !self.writable.get() { return Err(Error::InvalidInput("no writable working set")); }
++        assert_eq!(self.views.get(), 0, "live stable segment view");
++        {
++            let mut state = self.state.borrow_mut();
++            // Visit only dirty resident identities. Clean cached payloads and
++            // Rc metadata are not scanned or written on unrelated admissions.
++            while let Some(offset) = state.dirty.pop() {
++                let segment = state.segments.get(&offset).expect("dirty resident segment");
++                let (start, end) = segment.range().expect("tracked dirty span");
++                let outcome = self.memory.borrow_mut().write(offset + start as u64, &segment.bytes()[start..end]);
++                if let Err(error) = outcome { self.abort(error); }
++                segment.clear_dirty();
++                traffic!(state, stats, {
++                    stats.dirty_flush_visits += 1;
++                    stats.writes += 1;
++                    stats.written_bytes += (end - start) as u64;
++                });
++            }
++        }
++        if self.config.retain_clean {
++            self.active.set(false);
++            self.writable.set(false);
++        } else {
++            self.discard();
++        }
++        Ok(())
++    }
++    fn bounds(&self, offset: u64, len: usize) -> Result<()> {
++        if offset.checked_add(len as u64).is_none_or(|end| end > self.len()) { Err(Error::Bounds) } else { Ok(()) }
++    }
++    fn load(&self, offset: u64) -> Result<Rc<Segment>> {
++        let mut state = self.state.borrow_mut();
++        if let Some(segment) = state.segments.get(&offset).cloned() {
++            traffic!(state, stats, { stats.hits += 1; });
++            return Ok(segment);
++        }
++        let mut cacheable = true;
++        let mut recycled = None;
++        if state.segments.len() == self.config.max_segments {
++            // Never remove a lent buffer. Rotate pinned entries, and use an
++            // operation-local uncached buffer when every cache slot is pinned.
++            // This adds no arbitrary limit to nested immutable comparisons.
++            let mut victim = None;
++            for _ in 0..state.fifo.len() {
++                let candidate = state.fifo.pop_front().expect("segment FIFO");
++                if Rc::strong_count(state.segments.get(&candidate).unwrap()) == 1 {
++                    victim = Some(candidate);
++                    break;
++                }
++                state.fifo.push_back(candidate);
++            }
++            if let Some(victim) = victim {
++                let segment = state.segments.remove(&victim).expect("segment cache entry");
++                if let Some((start, end)) = segment.range() {
++                    if !self.writable.get() { self.abort(Error::InvalidInput("dirty read-only working set")); }
++                    let outcome = self.memory.borrow_mut().write(victim + start as u64, &segment.bytes()[start..end]);
++                    if let Err(error) = outcome { self.abort(error); }
++                    state.remove_dirty(victim, &segment);
++                    traffic!(state, stats, { stats.writes += 1; });
++                    traffic!(state, stats, { stats.written_bytes += (end - start) as u64; });
++                }
++                traffic!(state, stats, { stats.evictions += 1; });
++                // This victim had no live byte/native view. Refill its unique
++                // initialized slot directly, avoiding a pool search or zeroing.
++                recycled = Some(Rc::try_unwrap(segment).ok().expect("unpinned victim").buffer);
++            } else {
++                cacheable = false;
++                traffic!(state, stats, { stats.uncached_reads += 1; });
++            }
++        }
++        let buffer = if cacheable { recycled.unwrap_or_else(|| state.buffer(self.config.segment_bytes)) }
++            else { Buffer::Scoped(vec![0; self.config.segment_bytes / 8]) };
++        let mut segment = Segment { buffer,
++            dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0) };
++        self.memory.borrow().read(offset, segment.bytes_mut())?;
++        traffic!(state, stats, { stats.misses += 1; });
++        traffic!(state, stats, { stats.reads += 1; });
++        traffic!(state, stats, { stats.read_bytes += self.config.segment_bytes as u64; });
++        let segment = Rc::new(segment);
++        if cacheable {
++            state.segments.insert(offset, Rc::clone(&segment));
++            state.fifo.push_back(offset);
++        }
++        #[cfg(feature = "working-set-profile")]
++        { let count = state.segments.len(); state.stats.peak_segments = state.stats.peak_segments.max(count); }
++        Ok(segment)
++    }
++    fn view(&self) -> Result<View<'_>> {
++        self.views.set(self.views.get().checked_add(1).ok_or(Error::Overflow)?);
++        Ok(View(&self.views))
++    }
++    pub fn read(&self, offset: u64, out: &mut [u8]) -> Result<()> {
++        self.bounds(offset, out.len())?;
++        if out.is_empty() { return Ok(()); }
++        if !self.active.get() { return self.memory.borrow().read(offset, out); }
++        let mask = self.config.segment_bytes as u64 - 1;
++        let mut at = offset;
++        let mut done = 0;
++        while done < out.len() {
++            let base = at & !mask;
++            let start = (at - base) as usize;
++            let count = (out.len() - done).min(self.config.segment_bytes - start);
++            let segment = self.load(base)?;
++            out[done..done + count].copy_from_slice(&segment.bytes()[start..start + count]);
++            done += count;
++            at += count as u64;
++        }
++        Ok(())
++    }
++    pub fn visit<R>(&self, offset: u64, len: usize, f: impl FnOnce(&[u8]) -> Result<R>) -> Result<R> {
++        self.bounds(offset, len)?;
++        if len == 0 { return f(&[]); }
++        let mask = self.config.segment_bytes as u64 - 1;
++        let base = offset & !mask;
++        let start = (offset - base) as usize;
++        if self.active.get() && len <= self.config.segment_bytes - start {
++            let _view = self.view()?;
++            let segment = self.load(base)?;
++            // Rc pins this buffer while nested immutable reads may evict it.
++            // Only an exclusive WorkingSet borrow can change buffer bytes.
++            return f(&segment.bytes()[start..start + len]);
++        }
++        if self.active.get() { traffic!(self.state.borrow_mut(), stats, { stats.crossing_reads += 1; }); }
++        let mut bytes = vec![0; len];
++        self.read(offset, &mut bytes)?;
++        f(&bytes)
++    }
++    pub fn write(&mut self, offset: u64, bytes: &[u8]) -> Result<()> {
++        if !self.active.get() {
++            self.bounds(offset, bytes.len())?;
++            // Trusted infrastructure may use the public Arena between frames.
++            // Invalidate clean aliases before bypassing the buffered path.
++            self.discard();
++            return self.memory.get_mut().write(offset, bytes);
++        }
++        self.edit(offset, bytes.len(), |target| { target.copy_from_slice(bytes); Ok(()) })
++    }
++    pub fn edit<R>(&mut self, offset: u64, len: usize, f: impl FnOnce(&mut [u8]) -> Result<R>) -> Result<R> {
++        self.bounds(offset, len)?;
++        if !self.active.get() {
++            self.discard();
++            let mut bytes = vec![0; len];
++            self.memory.get_mut().read(offset, &mut bytes)?;
++            let result = f(&mut bytes);
++            if let Err(error) = self.memory.get_mut().write(offset, &bytes) { self.abort(error); }
++            return result;
++        }
++        self.check_writable()?;
++        if len == 0 { return f(&mut []); }
++        let mask = self.config.segment_bytes as u64 - 1;
++        let base = offset & !mask;
++        let start = (offset - base) as usize;
++        if len <= self.config.segment_bytes - start {
++            drop(self.load(base)?);
++            let state = self.state.get_mut();
++            traffic!(state, stats, { stats.dirty_bytes += len as u64; });
++            let segment = state.mark_dirty(base, start, start + len);
++            return f(&mut segment.bytes_mut()[start..start + len]);
++        }
++        // Multi-segment writes use one transient initialized value. Such a view
++        // never exposes a native typed reference across segment boundaries.
++        let mut bytes = vec![0; len];
++        self.read(offset, &mut bytes)?;
++        let result = f(&mut bytes);
++        let mut at = offset;
++        let mut done = 0;
++        while done < len {
++            let base = at & !mask;
++            let start = (at - base) as usize;
++            let count = (len - done).min(self.config.segment_bytes - start);
++            drop(self.load(base)?);
++            traffic!(self.state.get_mut(), stats, { stats.dirty_bytes += count as u64; });
++            let segment = self.state.get_mut().mark_dirty(base, start, start + count);
++            segment.bytes_mut()[start..start + count].copy_from_slice(&bytes[done..done + count]);
++            at += count as u64;
++            done += count;
++        }
++        result
++    }
++}
++
++#[cfg(test)]
++mod pool_tests {
++    use super::*;
++    use cdk_rsx_platform::memory::VecMemory;
++
++    #[test]
++    fn slots_initialize_individually_and_never_overlap_lent_neighbors() {
++        assert_eq!(core::mem::size_of::<UnsafeCell<MaybeUninit<[u64; POOL_WORDS]>>>(), POOL_BYTES);
++        for segment_bytes in [512, 4096, 65_536] {
++            let pool = Rc::new(Pool::new(segment_bytes));
++            assert_eq!(pool.initialized.get(), 0);
++            let mut first = pool.acquire().unwrap();
++            assert_eq!(pool.initialized.get(), 1);
++            assert!(first.bytes().iter().all(|n| *n == 0));
++            assert_eq!(first.bytes().as_ptr().align_offset(core::mem::align_of::<u64>()), 0);
++            first.bytes_mut().fill(41);
++            {
++                let lent = first.bytes();
++                if segment_bytes < POOL_BYTES {
++                    let mut second = pool.acquire().unwrap();
++                    assert_eq!(pool.initialized.get(), 3);
++                    assert_eq!(second.bytes().as_ptr() as usize - lent.as_ptr() as usize, segment_bytes);
++                    assert!(second.bytes().iter().all(|n| *n == 0));
++                    second.bytes_mut().fill(67);
++                    assert!(lent.iter().all(|n| *n == 41));
++                } else {
++                    assert!(pool.acquire().is_none());
++                }
++            }
++            let first_pointer = first.bytes().as_ptr();
++            drop(first);
++            let reused = pool.acquire().unwrap();
++            assert_eq!(reused.bytes().as_ptr(), first_pointer);
++            assert!(reused.bytes().iter().all(|n| *n == 41), "fully initialized slots need no repeated zeroing");
++        }
++    }
++
++    #[test]
++    fn eviction_reuses_only_unpinned_slots_and_discard_releases_every_pool() {
++        let mut memory = VecMemory::new();
++        memory.grow_to(POOL_BYTES as u64).unwrap();
++        for slot in 0..16 { memory.write(slot * 4096, &[slot as u8; 8]).unwrap(); }
++        let mut set = WorkingSet::new(memory, WorkingSetConfig { segment_bytes: 4096, max_segments: 2, retain_clean: true }).unwrap();
++        set.begin(true).unwrap();
++        set.visit(0, 8, |outer| {
++            let outer_pointer = outer.as_ptr();
++            let second_pointer = set.visit(4096, 8, |middle| { assert_eq!(middle, [1; 8]); Ok(middle.as_ptr()) })?;
++            set.visit(8192, 8, |third| {
++                assert_eq!(third, [2; 8]);
++                assert_eq!(third.as_ptr(), second_pointer, "refill the unpinned victim's slot");
++                Ok(())
++            })?;
++            assert_eq!(outer.as_ptr(), outer_pointer);
++            assert_eq!(outer, [0; 8]);
++            let state = set.state.borrow();
++            assert_eq!(state.pools.len(), 1);
++            assert_eq!(state.pools[0].initialized.get(), 3, "eviction does not initialize a third slot");
++            assert_eq!(state.pools[0].free.get().count_ones(), 14);
++            Ok(())
++        }).unwrap();
++        set.finish().unwrap();
++        let backing = Rc::downgrade(&set.state.borrow().pools[0]);
++        assert!(backing.upgrade().is_some(), "clean cache keeps its pool between updates");
++        set.begin(false).unwrap();
++        set.discard();
++        assert!(backing.upgrade().is_none(), "query discard drops control and owned payload backing");
++        let state = set.state.borrow();
++        assert_eq!((state.pools.capacity(), state.segments.capacity(), state.fifo.capacity(), state.dirty.capacity()), (0, 0, 0, 0));
++    }
++
++    struct PartialFailure { failed: Cell<bool> }
++    unsafe impl Memory for PartialFailure {
++        fn len(&self) -> u64 { POOL_BYTES as u64 }
++        fn grow_to(&mut self, len: u64) -> Result<()> { if len <= self.len() { Ok(()) } else { Err(Error::Bounds) } }
++        fn read(&self, _: u64, out: &mut [u8]) -> Result<()> {
++            if !self.failed.replace(true) {
++                assert!(out.iter().all(|n| *n == 0), "first fill receives an initialized slot");
++                out[0] = 91;
++                Err(Error::Bounds)
++            } else {
++                assert_eq!(out[0], 91, "failed fill releases its initialized slot for reuse");
++                assert!(out[1..].iter().all(|n| *n == 0));
++                out.fill(7);
++                Ok(())
++            }
++        }
++        fn write(&mut self, _: u64, _: &[u8]) -> Result<()> { unreachable!("read-only fixture") }
++    }
++
++    #[test]
++    fn failed_fill_releases_its_initialized_slot_and_drop_releases_backing() {
++        let set = WorkingSet::new(PartialFailure { failed: Cell::new(false) }, WorkingSetConfig::default()).unwrap();
++        set.begin(false).unwrap();
++        assert_eq!(set.read(0, &mut [0; 8]), Err(Error::Bounds));
++        {
++            let state = set.state.borrow();
++            assert!(state.segments.is_empty());
++            assert_eq!(state.pools.len(), 1);
++            assert_eq!(state.pools[0].free.get().count_ones(), 16);
++            assert_eq!(state.pools[0].initialized.get(), 1);
++        }
++        let mut got = [0; 8];
++        set.read(0, &mut got).unwrap();
++        assert_eq!(got, [7; 8]);
++        let backing = Rc::downgrade(&set.state.borrow().pools[0]);
++        drop(set);
++        assert!(backing.upgrade().is_none());
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-stable/tests/arena.rs b/ver1/crates/cdk-rsx-stable/tests/arena.rs
+index c659102cd770dc702f378af26dcd6bd3ee5a23a1..81116327a205997e451a09af523865f1d604e1ad 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/arena.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/arena.rs
+@@ -165,15 +165,17 @@ fn fixed_record_read_combines_header_and_payload_and_growth_does_not_fill() {
+     let before = memory.reads.get();
+     let arena = Arena::open(memory, CONTRACT).unwrap();
+     let mut bytes = [0; 128];
+-    arena.read(block, 0, &mut bytes).unwrap();
++    cdk_rsx_stable::using_read(&arena, || {
++        cdk_rsx_stable::with_storage_read(|storage| storage.read(block, 0, &mut bytes))
++    }).unwrap();
+     let memory = arena.into_memory();
+-    // open reads only the anchor (there is no root here); record uses one read.
++    // Open reads the anchor; the frame fills one shared header/payload segment.
+     assert_eq!(memory.reads.get() - before, 2);
+     assert_eq!(bytes, [41; 128]);
+     let mut arena = Arena::open(memory, CONTRACT).unwrap();
+     arena.allocate(4_000_000).unwrap();
+     let memory = arena.into_memory();
+-    assert!(memory.written < 1024, "unused payload must not be filled");
++    assert!(memory.written < 2048, "unused payload must not be filled");
+     assert_eq!(memory.grows, 2);
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs b/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs
+index 9b241693608090c657a5d9e6410e5f4364c85cd5..865424578af8a0ef71bc68a5c3a27ab2dc142730 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs
+@@ -70,106 +70,67 @@ fn fresh() -> (Arena<Checked>, Trace) {
+ }
+ 
+ #[test]
+-fn every_workspace_class_lends_only_the_initialized_exact_prefix() {
++fn segment_fills_are_initialized_and_repeat_reads_lend_the_cached_bytes() {
+     let (mut arena, trace) = fresh();
+     let block = arena.allocate(8_192).unwrap();
+     let expected: Vec<_> = (0..8_192).map(|n| (n % 251) as u8).collect();
+     arena.write(block, 0, &expected).unwrap();
+-    // Straddle the 256/1024/4096 backing choices, including the final byte.
+-    for (at, len) in [
+-        (0, 1),
+-        (239, 1),
+-        (240, 1),
+-        (1007, 1),
+-        (1008, 1),
+-        (4063, 1),
+-        (4079, 1),
+-        (7, 993),
+-    ] {
++    for (at, len) in [(0, 1), (239, 1), (240, 1), (1007, 1), (1008, 1), (4063, 1), (4079, 1), (7, 993)] {
+         trace.reset();
+-        let mut calls = 0;
+-        arena
+-            .read_with(block, at, len, &mut |bytes| {
++        cdk_rsx_stable::using_read(&arena, || {
++            let mut calls = 0;
++            arena.read_with(block, at, len, &mut |bytes| {
+                 calls += 1;
+                 assert_eq!(bytes, &expected[at as usize..at as usize + len]);
+                 Ok(())
+-            })
+-            .unwrap();
+-        assert_eq!(calls, 1);
+-        let wanted = [Read {
+-            at: block.offset() - 16,
+-            len: 16 + at as usize + len,
+-            zeroed: true,
+-        }];
+-        assert_eq!(&*trace.reads.borrow(), &wanted);
+-        assert!(trace.writes.borrow().is_empty());
+-        trace.reset();
+-        let mut copied = vec![77; len + 4];
+-        arena.read(block, at, &mut copied[2..2 + len]).unwrap();
+-        assert_eq!(&copied[..2], &[77; 2]);
+-        assert_eq!(
+-            &copied[2..2 + len],
+-            &expected[at as usize..at as usize + len]
+-        );
+-        assert_eq!(&copied[2 + len..], &[77; 2]);
+-        assert_eq!(&*trace.reads.borrow(), &wanted);
+-        assert!(trace.writes.borrow().is_empty());
++            })?;
++            assert_eq!(calls, 1);
++            let source = block.offset() - 16;
++            let last = (block.offset() + at + len as u64 - 1) / 4096 * 4096;
++            let mut wanted = vec![Read { at: source, len: 4096, zeroed: true }];
++            if last != source { wanted.push(Read { at: last, len: 4096, zeroed: true }); }
++            assert_eq!(&*trace.reads.borrow(), &wanted);
++            assert!(trace.writes.borrow().is_empty());
++            trace.reset();
++            let mut copied = vec![77; len + 4];
++            arena.read(block, at, &mut copied[2..2 + len])?;
++            assert_eq!(&copied[..2], &[77; 2]);
++            assert_eq!(&copied[2..2 + len], &expected[at as usize..at as usize + len]);
++            assert_eq!(&copied[2 + len..], &[77; 2]);
++            assert!(trace.reads.borrow().is_empty(), "repeat reads hit the same initialized segments");
++            assert!(trace.writes.borrow().is_empty());
++            Ok(())
++        }).unwrap();
+     }
+ }
+ 
+ #[test]
+-fn nested_visitors_and_read_failures_preserve_outer_bytes_and_errors() {
++fn nested_visitors_and_failed_segment_fills_preserve_outer_bytes_and_errors() {
+     let (mut arena, trace) = fresh();
+     let block = arena.allocate(8_192).unwrap();
+     arena.write(block, 0, &[91; 8_192]).unwrap();
+     trace.reset();
+-    assert_eq!(
+-        arena.read_with(block, 8, 300, &mut |outer| {
++    cdk_rsx_stable::using_read(&arena, || {
++        assert_eq!(arena.read_with(block, 8, 300, &mut |outer| {
+             assert_eq!(outer, &[91; 300]);
+-            assert_eq!(
+-                arena.read_with(block, 1008, 1, &mut |inner| {
+-                    assert_eq!(inner, &[91]);
+-                    Err(Error::InvalidInput("inner"))
+-                }),
+-                Err(Error::InvalidInput("inner"))
+-            );
+-            assert_eq!(outer, &[91; 300], "nested scratch cannot alias its parent");
++            assert_eq!(arena.read_with(block, 1008, 1, &mut |inner| {
++                assert_eq!(inner, &[91]); Err(Error::InvalidInput("inner"))
++            }), Err(Error::InvalidInput("inner")));
++            assert_eq!(outer, &[91; 300], "nested reads preserve the parent loan");
+             Err(Error::InvalidInput("outer"))
+-        }),
+-        Err(Error::InvalidInput("outer"))
+-    );
+-    assert_eq!(
+-        &*trace.reads.borrow(),
+-        &[
+-            Read {
+-                at: block.offset() - 16,
+-                len: 324,
+-                zeroed: true
+-            },
+-            Read {
+-                at: block.offset() - 16,
+-                len: 1025,
+-                zeroed: true
+-            },
+-        ]
+-    );
++        }), Err(Error::InvalidInput("outer")));
++        assert_eq!(&*trace.reads.borrow(), &[Read { at: block.offset() - 16, len: 4096, zeroed: true }]);
++        Ok(())
++    }).unwrap();
+     assert!(trace.writes.borrow().is_empty());
+     trace.fail.set(true);
+-    let mut called = false;
+-    assert_eq!(
+-        arena.read_with(block, 0, 8, &mut |_| {
+-            called = true;
+-            Ok(())
+-        }),
+-        Err(Error::Capacity)
+-    );
+-    assert!(!called);
+-    arena
+-        .read_with(block, 0, 8, &mut |bytes| {
+-            assert_eq!(bytes, &[91; 8]);
+-            Ok(())
+-        })
+-        .unwrap();
++    cdk_rsx_stable::using_read(&arena, || {
++        let mut called = false;
++        assert_eq!(arena.read_with(block, 0, 8, &mut |_| { called = true; Ok(()) }), Err(Error::Capacity));
++        assert!(!called);
++        arena.read_with(block, 0, 8, &mut |bytes| { assert_eq!(bytes, &[91; 8]); Ok(()) })?;
++        Ok(())
++    }).unwrap();
+     assert!(trace.writes.borrow().is_empty());
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx-stable/tests/codec.rs b/ver1/crates/cdk-rsx-stable/tests/codec.rs
+index 69cf080feca06be5e9b3e866de806c7bd1676516..295927b3367c80bf09eed564282e6f4318accb9a 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/codec.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/codec.rs
+@@ -71,7 +71,10 @@ fn write_value_keeps_exact_span_and_storage_errors() {
+     let mut arena = Arena::format(cdk_rsx_platform::memory::VecMemory::new(), [1; 32]).unwrap();
+     let block = arena.allocate(24).unwrap();
+     arena.write(block, 0, &[7; 24]).unwrap();
++    arena.frame_begin(true).unwrap();
++    write_value(&mut arena, block, 8, &17u64).unwrap();
+     assert_eq!(allocations(|| write_value(&mut arena, block, 8, &19u64).unwrap()), 0);
++    arena.frame_finish().unwrap();
+     let mut bytes = [0; 24];
+     arena.read(block, 0, &mut bytes).unwrap();
+     assert_eq!(&bytes[..8], &[7; 8]);
+diff --git a/ver1/crates/cdk-rsx-stable/tests/working_set.rs b/ver1/crates/cdk-rsx-stable/tests/working_set.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a681302a3b93f632107dbd1430d5abeaf9aa60e5
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/tests/working_set.rs
+@@ -0,0 +1,397 @@
++//! Focused fresh-arena qualification; provider traffic is not IC instructions.
++use cdk_rsx_platform::memory::{Memory, MemoryResult, VecMemory};
++use cdk_rsx_stable::{Arena, Error, Storage, WorkingSetConfig, using, using_read, with_storage, with_storage_read};
++use std::{cell::Cell, rc::Rc};
++
++#[derive(Default)]
++struct Traffic { reads: Cell<u64>, bytes_read: Cell<u64>, writes: Cell<u64>, bytes_written: Cell<u64> }
++struct Counted { memory: VecMemory, traffic: Rc<Traffic> }
++unsafe impl Memory for Counted {
++    fn len(&self) -> u64 { self.memory.len() }
++    fn grow_to(&mut self, len: u64) -> MemoryResult<()> { self.memory.grow_to(len) }
++    fn read(&self, at: u64, out: &mut [u8]) -> MemoryResult<()> {
++        self.traffic.reads.set(self.traffic.reads.get() + 1);
++        self.traffic.bytes_read.set(self.traffic.bytes_read.get() + out.len() as u64);
++        self.memory.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> MemoryResult<()> {
++        self.traffic.writes.set(self.traffic.writes.get() + 1);
++        self.traffic.bytes_written.set(self.traffic.bytes_written.get() + bytes.len() as u64);
++        self.memory.write(at, bytes)
++    }
++}
++fn fresh(max_segments: usize) -> (Arena<Counted>, Rc<Traffic>) {
++    let traffic = Rc::new(Traffic::default());
++    let memory = Counted { memory: VecMemory::new(), traffic: Rc::clone(&traffic) };
++    let arena = Arena::format_with_config(memory, [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments, retain_clean: false }).unwrap();
++    (arena, traffic)
++}
++
++#[test]
++fn hot_rows_load_once_flush_one_span_and_reopen_cold() {
++    let (mut arena, traffic) = fresh(4);
++    let row = arena.allocate(128).unwrap();
++    arena.write(row, 0, &[0; 128]).unwrap();
++    let reads = traffic.reads.get();
++    let writes = traffic.writes.get();
++    let bytes_written = traffic.bytes_written.get();
++    using(&mut arena, || with_storage(|s| {
++        for value in 1u64..=1000 {
++            s.write(row, 64, &value.to_le_bytes())?;
++            let mut got = [0; 8];
++            s.read(row, 64, &mut got)?;
++            assert_eq!(u64::from_le_bytes(got), value);
++        }
++        Ok(())
++    })).unwrap();
++    assert_eq!(traffic.reads.get() - reads, 1);
++    assert_eq!(traffic.writes.get() - writes, 1);
++    assert_eq!(traffic.bytes_written.get() - bytes_written, 8);
++    let stats = arena.working_set_stats();
++    #[cfg(feature = "working-set-profile")]
++    assert_eq!((stats.reads, stats.read_bytes, stats.writes, stats.written_bytes), (1, 4096, 1, 8));
++    eprintln!("hot-row: {stats:?}");
++    let arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    using_read(&arena, || with_storage_read(|s| {
++        let mut got = [0; 8]; s.read(row, 64, &mut got)?;
++        assert_eq!(u64::from_le_bytes(got), 1000); Ok(())
++    })).unwrap();
++    #[cfg(feature = "working-set-profile")]
++    assert_eq!(arena.working_set_stats().misses, 1);
++}
++
++#[test]
++fn nested_read_pins_outer_buffer_and_falls_back_when_cache_is_full() {
++    let (mut arena, traffic) = fresh(1);
++    let a = arena.allocate(64).unwrap();
++    let b = arena.allocate(128).unwrap();
++    let c = arena.allocate(256).unwrap();
++    arena.write(a, 0, &[17; 64]).unwrap();
++    arena.write(b, 0, &[29; 128]).unwrap();
++    arena.write(c, 0, &[43; 256]).unwrap();
++    let writes = traffic.writes.get();
++    using_read(&arena, || with_storage_read(|s| s.read_with(a, 0, 64, &mut |outer| {
++        let pointer = outer.as_ptr();
++        s.read_with(b, 0, 128, &mut |middle| {
++            s.read_with(c, 0, 256, &mut |inner| { assert_eq!(inner, [43; 256]); Ok(()) })?;
++            assert_eq!(middle, [29; 128]);
++            Ok(())
++        })?;
++        assert_eq!(outer.as_ptr(), pointer);
++        assert_eq!(outer, [17; 64]);
++        Ok(())
++    }))).unwrap();
++    assert_eq!(traffic.writes.get(), writes, "queries must not write on fill/eviction/end");
++    let stats = arena.working_set_stats();
++    #[cfg(feature = "working-set-profile")]
++    { assert_eq!(stats.peak_segments, 1); assert!(stats.uncached_reads >= 2); }
++    #[cfg(not(feature = "working-set-profile"))]
++    let _ = stats;
++    // No populated cache survives query completion.
++    let _memory = arena.into_memory();
++}
++
++#[test]
++fn query_evictions_never_flush_and_unrelated_fresh_arenas_do_not_alias() {
++    let (mut arena, traffic) = fresh(1);
++    let mut blocks = Vec::new();
++    for len in [32, 64, 128, 256, 512, 1024] {
++        let block = arena.allocate(len).unwrap();
++        arena.write(block, 0, &vec![len.trailing_zeros() as u8; len as usize]).unwrap();
++        blocks.push((block, len));
++    }
++    let writes = traffic.writes.get();
++    using_read(&arena, || with_storage_read(|s| {
++        for (block, len) in &blocks {
++            let mut bytes = vec![0; *len as usize]; s.read(*block, 0, &mut bytes)?;
++            assert!(bytes.iter().all(|n| *n == len.trailing_zeros() as u8));
++        }
++        Ok(())
++    })).unwrap();
++    assert_eq!(traffic.writes.get(), writes);
++    #[cfg(feature = "working-set-profile")]
++    assert!(arena.working_set_stats().evictions > 0);
++    let arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    assert_eq!(arena.working_set_stats().reads, 0);
++}
++
++#[test]
++fn free_reuse_invalidates_old_generation_inside_the_same_buffered_frame() {
++    let (mut arena, _) = fresh(2);
++    using(&mut arena, || with_storage(|s| {
++        let old = s.allocate(64)?;
++        s.write(old, 0, &[3; 64])?;
++        s.deallocate(old)?;
++        let new = s.allocate(96)?;
++        assert_eq!(old.offset(), new.offset());
++        assert_ne!(old.generation(), new.generation());
++        assert!(s.read(old, 0, &mut [0]).is_err());
++        s.write(new, 0, &[7; 96])?;
++        let mut bytes = [0; 96]; s.read(new, 0, &mut bytes)?;
++        assert_eq!(bytes, [7; 96]);
++        Ok(())
++    })).unwrap();
++}
++
++#[test]
++fn ordinary_error_flushes_and_panic_discards_working_buffers() {
++    let (mut arena, traffic) = fresh(4);
++    let row = arena.allocate(8).unwrap();
++    arena.write(row, 0, &4u64.to_le_bytes()).unwrap();
++    let result: Result<(), Error> = using(&mut arena, || with_storage(|s| {
++        s.write(row, 0, &7u64.to_le_bytes())?;
++        Err(Error::InvalidInput("business rejection after mutation"))
++    }));
++    assert!(result.is_err());
++    let mut got = [0; 8]; arena.read(row, 0, &mut got).unwrap();
++    assert_eq!(u64::from_le_bytes(got), 7);
++    let before = traffic.writes.get();
++    let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using(&mut arena, || with_storage(|s| -> Result<(), Error> {
++            s.write(row, 0, &11u64.to_le_bytes())?;
++            panic!("late abort");
++        })).unwrap();
++    }));
++    assert!(panic.is_err());
++    assert_eq!(traffic.writes.get(), before, "one non-evicted dirty buffer must be discarded");
++    // This only verifies buffer discard. General native recovery must restore
++    // the complete host image; IC rollback remains the production authority.
++    let _memory = arena.into_memory();
++}
++
++#[repr(C)]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct Counters { count: u64, sum: u64 }
++// SAFETY: the exact repr(C) layout is two adjacent initialized u64 values.
++unsafe impl cdk_rsx_stable::plain::Plain for Counters {}
++const _: () = assert!(core::mem::size_of::<Counters>() == 16);
++const _: () = assert!(core::mem::offset_of!(Counters, sum) == 8);
++
++#[test]
++fn native_typed_records_keep_only_offsets_and_reopen_without_saved_pointers() {
++    let (mut arena, traffic) = fresh(4);
++    let record = arena.plain_frame(|frame| {
++        let record = frame.new(Counters { count: 0, sum: 0 })?;
++        for n in 1..=1000 {
++            frame.write(record, |row| { row.count += 1; row.sum += n; })?;
++        }
++        assert_eq!(frame.read(record, |row| *row)?, Counters { count: 1000, sum: 500_500 });
++        Ok(record)
++    }).unwrap();
++    let mut arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    let reads = traffic.reads.get();
++    arena.plain_frame(|frame| {
++        assert_eq!(frame.read(record, |row| *row)?, Counters { count: 1000, sum: 500_500 });
++        frame.write(record, |row| row.count += 1)?;
++        Ok(())
++    }).unwrap();
++    assert_eq!(traffic.reads.get() - reads, 1);
++    eprintln!("plain-record: {:?}", arena.working_set_stats());
++}
++
++#[test]
++fn every_small_slab_allocation_keeps_its_header_and_payload_in_one_segment() {
++    for segment_bytes in [512, 4096, 16_384] {
++        let mut arena = Arena::format_with_config(VecMemory::new(), [13; 32], WorkingSetConfig { segment_bytes, max_segments: 4, retain_clean: false }).unwrap();
++        for len in [16, 31, 64, 127, 200, 300, 496] {
++            for _ in 0..13 {
++                let block = arena.allocate(len).unwrap();
++                let start = block.offset() - 16;
++                let end = block.offset() + len - 1;
++                assert_eq!(start / segment_bytes as u64, end / segment_bytes as u64);
++            }
++        }
++    }
++}
++
++#[test]
++fn exhausted_generation_rejects_before_changing_allocator_bytes() {
++    let mut arena = Arena::format(VecMemory::new(), [13; 32]).unwrap();
++    let live = arena.allocate(16).unwrap();
++    arena.write(live, 0, &[7; 16]).unwrap();
++    let mut memory = arena.into_memory();
++    memory.write(48, &u64::MAX.to_le_bytes()).unwrap();
++    let before = memory.clone().into_bytes();
++    let mut arena = Arena::open(memory, [13; 32]).unwrap();
++    let result = using(&mut arena, || with_storage(|s| s.allocate(32).map(|_| ())));
++    assert_eq!(result, Err(Error::Overflow));
++    assert_eq!(arena.into_memory().into_bytes(), before);
++}
++
++#[test]
++fn native_record_slab_geometry_is_frozen_on_reopen() {
++    let arena = Arena::format_with_config(VecMemory::new(), [13; 32], WorkingSetConfig { segment_bytes: 512, max_segments: 4, retain_clean: false }).unwrap();
++    let image = arena.into_memory();
++    assert!(matches!(Arena::open(image.clone(), [13; 32]), Err(Error::UnsupportedFormat)));
++    let _arena = Arena::open_with_config(image, [13; 32], WorkingSetConfig { segment_bytes: 512, max_segments: 16, retain_clean: false }).unwrap();
++}
++
++#[test]
++fn clean_cache_survives_updates_but_cannot_change_committed_stable_state() {
++    let (arena, traffic) = fresh(4);
++    let memory = arena.into_memory();
++    let mut arena = Arena::open_with_config(memory, [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 4, retain_clean: true }).unwrap();
++    let row = arena.allocate(64).unwrap();
++    arena.write(row, 0, &[0; 64]).unwrap();
++    using(&mut arena, || with_storage(|s| s.write(row, 16, &17u64.to_le_bytes()))).unwrap();
++    let reads = traffic.reads.get();
++    let writes = traffic.writes.get();
++    using(&mut arena, || with_storage(|s| {
++        let mut bytes = [0; 8]; s.read(row, 16, &mut bytes)?;
++        assert_eq!(u64::from_le_bytes(bytes), 17);
++        s.write(row, 16, &29u64.to_le_bytes())
++    })).unwrap();
++    assert_eq!(traffic.reads.get(), reads, "second update uses only coherent clean bytes");
++    assert_eq!(traffic.writes.get(), writes + 1, "second update still commits before return");
++    let arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    let mut bytes = [0; 8]; arena.read(row, 16, &mut bytes).unwrap();
++    assert_eq!(u64::from_le_bytes(bytes), 29, "cache loss cannot lose a committed mutation");
++}
++
++#[test]
++fn unscoped_writes_allocation_resize_and_root_changes_invalidate_clean_aliases() {
++    let (arena, _) = fresh(4);
++    let mut arena = Arena::open_with_config(arena.into_memory(), [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 4, retain_clean: true }).unwrap();
++    let row = arena.allocate(64).unwrap();
++    arena.write(row, 0, &[3; 64]).unwrap();
++    arena.set_root(row).unwrap();
++    using(&mut arena, || with_storage(|s| {
++        let mut bytes = [0; 64]; s.read(row, 0, &mut bytes)?;
++        assert_eq!(bytes, [3; 64]); Ok(())
++    })).unwrap();
++    arena.write(row, 0, &[7; 64]).unwrap();
++    let extra = arena.allocate(128).unwrap();
++    arena.write(extra, 0, &[11; 128]).unwrap();
++    let resized = arena.resize(row, 4096).unwrap();
++    arena.set_root(resized).unwrap();
++    assert_eq!(arena.root().unwrap(), resized);
++    using(&mut arena, || with_storage(|s| {
++        assert!(s.read(row, 0, &mut [0]).is_err());
++        let mut bytes = [0; 64]; s.read(resized, 0, &mut bytes)?;
++        assert_eq!(bytes, [7; 64]);
++        let mut added = [0; 128]; s.read(extra, 0, &mut added)?;
++        assert_eq!(added, [11; 128]);
++        let next = s.allocate(64)?;
++        assert!(next.generation() > resized.generation());
++        Ok(())
++    })).unwrap();
++}
++
++#[test]
++fn read_frame_may_hit_clean_cache_then_discards_without_writes() {
++    let (arena, traffic) = fresh(4);
++    let mut arena = Arena::open_with_config(arena.into_memory(), [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 4, retain_clean: true }).unwrap();
++    let row = arena.allocate(8).unwrap(); arena.write(row, 0, &31u64.to_le_bytes()).unwrap();
++    using(&mut arena, || with_storage(|s| s.write(row, 0, &37u64.to_le_bytes()))).unwrap();
++    let reads = traffic.reads.get(); let writes = traffic.writes.get();
++    using_read(&arena, || with_storage_read(|s| {
++        let mut bytes = [0; 8]; s.read(row, 0, &mut bytes)?;
++        assert_eq!(u64::from_le_bytes(bytes), 37); Ok(())
++    })).unwrap();
++    assert_eq!(traffic.reads.get(), reads);
++    assert_eq!(traffic.writes.get(), writes);
++    using(&mut arena, || with_storage(|s| s.write(row, 0, &41u64.to_le_bytes()))).unwrap();
++    assert_eq!(traffic.reads.get(), reads + 1, "query exit releases all Global cache backing");
++}
++
++#[test]
++fn warm_frames_flush_returned_errors_and_bound_dirty_eviction() {
++    let (arena, traffic) = fresh(1);
++    let mut arena = Arena::open_with_config(arena.into_memory(), [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 1, retain_clean: true }).unwrap();
++    let rows = [arena.allocate(32).unwrap(), arena.allocate(64).unwrap(), arena.allocate(128).unwrap()];
++    let result: Result<(), Error> = using(&mut arena, || with_storage(|s| {
++        for (index, block) in rows.iter().enumerate() { s.write(*block, 0, &((index + 3) as u64).to_le_bytes())?; }
++        Err(Error::InvalidInput("returned rejection"))
++    }));
++    assert!(result.is_err());
++    let writes = traffic.writes.get();
++    using(&mut arena, || with_storage(|s| {
++        for (index, block) in rows.iter().enumerate() {
++            let mut bytes = [0; 8]; s.read(*block, 0, &mut bytes)?;
++            assert_eq!(u64::from_le_bytes(bytes), (index + 3) as u64);
++        }
++        Ok(())
++    })).unwrap();
++    assert_eq!(traffic.writes.get(), writes, "clean evictions never republish stable data");
++    let stats = arena.working_set_stats();
++    #[cfg(feature = "working-set-profile")]
++    { assert_eq!(stats.peak_segments, 1); assert!(stats.evictions > 0); }
++    #[cfg(not(feature = "working-set-profile"))]
++    let _ = stats;
++    let arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    for (index, block) in rows.iter().enumerate() {
++        let mut bytes = [0; 8]; arena.read(*block, 0, &mut bytes).unwrap();
++        assert_eq!(u64::from_le_bytes(bytes), (index + 3) as u64);
++    }
++}
++
++#[test]
++fn warm_finalization_visits_only_deduplicated_dirty_resident_segments() {
++    let (arena, traffic) = fresh(256);
++    let mut arena = Arena::open_with_config(arena.into_memory(), [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 256, retain_clean: true }).unwrap();
++    let mut rows = Vec::new();
++    for n in 0u64..150 {
++        let row = arena.allocate(4000).unwrap();
++        arena.write(row, 0, &n.to_le_bytes()).unwrap();
++        rows.push(row);
++    }
++    using(&mut arena, || with_storage(|s| {
++        for (n, row) in rows.iter().enumerate() {
++            let mut bytes = [0; 8]; s.read(*row, 0, &mut bytes)?;
++            assert_eq!(u64::from_le_bytes(bytes), n as u64);
++        }
++        Ok(())
++    })).unwrap();
++    arena.reset_working_set_stats();
++    let writes = traffic.writes.get();
++    using(&mut arena, || with_storage(|s| {
++        for n in 0u64..1000 { s.write(rows[77], 0, &n.to_le_bytes())?; }
++        Ok(())
++    })).unwrap();
++    assert_eq!(traffic.writes.get(), writes + 1);
++    #[cfg(feature = "working-set-profile")]
++    {
++        let stats = arena.working_set_stats();
++        assert_eq!(stats.dirty_flush_visits, 1, "149 clean cached segments are never visited by finalization");
++        assert_eq!(stats.peak_dirty_segments, 1, "repeated edits register only one resident key");
++    }
++    using(&mut arena, || with_storage(|s| {
++        let mut bytes = [0; 8]; s.read(rows[77], 0, &mut bytes)?;
++        assert_eq!(u64::from_le_bytes(bytes), 999); Ok(())
++    })).unwrap();
++    #[cfg(feature = "working-set-profile")]
++    assert_eq!(arena.working_set_stats().dirty_flush_visits, 1, "clean write frames do no flush work");
++}
++
++#[test]
++fn dirty_eviction_updates_a_pinned_moved_key_and_reloads_without_stale_entries() {
++    let (arena, traffic) = fresh(2);
++    let mut arena = Arena::open_with_config(arena.into_memory(), [13; 32], WorkingSetConfig { segment_bytes: 4096, max_segments: 2, retain_clean: true }).unwrap();
++    let rows = [arena.allocate(4000).unwrap(), arena.allocate(4000).unwrap(), arena.allocate(4000).unwrap()];
++    for row in rows { arena.write(row, 0, &0u64.to_le_bytes()).unwrap(); }
++    let writes = traffic.writes.get();
++    using(&mut arena, || {
++        with_storage(|s| { s.write(rows[0], 0, &17u64.to_le_bytes())?; s.write(rows[1], 0, &29u64.to_le_bytes()) })?;
++        with_storage_read(|s| s.read_with(rows[1], 0, 8, &mut |pinned| {
++            let mut other = [0; 8]; s.read(rows[2], 0, &mut other)?;
++            assert_eq!(u64::from_le_bytes(other), 0);
++            // Evicting rows[0] removes dirty slot0; this pinned rows[1] moves
++            // from slot1 to slot0 without moving or writing its borrowed bytes.
++            assert_eq!(u64::from_le_bytes(pinned.try_into().unwrap()), 29);
++            Ok(())
++        }))
++    }).unwrap();
++    assert_eq!(traffic.writes.get(), writes + 2, "one eviction flush plus one final flush");
++    using(&mut arena, || with_storage(|s| {
++        s.write(rows[0], 0, &43u64.to_le_bytes())?;
++        s.write(rows[2], 0, &59u64.to_le_bytes())
++    })).unwrap();
++    assert_eq!(traffic.writes.get(), writes + 4, "reloaded offsets register once in the new dirty list");
++    #[cfg(feature = "working-set-profile")]
++    assert!(arena.working_set_stats().peak_dirty_segments <= 2);
++    let arena = Arena::open(arena.into_memory(), [13; 32]).unwrap();
++    for (row, expected) in rows.into_iter().zip([43u64, 29, 59]) {
++        let mut bytes = [0; 8]; arena.read(row, 0, &mut bytes).unwrap();
++        assert_eq!(u64::from_le_bytes(bytes), expected);
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-stable/tests/write_with.rs b/ver1/crates/cdk-rsx-stable/tests/write_with.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f07913a01201fe97c5809dcb2cf3b994cea3eed
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/tests/write_with.rs
+@@ -0,0 +1,203 @@
++use cdk_rsx_platform::memory::{Memory, MemoryResult, VecMemory};
++use cdk_rsx_stable::{Arena, Block, Codec, Error, Result, Storage, WorkingSetConfig, encode,
++    using, using_read, with_storage, with_storage_read, write_value};
++use std::{cell::Cell, rc::Rc};
++
++fn fresh() -> Arena<VecMemory> {
++    Arena::format_with_config(VecMemory::new(), [37; 32], WorkingSetConfig {
++        segment_bytes: 512, max_segments: 8, retain_clean: true,
++    }).unwrap()
++}
++
++struct Partial(u8);
++impl Codec for Partial {
++    const SIZE: usize = 32;
++    fn encode(&self, bytes: &mut [u8]) {
++        assert_eq!(bytes.len(), Self::SIZE);
++        bytes[3] = self.0;
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        if bytes.len() != Self::SIZE { return Err(Error::Bounds); }
++        Ok(Self(bytes[3]))
++    }
++}
++
++#[test]
++fn encoders_receive_one_exact_initialized_span_and_padding_is_canonical() {
++    let mut arena = fresh();
++    let row = arena.allocate(2048).unwrap();
++    arena.write(row, 0, &[91; 2048]).unwrap();
++    // Cover a resident segment and a boundary-crossing span with one contract.
++    let crossing = 512 - row.offset() % 512 - 16;
++    for at in [8, crossing] {
++        using(&mut arena, || with_storage(|storage| {
++            let mut called = 0;
++            storage.write_with(row, at, 32, &mut |bytes| {
++                called += 1;
++                assert_eq!(bytes, [91; 32]);
++                bytes.fill(47);
++            })?;
++            assert_eq!(called, 1);
++            let mut bytes = [0; 34];
++            storage.read(row, at - 1, &mut bytes)?;
++            assert_eq!(bytes[0], 91);
++            assert_eq!(&bytes[1..33], &[47; 32]);
++            assert_eq!(bytes[33], 91);
++            write_value(storage, row, at, &Partial(23))?;
++            storage.read(row, at, &mut bytes[..32])?;
++            assert_eq!(&bytes[..32], encode(&Partial(23)));
++            Ok(())
++        })).unwrap();
++    }
++    // The unframed fallback initializes the same exact codec padding.
++    write_value(&mut arena, row, 1000, &Partial(29)).unwrap();
++    let arena = Arena::open_with_config(arena.into_memory(), [37; 32], WorkingSetConfig {
++        segment_bytes: 512, max_segments: 8, retain_clean: true,
++    }).unwrap();
++    let mut bytes = [0; 32];
++    arena.read(row, 1000, &mut bytes).unwrap();
++    assert_eq!(bytes.as_slice(), encode(&Partial(29)));
++}
++
++#[test]
++fn invalid_ranges_and_reused_generations_never_invoke_the_encoder() {
++    let mut arena = fresh();
++    let old = arena.allocate(64).unwrap();
++    arena.deallocate(old).unwrap();
++    let row = arena.allocate(64).unwrap();
++    assert_eq!(old.offset(), row.offset());
++    assert_ne!(old.generation(), row.generation());
++    using(&mut arena, || with_storage(|storage| {
++        for (block, at, len) in [
++            (old, 0, 8), (old, 0, 0), (row, 60, 8), (row, 65, 0),
++            (row, u64::MAX, 8), (Block::NULL, 0, 1), (Block::NULL, 1, 0),
++        ] {
++            let mut called = false;
++            assert!(storage.write_with(block, at, len, &mut |_| called = true).is_err());
++            assert!(!called);
++        }
++        for (block, at) in [(row, 64), (Block::NULL, 0)] {
++            let mut calls = 0;
++            storage.write_with(block, at, 0, &mut |bytes| {
++                calls += 1;
++                assert!(bytes.is_empty());
++            })?;
++            assert_eq!(calls, 1);
++        }
++        Ok(())
++    })).unwrap();
++}
++
++#[test]
++fn read_only_frames_reject_before_encoding_even_for_empty_spans() {
++    let mut arena = fresh();
++    let row = arena.allocate(8).unwrap();
++    arena.write(row, 0, &[3; 8]).unwrap();
++    arena.frame_begin(false).unwrap();
++    for (block, len) in [(row, 8), (row, 0), (Block::NULL, 0)] {
++        let mut called = false;
++        assert!(arena.write_with(block, 0, len, &mut |_| called = true).is_err());
++        assert!(!called);
++    }
++    arena.frame_discard();
++    using_read(&arena, || {
++        let mut called = false;
++        assert!(with_storage(|storage| storage.write_with(row, 0, 8, &mut |_| called = true)).is_err());
++        assert!(!called);
++        Ok(())
++    }).unwrap();
++}
++
++#[test]
++fn exclusive_encoding_keeps_read_and_write_reentry_closed() {
++    let mut arena = fresh();
++    let row = arena.allocate(8).unwrap();
++    using(&mut arena, || with_storage(|storage| {
++        storage.write_with(row, 0, 8, &mut |bytes| {
++            assert!(with_storage(|_| Ok(())).is_err());
++            assert!(with_storage_read(|_| Ok(())).is_err());
++            bytes.copy_from_slice(&17u64.to_le_bytes());
++        })
++    })).unwrap();
++}
++
++#[test]
++fn returned_errors_publish_but_encoder_panics_discard_resident_changes() {
++    let mut arena = fresh();
++    let row = arena.allocate(8).unwrap();
++    arena.write(row, 0, &5u64.to_le_bytes()).unwrap();
++    let result: Result<()> = using(&mut arena, || with_storage(|storage| {
++        write_value(storage, row, 0, &7u64)?;
++        Err(Error::InvalidInput("ordinary rejection after mutation"))
++    }));
++    assert!(result.is_err());
++    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using(&mut arena, || with_storage(|storage| {
++            storage.write_with(row, 0, 8, &mut |bytes| {
++                bytes.fill(99);
++                panic!("encoder failure");
++            })
++        })).unwrap();
++    }));
++    assert!(failure.is_err());
++    let mut bytes = [0; 8];
++    arena.read(row, 0, &mut bytes).unwrap();
++    assert_eq!(u64::from_le_bytes(bytes), 7);
++    // This checks resident-buffer discard only; IC rollback owns the complete
++    // message, including stable writes already flushed by earlier evictions.
++}
++
++struct FailingRead {
++    memory: VecMemory,
++    fail_offset: Rc<Cell<Option<u64>>>,
++}
++// SAFETY: byte access delegates to this exclusively owned image, apart from an
++// injected read error. The shared control never lends memory references.
++unsafe impl Memory for FailingRead {
++    fn len(&self) -> u64 { self.memory.len() }
++    fn grow_to(&mut self, len: u64) -> MemoryResult<()> { self.memory.grow_to(len) }
++    fn read(&self, at: u64, out: &mut [u8]) -> MemoryResult<()> {
++        if self.fail_offset.get() == Some(at) { return Err(Error::Capacity); }
++        self.memory.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> MemoryResult<()> { self.memory.write(at, bytes) }
++}
++
++#[test]
++fn a_provider_failure_after_crossing_encoding_traps_and_the_host_restores_its_image() {
++    let control = Rc::new(Cell::new(None));
++    let config = WorkingSetConfig { segment_bytes: 512, max_segments: 1, retain_clean: true };
++    let mut arena = Arena::format_with_config(FailingRead {
++        memory: VecMemory::new(), fail_offset: control.clone(),
++    }, [37; 32], config).unwrap();
++    let row = arena.allocate(1024).unwrap();
++    arena.write(row, 0, &[9; 1024]).unwrap();
++    let image = arena.into_memory().memory;
++    let mut arena = Arena::open_with_config(FailingRead {
++        memory: image.clone(), fail_offset: control.clone(),
++    }, [37; 32], config).unwrap();
++    let mut calls = 0;
++    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using(&mut arena, || with_storage(|storage| {
++            storage.write_with(row, 0, 1024, &mut |bytes| {
++                calls += 1;
++                bytes.fill(7);
++                // With one resident segment, copying back the second segment
++                // first flushes an earlier dirty segment and then fails.
++                control.set(Some((row.offset() / 512 + 1) * 512));
++            })
++        })).unwrap();
++    }));
++    assert_eq!(calls, 1);
++    assert_eq!(failure.unwrap_err().downcast_ref::<Error>(), Some(&Error::Capacity));
++    drop(arena);
++    control.set(None);
++    // Native tests restore the complete saved image. Production IC execution
++    // rolls back the message, including the earlier eviction flush.
++    let arena = Arena::open_with_config(FailingRead {
++        memory: image, fail_offset: control,
++    }, [37; 32], config).unwrap();
++    let mut bytes = [0; 1024];
++    arena.read(row, 0, &mut bytes).unwrap();
++    assert_eq!(bytes, [9; 1024]);
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/stable.rs b/ver1/crates/cdk-rsx-store/src/stable.rs
+index 64dba38f35b9ef152dfb4f2d3d74acdb30a3e17f..a83cf5418344d17d5c978b0202c12079b8d27ecd 100644
+--- a/ver1/crates/cdk-rsx-store/src/stable.rs
++++ b/ver1/crates/cdk-rsx-store/src/stable.rs
+@@ -48,8 +48,8 @@ impl<T: StableValue> BufferedValue for Buffered<T> {
+     fn flush(&self, block: Block) -> Result<()> {
+         if self.dirty.get() {
+             let value = self.value.try_borrow().map_err(|_| Error::Borrowed)?;
+-            cdk_rsx_stable::with_encoded(&*value, |bytes| {
+-                with_storage(|storage| storage.write(block, 0, bytes))
++            with_storage(|storage| {
++                cdk_rsx_stable::write_value(storage, block, 0, &*value)
+             }).map_err(failure)?;
+             self.dirty.set(false);
+         }
+@@ -128,14 +128,15 @@ unsafe impl<T: StableValue + 'static> crate::RetainedData for Record<T> {}
+ impl<T: StableValue> Record<T> {
+     /// Construct inside a write scope of a Store with an attached stable arena.
+     pub fn new(value: T) -> Result<Self> {
+-        let block = cdk_rsx_stable::with_encoded(&value, |bytes| {
+-            with_storage(|storage| {
+-                // Empty codecs still need an independent allocation identity
+-                // for frame borrowing, conversion and retirement.
+-                let block = storage.allocate(T::SIZE.max(1) as u64)?;
+-                storage.write(block, 0, if T::SIZE == 0 { &[0] } else { bytes })?;
+-                Ok(block)
+-            })
++        let block = with_storage(|storage| {
++            // Empty codecs still need an independent allocation identity
++            // for frame borrowing, conversion and retirement.
++            let block = storage.allocate(T::SIZE.max(1) as u64)?;
++            storage.write_with(block, 0, T::SIZE.max(1), &mut |bytes| {
++                bytes.fill(0);
++                value.encode(&mut bytes[..T::SIZE]);
++            })?;
++            Ok(block)
+         }).map_err(failure)?;
+         // StableValue snapshots do not own by Drop. The bytes now own exactly
+         // the values passed to this constructor, without per-entry bookkeeping.
+diff --git a/ver1/crates/cdk-rsx-store/tests/stable.rs b/ver1/crates/cdk-rsx-store/tests/stable.rs
+index 349e121d96324480cb60ba753614c8ecda7b77ac..c798520efca80170261e8eeeef37c2e1e9299396 100644
+--- a/ver1/crates/cdk-rsx-store/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-store/tests/stable.rs
+@@ -18,6 +18,10 @@ struct Metered {
+     counts: Rc<Counts>,
+ }
+ impl Storage for Metered {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> {
+         let block = self.arena.allocate(len)?;
+         self.counts.allocated.set(self.counts.allocated.get() + 1);
+@@ -43,6 +47,11 @@ impl Storage for Metered {
+         self.counts.write_bytes.set(self.counts.write_bytes.get() + bytes.len());
+         self.arena.write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> cdk_rsx_stable::Result<()> {
++        self.counts.writes.set(self.counts.writes.get() + 1);
++        self.counts.write_bytes.set(self.counts.write_bytes.get() + len);
++        self.arena.write_with(block, at, len, encode)
++    }
+ }
+ fn store() -> (Store, Rc<Counts>) {
+     let counts = Rc::new(Counts::default());
+@@ -555,6 +564,10 @@ struct CheckpointStorage {
+     writes: Rc<Cell<usize>>,
+ }
+ impl Storage for CheckpointStorage {
++    fn frame_begin(&self, writable: bool) -> cdk_rsx_stable::Result<()> { self.arena.borrow().as_ref().unwrap().frame_begin(writable) }
++    fn frame_finish(&mut self) -> cdk_rsx_stable::Result<()> { self.arena.borrow_mut().as_mut().unwrap().frame_finish() }
++    fn frame_discard(&self) { self.arena.borrow().as_ref().unwrap().frame_discard(); }
++
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> { self.arena.borrow_mut().as_mut().unwrap().allocate(len) }
+     fn deallocate(&mut self, block: Block) -> cdk_rsx_stable::Result<()> { self.arena.borrow_mut().as_mut().unwrap().deallocate(block) }
+     fn resize(&mut self, block: Block, len: u64) -> cdk_rsx_stable::Result<Block> { self.arena.borrow_mut().as_mut().unwrap().resize(block, len) }
+@@ -564,6 +577,10 @@ impl Storage for CheckpointStorage {
+         self.writes.set(self.writes.get() + 1);
+         self.arena.borrow_mut().as_mut().unwrap().write(block, at, bytes)
+     }
++    fn write_with(&mut self, block: Block, at: u64, len: usize, encode: &mut dyn FnMut(&mut [u8])) -> cdk_rsx_stable::Result<()> {
++        self.writes.set(self.writes.get() + 1);
++        self.arena.borrow_mut().as_mut().unwrap().write_with(block, at, len, encode)
++    }
+ }
+ 
+ #[test]

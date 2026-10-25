@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "command": "cargo check --locked --manifest-path bench/Cargo.toml -p cdk-rsx-map-bench-runner --all-targets"
+    },
+    {
+      "command": "cargo check --locked --manifest-path ver1/tests/apps/Cargo.toml --all-targets"
+    },
+    {
+      "command": "cargo check --locked --manifest-path ver1/tests/ic/Cargo.toml --all-targets"
+    },
+    {
+      "command": "cargo check --locked --manifest-path bench/four-way/runner/Cargo.toml"
+    },
+    {
+      "command": "cargo check --locked --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-runner"
+    },
+    {
+      "command": "cargo test --locked --manifest-path bench/Cargo.toml -p cdk-rsx-map-bench-runner --bin cdk-rsx-map-bench-runner wasm::tests",
+      "tests": 2
+    },
+    {
+      "command": "python3 bench/retained-native/test-reuse.py",
+      "tests": 3
+    },
+    {
+      "command": "python3 bench/tools/test-report-api.py",
+      "tests": 21
+    },
+    {
+      "command": "python3 bench/tools/test-merge-api-shards.py",
+      "tests": 27
+    },
+    {
+      "command": "bash -n each active bench/*.sh script recursively, excluding results/target/tmp"
+    }
+  ],
+  "scope": "Pinned compiler from ver1/tools/env.sh; target helper still inspects upstream memory32, but RSX admission rejects it. Host command output was reviewed during execution; not a fresh Wasm behavior result."
+}

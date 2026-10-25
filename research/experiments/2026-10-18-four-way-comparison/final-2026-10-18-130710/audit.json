@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "source_inputs": 300,
+  "source_before_build_run_equal": true,
+  "current_frozen_inputs_match": true,
+  "artifact_manifests": 8,
+  "actual_wasms_rehashed": 8,
+  "counts": {
+    "cohorts": 15,
+    "population_updates": 545,
+    "isolated": 765,
+    "consecutive_calls": 5760,
+    "raw_calls": 1440,
+    "upgrades": 45
+  },
+  "raw_sha256": "78140594f388aed23a9993dfe09b63faf5f0b56efd4da1cb589e5d85e8e608fe",
+  "raw_bytes": 9019620,
+  "isolated_three_trials_exact": true,
+  "checks": [
+    "all point and consecutive outcomes",
+    "all raw values and counter differences",
+    "population body/hot/debit sums",
+    "paid positive debits and consecutive balance chains",
+    "noop excluded from every measured balance interval",
+    "matched upgrade entry count N+2",
+    "durable first lookup preserves latest value; heap first lookup misses",
+    "preservation/recovery assertions completed by typed runner",
+    "no memory capacity change in read-only sequences"
+  ]
+}

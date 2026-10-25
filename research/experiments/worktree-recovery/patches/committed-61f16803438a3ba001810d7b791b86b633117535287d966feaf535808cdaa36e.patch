@@ -1,0 +1,918 @@
+diff --git a/rrt/bench/fourcans/src/admissions/memory/v1.rs b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+index 68af9af3e9786d296f3d518b9feb905cbbf008c8..33c09c61ee522f2b9c1d2691b7c2416e353c3da6 100644
+--- a/rrt/bench/fourcans/src/admissions/memory/v1.rs
++++ b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+@@ -1,5 +1,5 @@
+ //! Complete first-version admission and receipt contract. Slots never own graphs.
+-use cdk_rsx_collections::retained::Vec;
++use cdk_rsx_collections::retained::PageLog;
+ use cdk_rsx_store::retained::dynamic::PrincipalSlot;
+ use cdk_rsx_store::{MemoryContract, Persistent, Result, Retained, StoreWrite, module::ModuleRef};
+ 
+@@ -33,7 +33,7 @@ const _: () = assert!(size_of::<Entry>() == 176);
+ 
+ #[derive(Persistent, MemoryContract)]
+ pub(in crate::admissions) struct State {
+-    pub(in crate::admissions) entries: Vec<Entry>,
++    pub(in crate::admissions) entries: PageLog<Entry>,
+     pub(in crate::admissions) next_to_start: u64,
+ }
+ #[derive(Clone, Copy, Persistent)]
+@@ -45,7 +45,7 @@ pub fn new(tx: &mut impl StoreWrite) -> Result<MemoryHandle> {
+     Ok(MemoryHandle {
+         inner: ModuleRef::new(tx, |tx| {
+             Ok(State {
+-                entries: Vec::with_capacity(tx, MAX_RECEIPTS)?,
++                entries: PageLog::with_capacity(tx, MAX_RECEIPTS)?,
+                 next_to_start: 0,
+             })
+         })?,
+diff --git a/rrt/bench/fourcans/src/admissions/mod.rs b/rrt/bench/fourcans/src/admissions/mod.rs
+index 6b33ccca3815ab2fdac3f1a5909228982f02d433..81a9c03bc3d058f7061ad6e3e6463a6613b75a57 100644
+--- a/rrt/bench/fourcans/src/admissions/mod.rs
++++ b/rrt/bench/fourcans/src/admissions/mod.rs
+@@ -2,6 +2,7 @@
+ pub mod memory;
+ use crate::{api, flows::Workflow, workflows::Seed};
+ use cdk_rsx::Principal;
++use cdk_rsx_collections::retained::PageLogAppender;
+ use cdk_rsx_reactor::{
+     WorkPriority,
+     scheduler::{Lease, Readiness, Scheduler, Step, WorkDriver},
+@@ -20,6 +21,7 @@ use std::{
+ #[derive(Default)]
+ pub struct Runtime {
+     pending: Cell<u64>,
++    entries: RefCell<Option<PageLogAppender<Mem::Entry>>>,
+     registration: RefCell<Option<Lease<WorkPriority>>>,
+ }
+ impl Runtime {
+@@ -80,12 +82,14 @@ impl<A: Access> AdmissionsView<'_, A> {
+         self.runtime().pending.get()
+     }
+     pub fn recover(&self) -> Result<()> {
+-        let len = self.memory.entries()?.len()? as u64;
++        let entries = self.memory.entries()?.open_appender()?;
++        let len = self.memory.service(&entries).len()? as u64;
+         let cursor = self.memory.next_to_start()?;
+         self.runtime().pending.set(
+             len.checked_sub(cursor)
+                 .ok_or(Error::Corrupt("admission cursor"))?,
+         );
++        *self.runtime().entries.borrow_mut() = Some(entries);
+         self.runtime().changed();
+         Ok(())
+     }
+@@ -93,9 +97,15 @@ impl<A: Access> AdmissionsView<'_, A> {
+         if caller != *self.owner() || id == 0 {
+             return Ok(None);
+         }
++        let entries = self.runtime().entries.borrow();
++        let entries = self.memory.service(
++            entries
++                .as_ref()
++                .ok_or(Error::Corrupt("admissions not recovered"))?,
++        );
+         let Some(entry) = usize::try_from(id - 1)
+             .ok()
+-            .map(|index| self.memory.entries()?.get(index))
++            .map(|index| entries.get(index))
+             .transpose()?
+             .flatten()
+         else {
+@@ -158,14 +168,16 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+             state: 0,
+             problem: 0,
+         };
+-        let result = self.memory.entries()?.with_writer(0, |entries| {
+-            if entries.len() >= Mem::MAX_RECEIPTS || entries.len() == entries.capacity() {
+-                return Ok(Err(Problem::Busy));
+-            }
+-            let id = entries.len() as u64 + 1;
+-            entries.push(entry)?;
+-            Ok(Ok(id))
+-        })?;
++        let entries = self.runtime().entries.borrow();
++        let entries = self.memory.service(
++            entries
++                .as_ref()
++                .ok_or(Error::Corrupt("admissions not recovered"))?,
++        );
++        let result = entries
++            .append(entry)?
++            .map(|index| index as u64 + 1)
++            .ok_or(Problem::Busy);
+         if result.is_ok() {
+             self.runtime().pending.set(self.queued() + 1);
+             self.runtime().changed();
+@@ -181,9 +193,13 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+             return Ok(None);
+         }
+         let index = self.memory.next_to_start()?;
+-        let mut entry = self
+-            .memory
+-            .entries()?
++        let entries = self.runtime().entries.borrow();
++        let entries = self.memory.service(
++            entries
++                .as_ref()
++                .ok_or(Error::Corrupt("admissions not recovered"))?,
++        );
++        let mut entry = entries
+             .get(index as usize)?
+             .ok_or(Error::Corrupt("queued admission missing"))?;
+         if entry.state != 0 {
+@@ -219,7 +235,9 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+                 entry.problem = problem_tag(error);
+             }
+         }
+-        self.memory.entries()?.set(index as usize, entry)?;
++        if !entries.set(index as usize, entry)? {
++            return Err(Error::Corrupt("admission receipt disappeared"));
++        }
+         self.memory.set_next_to_start(index + 1)?;
+         self.runtime().pending.set(self.queued() - 1);
+         Ok(Some(admitted))
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/mod.rs b/ver1/crates/cdk-rsx-collections/src/retained/mod.rs
+index 7819917a239cfe7b55ea73dc4527c0b589e7179d..64645f2312081c7549359be64c0f1df77f44e649 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/mod.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/mod.rs
+@@ -11,6 +11,7 @@ pub mod history_ring;
+ pub mod log;
+ pub mod map;
+ pub mod native_map;
++pub mod page_log;
+ mod upgrade;
+ pub mod vec;
+ 
+@@ -22,5 +23,6 @@ pub use history_ring::{HistoryReader, HistoryRing, HistoryWriter};
+ pub use log::{AppendLog, LogReader, LogWriter};
+ pub use map::{IndirectMap, Map, MapIter, MapReader, MapWriter};
+ pub use native_map::NativeMap;
++pub use page_log::{PageLog, PageLogAppender};
+ pub use upgrade::UpgradeRetained;
+ pub use vec::{Vec, VecReader, VecWriter};
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/page_log.rs b/ver1/crates/cdk-rsx-collections/src/retained/page_log.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a8e97f40948a223c4392d980b166d1210e5e3f6
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/retained/page_log.rs
+@@ -0,0 +1,553 @@
++//! Fixed-capacity native positions with a cursor beside each page's records.
++//!
++//! The directory and backing allocations are immutable after construction. Each
++//! append changes only one 64 KiB allocation: its local length and one complete
++//! reference-free value. No append allocates, relocates or publishes metadata.
++use cdk_rsx_store::binding::{Access, Binding, CollectionAccess, MemoryField, MutAccess};
++use cdk_rsx_store::codec::{
++    ContractHash, ContractId,
++    graph::{ContractGraph, ContractNode, ReferenceGraph, ReferenceNode, Shape},
++    object,
++};
++use cdk_rsx_store::memory::RetainedRegion;
++use cdk_rsx_store::storage::{BlockId, NativeOriginSession, mutation, with_storage};
++use cdk_rsx_store::{
++    Codec, Error, FixedCodec, ResourceId, Result, Retained, Storage, StoreRead, StoreWrite,
++};
++use core::{cell::Cell, marker::PhantomData};
++
++const KIND: u32 = 85;
++const FORMAT: u64 = 0x5250_4c47_0000_0001;
++const PAGE_BYTES: usize = 65_536;
++const PAYLOAD_BYTES: usize = PAGE_BYTES - BlockId::PAYLOAD_OFFSET as usize;
++const HEADER: usize = 16;
++const DIRECTORY_HEADER: usize = 16;
++
++const fn slots<T>() -> usize {
++    if size_of::<T>() == 0 {
++        0
++    } else {
++        (PAYLOAD_BYTES - HEADER) / size_of::<T>()
++    }
++}
++const fn physical_contract<T>() -> ContractId {
++    ContractHash::codec("retained-page-log-layout", FORMAT, HEADER, None)
++        .u64(PAGE_BYTES as u64)
++        .u64(BlockId::PAYLOAD_OFFSET)
++        .u64(slots::<T>() as u64)
++        .u64(size_of::<T>() as u64)
++        .finish()
++}
++
++/// Bounded durable positions. Values may be replaced but never removed; indices
++/// never move and backing pages remain owned until this entire resource retires.
++/// Owning child handles and slots that cannot fit a page fail even when the
++/// constructor is never instantiated:
++///
++/// ```compile_fail
++/// use cdk_rsx_collections::retained::PageLog;
++/// use cdk_rsx_store::Retained;
++/// const _: () = <PageLog<PageLog<u64>> as Retained>::NATIVE_VALIDATE;
++/// ```
++///
++/// ```compile_fail
++/// use cdk_rsx_collections::retained::PageLog;
++/// use cdk_rsx_store::Retained;
++/// const _: () = <PageLog<[u8; 65536]> as Retained>::NATIVE_VALIDATE;
++/// ```
++#[repr(transparent)]
++pub struct PageLog<T: Retained> {
++    id: ResourceId,
++    marker: PhantomData<fn() -> T>,
++}
++impl<T: Retained> Copy for PageLog<T> {}
++impl<T: Retained> Clone for PageLog<T> {
++    fn clone(&self) -> Self {
++        *self
++    }
++}
++impl<T: Retained> core::fmt::Debug for PageLog<T> {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        f.debug_tuple("retained::PageLog").field(&self.id).finish()
++    }
++}
++impl<T: Retained> PageLog<T> {
++    pub const SLOTS_PER_PAGE: usize = slots::<T>();
++    pub const fn from_id(id: ResourceId) -> Self {
++        let () = <Self as Codec>::VALIDATE;
++        Self {
++            id,
++            marker: PhantomData,
++        }
++    }
++    pub const fn id(self) -> ResourceId {
++        self.id
++    }
++    pub fn with_capacity(store: &mut (impl StoreWrite + ?Sized), capacity: usize) -> Result<Self> {
++        const {
++            let () = T::NATIVE_VALIDATE;
++            assert!(
++                matches!(T::REFERENCE_DEPTH, Some(0)),
++                "PageLog values must be reference-free"
++            );
++            assert!(
++                slots::<T>() != 0,
++                "PageLog value must fit one nonempty page slot"
++            );
++        }
++        let count = capacity.div_ceil(slots::<T>());
++        let directory_len = directory_bytes(count)?;
++        with_storage(store, Storage::Retained, |store| {
++            mutation(store, |store| {
++                let id = store.create_ranked(KIND, Self::SCHEMA, 1)?;
++                let mut directory = vec![0; directory_len];
++                directory[..8].copy_from_slice(&(capacity as u64).to_le_bytes());
++                directory[8..16].copy_from_slice(&(count as u64).to_le_bytes());
++                for page in 0..count {
++                    let first = page * slots::<T>();
++                    let mut header = [0; HEADER];
++                    header[8..].copy_from_slice(&(first as u64).to_le_bytes());
++                    let block = store.alloc_initialized(id, PAYLOAD_BYTES as u64, &header)?;
++                    // Exact power-of-two allocations are absolute tracking-page
++                    // aligned under Store's retained extent/buddy authority.
++                    if !(block.offset as usize).is_multiple_of(PAGE_BYTES) {
++                        return Err(Error::Corrupt("page-log allocation alignment"));
++                    }
++                    let payload = block.payload_address()?;
++                    let entry = DIRECTORY_HEADER + page * 8;
++                    directory[entry..entry + 8].copy_from_slice(&payload.to_le_bytes());
++                }
++                let root = store.alloc_initialized(id, directory_len as u64, &directory)?;
++                let mut meta = store.meta(id)?;
++                meta.root = Some(root);
++                store.set_meta(id, meta)?;
++                Ok(Self::from_id(id))
++            })
++        })
++    }
++    /// Rebuild a transient binding after open/KEEP. This checks the immutable
++    /// directory and the complete full-pages/partial-tail/empty-pages prefix.
++    /// It owns no persistent edge and must not be encoded or reused after reopen.
++    pub fn open_appender(&self, store: &(impl StoreRead + ?Sized)) -> Result<PageLogAppender<T>> {
++        let session = store.native_origin_session().ok_or(Error::InvalidInput(
++            "page-log binding requires a Store opening",
++        ))?;
++        let mut result = None;
++        // SAFETY: construction is the only writer of this directory and every
++        // link remains a live allocation of this resource until its retirement.
++        unsafe {
++            store.with_retained_root(self.id, KIND, Self::SCHEMA, &mut |region, directory| {
++                if directory.len() < DIRECTORY_HEADER {
++                    return Err(Error::Corrupt("page-log directory"));
++                }
++                let capacity = word(directory, 0)?;
++                let count = word(directory, 8)?;
++                if count != capacity.div_ceil(slots::<T>())
++                    || directory.len() != directory_bytes(count)?
++                {
++                    return Err(Error::Corrupt("page-log directory shape"));
++                }
++                let mut pages = Vec::with_capacity(count);
++                let mut tail = count.saturating_sub(1);
++                let mut found_tail = false;
++                for page in 0..count {
++                    let payload = word(directory, DIRECTORY_HEADER + page * 8)?;
++                    let start = payload
++                        .checked_sub(BlockId::PAYLOAD_OFFSET as usize)
++                        .ok_or(Error::Bounds)?;
++                    if !start.is_multiple_of(PAGE_BYTES) {
++                        return Err(Error::Corrupt("page-log page address"));
++                    }
++                    let bytes = region
++                        .get(payload..payload.checked_add(PAYLOAD_BYTES).ok_or(Error::Bounds)?)
++                        .ok_or(Error::Bounds)?;
++                    let first = page * slots::<T>();
++                    let available = (capacity - first).min(slots::<T>());
++                    let used = word(bytes, 0)?;
++                    if word(bytes, 8)? != first || used > available || (found_tail && used != 0) {
++                        return Err(Error::Corrupt("page-log live prefix"));
++                    }
++                    if !found_tail && used < available {
++                        tail = page;
++                        found_tail = true;
++                    }
++                    pages.push(Page {
++                        payload,
++                        first,
++                        capacity: available,
++                    });
++                }
++                result = Some(PageLogAppender {
++                    id: self.id,
++                    session,
++                    pages: pages.into_boxed_slice(),
++                    capacity,
++                    tail: Cell::new(tail),
++                    marker: PhantomData,
++                });
++                Ok(())
++            })?;
++        }
++        Ok(result.expect("one retained root borrow"))
++    }
++}
++fn directory_bytes(count: usize) -> Result<usize> {
++    count
++        .checked_mul(8)
++        .and_then(|n| n.checked_add(DIRECTORY_HEADER))
++        .filter(|n| *n <= cdk_rsx_store::storage::MAX_ALLOCATION as usize)
++        .ok_or(Error::Capacity)
++}
++fn word(bytes: &[u8], offset: usize) -> Result<usize> {
++    let bytes = bytes.get(offset..offset + 8).ok_or(Error::Bounds)?;
++    usize::try_from(u64::from_le_bytes(bytes.try_into().unwrap())).map_err(|_| Error::Capacity)
++}
++#[derive(Clone, Copy)]
++struct Page {
++    payload: usize,
++    first: usize,
++    capacity: usize,
++}
++impl Page {
++    fn bytes<'a>(&self, region: &'a RetainedRegion<'_>) -> Result<&'a [u8]> {
++        region
++            .get(self.payload..self.payload + PAYLOAD_BYTES)
++            .ok_or(Error::Bounds)
++    }
++    fn count(&self, bytes: &[u8]) -> Result<usize> {
++        let count = word(bytes, 0)?;
++        if count > self.capacity {
++            return Err(Error::Corrupt("page-log page count"));
++        }
++        Ok(count)
++    }
++}
++
++/// Cached immutable private offsets, qualified by one exact Store opening.
++/// Each operation re-admits the live resource/owner. No pointer, borrowed byte
++/// range, liveness pin or resource revision is retained between operations.
++/// Multiple bindings may append: each advances past full pages and reads its
++/// selected page's authoritative count before choosing an index.
++pub struct PageLogAppender<T: Retained> {
++    id: ResourceId,
++    session: NativeOriginSession,
++    pages: Box<[Page]>,
++    capacity: usize,
++    tail: Cell<usize>,
++    marker: PhantomData<fn() -> T>,
++}
++impl<T: Retained> PageLogAppender<T> {
++    pub fn capacity(&self) -> usize {
++        self.capacity
++    }
++    fn check_session(&self, store: &(impl StoreRead + ?Sized)) -> Result<()> {
++        if store.native_origin_session() != Some(self.session) {
++            return Err(Error::StaleCursor);
++        }
++        Ok(())
++    }
++    fn read<R>(
++        &self,
++        store: &(impl StoreRead + ?Sized),
++        f: impl FnOnce(RetainedRegion<'_>) -> Result<R>,
++    ) -> Result<R> {
++        self.check_session(store)?;
++        let mut f = Some(f);
++        let mut result = None;
++        // SAFETY: all cached links were checked in this opening and cannot be
++        // freed/replaced while the owning resource is live. The Store re-admits
++        // its serial and owner before lending a fresh sparse region each time.
++        unsafe {
++            store.with_retained_arena(self.id, &mut |region| {
++                result = Some(f.take().unwrap()(region)?);
++                Ok(())
++            })?;
++        }
++        Ok(result.expect("one retained arena borrow"))
++    }
++    pub fn len(&self, store: &(impl StoreRead + ?Sized)) -> Result<usize> {
++        self.read(store, |region| {
++            for index in self.tail.get()..self.pages.len() {
++                let page = self.pages[index];
++                let used = page.count(page.bytes(&region)?)?;
++                if used < page.capacity || index + 1 == self.pages.len() {
++                    self.tail.set(index);
++                    return Ok(page.first + used);
++                }
++            }
++            Ok(0)
++        })
++    }
++    pub fn get(&self, store: &(impl StoreRead + ?Sized), index: usize) -> Result<Option<T>> {
++        let Some(page) = self.pages.get(index / slots::<T>()).copied() else {
++            return Ok(None);
++        };
++        self.read(store, |region| {
++            let bytes = page.bytes(&region)?;
++            let slot = index - page.first;
++            if slot >= page.count(bytes)? {
++                return Ok(None);
++            }
++            // SAFETY: the complete live slot is within this checked page loan.
++            Ok(Some(unsafe {
++                T::read(bytes.as_ptr().add(HEADER + slot * size_of::<T>()))
++            }))
++        })
++    }
++    pub fn append(
++        &self,
++        store: &mut (impl StoreWrite + ?Sized),
++        value: T,
++    ) -> Result<Option<usize>> {
++        self.check_session(store)?;
++        let mut result = None;
++        let mut selected = self.tail.get();
++        // SAFETY: immutable checked links stay owned while this serial is live;
++        // get_mut checks sparse ownership for the full selected payload before
++        // typed access. T is reference-free and its writer initializes its slot.
++        unsafe {
++            store.with_retained_arena_mut(self.id, &mut |mut region| {
++                for index in self.tail.get()..self.pages.len() {
++                    let page = self.pages[index];
++                    let bytes = region
++                        .get_mut(page.payload..page.payload + PAYLOAD_BYTES)
++                        .ok_or(Error::Bounds)?;
++                    let used = page.count(bytes)?;
++                    selected = index;
++                    if used == page.capacity {
++                        continue;
++                    }
++                    T::write(
++                        value,
++                        bytes.as_mut_ptr().add(HEADER + used * size_of::<T>()),
++                    );
++                    bytes[..8].copy_from_slice(&((used + 1) as u64).to_le_bytes());
++                    result = Some(page.first + used);
++                    if used + 1 == page.capacity && index + 1 < self.pages.len() {
++                        selected = index + 1;
++                    }
++                    break;
++                }
++                Ok(())
++            })?;
++        }
++        self.tail.set(selected);
++        Ok(result)
++    }
++    pub fn set(
++        &self,
++        store: &mut (impl StoreWrite + ?Sized),
++        index: usize,
++        value: T,
++    ) -> Result<bool> {
++        self.check_session(store)?;
++        let Some(page) = self.pages.get(index / slots::<T>()).copied() else {
++            return Ok(false);
++        };
++        let mut result = false;
++        // SAFETY: same live immutable-page proof as append; only one initialized
++        // reference-free slot changes, without changing length or topology.
++        unsafe {
++            store.with_retained_arena_mut(self.id, &mut |mut region| {
++                let bytes = region
++                    .get_mut(page.payload..page.payload + PAYLOAD_BYTES)
++                    .ok_or(Error::Bounds)?;
++                let slot = index - page.first;
++                if slot < page.count(bytes)? {
++                    T::write(
++                        value,
++                        bytes.as_mut_ptr().add(HEADER + slot * size_of::<T>()),
++                    );
++                    result = true;
++                }
++                Ok(())
++            })?;
++        }
++        Ok(result)
++    }
++}
++
++impl<T: Retained> Codec for PageLog<T> {
++    const GRAPH: ContractGraph = ContractGraph::new(
++        &const {
++            ContractNode {
++                anchor: Some(core::any::TypeId::of::<Self>()),
++                value: Shape {
++                    local: ContractHash::codec(
++                        "retained-page-log",
++                        FORMAT,
++                        ResourceId::ENCODED_SIZE,
++                        Some(1),
++                    )
++                    .child(T::ABI)
++                    .child(physical_contract::<T>())
++                    .finish(),
++                    children: &[ResourceId::GRAPH.value(), T::GRAPH.value()],
++                },
++                object: Shape {
++                    local: object::hash("retained-page-log", Self::OBJECT_SIZE, Self::OBJECT_ALIGN)
++                        .u64(FORMAT)
++                        .child(T::ABI)
++                        .child(physical_contract::<T>())
++                        .finish(),
++                    children: &[ResourceId::GRAPH.object(), T::GRAPH.object()],
++                },
++            }
++        },
++    );
++    const SCHEMA: u64 =
++        cdk_rsx_store::codec::schema_from_contract(<Self as cdk_rsx_store::Codec>::CONTRACT);
++    const MAX_SIZE: usize = ResourceId::ENCODED_SIZE;
++    const FIXED_SIZE: Option<usize> = Some(Self::MAX_SIZE);
++    const OBJECT_ALIGN: usize = ResourceId::OBJECT_ALIGN;
++    const CONTRACT: ContractId = <Self as Codec>::GRAPH.contract();
++    const OBJECT_CONTRACT: ContractId = <Self as Codec>::GRAPH.object_contract();
++    const REFERENCE_GRAPH: ReferenceGraph = ReferenceGraph::new(
++        &const {
++            ReferenceNode {
++                anchor: Some(core::any::TypeId::of::<Self>()),
++                edges: Some(1),
++                children: &[T::REFERENCE_GRAPH],
++            }
++        },
++    );
++    const REFERENCE_DEPTH: Option<u32> = <Self as Codec>::REFERENCE_GRAPH.depth();
++    const VALIDATE: () = {
++        let () = T::NATIVE_VALIDATE;
++        assert!(
++            matches!(T::REFERENCE_DEPTH, Some(0)),
++            "PageLog values must be reference-free"
++        );
++        assert!(
++            slots::<T>() != 0,
++            "PageLog value must fit one nonempty page slot"
++        );
++        ResourceId::VALIDATE
++    };
++    fn encode(&self, out: &mut std::vec::Vec<u8>) -> Result<()> {
++        self.id.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        Ok(Self::from_id(ResourceId::decode(bytes)?))
++    }
++    fn encode_fixed(&self, out: &mut [u8]) -> Result<()> {
++        self.id.encode_fixed(out)
++    }
++    fn encode_object(&self, out: &mut [u8]) -> Result<()> {
++        self.id.encode_object(out)
++    }
++    fn decode_object(bytes: &[u8]) -> Result<Self> {
++        Ok(Self::from_id(ResourceId::decode_object(bytes)?))
++    }
++    fn visit_references(&self, visitor: &mut dyn FnMut(ResourceId)) {
++        visitor(self.id);
++    }
++}
++// SAFETY: transparent Store-issued identity with no padding or allocator pointers.
++// All native descendants and ownership edges are included by the Codec graph.
++unsafe impl<T: Retained> Retained for PageLog<T> {
++    const ABI: ContractId = ContractHash::codec(
++        "retained.page-log.handle",
++        1,
++        ResourceId::ENCODED_SIZE,
++        Some(1),
++    )
++    .child(cdk_rsx_store::retained::IDENTITY_ABI)
++    .finish();
++    const GRAPH: ContractGraph = ContractGraph::new(
++        &const {
++            ContractNode {
++                anchor: None,
++                value: Shape {
++                    local: <Self as Retained>::ABI,
++                    children: &[<Self as Codec>::GRAPH.value()],
++                },
++                object: Shape {
++                    local: <Self as Retained>::ABI,
++                    children: &[<Self as Codec>::GRAPH.object()],
++                },
++            }
++        },
++    );
++    const REFERENCE_GRAPH: ReferenceGraph = <Self as Codec>::REFERENCE_GRAPH;
++    const NATIVE_VALIDATE: () = {
++        let () = <Self as Codec>::VALIDATE;
++        assert!(size_of::<Self>() == ResourceId::ENCODED_SIZE);
++    };
++    unsafe fn write(self, target: *mut u8) {
++        unsafe { target.cast::<Self>().write_unaligned(self) }
++    }
++    fn visit_references(&self, visit: &mut dyn FnMut(ResourceId)) {
++        visit(self.id);
++    }
++    #[inline(always)]
++    fn same_references(&self, other: &Self) -> bool {
++        self.id == other.id
++    }
++}
++impl<T: Retained> FixedCodec for PageLog<T> {
++    const SIZE: usize = ResourceId::ENCODED_SIZE;
++}
++
++pub struct PageLogView<T: Retained, A: Access> {
++    scope: CollectionAccess<PageLog<T>, A>,
++}
++impl<T: Retained> Binding for PageLog<T> {
++    type View<'a, A: Access>
++        = PageLogView<T, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        PageLogView {
++            scope: CollectionAccess::new(*self, access),
++        }
++    }
++}
++impl<T: Retained> MemoryField for PageLog<T> {
++    type Projection<A: Access> = PageLogView<T, A>;
++    fn into_projection<A: Access>(self, access: A) -> Self::Projection<A> {
++        self.view(access)
++    }
++}
++impl<T: Retained, A: Access> PageLogView<T, A> {
++    pub fn open_appender(&self) -> Result<PageLogAppender<T>> {
++        self.scope
++            .read(|store| self.scope.handle().open_appender(store))
++    }
++}
++pub struct PageLogAppenderView<'a, T: Retained, A: Access> {
++    scope: CollectionAccess<&'a PageLogAppender<T>, A>,
++}
++impl<T: Retained> Binding for PageLogAppender<T> {
++    type View<'a, A: Access>
++        = PageLogAppenderView<'a, T, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        PageLogAppenderView {
++            scope: CollectionAccess::new(self, access),
++        }
++    }
++}
++impl<T: Retained, A: Access> PageLogAppenderView<'_, T, A> {
++    pub fn capacity(&self) -> usize {
++        self.scope.handle().capacity()
++    }
++    pub fn len(&self) -> Result<usize> {
++        self.scope.read(|store| self.scope.handle().len(store))
++    }
++    pub fn get(&self, index: usize) -> Result<Option<T>> {
++        self.scope
++            .read(|store| self.scope.handle().get(store, index))
++    }
++}
++impl<T: Retained, A: MutAccess> PageLogAppenderView<'_, T, A> {
++    pub fn append(&self, value: T) -> Result<Option<usize>> {
++        self.scope
++            .write(|store| self.scope.handle().append(store, value))
++    }
++    pub fn set(&self, index: usize, value: T) -> Result<bool> {
++        self.scope
++            .write(|store| self.scope.handle().set(store, index, value))
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/tests/page_log.rs b/ver1/crates/cdk-rsx-collections/tests/page_log.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4b0c645fd1079837c6ced96c6f64c74ee963127
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/page_log.rs
+@@ -0,0 +1,184 @@
++#![cfg(feature = "derive")]
++//! Native safety/layout checks; changed-byte pages are not IC tracking charges.
++mod support;
++use cdk_rsx_collections::retained::PageLog;
++use cdk_rsx_store::{
++    Error, MemoryContract, Persistent, Result, Retained, Store, StoreWrite, VecMemory,
++    module::Module,
++};
++use std::collections::BTreeSet;
++
++#[repr(C)]
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Retained)]
++struct Entry {
++    words: [u64; 22],
++}
++fn entry(index: usize) -> Entry {
++    Entry {
++        words: [index as u64 + 1; 22],
++    }
++}
++mod v1 {
++    use super::*;
++    #[derive(Persistent, MemoryContract)]
++    pub struct Root {
++        pub entries: Option<PageLog<Entry>>,
++    }
++}
++fn setup(capacity: usize) -> Result<(Store<VecMemory>, Module<v1::Root>, PageLog<Entry>)> {
++    let mut store = Store::format(VecMemory::new())?;
++    let root = Module::create(&mut store, |write| {
++        Ok(v1::Root {
++            entries: Some(PageLog::with_capacity(write, capacity)?),
++        })
++    })?;
++    let log = root.read(&store, |_, state| Ok(state.entries.unwrap()))?;
++    Ok((store, root, log))
++}
++
++#[test]
++fn page_boundaries_have_local_counts_no_straddles_and_exact_capacity() -> Result<()> {
++    assert_eq!(size_of::<Entry>(), 176);
++    assert_eq!(PageLog::<Entry>::SLOTS_PER_PAGE, 371);
++    let capacity = 2 * PageLog::<Entry>::SLOTS_PER_PAGE + 7;
++    let (mut store, root, log) = setup(capacity)?;
++    let appender = root.read(&store, |read, _| log.open_appender(read))?;
++    let allocated = store.stats()?.allocated_bytes;
++    for index in 0..capacity {
++        let sample = [0, 369, 370, 371, 741, 742, 748].contains(&index);
++        let before = sample.then(|| store.memory().as_bytes().to_vec());
++        assert_eq!(
++            store.write(root.owner(), |write| appender.append(write, entry(index)))?,
++            Some(index)
++        );
++        if let Some(before) = before {
++            let changed: BTreeSet<_> = before
++                .iter()
++                .zip(store.memory().as_bytes())
++                .enumerate()
++                .filter_map(|(offset, (a, b))| (a != b).then_some(offset / 65_536))
++                .collect();
++            assert_eq!(
++                changed.len(),
++                1,
++                "cursor and slot at index {index} share one absolute page"
++            );
++        }
++    }
++    assert_eq!(
++        store.stats()?.allocated_bytes,
++        allocated,
++        "append never allocates"
++    );
++    assert_eq!(
++        store.write(root.owner(), |write| appender
++            .append(write, entry(capacity)))?,
++        None
++    );
++    root.read(&store, |read, _| {
++        assert_eq!(appender.len(read)?, capacity);
++        for index in 0..capacity {
++            assert_eq!(appender.get(read, index)?, Some(entry(index)));
++        }
++        assert_eq!(appender.get(read, capacity)?, None);
++        Ok(())
++    })?;
++    assert!(store.write(root.owner(), |write| appender.set(write, 371, entry(999)))?);
++    let store = Store::open(store.into_memory())?;
++    let root = Module::<v1::Root>::open(&store)?;
++    root.read(&store, |read, state| {
++        assert_eq!(appender.len(read), Err(Error::StaleCursor));
++        let reopened = state.entries.unwrap().open_appender(read)?;
++        assert_eq!(reopened.capacity(), capacity);
++        assert_eq!(reopened.len(read)?, capacity);
++        assert_eq!(reopened.get(read, 371)?, Some(entry(999)));
++        assert_eq!(reopened.get(read, 748)?, Some(entry(748)));
++        Ok(())
++    })
++}
++
++#[test]
++fn independent_bindings_append_from_authoritative_page_counts() -> Result<()> {
++    let (mut store, root, log) = setup(750)?;
++    let (first, second) = root.read(&store, |read, _| {
++        Ok((log.open_appender(read)?, log.open_appender(read)?))
++    })?;
++    for index in 0..750 {
++        let binding = if index % 7 == 0 { &second } else { &first };
++        assert_eq!(
++            store.write(root.owner(), |write| binding.append(write, entry(index)))?,
++            Some(index)
++        );
++    }
++    root.read(&store, |read, _| {
++        assert_eq!(first.len(read)?, 750);
++        assert_eq!(second.len(read)?, 750);
++        Ok(())
++    })
++}
++
++#[test]
++fn retired_or_reused_resource_cannot_revive_a_cached_page_binding() -> Result<()> {
++    let (mut store, root, log) = setup(750)?;
++    let appender = root.read(&store, |read, _| log.open_appender(read))?;
++    store.write(root.owner(), |write| appender.append(write, entry(0)))?;
++    root.update(&mut store, |_, state| {
++        state.entries = None;
++        Ok(())
++    })?;
++    root.read(&store, |read, _| {
++        assert!(appender.get(read, 0).is_err());
++        Ok(())
++    })?;
++    while store.reclaim(root.owner(), 16)?.pending {}
++    root.update(&mut store, |write, state| {
++        state.entries = Some(PageLog::with_capacity(write, 750)?);
++        Ok(())
++    })?;
++    root.read(&store, |read, state| {
++        assert_ne!(log.id(), state.entries.unwrap().id());
++        assert!(appender.get(read, 0).is_err());
++        let replacement = state.entries.unwrap().open_appender(read)?;
++        assert_eq!(replacement.len(read)?, 0);
++        Ok(())
++    })
++}
++
++#[test]
++fn host_rollback_rebuilds_tail_and_reuses_only_the_uncommitted_position() -> Result<()> {
++    let (mut store, root, log) = setup(750)?;
++    let appender = root.read(&store, |read, _| log.open_appender(read))?;
++    store.write(root.owner(), |write| {
++        for index in 0..370 {
++            assert_eq!(appender.append(write, entry(index))?, Some(index));
++        }
++        Ok(())
++    })?;
++    let aborted: Result<()> = support::call(&mut store, |store| {
++        store.write(root.owner(), |write| {
++            assert_eq!(appender.append(write, entry(370))?, Some(370));
++            assert_eq!(appender.append(write, entry(371))?, Some(371));
++            Ok(())
++        })?;
++        std::panic::panic_any(Error::InvalidInput("abort after page rollover"));
++    });
++    assert_eq!(
++        aborted,
++        Err(Error::InvalidInput("abort after page rollover"))
++    );
++    let root = Module::<v1::Root>::open(&store)?;
++    let reopened = root.read(&store, |read, state| {
++        assert_eq!(appender.len(read), Err(Error::StaleCursor));
++        state.entries.unwrap().open_appender(read)
++    })?;
++    assert_eq!(root.read(&store, |read, _| reopened.len(read))?, 370);
++    assert_eq!(
++        store.write(root.owner(), |write| reopened.append(write, entry(370)))?,
++        Some(370)
++    );
++    assert_eq!(
++        store.write(root.owner(), |write| reopened.append(write, entry(371)))?,
++        Some(371)
++    );
++    Ok(())
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 321d094093c3371318559538db310fc08119d021..8c070ada9e4ae26cf49545f820bf0cefe3db5a7c 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -37,6 +37,10 @@ pub struct BlockId {
+     pub incarnation: u64,
+ }
+ impl BlockId {
++    /// Compiled prefix of an ordinary Store allocation. Collection authors may
++    /// subtract this from a target allocation extent when choosing page geometry.
++    pub const PAYLOAD_OFFSET: u64 = BLOCK_HEADER;
++
+     /// Payload address for trusted collection infrastructure. This arithmetic
+     /// does not admit the block or grant authority to dereference the result.
+     pub fn payload_address(self) -> Result<u64> {

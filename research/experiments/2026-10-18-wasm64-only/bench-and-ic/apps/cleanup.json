@@ -1,0 +1,6 @@
+{
+  "owned_pocketic_pid": 125323,
+  "command": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic --port-file /srv/shared/code/icrustmem/tmp/p64-only/pocket_ic_125286.port ",
+  "stopped": true,
+  "runner_exit": 0
+}

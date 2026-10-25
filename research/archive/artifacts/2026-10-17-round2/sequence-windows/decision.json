@@ -1,0 +1,6 @@
+{
+  "status": "rejected",
+  "decision": "Root rejected default SequenceView caching: narrow repeated-read benefit does not justify overhead across564 of588 ordinary call cases. No width tuning or replacement candidate this round.",
+  "evidence": "report.md",
+  "baseline": "../baseline.json"
+}

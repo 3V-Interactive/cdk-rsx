@@ -1,0 +1,9 @@
+{
+  "basis": "HEAD contents; initial status-before.txt records these paths clean and current pre-edit contents were verified equal to HEAD",
+  "files": {
+    "ver1/tests/codecs.rs": "92d70ed9205f8707c96a3e498612839fb72a4dfadc770fa2ca71940b5ada25f0",
+    "ver1/tests/ic/src/actor.rs": "657da4cce3e44b33e588c0ea97c9182933b6383f4ef79b04ced931f4fa99cf9d",
+    "ver1/tests/ic/src/bin/simd.rs": "c5496f9a38d52b0ebbf012b9de2fbceddd9d08ec2a2580bcd7e337ecea732461",
+    "ver1/tests/ic/src/main.rs": "abf7b7dc7bc828578ecdee7f6875157a670455406acdece3d88c46c8cfd3871c"
+  }
+}

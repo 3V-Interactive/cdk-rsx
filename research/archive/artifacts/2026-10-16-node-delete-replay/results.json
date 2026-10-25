@@ -1,0 +1,295 @@
+{
+  "scope": "Structural replay of two sorted-insert NodeStore<u64> deletion fixtures",
+  "not_measured": "Counts are modeled topology/key work, not IC instruction attribution, backend I/O or page faults",
+  "population": 100000,
+  "sources_verified": true,
+  "cases": [
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-single",
+      "targets": [
+        50000
+      ],
+      "counts": {
+        "decoded_branch_keys": 178,
+        "decoded_leaf_entries": 79,
+        "encoded_branch_keys": 113,
+        "encoded_leaf_entries": 46,
+        "freed_block_bytes": 3584,
+        "freed_blocks": 4,
+        "loads_branch": 11,
+        "loads_leaf": 5,
+        "merges_branch": 2,
+        "merges_leaf": 1,
+        "saves_branch": 5,
+        "saves_leaf": 2
+      }
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-single",
+      "targets": [
+        50000
+      ],
+      "counts": {
+        "decoded_branch_keys": 414,
+        "decoded_leaf_entries": 79,
+        "encoded_branch_keys": 285,
+        "encoded_leaf_entries": 46,
+        "freed_block_bytes": 5632,
+        "freed_blocks": 3,
+        "loads_branch": 6,
+        "loads_leaf": 5,
+        "merges_branch": 1,
+        "merges_leaf": 1,
+        "routes_branch": 2,
+        "saves_branch": 3,
+        "saves_leaf": 2
+      }
+    },
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-batch",
+      "targets": [
+        0,
+        3225,
+        6451,
+        9677,
+        12903,
+        16128,
+        19354,
+        22580,
+        25806,
+        29031,
+        32257,
+        35483,
+        38709,
+        41935,
+        45160,
+        48386,
+        51612,
+        54838,
+        58063,
+        61289,
+        64515,
+        67741,
+        70967,
+        74192,
+        77418,
+        80644,
+        83870,
+        87095,
+        90321,
+        93547,
+        96773,
+        99999
+      ],
+      "counts": {
+        "borrows": 15,
+        "decoded_branch_keys": 5010,
+        "decoded_leaf_entries": 2448,
+        "encoded_branch_keys": 3513,
+        "encoded_leaf_entries": 1457,
+        "freed_block_bytes": 88576,
+        "freed_blocks": 102,
+        "loads_branch": 291,
+        "loads_leaf": 153,
+        "merges_branch": 40,
+        "merges_leaf": 31,
+        "saves_branch": 166,
+        "saves_leaf": 63
+      }
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-batch",
+      "targets": [
+        0,
+        3225,
+        6451,
+        9677,
+        12903,
+        16128,
+        19354,
+        22580,
+        25806,
+        29031,
+        32257,
+        35483,
+        38709,
+        41935,
+        45160,
+        48386,
+        51612,
+        54838,
+        58063,
+        61289,
+        64515,
+        67741,
+        70967,
+        74192,
+        77418,
+        80644,
+        83870,
+        87095,
+        90321,
+        93547,
+        96773,
+        99999
+      ],
+      "counts": {
+        "decoded_branch_keys": 12305,
+        "decoded_leaf_entries": 2465,
+        "encoded_branch_keys": 8370,
+        "encoded_leaf_entries": 1457,
+        "freed_block_bytes": 174592,
+        "freed_blocks": 93,
+        "loads_branch": 185,
+        "loads_leaf": 155,
+        "merges_branch": 31,
+        "merges_leaf": 31,
+        "routes_branch": 64,
+        "saves_branch": 93,
+        "saves_leaf": 63
+      }
+    }
+  ],
+  "independent_measurements": [
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-single",
+      "placement": "retained",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        1871643,
+        1871643,
+        1871643
+      ],
+      "measured_loop_instructions": [
+        1773577,
+        1773577,
+        1773577
+      ]
+    },
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-single",
+      "placement": "stable",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        1962316,
+        1962316,
+        1962316
+      ],
+      "measured_loop_instructions": [
+        1864005,
+        1864005,
+        1864005
+      ]
+    },
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-batch",
+      "placement": "retained",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        35208835,
+        35208835,
+        35208835
+      ],
+      "measured_loop_instructions": [
+        35102883,
+        35102883,
+        35102883
+      ]
+    },
+    {
+      "snapshot": "old-205256",
+      "operation": "remove-batch",
+      "placement": "stable",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        35667051,
+        35667051,
+        35667051
+      ],
+      "measured_loop_instructions": [
+        35560654,
+        35560654,
+        35560654
+      ]
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-single",
+      "placement": "retained",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        2216409,
+        2216409,
+        2216409
+      ],
+      "measured_loop_instructions": [
+        2120608,
+        2120608,
+        2120608
+      ]
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-batch",
+      "placement": "retained",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        42379226,
+        42379226,
+        42379226
+      ],
+      "measured_loop_instructions": [
+        42274982,
+        42274982,
+        42274982
+      ]
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-single",
+      "placement": "stable",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        2420417,
+        2420417,
+        2420417
+      ],
+      "measured_loop_instructions": [
+        2324152,
+        2324152,
+        2324152
+      ]
+    },
+    {
+      "snapshot": "local-buddy-packed-delete",
+      "operation": "remove-batch",
+      "placement": "stable",
+      "trials": 3,
+      "modeled_free_counts_match_all_trials": true,
+      "measured_instructions": [
+        43452727,
+        43452727,
+        43452727
+      ],
+      "measured_loop_instructions": [
+        43347951,
+        43347951,
+        43347951
+      ]
+    }
+  ]
+}

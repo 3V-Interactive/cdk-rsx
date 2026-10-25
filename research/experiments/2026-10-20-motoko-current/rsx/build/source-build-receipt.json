@@ -1,0 +1,12 @@
+{
+  "returncode": 0,
+  "wall_seconds": 179.09812221699394,
+  "source_unchanged_during_build": true,
+  "changed_inputs": [],
+  "source_snapshot_sha256": "8d5706dc77195fcc92e7e098ef842b6a5ad99d73b1119cff4d4c6aea2b7b3709",
+  "source_files": 694,
+  "source_commit": "f95f065138bb4cbecb6191f958a0b16e83a7d470",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "server_unchanged": true,
+  "wasm_sha256": "af2eb51d6dddd53b5fc81a6a2e625bd979f0732bfe37e35dfdc1758e50f0ef14"
+}

@@ -1,0 +1,1316 @@
+{
+  "launch": {
+    "command": [
+      "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+      "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+      "--repository=/srv/shared/code/icrustmem",
+      "--artifact=/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+      "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "--output=/srv/shared/code/icrustmem/rrt/tmp/page-profile/charges-pic16-01"
+    ],
+    "startedAt": "2026-10-19T15:08:26.923Z",
+    "wasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+      "bytes": 5218,
+      "sha256": "54698831b63d8823e733d03b1fb7a157777bb7563d92bf577fae10cf17d33856"
+    },
+    "server": {
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "bytes": 124304016,
+      "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+    },
+    "sources": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+        "bytes": 5657,
+        "sha256": "a5cf62db92becf7a411cb4f55d5154d41b9072fe02c32da5914552f0e6815fca"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+        "bytes": 3810,
+        "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+      }
+    ],
+    "scope": "Uninstrumented original WAT body Counter0 spans. Argument copy, heap prewarm and reply buffer are outside spans. Adjacent first/repeat pairs execute identical work; stable helper branches can differ. These are actual charged instructions, not a logical-page fee formula."
+  },
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "results": [
+    {
+      "case": "heap_read_1B_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "131072",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "131072",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "236",
+        "236",
+        "80236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "heap_read_1B_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "131072",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "131072",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "236",
+        "236",
+        "80236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "heap_write_1B_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160315",
+        "315",
+        "315",
+        "315",
+        "160315",
+        "315"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "heap_write_1B_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160315",
+        "315",
+        "315",
+        "315",
+        "160315",
+        "315"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "heap_read_4K_and_boundaries",
+      "entry": 0,
+      "work": [
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "69628",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "69628",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "131068",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "131068",
+          "8",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "540",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "158041",
+        "78041",
+        "369",
+        "369",
+        "80369",
+        "369"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "heap_read_4K_and_boundaries",
+      "entry": 1,
+      "work": [
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "69628",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "69628",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "131068",
+          "8",
+          "0"
+        ],
+        [
+          "0",
+          "131068",
+          "8",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1080",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "158041",
+        "78041",
+        "369",
+        "369",
+        "80369",
+        "369"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "heap_read_then_write",
+      "entry": 0,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1440",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "80315",
+        "315",
+        "236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "heap_read_then_write",
+      "entry": 1,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "80315",
+        "315",
+        "236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "heap_fill_4K",
+      "entry": 0,
+      "work": [
+        [
+          "1",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "164410",
+        "4410",
+        "4410",
+        "4410",
+        "164410",
+        "4410"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "heap_fill_4K",
+      "entry": 1,
+      "work": [
+        [
+          "1",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "4096",
+          "0"
+        ],
+        [
+          "1",
+          "131072",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "164410",
+        "4410",
+        "4410",
+        "4410",
+        "164410",
+        "4410"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "heap_copy_4K",
+      "entry": 0,
+      "work": [
+        [
+          "2",
+          "65536",
+          "4096",
+          "196608"
+        ],
+        [
+          "2",
+          "65536",
+          "4096",
+          "196608"
+        ],
+        [
+          "2",
+          "69632",
+          "4096",
+          "200704"
+        ],
+        [
+          "2",
+          "69632",
+          "4096",
+          "200704"
+        ],
+        [
+          "2",
+          "131072",
+          "4096",
+          "262144"
+        ],
+        [
+          "2",
+          "131072",
+          "4096",
+          "262144"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "244415",
+        "4415",
+        "4415",
+        "4415",
+        "244415",
+        "4415"
+      ],
+      "pairedFirstMinusRepeat": [
+        "240000",
+        "0",
+        "240000"
+      ]
+    },
+    {
+      "case": "heap_copy_4K",
+      "entry": 1,
+      "work": [
+        [
+          "2",
+          "65536",
+          "4096",
+          "196608"
+        ],
+        [
+          "2",
+          "65536",
+          "4096",
+          "196608"
+        ],
+        [
+          "2",
+          "69632",
+          "4096",
+          "200704"
+        ],
+        [
+          "2",
+          "69632",
+          "4096",
+          "200704"
+        ],
+        [
+          "2",
+          "131072",
+          "4096",
+          "262144"
+        ],
+        [
+          "2",
+          "131072",
+          "4096",
+          "262144"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "244415",
+        "4415",
+        "4415",
+        "4415",
+        "244415",
+        "4415"
+      ],
+      "pairedFirstMinusRepeat": [
+        "240000",
+        "0",
+        "240000"
+      ]
+    },
+    {
+      "case": "heap_init_4K",
+      "entry": 0,
+      "work": [
+        [
+          "3",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "131072",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "131072",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "164421",
+        "4421",
+        "4421",
+        "4421",
+        "164421",
+        "4421"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "heap_init_4K",
+      "entry": 1,
+      "work": [
+        [
+          "3",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "69632",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "131072",
+          "4096",
+          "0"
+        ],
+        [
+          "3",
+          "131072",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "164421",
+        "4421",
+        "4421",
+        "4421",
+        "164421",
+        "4421"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "stable_read_first_repeat_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "255",
+        "255",
+        "255",
+        "80255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "0",
+        "-80000"
+      ]
+    },
+    {
+      "case": "stable_read_first_repeat_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "255",
+        "255",
+        "255",
+        "80255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "0",
+        "-80000"
+      ]
+    },
+    {
+      "case": "stable_write_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160260",
+        "260",
+        "260",
+        "260",
+        "160260",
+        "260"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "stable_write_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160260",
+        "260",
+        "260",
+        "260",
+        "160260",
+        "260"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "stable_read_then_write",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "80260",
+        "260",
+        "255",
+        "255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_read_then_write",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "80260",
+        "260",
+        "255",
+        "255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_mixed_read_64K_boundary",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "65532",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "160262",
+        "262",
+        "255",
+        "262",
+        "262"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-160007",
+        "7",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_mixed_read_64K_boundary",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "65532",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "160262",
+        "262",
+        "255",
+        "262",
+        "262"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-160007",
+        "7",
+        "0"
+      ]
+    }
+  ],
+  "scope": "First/repeat differences establish metering behavior for these exact uninstrumented operations; stable first/repeat takes different runtime helper paths. No runtime configuration or charged-page size is inferred solely from logical page counts."
+}

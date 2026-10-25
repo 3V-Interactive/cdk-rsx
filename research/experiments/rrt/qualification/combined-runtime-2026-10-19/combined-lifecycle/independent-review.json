@@ -1,0 +1,206 @@
+{
+  "status": "PASS independent current combined runtime codec and Takt actual IC proof",
+  "reviewer": "perf_ic",
+  "runtime": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/audit-independent-lifecycle.py",
+    "bytes": 6979,
+    "sha256": "86eaf50088c1f1b57118ccd5a65023e8c43b305b9c0b92e9a08e70a15b935c09"
+  },
+  "ownerFrozenSourceCount": 1261,
+  "ownerFrozenCurrentAndGitMatch": true,
+  "codec": {
+    "receipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/receipt.json",
+      "bytes": 2365,
+      "sha256": "4fd6a7d3c30fb32b98588870c6be1f6a1c2d84f898c035982ec6fc155b891f19"
+    },
+    "report": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/codec-report.json",
+      "bytes": 3702,
+      "sha256": "06e3c1775f6e3ba364e081c721c1aa28eb310c31dfd037e8672ac054275aa85d"
+    },
+    "inputs": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/inputs.json",
+      "bytes": 64423,
+      "sha256": "c1518812fbfe58b70756d29632da779c4e1336e929a2dca2cede97ca7afc96fa"
+    },
+    "sources537CurrentGitMatch": true,
+    "canonicalSourceManifestBeforeAfterCount": 479,
+    "runner": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/codec-runner",
+      "bytes": 18121864,
+      "sha256": "bc72dc8ee3e4e7e8e17e6a263eca2e26282113c9d04abe233386cc3ee999bf43"
+    },
+    "artifacts": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.did",
+        "bytes": 1752,
+        "sha256": "92ee51c706ef9cc3cf8df67232c2462f0e217d88ffc9c0655b036ad23790daa9"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.inspect.json",
+        "bytes": 120,
+        "sha256": "871b4c78df54ce199abf2281fab87ee9473c5982a34006bb9bcb30fdae2b3e2d"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.memory.json",
+        "bytes": 700,
+        "sha256": "a7f0910654b4f94c94b587e2b0ec8fff85f93a1af0e9e06653a09634ccb4a775"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.wasm",
+        "bytes": 1233274,
+        "sha256": "a2e63f4f2539d2f85b427ba7757848194f1690c1ec1ec4b16073ed7475844142"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.did",
+        "bytes": 1752,
+        "sha256": "92ee51c706ef9cc3cf8df67232c2462f0e217d88ffc9c0655b036ad23790daa9"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.inspect.json",
+        "bytes": 120,
+        "sha256": "e13325813a822c5f63dd562cf4eb8e1ff1a77d50393d9045b184393b11407491"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.memory.json",
+        "bytes": 700,
+        "sha256": "a7f0910654b4f94c94b587e2b0ec8fff85f93a1af0e9e06653a09634ccb4a775"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.wasm",
+        "bytes": 1232849,
+        "sha256": "0ad5a59cb3a5d7204bacbdda8e5424f447bd0786cfdaba453b1db3bf308a916f"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/toolchain.txt",
+        "bytes": 214,
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+      }
+    ],
+    "v1": "a2e63f4f2539d2f85b427ba7757848194f1690c1ec1ec4b16073ed7475844142",
+    "v2": "0ad5a59cb3a5d7204bacbdda8e5424f447bd0786cfdaba453b1db3bf308a916f",
+    "checks": {
+      "all_competing_operations_ran_while_suspended": true,
+      "changed_binary_keep_resets_transient_preserves_root": true,
+      "compact_exhaustion_and_general_fallback": true,
+      "decoded_argument_bytes": 4096,
+      "escaped_pin_origins_compact": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "general_origin_after_trap": 2138576,
+      "held_then_reallocated": [
+        2105456,
+        2175440,
+        3842048
+      ],
+      "large_fallback_argument_bytes": 65536,
+      "late_trap_preserved_pins_and_root": true,
+      "peer_gate_released_only_after_competing_operations": true,
+      "post_keep_held_then_reallocated": [
+        2104928,
+        2135120,
+        3842048
+      ],
+      "query_after_pressure_compact_origin": false,
+      "query_discard_preserved_committed_pins": true,
+      "query_positive_compact_origin": true,
+      "release_outside_codec_scope_reuses_compact": true,
+      "trap_inside_active_codec_scope_restores_general_selection": true,
+      "v1_sha256": "a2e63f4f2539d2f85b427ba7757848194f1690c1ec1ec4b16073ed7475844142",
+      "v2_sha256": "0ad5a59cb3a5d7204bacbdda8e5424f447bd0786cfdaba453b1db3bf308a916f"
+    }
+  },
+  "takt": {
+    "receipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/receipt.json",
+      "bytes": 5983,
+      "sha256": "401abe93e3d454759b2f4654ea2a3b453bd638368ee7d2de29939414a0a41a85"
+    },
+    "report": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/results.json",
+      "bytes": 4090,
+      "sha256": "30cb2886f70cf00fac7e236a7598801d672e8268c615fc2d1668c413e2213c84"
+    },
+    "host": "4545c53cd226bbceb42a3e96fdfef8fe7c91bb80",
+    "hostCurrentGitBeforeAfterCount": 1051,
+    "onlyHostChange": "Expected u64 encoder allowance depth2 to depth3 plus comment; unchanged actual canister bounds/artifacts.",
+    "runner": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/rrt-takt-ic",
+      "bytes": 10869104,
+      "sha256": "ad36c51d5b2cb432e85fe214a25b7582cd211e70bf7a7c3c1a7eb969f01d974a"
+    },
+    "buildReceipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/build-receipt.json",
+      "bytes": 1865,
+      "sha256": "8d8325cdf4137fd94f8d29e36e28574ccdcc565a48ff7bbff0baa4c47f51bd77"
+    },
+    "artifacts": [
+      {
+        "fixture": "v1",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v1/rrt-takt-probe.wasm",
+        "sha256": "caa3c4322bbdcb24ae1ab0b83cc5159f053f306aef136135dbb3e2e7cf1fa860",
+        "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+        "bytes": 2072706
+      },
+      {
+        "fixture": "v2",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v2/rrt-takt-probe.wasm",
+        "sha256": "56a7cf4536c1e0c8c02f7105fe61ea16d6339f52605467f12b189e18f87f155f",
+        "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+        "bytes": 2589690
+      },
+      {
+        "fixture": "bad",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/bad/rrt-takt-probe.wasm",
+        "sha256": "b767092fb4d68d9decc5798a352651e59cbb03ae5fd5880ef5fdbdd00498ed97",
+        "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+        "bytes": 2072791
+      },
+      {
+        "fixture": "changed",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/changed/rrt-takt-probe.wasm",
+        "sha256": "85738a39b0fba8fd8f19d68171fd453432a9724a4e9eb676ccabaef240b75c83",
+        "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+        "bytes": 2072710
+      }
+    ],
+    "checks": {
+      "absolute_wait_resumed": true,
+      "callback_trap_does_not_cancel_sibling": true,
+      "changed_typed_root_keep": true,
+      "data_u64_to_u128": true,
+      "early_handler_reply_keeps_physical_until_exit": true,
+      "failed_upgrade_preserves_old_program": true,
+      "handler_without_reply_is_unknown": true,
+      "history_preserved": true,
+      "memory_contract_rejected": true,
+      "namespace_preserved": true,
+      "original_definition_restores_expired_wait": true,
+      "pending_external_address_pins": true,
+      "readonly_late_reply_settles_original_address": true,
+      "readonly_timeout_retains_exact_request_address": true,
+      "readonly_unresolved_address_survives_keep": true,
+      "same_version_definition_graph_blocked": true
+    },
+    "canonicalMarkerCount": 24
+  },
+  "scope": [
+    "No new execution by independent reviewer. Frozen5c5 canister bytes unchanged; initial Takt host failure while encoding expected u64 with impossible depth2 was preserved; corrected host4545 only adjusts fixture allowance to upstream minimum3.",
+    "Actual Takt16 checks cover native data width migration/history/namespace/typed-root KEEP, absolute wait/recovery, same-version definition graph rejection, failed schema upgrade leaving old program operable, unresolved address pinning, exact request/address across ReadOnly timeout+KEEP and late settle, early handler reply retains physical slot, sibling callback trap and no-reply result.",
+    "Actual codec proof covers generated4KiB decoded argument held across await while interleaved queries, active-codec trap,12escaped pins/compact exhaustion,late trap and64KiB general fallback execute; resizing/drop preserve bytes. KEEP occurs after the suspended operation completes, resets transient allocator/pins and preserves retained root, then verifies a new post-KEEP async call. No active Rust future persisted across code upgrade claim.",
+    "Focused lifecycle proof, not a complete SDK/API matrix. It establishes no region-format lifecycle or heap-only HRRT KEEP persistence. Combined heavy16 performance selection remains separate from correctness proof."
+  ]
+}

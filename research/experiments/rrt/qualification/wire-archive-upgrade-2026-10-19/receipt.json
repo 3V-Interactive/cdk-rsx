@@ -1,0 +1,60 @@
+{
+  "base_runtime": "5938b760",
+  "scope": "Separate unmeasured continuation. No legacy queued Candid reader, conversion or migration. Heavy8 evidence remains exact5938.",
+  "source_after_checks": {
+    "ver1/crates/cdk-rsx-macros/src/root.rs": "7811ae565048303086a38f044c7715dd65fc5bae4a3666b98a20f743376dcd61",
+    "rrt/crates/cdk-rsx-rechain/src/ic.rs": "0dda91962458eb393051b0b70167c1382dcf68e5f4dc09fe75a06d8648042dd5",
+    "rrt/crates/cdk-rsx-rechain/src/wire.rs": "e0167d5ce71b3e806753139f3276dff0b7f7aaec3eddcd22a4529a17b074dee7",
+    "rrt/examples/rechain-archive/src/root/mod.rs": "ae148fe450de9bc9eb39d0b68629dd2e0c9db54f4e1498953cb17f40b671e6e4"
+  },
+  "macro_tests": {
+    "passed": 7,
+    "new": 3,
+    "scope": "paired options, native lexical wrappers, bounded decoder before Store reopen; public Candid interface remains declared separately"
+  },
+  "native_archive_check": "PASS",
+  "wasm64_archive_check": "PASS with -Zbuild-std=std,panic_abort, release panic=abort and exact pinned wasm64 rustflags",
+  "initial_wasm_invocation": "Failed before application analysis because direct cargo check omitted build-std; original log preserved, qualified command succeeded.",
+  "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-inline-native-target",
+  "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+  "jobs": 16,
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": true,
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "logs": [
+    {
+      "path": "archive-upgrade-macro-focused.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/archive-upgrade-macro-focused.log",
+      "bytes": 1220,
+      "sha256": "c570e1c9423699bcaf1898f4338abfdcf7698b69c7d86e5303469b1686ffc41f"
+    },
+    {
+      "path": "archive-upgrade-native-check.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/archive-upgrade-native-check.log",
+      "bytes": 5075,
+      "sha256": "5bc45843476cb96d1635c2f60c5f5dc2d120faccebac3c53933b9a4d35f16dbe"
+    },
+    {
+      "path": "archive-upgrade-wasm64-check.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/archive-upgrade-wasm64-check.log",
+      "bytes": 1324,
+      "sha256": "76c2ba0550926cee0a9904b9d8395460f5e53bd4c0d15a0bed62477e02a4a857"
+    },
+    {
+      "path": "archive-upgrade-wasm64-check-qualified.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/archive-upgrade-wasm64-check-qualified.log",
+      "bytes": 4203,
+      "sha256": "46ee73edc1f6667f775dbd71ceabe8483b557b074315be0a98478aa7d111679e"
+    }
+  ],
+  "actual_ic_keep_run": false,
+  "benchmarks_run": false,
+  "independent_source_review": {
+    "path": "independent-review.json",
+    "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/wire-archive-upgrade-independent-review.json",
+    "bytes": 8337,
+    "sha256": "632e1e5801e018a0a25621963946d8cbd3a562cf2d47211352813907210d5bf2",
+    "scope": "Source/log/identity review of 074c37bc only; no additional execution or actual IC KEEP/performance claim."
+  }
+}

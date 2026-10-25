@@ -1,0 +1,146 @@
+{
+  "status": "PASS",
+  "workingDirectory": "evidence/analytics-2026-10-22",
+  "commands": [
+    "python3 independent-reviews/audit-costs.py small/results.json.gz small/raw-traces.tar.gz",
+    "python3 independent-reviews/audit-costs.py large/results.json.gz large/raw-traces.tar.gz",
+    "python3 independent-reviews/audit-accuracy.py small/results.json.gz large/results.json.gz"
+  ],
+  "inputFiles": [
+    {
+      "path": "small/results.json.gz",
+      "sha256": "880799ac3037400ec31c73b6a5fa5466bf32ab7c318c43d1983b91d56fb4bbd3"
+    },
+    {
+      "path": "small/raw-traces.tar.gz",
+      "sha256": "48140e780e5fc6532c64a7ddbb985536576f7e03529e2c252805d5fba27c5523"
+    },
+    {
+      "path": "large/results.json.gz",
+      "sha256": "52cc2862629b476782bddc33af624a38c5db847d22321d34edf1b7b45d6821d7"
+    },
+    {
+      "path": "large/raw-traces.tar.gz",
+      "sha256": "8abdbdefd27b607f6281cb7fb8a286b23a63d12e5ae7ac722780087a061f02f6"
+    },
+    {
+      "path": "independent-reviews/audit-costs.py",
+      "sha256": "931d4827658912b1122571aa32241b77d763d5eb56c51c30a965caff11b16d77"
+    },
+    {
+      "path": "independent-reviews/audit-accuracy.py",
+      "sha256": "15e304575f8090fa5208cb7923f420317fbc3e6fac5cf4f57a7d2bc3d574d36b"
+    }
+  ],
+  "small": {
+    "rows": 30,
+    "calls": 675,
+    "categories": {
+      "query": 275,
+      "replicated": 400,
+      "inspection": 0
+    },
+    "wasmSha256": "b2116a1eb24d666f636d920102ddca7cb6674696b713c08240e6aa8993a35045"
+  },
+  "large": {
+    "rows": 30,
+    "calls": 835,
+    "categories": {
+      "query": 275,
+      "replicated": 560,
+      "inspection": 0
+    },
+    "wasmSha256": "b2116a1eb24d666f636d920102ddca7cb6674696b713c08240e6aa8993a35045"
+  },
+  "exactAccuracy": [
+    {
+      "fixture": "small",
+      "status": "PASS",
+      "acceptedEvents": 9262,
+      "checksum": 15254603500699293875,
+      "observedKinds": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        17,
+        18
+      ],
+      "revisionCount": 2051,
+      "revisionBytes": 1076659,
+      "readers": 100,
+      "interactors": 100,
+      "cohorts": [
+        67,
+        75,
+        98,
+        44
+      ],
+      "inputResultsSha256": "880799ac3037400ec31c73b6a5fa5466bf32ab7c318c43d1983b91d56fb4bbd3",
+      "rawResultsSha256": "c3f8d66deb201d77e0abc5637aa5e9e1c85bcd2e50749232146d34682ac6e19a",
+      "wasmSha256": "b2116a1eb24d666f636d920102ddca7cb6674696b713c08240e6aa8993a35045",
+      "discovery": {
+        "status": "PASS",
+        "snapshotRows": 512,
+        "signedDifferences": 32,
+        "sourceFingerprint": 6465241087007490777,
+        "targetFingerprint": 2805796388229561277,
+        "lookupSamples": 16,
+        "rangeSamples": 16,
+        "auditSamples": 16,
+        "completeReconciliations": 16,
+        "partialRefreshSamples": 16
+      }
+    },
+    {
+      "fixture": "large",
+      "status": "PASS",
+      "acceptedEvents": 421010,
+      "checksum": 14868729194399812317,
+      "observedKinds": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        17,
+        18
+      ],
+      "revisionCount": 100051,
+      "revisionBytes": 52322661,
+      "readers": 128,
+      "interactors": 10000,
+      "cohorts": [
+        66,
+        67,
+        98,
+        35
+      ],
+      "inputResultsSha256": "52cc2862629b476782bddc33af624a38c5db847d22321d34edf1b7b45d6821d7",
+      "rawResultsSha256": "072dff40feb1781cb31585ed7d94cfbd4ca4915968845bcf647467ac7980d9c2",
+      "wasmSha256": "b2116a1eb24d666f636d920102ddca7cb6674696b713c08240e6aa8993a35045",
+      "discovery": {
+        "status": "PASS",
+        "snapshotRows": 4096,
+        "signedDifferences": 32,
+        "sourceFingerprint": 1123985896282852454,
+        "targetFingerprint": 14285910939316746882,
+        "lookupSamples": 16,
+        "rangeSamples": 16,
+        "auditSamples": 16,
+        "completeReconciliations": 16,
+        "partialRefreshSamples": 16
+      }
+    }
+  ],
+  "scope": "Normal Python assertions enabled, relative portable inputs, no original checkout paths or JS dependencies required. Cost receipts cover explicit scenario rows; exact replay covers both analytics and discovery. Parent verifier owns seed/lifecycle/source-artifact qualification."
+}

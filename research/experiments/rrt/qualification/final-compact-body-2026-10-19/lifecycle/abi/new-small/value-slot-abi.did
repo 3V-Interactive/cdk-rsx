@@ -1,0 +1,4 @@
+service : () -> {
+  set : (nat64) -> ();
+  snapshot : () -> (nat64, nat64, bool, nat64) query;
+}

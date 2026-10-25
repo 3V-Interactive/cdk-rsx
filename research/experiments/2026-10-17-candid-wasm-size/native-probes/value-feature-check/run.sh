@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+probe_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+worktree_dir="$(cd "$probe_dir/../../../../.." && pwd)"
+cd "$worktree_dir"
+source ver1/tools/env.sh
+export CARGO_BUILD_JOBS=2
+mkdir -p "$probe_dir/artifacts"
+cargo test --offline --locked --manifest-path "$probe_dir/Cargo.toml" -- --nocapture 2>&1 | tee "$probe_dir/artifacts/candidate-tests.log"

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Check the production SDK ownership, codec and target package boundaries."""
+import json
+from pathlib import Path
+import subprocess
+import tomllib
+
+FACTORY = Path(__file__).resolve().parents[2]
+ROOT = FACTORY / "cdk-rsx/ver1"
+metadata = json.loads(subprocess.check_output([
+    'cargo', 'metadata', '--locked', '--offline', '--format-version=1',
+    '--manifest-path', str(ROOT / 'Cargo.toml')], cwd=ROOT))
+packages = {package['id']: package for package in metadata['packages']}
+nodes = {node['id']: node for node in metadata['resolve']['nodes']}
+
+def runtime_dependencies(name):
+    roots = [identifier for identifier, package in packages.items() if package['name'] == name]
+    assert len(roots) == 1, (name, roots)
+    pending, visited = roots[:], set()
+    while pending:
+        current = pending.pop()
+        for dependency in nodes[current]['deps']:
+            if not any(kind['kind'] in (None, 'build') for kind in dependency['dep_kinds']):
+                continue
+            identifier = dependency['pkg']
+            if identifier not in visited:
+                visited.add(identifier)
+                pending.append(identifier)
+    return {packages[identifier]['name'] for identifier in visited}
+
+assert 'cdk-rsx-collections' not in runtime_dependencies('cdk-rsx-store'), 'Store must not depend on collection implementations'
+for name in ('cdk-rsx', 'cdk-rsx-wire'):
+    assert not {'candid', 'cdk-rsx-candid', 'candid_parser'} & runtime_dependencies(name), (name, 'public runtime must use Wire')
+assert 'cdk-rsx-candid' in runtime_dependencies('cdk-rsx-management'), 'fixed management protocol owns its Candid codec'
+wire = runtime_dependencies('cdk-rsx-wire')
+assert 'cdk-rsx-ic-wire' in wire and 'ic-wire' not in wire, 'one controlled Wire decoder is required'
+for package in packages.values():
+    name = package['name']
+    assert name != 'ic0' and not name.startswith(('ic-cdk', 'icrustmem', 'srrt')), ('obsolete runtime dependency', name)
+    assert name not in ('ic-stable-structures', 'ic-memory'), ('competing memory runtime', name)
+    for dependency in package['dependencies']:
+        assert not (dependency.get('rename') or '').startswith(('icrustmem', 'srrt')), (name, 'obsolete dependency alias')
+config = tomllib.loads((ROOT / '.cargo/config.toml').read_text())
+assert config['build']['target'] == 'wasm64-unknown-unknown'
+assert set(config['target']) == {'wasm64-unknown-unknown', 'wasm32-unknown-unknown'}
+for target, maximum in [('wasm64-unknown-unknown', 6442450944), ('wasm32-unknown-unknown', 4294901760)]:
+    flags = config['target'][target]['rustflags']
+    assert f'-Clink-arg=--max-memory={maximum}' in flags, target
+    assert '-Clink-arg=--initial-memory=16842752' in flags, target
+for manifest in (ROOT / 'crates').glob('*/Cargo.toml'):
+    folder = manifest.parent
+    cargo = tomllib.loads(manifest.read_text())
+    assert cargo['package']['name'] == folder.name and folder.name.startswith('cdk-rsx'), folder
+removed_collection_path = 'cdk_rsx_' + 'store::collections'
+for base in (ROOT / 'crates', ROOT / 'examples', ROOT / 'tools',
+             FACTORY / 'tests/canisters', FACTORY / 'tests/authoring', FACTORY / 'tests/tools'):
+    for path in base.rglob('*'):
+        if path.suffix in ('.rs', '.py', '.sh') or path.name == 'Cargo.toml':
+            source = path.read_text()
+            if path.suffix == '.rs' or path.name == 'Cargo.toml':
+                assert 'srrt' not in source, (path, 'experimental namespace in production source')
+            assert removed_collection_path not in source, (path, 'Store must not reexport collections')
+for path in (ROOT / 'crates/cdk-rsx-store/src').rglob('*.rs'):
+    source = path.read_text()
+    assert 'crate::collections' not in source, (path, 'Store contains a collection dependency')
+    assert 'pub mod collections;' not in source, (path, 'Store must not reexport collections')
+for package in ('cdk-rsx', 'cdk-rsx-macros', 'cdk-rsx-executor', 'cdk-rsx-sys', 'cdk-rsx-timers', 'cdk-rsx-management'):
+    folder = ROOT / 'crates' / package
+    assert (folder / 'LICENSE').is_file(), (package, 'upstream license')
+    cargo = tomllib.loads((folder / 'Cargo.toml').read_text())
+    assert cargo['package']['metadata']['docs']['rs']['default-target'] == 'wasm64-unknown-unknown', package
+    for path in (folder / 'src').rglob('*.rs'):
+        source = path.read_text()
+        for removed in ('spawn_017_compat', 'pub mod stable;', 'pub mod storage;', 'pub fn export_candid', 'get_candid_pointer'):
+            assert removed not in source, (path, removed)
+for package in ('cdk-rsx-candid', 'cdk-rsx-candid-derive', 'cdk-rsx-management-types', 'cdk-rsx-ic-wire'):
+    folder = ROOT / 'crates' / package
+    for filename in ('LICENSE', 'UPSTREAM.json', 'UPSTREAM-README.md' if package == 'cdk-rsx-ic-wire' else 'UPSTREAM.md'):
+        assert (folder / filename).is_file(), (package, filename)
+print('PASS: wasm64-default/explicit-wasm32 SDK, Store/Collections boundary, bounded Wire runtime, production namespaces and upstream licenses')

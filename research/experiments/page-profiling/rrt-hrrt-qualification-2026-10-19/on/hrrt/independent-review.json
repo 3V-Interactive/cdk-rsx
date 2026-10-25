@@ -1,0 +1,707 @@
+{
+  "status": "PASS independent artifact, raw page attribution and complete heavy16 accounting",
+  "reviewedUtc": "2026-10-19T15:56:39.269507+00:00",
+  "source": "da571347bfbe8a8ba549edd74e3218c1e7de775f",
+  "scope": "Fresh-install successful committed replicated executions of this instrumented execution only. Global first-event ownership is not an independently measured fault fee, per-scope page-use union or automatically avoidable cost. Profiler helper work/layout and changed scheduling remain in Counter0. No subtraction yields ordinary-code residual.",
+  "limitations": [
+    "No failed/trapped-attempt accounting; query/startup excluded.",
+    "Modeled heap identical-address copy may overestimate real dirty charge. Stable helper-aware model remains a component estimate.",
+    "Scope labels are lexical; parameter cleanup outside a named scope remains unscoped.",
+    "Memory snapshot is logical Wasm size after administrative inspection, not live/RSS or full-GC proof."
+  ],
+  "results": {
+    "artifacts": {
+      "normal": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-page-profile-on/reactor_cell.wasm",
+        "bytes": 4574211,
+        "sha256": "5d08a257de5c86ca0cfd2e5d2dc23e359f99988b431410dfeaca8f4d3c241b34"
+      },
+      "observer": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-page-profile-on-outer/reactor_cell.wasm",
+        "bytes": 4575795,
+        "sha256": "0e0fda94468486b144004b11f0deda0f5e9bff1eae90c59f6341735c5b53ea95"
+      },
+      "sourceCount": 346,
+      "frozenSourceGitMatched": true,
+      "originalObserverBodiesIndependentlyMatched": 3178
+    },
+    "ordinaryProcessReceipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/hrrt/full-ordinary-16/process-receipt.json",
+      "bytes": 1754,
+      "sha256": "aa655876be28f6fcf378b213dc2870288086cc00408240a5ce598a63d078bff1"
+    },
+    "ordinary": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/hrrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5d08a257.json",
+        "bytes": 1516177,
+        "sha256": "77cb698edfe958fa4122b596ec594d757722f784a045c9d9e5c2515fc9d7df2f"
+      },
+      "wholeInstructions": null,
+      "primaryRounds": 102,
+      "tailRounds": 2,
+      "combinedRounds": 104,
+      "combinedCycles": 1487716393048,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 46800,
+        "p95": 57000,
+        "maximum": 60000
+      },
+      "logicalWasmAfterAdministrativeInspection": 388890624
+    },
+    "observerProcessReceipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/hrrt/full-observer-16/process-receipt.json",
+      "bytes": 1761,
+      "sha256": "75a6eaa09f81d8b61df254a16a48bdd62defc07fbd37b88a0f76c42a8bab84c9"
+    },
+    "observer": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/hrrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0e0fda94.json",
+        "bytes": 1900676,
+        "sha256": "0174af55e2707f2681970f79fbe463ed55f4a6804afe987f9b2f5c22024d62db"
+      },
+      "wholeInstructions": 651646469321,
+      "primaryRounds": 102,
+      "tailRounds": 2,
+      "combinedRounds": 104,
+      "combinedCycles": 1487728098097,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 46800,
+        "p95": 57000,
+        "maximum": 60000
+      },
+      "logicalWasmAfterAdministrativeInspection": 388890624
+    },
+    "flags": 0,
+    "physicalEntries": 24983,
+    "entryCounts": {
+      "canister_update addPeer": 0,
+      "canister_update reactor_receive": 2350,
+      "canister_update reactor_turn": 743,
+      "canister_update rechain_reconcile_no_archive_created": 0,
+      "canister_update rechain_retry_maintenance": 0,
+      "canister_update setEndpointTelemetry": 0,
+      "canister_update setWorkflowTracing": 0,
+      "canister_update start": 18000,
+      "canister_update test_reject_next": 0,
+      "canister_global_timer": 435,
+      "canister_update <cdk-rsx internal> timer_executor": 181,
+      "callback.other": 0,
+      "cdk_reply_or_reject": 3093,
+      "cdk_cleanup": 0,
+      "timer_scope_cleanup": 0,
+      "timer_scope_reply_or_reject": 181
+    },
+    "metricOrder": [
+      "heap4kRead",
+      "heap4kAccessed",
+      "heap4kDirty",
+      "heap64kRead",
+      "heap64kAccessed",
+      "heap64kDirty",
+      "stable4kRead",
+      "stable4kAccessed",
+      "stable4kDirty",
+      "stable64kRead",
+      "stable64kAccessed",
+      "stable64kDirty",
+      "modeledStable64kAccessed",
+      "modeledStable64kDirty"
+    ],
+    "globalEvents": [
+      3893107,
+      4183666,
+      3704295,
+      941936,
+      1010574,
+      866156,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "modeledHeapTrackingInstructions": 150138400000,
+    "modeledStableTrackingInstructions": 0,
+    "exclusiveOwners": [
+      {
+        "id": 28,
+        "label": "sdk.heap.allocate",
+        "global_": [
+          1022575,
+          1196925,
+          1168203,
+          301260,
+          350998,
+          331662,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 54612800000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 0,
+        "label": "unscoped",
+        "global_": [
+          438995,
+          408248,
+          386259,
+          180577,
+          172067,
+          158194,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 26420880000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 19,
+        "label": "reactor.ack_removal",
+        "global_": [
+          248479,
+          248367,
+          242335,
+          101649,
+          100993,
+          102815,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 16304640000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 29,
+        "label": "sdk.heap.release",
+        "global_": [
+          295595,
+          573910,
+          605049,
+          48366,
+          79067,
+          80980,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 12803760000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 34,
+        "label": "app.start.admission",
+        "global_": [
+          303456,
+          304772,
+          96575,
+          88062,
+          97311,
+          38559,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 10869600000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 8,
+        "label": "reactor.process",
+        "global_": [
+          417231,
+          406952,
+          378220,
+          52275,
+          50711,
+          48793,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 7960320000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 32,
+        "label": "app.start.body",
+        "global_": [
+          36000,
+          36000,
+          36000,
+          30082,
+          30082,
+          30082,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 4813120000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 10,
+        "label": "reactor.prepare",
+        "global_": [
+          159070,
+          154465,
+          154306,
+          24420,
+          22527,
+          25235,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 3820960000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 20,
+        "label": "takt.command",
+        "global_": [
+          459223,
+          365828,
+          331737,
+          24216,
+          19417,
+          18920,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 3066960000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 4,
+        "label": "sdk.candid.decode",
+        "global_": [
+          113145,
+          106402,
+          34274,
+          38249,
+          36027,
+          27,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 2884320000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 13,
+        "label": "takt.completion",
+        "global_": [
+          208480,
+          205472,
+          205055,
+          13872,
+          14570,
+          15370,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 2395200000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 11,
+        "label": "reactor.finish",
+        "global_": [
+          35694,
+          35538,
+          18068,
+          12960,
+          12730,
+          6751,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 1558480000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 7,
+        "label": "reactor.receive",
+        "global_": [
+          32041,
+          25293,
+          12397,
+          6387,
+          6658,
+          2885,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 763440000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 15,
+        "label": "takt.readiness",
+        "global_": [
+          7482,
+          7474,
+          0,
+          5907,
+          5888,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 471040000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 17,
+        "label": "reactor.prefix_storage",
+        "global_": [
+          9919,
+          2850,
+          5143,
+          2783,
+          2337,
+          2318,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 372400000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 21,
+        "label": "reactor.reconcile",
+        "global_": [
+          6534,
+          6504,
+          3043,
+          2953,
+          2933,
+          1111,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 323520000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 22,
+        "label": "reactor.turn",
+        "global_": [
+          16245,
+          14595,
+          10320,
+          2260,
+          1921,
+          1806,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 298160000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 1,
+        "label": "sdk.wire.encode",
+        "global_": [
+          38811,
+          39551,
+          4719,
+          2133,
+          1942,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 155360000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 16,
+        "label": "reactor.router",
+        "global_": [
+          20508,
+          20867,
+          4062,
+          1231,
+          1251,
+          529,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 142400000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 2,
+        "label": "sdk.wire.decode",
+        "global_": [
+          22697,
+          22911,
+          8093,
+          2173,
+          1023,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 82160000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 9,
+        "label": "reactor.fanout",
+        "global_": [
+          114,
+          122,
+          135,
+          49,
+          56,
+          70,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 10080000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 12,
+        "label": "takt.step",
+        "global_": [
+          781,
+          588,
+          302,
+          72,
+          65,
+          45,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 8800000,
+        "modeledStableTrackingInstructions": 0
+      },
+      {
+        "id": 3,
+        "label": "sdk.candid.encode",
+        "global_": [
+          32,
+          32,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "modeledHeapTrackingInstructions": 0,
+        "modeledStableTrackingInstructions": 0
+      }
+    ],
+    "ordinaryObserverPlacementAndPageAttributionExact": true,
+    "rawSnapshotsDecoded": 96,
+    "counterEntries": {
+      "canister_update addPeer": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_update reactor_receive": {
+        "instructions": 94717061451,
+        "count": 2350
+      },
+      "canister_update reactor_turn": {
+        "instructions": 387163333761,
+        "count": 743
+      },
+      "canister_update rechain_reconcile_no_archive_created": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_update rechain_retry_maintenance": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_update setEndpointTelemetry": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_update setWorkflowTracing": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_update start": {
+        "instructions": 93298255283,
+        "count": 18000
+      },
+      "canister_update test_reject_next": {
+        "instructions": 0,
+        "count": 0
+      },
+      "canister_global_timer": {
+        "instructions": 713994697,
+        "count": 435
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "instructions": 23835336641,
+        "count": 181
+      },
+      "cdk_reply_or_reject": {
+        "instructions": 51658279406,
+        "count": 3093
+      },
+      "cdk_cleanup": {
+        "instructions": 0,
+        "count": 0
+      },
+      "timer_scope_reply_or_reject": {
+        "instructions": 260208082,
+        "count": 181
+      },
+      "timer_scope_cleanup": {
+        "instructions": 0,
+        "count": 0
+      }
+    }
+  }
+}

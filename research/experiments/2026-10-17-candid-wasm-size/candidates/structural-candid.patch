@@ -1,0 +1,464 @@
+--- a/src/de.rs
++++ b/src/de.rs
+@@ -1147,6 +1147,7 @@
+         self.add_cost(1)?;
+         visitor.visit_newtype_struct(self)
+     }
++    #[inline(never)]
+     fn deserialize_option<V>(self, visitor: V) -> Result<V::Value>
+     where
+         V: Visitor<'de>,
+@@ -1175,6 +1176,7 @@
+             (_, _) => check!(false),
+         }
+     }
++    #[inline(never)]
+     fn deserialize_seq<V>(self, visitor: V) -> Result<V::Value>
+     where
+         V: Visitor<'de>,
+@@ -1310,6 +1312,7 @@
+             _ => Err(Error::subtype("bytes only takes principal or vec nat8")),
+         }
+     }
++    #[inline(never)]
+     fn deserialize_map<V>(self, visitor: V) -> Result<V::Value>
+     where
+         V: Visitor<'de>,
+@@ -1415,6 +1418,7 @@
+         self.add_cost(1)?;
+         self.deserialize_seq(visitor)
+     }
++    #[inline(never)]
+     fn deserialize_struct<V>(
+         self,
+         _name: &'static str,
+@@ -1443,6 +1447,7 @@
+             _ => check!(false),
+         }
+     }
++    #[inline(never)]
+     fn deserialize_enum<V>(
+         self,
+         _name: &'static str,
+@@ -1484,7 +1489,7 @@
+             Some(l) => match l.as_ref() {
+                 Label::Named(name) => {
+                     self.add_cost(name.len())?;
+-                    visitor.visit_string(name.to_string())
++                    visitor.visit_str(name)
+                 }
+                 Label::Id(hash) | Label::Unnamed(hash) => {
+                     self.add_cost(4)?;
+@@ -1760,12 +1765,11 @@
+     }
+ }
+ 
+-impl<'de> de::MapAccess<'de> for Compound<'_, 'de> {
+-    type Error = Error;
+-    fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>>
+-    where
+-        K: de::DeserializeSeed<'de>,
+-    {
++// Field state preparation is independent of the destination Rust type. Keep it
++// out of the generic seed methods so each derived visitor shares the same code.
++impl Compound<'_, '_> {
++    #[inline(never)]
++    fn prepare_next_key(&mut self) -> Result<bool> {
+         self.de.add_cost(4)?;
+         match self.style {
+             Style::Struct {
+@@ -1832,9 +1836,9 @@
+                         self.de.wire_type = TypeInner::Null.into();
+                         *expect_idx += 1;
+                     }
+-                    (None, None) => return Ok(None),
+-                }
+-                seed.deserialize(&mut *self.de).map(Some)
++                    (None, None) => return Ok(false),
++                }
++                Ok(true)
+             }
+             Style::Map {
+                 ref mut len,
+@@ -1845,7 +1849,7 @@
+                 value_bignum_fast,
+             } => {
+                 if *len == 0 {
+-                    return Ok(None);
++                    return Ok(false);
+                 }
+                 *len -= 1;
+                 #[cfg(feature = "bignum")]
+@@ -1874,15 +1878,14 @@
+                     self.de.expect_type = expect.0.clone();
+                     self.de.wire_type = wire.0.clone();
+                 }
+-                seed.deserialize(&mut *self.de).map(Some)
++                Ok(true)
+             }
+             _ => Err(Error::msg("expect struct or map")),
+         }
+     }
+-    fn next_value_seed<V>(&mut self, seed: V) -> Result<V::Value>
+-    where
+-        V: de::DeserializeSeed<'de>,
+-    {
++
++    #[inline(never)]
++    fn prepare_next_value(&mut self) -> Result<()> {
+         match &self.style {
+             Style::Map {
+                 expect,
+@@ -1915,13 +1918,36 @@
+                 {
+                     self.de.bignum_vec_fast_path = value_bignum_fast;
+                 }
+-                seed.deserialize(&mut *self.de)
++                Ok(())
+             }
+             _ => {
+                 self.de.add_cost(1)?;
+-                seed.deserialize(&mut *self.de)
+-            }
+-        }
++                Ok(())
++            }
++        }
++    }
++}
++
++impl<'de> de::MapAccess<'de> for Compound<'_, 'de> {
++    type Error = Error;
++
++    fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>>
++    where
++        K: de::DeserializeSeed<'de>,
++    {
++        if self.prepare_next_key()? {
++            seed.deserialize(&mut *self.de).map(Some)
++        } else {
++            Ok(None)
++        }
++    }
++
++    fn next_value_seed<V>(&mut self, seed: V) -> Result<V::Value>
++    where
++        V: de::DeserializeSeed<'de>,
++    {
++        self.prepare_next_value()?;
++        seed.deserialize(&mut *self.de)
+     }
+ 
+     fn size_hint(&self) -> Option<usize> {
+@@ -1945,19 +1971,25 @@
+             Style::Enum { expect, wire } => {
+                 self.de.expect_type = expect.ty.clone();
+                 self.de.wire_type = wire.ty.clone();
+-                let (mut label, label_type) = match expect.id.as_ref() {
+-                    Label::Named(name) => (name.clone(), "name"),
+-                    Label::Id(hash) | Label::Unnamed(hash) => (hash.to_string(), "id"),
++                let field_name = match expect.id.as_ref() {
++                    Label::Named(_) if !self.de.is_untyped => expect.id.clone(),
++                    _ => {
++                        let (mut label, label_type) = match expect.id.as_ref() {
++                            Label::Named(name) => (name.clone(), "name"),
++                            Label::Id(hash) | Label::Unnamed(hash) => (hash.to_string(), "id"),
++                        };
++                        if self.de.is_untyped {
++                            let accessor = match expect.ty.as_ref() {
++                                TypeInner::Null => "unit",
++                                TypeInner::Record(_) => "struct",
++                                _ => "newtype",
++                            };
++                            write!(&mut label, ",{label_type},{accessor}").map_err(Error::msg)?;
++                        }
++                        Label::Named(label).into()
++                    }
+                 };
+-                if self.de.is_untyped {
+-                    let accessor = match expect.ty.as_ref() {
+-                        TypeInner::Null => "unit",
+-                        TypeInner::Record(_) => "struct",
+-                        _ => "newtype",
+-                    };
+-                    write!(&mut label, ",{label_type},{accessor}").map_err(Error::msg)?;
+-                }
+-                self.de.set_field_name(Label::Named(label).into());
++                self.de.set_field_name(field_name);
+                 let field = seed.deserialize(&mut *self.de)?;
+                 Ok((field, self))
+             }
+--- a/src/ser.rs
++++ b/src/ser.rs
+@@ -262,6 +262,12 @@
+     }
+     #[inline]
+     fn build_type(&mut self, t: &Type) -> Result<()> {
++        // Primitive types and recursive knots never occupy type-table entries.
++        // Avoid a structural map search for every repeated primitive field.
++        let is_var = matches!(t.as_ref(), TypeInner::Var(_));
++        if !is_var && types::internal::is_primitive(t) {
++            return Ok(());
++        }
+         if self.type_map.contains_key(t) {
+             return Ok(());
+         }
+@@ -271,7 +277,7 @@
+             t
+         }
+         .clone();
+-        if types::internal::is_primitive(&actual_type) {
++        if is_var && types::internal::is_primitive(&actual_type) {
+             return Ok(());
+         }
+         // This is a hack to remove (some) equivalent mu types
+--- a/src/types/internal.rs
++++ b/src/types/internal.rs
+@@ -213,8 +213,24 @@
+     }
+ }
+ 
+-#[derive(Debug, PartialEq, Hash, Eq, Clone, PartialOrd, Ord)]
++#[derive(Debug, PartialEq, Hash, Eq, Clone)]
+ pub struct Type(pub std::rc::Rc<TypeInner>);
++
++impl Ord for Type {
++    fn cmp(&self, other: &Self) -> Ordering {
++        if std::rc::Rc::ptr_eq(&self.0, &other.0) {
++            Ordering::Equal
++        } else {
++            self.0.as_ref().cmp(other.0.as_ref())
++        }
++    }
++}
++
++impl PartialOrd for Type {
++    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
++        Some(self.cmp(other))
++    }
++}
+ 
+ #[derive(Debug, PartialEq, Hash, Eq, Clone, PartialOrd, Ord)]
+ pub enum TypeInner {
+@@ -539,7 +555,90 @@
+     }
+ }
+ 
+-pub type SharedLabel = std::rc::Rc<Label>;
++/// An immutable label together with its Candid field id.
++///
++/// Keep the spelling for Serde dispatch and diagnostics, but do not rehash a
++/// named label during every field match or structural type comparison.
++#[derive(Clone)]
++pub struct SharedLabel(std::rc::Rc<LabelWithId>);
++
++struct LabelWithId {
++    label: Label,
++    id: u32,
++}
++
++impl SharedLabel {
++    #[inline]
++    pub fn get_id(&self) -> u32 {
++        self.0.id
++    }
++
++    pub(crate) fn from_static_name(name: &'static str, id: u32) -> Self {
++        Self(std::rc::Rc::new(LabelWithId {
++            label: Label::Named(name.to_owned()),
++            id,
++        }))
++    }
++}
++
++impl From<Label> for SharedLabel {
++    fn from(label: Label) -> Self {
++        let id = label.get_id();
++        Self(std::rc::Rc::new(LabelWithId { label, id }))
++    }
++}
++
++impl std::ops::Deref for SharedLabel {
++    type Target = Label;
++
++    fn deref(&self) -> &Label {
++        &self.0.label
++    }
++}
++
++impl AsRef<Label> for SharedLabel {
++    fn as_ref(&self) -> &Label {
++        &self.0.label
++    }
++}
++
++impl fmt::Debug for SharedLabel {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        fmt::Debug::fmt(&self.0.label, f)
++    }
++}
++
++impl fmt::Display for SharedLabel {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        fmt::Display::fmt(&self.0.label, f)
++    }
++}
++
++impl PartialEq for SharedLabel {
++    fn eq(&self, other: &Self) -> bool {
++        self.get_id() == other.get_id()
++    }
++}
++
++impl Eq for SharedLabel {}
++
++impl PartialOrd for SharedLabel {
++    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
++        Some(self.cmp(other))
++    }
++}
++
++impl Ord for SharedLabel {
++    fn cmp(&self, other: &Self) -> Ordering {
++        self.get_id().cmp(&other.get_id())
++    }
++}
++
++impl std::hash::Hash for SharedLabel {
++    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
++        state.write_u32(self.get_id());
++    }
++}
+ 
+ #[derive(Debug, PartialEq, Hash, Eq, Clone, PartialOrd, Ord)]
+ pub struct Field {
+@@ -756,6 +855,25 @@
+     ENV.with(|e| e.borrow().get(id).cloned())
+ }
+ 
++// The type-specific part is supplied by the two compiled callbacks. Keep the
++// recursive memoization machinery shared instead of specializing it per DTO.
++#[inline(never)]
++pub(crate) fn memoized_type(id: TypeId, ty: fn() -> Type, doc: fn() -> TypeDoc) -> Type {
++    if let Some(t) = find_type(&id) {
++        match *t {
++            TypeInner::Unknown => TypeInner::Knot(id).into(),
++            _ => t,
++        }
++    } else {
++        env_add(id.clone(), TypeInner::Unknown.into());
++        let t = ty();
++        env_add(id.clone(), t.clone());
++        env_id(id.clone(), t.clone());
++        env_doc(id, doc());
++        t
++    }
++}
++
+ pub fn find_type_doc(id: &TypeId) -> Option<TypeDoc> {
+     DOC_ENV.with(|e| e.borrow().get(id).cloned())
+ }
+--- a/src/types/mod.rs
++++ b/src/types/mod.rs
+@@ -8,6 +8,8 @@
+ 
+ mod impls;
+ pub mod internal;
++#[doc(hidden)]
++pub mod static_type;
+ pub mod subtype;
+ pub mod type_env;
+ #[cfg_attr(docsrs, doc(cfg(feature = "value")))]
+@@ -35,20 +37,7 @@
+ pub trait CandidType {
+     // memoized type derivation
+     fn ty() -> Type {
+-        let id = Self::id();
+-        if let Some(t) = self::internal::find_type(&id) {
+-            match *t {
+-                TypeInner::Unknown => TypeInner::Knot(id).into(),
+-                _ => t,
+-            }
+-        } else {
+-            self::internal::env_add(id.clone(), TypeInner::Unknown.into());
+-            let t = Self::_ty();
+-            self::internal::env_add(id.clone(), t.clone());
+-            self::internal::env_id(id.clone(), t.clone());
+-            self::internal::env_doc(id, Self::_ty_doc());
+-            t
+-        }
++        self::internal::memoized_type(Self::id(), Self::_ty, Self::_ty_doc)
+     }
+     fn id() -> TypeId {
+         TypeId::of::<Self>()
+--- /dev/null
++++ b/src/types/static_type.rs
+@@ -0,0 +1,68 @@
++//! Compiled type descriptions emitted by `CandidType` derive.
++//!
++//! Descriptions contain metadata and typed child callbacks, never application
++//! values. Building one preserves the original field order and recursive
++//! `CandidType::ty` memoization; it does not cache a graph across encoders.
++use super::{Field, Label, SharedLabel, Type, TypeInner};
++
++pub struct FieldLabel {
++    name: Option<&'static str>,
++    id: u32,
++}
++
++impl FieldLabel {
++    /// `id` is the hash already computed and collision-checked by the derive.
++    pub const fn named(name: &'static str, id: u32) -> Self {
++        Self {
++            name: Some(name),
++            id,
++        }
++    }
++
++    pub const fn numbered(id: u32) -> Self {
++        Self { name: None, id }
++    }
++
++    fn build(&self) -> SharedLabel {
++        match self.name {
++            Some(name) => SharedLabel::from_static_name(name, self.id),
++            None => Label::Id(self.id).into(),
++        }
++    }
++}
++
++pub struct FieldDescriptor {
++    pub label: FieldLabel,
++    pub ty: TypeDescriptor,
++}
++
++pub enum TypeDescriptor {
++    Type(fn() -> Type),
++    Record(&'static [FieldDescriptor]),
++    Variant(&'static [FieldDescriptor]),
++    Null,
++}
++
++impl TypeDescriptor {
++    #[inline(never)]
++    pub fn build(&self) -> Type {
++        match self {
++            Self::Type(ty) => ty(),
++            Self::Record(fields) => TypeInner::Record(build_fields(fields)).into(),
++            Self::Variant(fields) => TypeInner::Variant(build_fields(fields)).into(),
++            Self::Null => TypeInner::Null.into(),
++        }
++    }
++}
++
++fn build_fields(fields: &[FieldDescriptor]) -> Vec<Field> {
++    fields
++        .iter()
++        .map(|field| {
++            // Match the old struct-literal evaluation order: label, then child type.
++            let id = field.label.build();
++            let ty = field.ty.build();
++            Field { id, ty }
++        })
++        .collect()
++}

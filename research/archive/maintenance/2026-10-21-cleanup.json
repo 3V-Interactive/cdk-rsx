@@ -1,0 +1,35 @@
+{
+  "source_revision": "e92ce5734309883f8c87b401ca1b9a835833fd14",
+  "scope": "Documentation/evidence organization; no live Rust or Cargo input changes. No runtime benchmark rerun claimed.",
+  "move_integrity": {
+    "checked_non_markdown_moves": 19078,
+    "bytes_hashed": 4811124246,
+    "missing": [],
+    "changed": []
+  },
+  "unchanged_live_rust_and_cargo_inputs": 840,
+  "cleanup_summary": {
+    "removed_worktrees": 151,
+    "kept_worktrees": 0,
+    "removed_caches": 2,
+    "removed_allocated_bytes": 77275463680,
+    "filesystem_available_bytes_change": 78094569472,
+    "remaining_registered_worktrees": [
+      "/srv/shared/code/icrustmem"
+    ],
+    "recovery_allocated_bytes": 83673088,
+    "removed_orphan_cache_allocated_bytes": 184918016,
+    "total_removed_allocated_bytes": 77460381696,
+    "relocated_evidence_files": 11751,
+    "relocated_evidence_logical_bytes": 8763933084
+  },
+  "recovery_index": "../../experiments/worktree-recovery/index.json",
+  "checks": [
+    "600 local links in 75 current guides and entry points",
+    "Generated research indexes current",
+    "22 report publisher tests passed",
+    "15 host harness and run-I/O tests passed",
+    "Profiling helper Node syntax check passed"
+  ],
+  "frozen_receipts": "Historical machine receipts and source snapshots retain original hashes and embedded paths; rewritten narrative links are not original-file hashes."
+}

@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/bench",
+  "runner": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-local-buddy-delete/focused-inputs/api-runner",
+  "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+  "source_manifest_sha256": "01afc2ad03172a7f3ca932bb26435ed912db707423fe02bcf25af20c21905034",
+  "artifacts": {
+    "artifacts/api/map-retained.wasm": "bace2f37a6ba95103339718b7d01bf8c14cebc9da6937e598c77159858401887",
+    "artifacts/api/map-stable.wasm": "8b020c0510f133abe97be2f44c7732d340b1c586a17bb3e7eed28bf4dafe2469",
+    "artifacts/api/set-retained.wasm": "c0dbe0ead3f2d1866f8e5f1d7d808a3604a269f8ffa056ffb1a390aebe58e0a4",
+    "artifacts/api/set-stable.wasm": "70f12235b2628d00a27d716d6831535d701fba2a6a36366b598440f095df51b7",
+    "artifacts/api/cell-retained.wasm": "9c50b0608640bc10234ee107eeb4c9d4aa669b855819dd6c426d38c388cacf16",
+    "artifacts/api/cell-stable.wasm": "6db057db40f6f17e101c25925bfd9556b68d0c4cf105c49ea1434a80f0224432",
+    "artifacts/api/node-store-retained.wasm": "911b182a1b2dd15a032b4a4a4510f7880576d130628b4d92b92e8eba17631444",
+    "artifacts/api/node-store-stable.wasm": "15f9bf94f9194bb65a5592e1f108a0c3ba21d3b17b6fa710f2895d76830a056b",
+    "artifacts/api/deque-retained.wasm": "5351c56a36da07f4b2afafe90cd7721cc6d7959561c70c747d72250c6e2c8bca",
+    "artifacts/api/deque-stable.wasm": "bace81ab7b5a583a59007a37645f082ed566721c2a2ae6459184dbaa9e14c921",
+    "artifacts/api/history-ring-retained.wasm": "afe9302771ccbaa5f691159e5025b45ec4cb61b6beeea1178f3badcba72b60a7",
+    "artifacts/api/history-ring-stable.wasm": "a30da6c05a372ff99fbb44fa1934bd477260f33ece39207b85dee7cf858987b8",
+    "artifacts/api/append-log-retained.wasm": "ab157592e55560a97799f90a0568fef689bea95390372293da6f7d7207e5e77b",
+    "artifacts/api/append-log-stable.wasm": "7b58f55e3ea0be9ebd2f0ffcf7a2b4051900d3fad41e1620c94997bc4eebc4a0",
+    "artifacts/api/blob-retained.wasm": "6017280552393ad6423b36f43e7aa9c70cac19391591ee23001ebfd8b9c7831b",
+    "artifacts/api/blob-stable.wasm": "86b07b82d919d043779c348813405fbe43f8b99e4c7d2f6ecc55a2f247819200"
+  },
+  "workers": [
+    {
+      "id": "map-retained-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "set-retained-100000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "set-stable-100000",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "deque-retained-100000",
+      "kinds": [
+        "deque"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "deque-stable-100000",
+      "kinds": [
+        "deque"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "history-ring-retained-100000",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "history-ring-stable-100000",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-retained-100000",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-stable-100000",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-retained-100000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-stable-100000",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "cell-retained-10000",
+      "kinds": [
+        "cell"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "cell-stable-10000",
+      "kinds": [
+        "cell"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "blob-retained-100",
+      "kinds": [
+        "blob"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "blob-stable-100",
+      "kinds": [
+        "blob"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 3,
+      "role": "measurement"
+    }
+  ],
+  "planning_superset": {
+    "kinds": [
+      "map",
+      "set",
+      "cell",
+      "node-store",
+      "deque",
+      "history-ring",
+      "append-log",
+      "blob"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100,
+      10000,
+      100000
+    ],
+    "trials": 3
+  },
+  "subset_label": "local-buddy-packed-delete",
+  "selection_kind": "explicit_union",
+  "focused_cohorts": [
+    [
+      "map",
+      "retained",
+      100000
+    ],
+    [
+      "map",
+      "stable",
+      100000
+    ],
+    [
+      "set",
+      "retained",
+      100000
+    ],
+    [
+      "set",
+      "stable",
+      100000
+    ],
+    [
+      "cell",
+      "retained",
+      10000
+    ],
+    [
+      "cell",
+      "stable",
+      10000
+    ],
+    [
+      "node-store",
+      "retained",
+      100000
+    ],
+    [
+      "node-store",
+      "stable",
+      100000
+    ],
+    [
+      "deque",
+      "retained",
+      100000
+    ],
+    [
+      "deque",
+      "stable",
+      100000
+    ],
+    [
+      "history-ring",
+      "retained",
+      100000
+    ],
+    [
+      "history-ring",
+      "stable",
+      100000
+    ],
+    [
+      "append-log",
+      "retained",
+      100000
+    ],
+    [
+      "append-log",
+      "stable",
+      100000
+    ],
+    [
+      "blob",
+      "retained",
+      100
+    ],
+    [
+      "blob",
+      "stable",
+      100
+    ]
+  ],
+  "configuration": {
+    "selection_kind": "explicit_union",
+    "cohorts": [
+      [
+        "map",
+        "retained",
+        100000
+      ],
+      [
+        "map",
+        "stable",
+        100000
+      ],
+      [
+        "set",
+        "retained",
+        100000
+      ],
+      [
+        "set",
+        "stable",
+        100000
+      ],
+      [
+        "cell",
+        "retained",
+        10000
+      ],
+      [
+        "cell",
+        "stable",
+        10000
+      ],
+      [
+        "node-store",
+        "retained",
+        100000
+      ],
+      [
+        "node-store",
+        "stable",
+        100000
+      ],
+      [
+        "deque",
+        "retained",
+        100000
+      ],
+      [
+        "deque",
+        "stable",
+        100000
+      ],
+      [
+        "history-ring",
+        "retained",
+        100000
+      ],
+      [
+        "history-ring",
+        "stable",
+        100000
+      ],
+      [
+        "append-log",
+        "retained",
+        100000
+      ],
+      [
+        "append-log",
+        "stable",
+        100000
+      ],
+      [
+        "blob",
+        "retained",
+        100
+      ],
+      [
+        "blob",
+        "stable",
+        100
+      ]
+    ],
+    "trials": 3
+  },
+  "scope": "16-cohort optimization gate; not a Cartesian full suite or merged publication",
+  "focused_input_hashes": {
+    "source-before-build.json": "01afc2ad03172a7f3ca932bb26435ed912db707423fe02bcf25af20c21905034",
+    "source-manifest.json": "01afc2ad03172a7f3ca932bb26435ed912db707423fe02bcf25af20c21905034",
+    "source-inputs.tar.gz": "c0f915c3cdaccf968a9897fb47ed77e998f7635c53c56fe261f48ac0aa37d9b7",
+    "compiler-input-audit.json": "b1c6846fbd262b93f0c1400ad35a3dbc8b4fb71fd972180958d94cec68ca7293",
+    "focused-inputs/api-runner": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "focused-inputs/artifacts/map-retained.wasm": "bace2f37a6ba95103339718b7d01bf8c14cebc9da6937e598c77159858401887",
+    "focused-inputs/artifacts/map-stable.wasm": "8b020c0510f133abe97be2f44c7732d340b1c586a17bb3e7eed28bf4dafe2469",
+    "focused-inputs/artifacts/set-retained.wasm": "c0dbe0ead3f2d1866f8e5f1d7d808a3604a269f8ffa056ffb1a390aebe58e0a4",
+    "focused-inputs/artifacts/set-stable.wasm": "70f12235b2628d00a27d716d6831535d701fba2a6a36366b598440f095df51b7",
+    "focused-inputs/artifacts/cell-retained.wasm": "9c50b0608640bc10234ee107eeb4c9d4aa669b855819dd6c426d38c388cacf16",
+    "focused-inputs/artifacts/cell-stable.wasm": "6db057db40f6f17e101c25925bfd9556b68d0c4cf105c49ea1434a80f0224432",
+    "focused-inputs/artifacts/node-store-retained.wasm": "911b182a1b2dd15a032b4a4a4510f7880576d130628b4d92b92e8eba17631444",
+    "focused-inputs/artifacts/node-store-stable.wasm": "15f9bf94f9194bb65a5592e1f108a0c3ba21d3b17b6fa710f2895d76830a056b",
+    "focused-inputs/artifacts/deque-retained.wasm": "5351c56a36da07f4b2afafe90cd7721cc6d7959561c70c747d72250c6e2c8bca",
+    "focused-inputs/artifacts/deque-stable.wasm": "bace81ab7b5a583a59007a37645f082ed566721c2a2ae6459184dbaa9e14c921",
+    "focused-inputs/artifacts/history-ring-retained.wasm": "afe9302771ccbaa5f691159e5025b45ec4cb61b6beeea1178f3badcba72b60a7",
+    "focused-inputs/artifacts/history-ring-stable.wasm": "a30da6c05a372ff99fbb44fa1934bd477260f33ece39207b85dee7cf858987b8",
+    "focused-inputs/artifacts/append-log-retained.wasm": "ab157592e55560a97799f90a0568fef689bea95390372293da6f7d7207e5e77b",
+    "focused-inputs/artifacts/append-log-stable.wasm": "7b58f55e3ea0be9ebd2f0ffcf7a2b4051900d3fad41e1620c94997bc4eebc4a0",
+    "focused-inputs/artifacts/blob-retained.wasm": "6017280552393ad6423b36f43e7aa9c70cac19391591ee23001ebfd8b9c7831b",
+    "focused-inputs/artifacts/blob-stable.wasm": "86b07b82d919d043779c348813405fbe43f8b99e4c7d2f6ecc55a2f247819200",
+    "focused-inputs/focused-gates.py": "6c4c056381c72438bec76141ff0491979947acdd16f4c2fc7cfdb36115fab6ce",
+    "focused-inputs/planner.py": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+    "focused-inputs/launcher.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "focused-inputs/catalog.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977"
+  }
+}

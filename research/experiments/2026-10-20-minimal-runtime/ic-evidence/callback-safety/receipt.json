@@ -1,0 +1,250 @@
+{
+  "format": "scoped-native-callback-qualification-v1",
+  "sourceCommit": "1b56b72657e81644183f1004b619eabbbd4fbd6e",
+  "libraryBase": "2295d359",
+  "equivalentRuntimeIntegration": "eb8ca683",
+  "runtimeEquivalence": "All production Store/Arena/ABI/CDK/Executor/Timers/Reactor/Takt sources byte-identical; only Takt generator emit.rs changes, unused by this hand-defined fixture.",
+  "buildSeconds": 56.10218581208028,
+  "sourcePins": 659,
+  "sourceUnchangedDuringBuild": true,
+  "canonicalBuild": {
+    "manifest": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/manifest.json",
+      "bytes": 190587,
+      "sha256": "1c0826329a94a799160c626df2b5adffaab3f02e944fc71e9ca525c5594b2c1b"
+    },
+    "wasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wasm",
+      "bytes": 1358288,
+      "sha256": "668f69dd2beba250e1a23bf4a202d7d0da0ef8fe4b6104cde3cbb51c0ed98638"
+    },
+    "raw": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.raw.wasm",
+      "bytes": 1348139,
+      "sha256": "d1c3f0bfab87f5c713ed28e23d7be6618180950a4f0d5c86350708a4c1ce2f61"
+    },
+    "wire": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wire.json",
+      "bytes": 8558,
+      "sha256": "7ed18e95b521c8ed955f83be648ce0bb546925d15bafec38d4fe5f991673ce4d"
+    },
+    "tool": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/cdk-rsx-wasm",
+      "bytes": 4296224,
+      "sha256": "cbb3be0aa56c7c968cafd6e381538672efba3474ee18c6130d0082d4e30464bf"
+    },
+    "sourceArchive": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/callback-build1-frozen-sources.tar.gz",
+      "bytes": 1418079,
+      "sha256": "1e65d5a438efb841ac4a543af1ca680123f9c15cfee29d1dee6bdedac8e36ce0"
+    }
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "bytes": 108580704,
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "serverUrl": "http://127.0.0.1:42653",
+  "actualRuns": [
+    {
+      "instance": 44,
+      "checks": 11,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/actual-ic1/actual-ic.json"
+    },
+    {
+      "instance": 45,
+      "checks": 11,
+      "trapLogAssertions": 3,
+      "intentionalAwaitedTraps": 4,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/actual-ic2/actual-ic.json"
+    }
+  ],
+  "firstRun": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/actual-ic1/actual-ic.json",
+    "bytes": 11183,
+    "sha256": "3dfb807cd532a265367af2d097c93920e9ee2226787bf6dae161705f69e93bb1"
+  },
+  "finalRun": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/actual-ic2/actual-ic.json",
+    "bytes": 11183,
+    "sha256": "86972ee5e22daebd5492f1162e32b06102949db663c6f590b75b2188dcbc233f"
+  },
+  "trapLogs": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/callback-safety/actual-ic2/callback-trap-logs.json",
+    "bytes": 3941,
+    "sha256": "0283616fbc13342b7931149b3fd627e39021e5a6a67fcbfdb6c9896790560edd"
+  },
+  "runner": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/callback-safety.mjs",
+    "bytes": 11813,
+    "sha256": "41e197eb6696cca07f1021063cea6c71eba81229b054020fb2914374a739a799"
+  },
+  "readOnlyLogCollector": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/callback-safety-logs.mjs",
+    "bytes": 3132,
+    "sha256": "979f905a67ed3d5fcd501329c7dcde7e153b82dc4326ed43375d1dbdc0b253ae"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--format-version",
+        "1"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "unwind",
+      "rustflags": []
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/ver1/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--format-version",
+        "1"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "unwind",
+      "rustflags": []
+    },
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--release",
+        "-j",
+        "16",
+        "-p",
+        "srrt-callback-probe-canister",
+        "--bin",
+        "wire-interface"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "unwind",
+      "rustflags": []
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--release",
+        "-j",
+        "16",
+        "-p",
+        "srrt-callback-probe-canister",
+        "--lib",
+        "--target",
+        "wasm64-unknown-unknown",
+        "-Zbuild-std=std,panic_abort"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "abort",
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end"
+      ]
+    },
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--release",
+        "-j",
+        "16",
+        "--",
+        "prepare",
+        "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/srrt_callback_probe_canister.wasm",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wasm",
+        "--wire-interface",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wire.json",
+        "--typed-root"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "unwind",
+      "rustflags": []
+    },
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--release",
+        "-j",
+        "16",
+        "--",
+        "wire-bindings",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wire.json",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/callback-build1/reactor_cell.wire.ts"
+      ],
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/callback-safety/research/experiments/2026-10-20-minimal-runtime/prototype",
+      "target": "/srv/shared/code/icrustmem/ver1/target",
+      "panic": "unwind",
+      "rustflags": []
+    }
+  ],
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "wasmProfile": {
+    "optLevel": 3,
+    "lto": "thin",
+    "codegenUnits": 1,
+    "panic": "abort",
+    "debug": 0,
+    "debugAssertions": false,
+    "overflowChecks": false,
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ]
+  },
+  "limits": [
+    "Same closed module catalog KEEP only; changed-layout/nested conversion qualified separately.",
+    "Native cleanup is established by exact injected-trap log plus unchanged blocked identity and balanced slots/capacity-one reuse, not a new native counter.",
+    "No timeout/replacement/replay-window or benchmark protocol changes; no claim of full application/performance qualification."
+  ]
+}

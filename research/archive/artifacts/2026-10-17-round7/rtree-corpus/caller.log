@@ -1,0 +1,9 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.19s
+     Running tests/round7_rtree_corpus.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fe97cb0b01a024a6/out/round7_rtree_corpus-fe97cb0b01a024a6)
+
+running 1 test
+test deterministic_persisted_image_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+

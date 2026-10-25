@@ -1,0 +1,17 @@
+{
+  "status": "canonical baseline restored for control build",
+  "baseline_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "73aa3274e20770effa75cccdec65d7ddd943f880183de82bb13c4431068d4bea",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "58c2feb2c6b8c62c6bbb9202a0f1cdf8895f912a7eec9e40d8b15664b7cf6705",
+    "ver1/crates/cdk-rsx-store/tests/storage_invariants.rs": "743b4d821a4723218fec51179a3f02d59fb0b261a2b1049baa508c2c1ba73be9",
+    "ver1/crates/cdk-rsx-store/tests/object_preflight.rs": null,
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "36032634a80d97ee709066d819fc360acc5d3f76a057642df313d430d1671cf2",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "4ab3e6d9be7bf55110ea8f1388fdd83713f45da9ead7696828c9f09e95b65751",
+    "ver1/crates/cdk-rsx-collections/tests/radix_pooled_values.rs": null
+  },
+  "selected_composition": "d670645baf325fda719bc7f70b02d0fbf56d45707eaf8760ad4d765108f6595e",
+  "native_completed_before_reversal": "a055396ba70dcb188fa3db1ad7fd2852687b2e2b4ecf8bd2e5fc0acaf6bdcff3",
+  "opened_unix": 1792206854.7411528,
+  "benchmark_contract_unchanged": true
+}

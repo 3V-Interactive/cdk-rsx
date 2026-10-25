@@ -1,0 +1,78 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
+index 9ade5517898c38f59a4246007a1913a4192da1e1..333ae2671e009b3b83aedf42321eceb7c03db88f 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
+@@ -134,6 +134,20 @@ impl Image {
+             Ok(slot)
+         })
+     }
++    /// Resolve a previously admitted binding without copying its cold contracts
++    /// and ownership metadata out of the directory. No slot reference escapes.
++    #[inline]
++    pub(crate) fn resolve_bound(&self, id: Identity, pointer: usize, binding_epoch: u64) -> Result<usize> {
++        self.healthy()?;
++        self.directory(|d| {
++            if id.namespace != d.namespace { return Err(Error::WrongNamespace); }
++            let slot = d.slots.get(id.slot as usize).ok_or(Error::Stale)?;
++            if slot.generation != id.generation || slot.state == VACANT { return Err(Error::Stale); }
++            if slot.state == CONVERTING { return Err(Error::Borrowed); }
++            if slot.pointer != pointer || slot.binding_epoch != binding_epoch { return Err(Error::Stale); }
++            Ok(slot.pointer)
++        })
++    }
+     pub(crate) fn update(&self, id: Identity, f: impl FnOnce(&mut Slot)) -> Result<()> {
+         self.healthy()?;
+         self.directory(|d| {
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/scope.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/scope.rs
+index 3b5d893d0bfc8474b922548de2cb64081eef98a5..33df47156ed8db096048c39948c7aac260f9e4f9 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/scope.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/scope.rs
+@@ -23,11 +23,9 @@ impl<'i> Context<'i> {
+     pub(crate) fn loan(&self) { self.loans.set(self.loans.get().checked_add(1).expect("borrow counter")); }
+     pub(crate) fn unloan(&self) { self.loans.set(self.loans.get().checked_sub(1).expect("borrow counter")); }
+     fn no_loans(&self) -> Result<()> { if self.loans.get() == 0 { Ok(()) } else { Err(Error::Borrowed) } }
++    #[inline]
+     pub(crate) fn resolve<M: ModuleMemory>(&self, reference: ModuleRef<M>) -> Result<usize> {
+-        let slot = self.image.slot(reference.identity)?;
+-        if slot.state == backend::CONVERTING { return Err(Error::Borrowed); }
+-        if slot.pointer != reference.pointer || slot.binding_epoch != reference.binding_epoch { return Err(Error::Stale); }
+-        Ok(slot.pointer)
++        self.image.resolve_bound(reference.identity, reference.pointer, reference.binding_epoch)
+     }
+     fn same_scope<M: ModuleMemory>(&self, ticket: &Detached<'_, M>) -> Result<()> {
+         if ticket.scope == (self as *const Self).cast::<()>() { Ok(()) } else { Err(Error::WrongOwner) }
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/tests.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/tests.rs
+index 596aa8275f20de0204e9a98d016cdd5202aaec8d..3c6e2bb3c85ad2e840fa0dfcb3364b7ff21fbf5a 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/tests.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/tests.rs
+@@ -112,6 +112,30 @@ fn another_images_reference_is_rejected_before_pointer_access() {
+     bb.read(|cx,_| { assert!(matches!(foreign.read(cx,&R1),Err(Error::WrongNamespace))); Ok(()) }).unwrap();
+ }
+ #[test]
++fn binding_resolution_checks_live_metadata_before_pointer_access() {
++    let image=Image::default(); let actor=install(&image);
++    let root=actor.root();
++    let invalid_pointer=ModuleRef::<Root1>{pointer:0,..root};
++    let invalid_epoch=ModuleRef::<Root1>{binding_epoch:root.binding_epoch+1,..root};
++    let invalid_generation=ModuleRef::<Root1>{identity:Identity{generation:root.identity.generation+1,..root.identity},..root};
++    let invalid_slot=ModuleRef::<Root1>{identity:Identity{slot:u64::MAX,..root.identity},..root};
++    actor.read(|cx,_| {
++        assert_eq!(image.resolve_bound(root.identity,root.pointer,root.binding_epoch),Ok(root.pointer));
++        for invalid in [invalid_pointer,invalid_epoch,invalid_generation,invalid_slot] {
++            assert!(matches!(invalid.read(cx,&R1),Err(Error::Stale)));
++        }
++        image.update(root.identity,|slot|slot.state=backend::CONVERTING)?;
++        assert!(matches!(invalid_pointer.read(cx,&R1),Err(Error::Borrowed)));
++        assert!(matches!(invalid_generation.read(cx,&R1),Err(Error::Stale)));
++        image.update(root.identity,|slot|slot.state=backend::VACANT)?;
++        assert!(matches!(invalid_pointer.read(cx,&R1),Err(Error::Stale)));
++        Ok(())
++    }).unwrap();
++    // A poisoned native image must be rejected before even opening its directory.
++    drop(image.conversion_guard());
++    assert_eq!(image.resolve_bound(root.identity,0,root.binding_epoch),Err(Error::Poisoned));
++}
++#[test]
+ fn replacing_child_is_visible_and_live_view_waits_until_scope_end() {
+     let image=Image::default(); let actor=install(&image);
+     let old=actor.with(|cx,root| {

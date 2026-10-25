@@ -1,0 +1,156 @@
+{
+  "runtime_commit": "1ee070bfa652af6f5b65fc507c943419a478155a",
+  "base_commit": "dacd875f1dc2d93229805fbfd566365baf51b9c3",
+  "status": "native mechanism qualified; selected for matched short IC only; not adopted",
+  "source_files": {
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "9f2b866fd712a88524f78fa42bf9e85f06901234641eae6b443d3c7f031afeff",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs": "0545c3a4b42e87ec73d384077f2a29ce1c71d9730c5671223224891cf7ddbf35",
+    "rrt/crates/cdk-rsx-reactor/src/memory/v1.rs": "dbd40537d4fb3fb80b4f9bdafe88084d311cbdec14237094393a421a3c36ddff",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76",
+    "ver1/crates/cdk-rsx-store/src/retained/value.rs": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361",
+    "rrt/bench/fourcans/src/wire.rs": "ff7418ae0604b2c6192ac9cfd8a02a49ca783c11d5c07414d1a506f9d5431496",
+    "rrt/bench/fourcans/src/lib.rs": "7b723b740db39aae913b38da1dfddf990537c340dd34d5171a597f55c51a5bb2",
+    "rrt/bench/fourcans/src/config/memory/v1.rs": "7e55bddf5954b41556bdf5a259ed9d0606a4420157dcbe856c5080d0008d0a45"
+  },
+  "source_only_change": [
+    "transport.rs",
+    "src/tests.rs"
+  ],
+  "motoko_readonly_source": {
+    "path": "/srv/shared/code/reactor/src/Transport.mo",
+    "sha256": "cf86036fbfece78b494ed8a5c74b1e872a257a3d02273818746e835ad5e78f93",
+    "lines": "deposit255-270,process326-332"
+  },
+  "focused": {
+    "tests": 34,
+    "failed": 0,
+    "ignored": 0,
+    "source_guarded_files": 409,
+    "changed_files": [],
+    "wall_seconds": 19.8502651519957,
+    "test_seconds": 0.14
+  },
+  "probe": {
+    "paired_cases": 22,
+    "trials": 7,
+    "producer_rows": 308,
+    "phase_rows": 1540,
+    "saved_completions_per_variant": 1806,
+    "routed_request_notify_frames_per_variant": 448,
+    "source_guarded_files_per_build": 413,
+    "changed_files": [],
+    "registry_versions_selected_from_rrt_lock": true,
+    "instrumented_native_timing_not_IC_cost": true
+  },
+  "original_jsonl_files": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-0.jsonl",
+      "bytes": 48346,
+      "sha256": "553b19c3118958d1aa653165a075e6530b8b343153471799234e83a0b12c6ec0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-1.jsonl",
+      "bytes": 48346,
+      "sha256": "f1ee4aa19823a79c19792c96b735dac8b94adc99aba9232ffa6ed9e5b3757db7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-2.jsonl",
+      "bytes": 48347,
+      "sha256": "897538a9d83e4007298ce2a6fbd91b979553261b95e0420bdaefed3af7fb107d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-3.jsonl",
+      "bytes": 48346,
+      "sha256": "c67dbf014c059fb9d8f1cd83e3f3ac4be76f02edc50a0eedc28c54b71227bc17"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-4.jsonl",
+      "bytes": 48347,
+      "sha256": "c3c1e96cffd393e5a2739a55bd59c048910c6f1ab3c438ebe6117b5f5f102a9e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-5.jsonl",
+      "bytes": 48346,
+      "sha256": "dcd7f5af9e19b80540bb6b52b68afdbbc1a16c76f4c8994cf5162f52c4d34b67"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/control-6.jsonl",
+      "bytes": 48347,
+      "sha256": "4dd0f2fad0a0c6016daafedab585612b511244eb162e3d58f023e0035af61d55"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-0.jsonl",
+      "bytes": 48225,
+      "sha256": "f46cc2bc2008a076fb8b453b4278270ff1100717082333c3fe66ecb60c74770b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-1.jsonl",
+      "bytes": 48226,
+      "sha256": "ee5801cee43489d03821a7dda9938ac3190f1196dd629bc6a1c952343763659d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-2.jsonl",
+      "bytes": 48227,
+      "sha256": "0a809c7752adb9fb5387c6643eb6aeef940870671b85570659892926d7bd332d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-3.jsonl",
+      "bytes": 48223,
+      "sha256": "44886cdf14de4102149d5d6c82dbbb30e3907fea62fe9c6ef9321fc47731e46e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-4.jsonl",
+      "bytes": 48225,
+      "sha256": "8a3a3c1718c6a6f18954c206b0213f43bdeb175cefa3c0bb1138732fbd540358"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-5.jsonl",
+      "bytes": 48224,
+      "sha256": "1b661483c037f0a6c3d2064eca30cd15aa421f8293c4a4b7b6236f0e7aa4488a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/reactor-saved-completion-native/matched-routed/candidate-6.jsonl",
+      "bytes": 48226,
+      "sha256": "519911a2ec5e30f9b7bf3ac0f83fe387826ccc1913fab161b692b0ec52c6f767"
+    }
+  ],
+  "independent_review_commit": "753f6ae6",
+  "files": {
+    "candidate-source.json": {
+      "bytes": 50605,
+      "sha256": "32ab1e2dc69384d4676b424ab357b25354c4521b350f1a6aaec0a28f47d7d432"
+    },
+    "comparison.json": {
+      "bytes": 164415,
+      "sha256": "296928aeae9f2ff76ab584bd2825dce738f171866c6bf65c4ccd064010a522c8"
+    },
+    "control-source.json": {
+      "bytes": 50605,
+      "sha256": "bfa341a7115cd57cfe245f5713d9ff379b0527e0b866e21023fb41698e642c20"
+    },
+    "focused-receipt.json": {
+      "bytes": 763,
+      "sha256": "17bbb68dcac84240965a6ebda1228c13eea71a274a7c467af1cd3581305c0fba"
+    },
+    "focused-source.json": {
+      "bytes": 50122,
+      "sha256": "cbce4f2b92ee5979bed9742038cdae2949f3bf08723f94df479a99bfc6119a96"
+    },
+    "focused.log": {
+      "bytes": 6809,
+      "sha256": "803a3843fcf8d9d278accb51022dddbae322e3add4ebe4b1326e83866ecd3e1e"
+    },
+    "four-reply-sizes.json": {
+      "bytes": 2624,
+      "sha256": "4a8873f7a8320d3dbc5e653003e0f3ce3779fb203b1e7026b312b43387b2123a"
+    },
+    "measurements.csv": {
+      "bytes": 187710,
+      "sha256": "ac31c60cfce2d4412422c278e052b2bda8889c70e91dd0ce7be496202b59fef7"
+    },
+    "probe-receipt.json": {
+      "bytes": 2554,
+      "sha256": "f7bcde52990956eb7a0acde7b7b995a6882facf704dbe201e260e845e7784675"
+    }
+  }
+}

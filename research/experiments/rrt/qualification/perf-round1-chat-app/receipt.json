@@ -1,0 +1,81 @@
+{
+  "scope": "Actual PocketIC original fifteen Chat API scenarios for app candidates e96541fa/3a520224/87720019 on own Rechain lane with base SDK; no matched throughput claim or integrated phase-two qualification",
+  "createdAt": "2026-10-18T22:39:51.759594+00:00",
+  "sourceHead": "299bd720e94e105f5e10547b5301a422abe649c5",
+  "applicationSourceLastChanged": "877200193c7b78f51108598d42e7a332cc012ec4",
+  "sourceUnchangedDuringBuild": true,
+  "wasm": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/rechain-chat-artifact/chat.wasm",
+    "bytes": 3955466,
+    "sha256": "49eacb8c9251e0170302335769277856e6fef900eabf69c06bef1d471f16ecee"
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "passed": true,
+  "checks": 15,
+  "final": {
+    "admitted": 3314,
+    "rejected": 1,
+    "completed": 3310,
+    "failed": 4,
+    "committed": 3308,
+    "channelMessages": 3004,
+    "directMessages": 304,
+    "directCopies": 304,
+    "evicted": 6,
+    "pending": 0,
+    "transportQueued": 0,
+    "activeCalls": 0,
+    "sentBatches": 48,
+    "callFailures": 0,
+    "instructions": null,
+    "heapBytes": null,
+    "retainedMessages": 3606
+  },
+  "hostAdaptation": "Two exact temporary-directory substitutions only; original first attempt created no instance and has separate provenance",
+  "files": {
+    "build.log.gz": {
+      "bytes": 4104,
+      "sha256": "25cf8433089920ae2582c6a416cae45e9210f1486eaae2deb8b66b975eced964"
+    },
+    "correctness.json.gz": {
+      "bytes": 1095,
+      "sha256": "759e3934cf109453ce88758a4907f703714876e98a513e970c3c128e5164f4b3"
+    },
+    "correctness.log.gz": {
+      "bytes": 970,
+      "sha256": "fff8b90b4c3ba71b547edf7d8e3fc19124a479a288f0511f84378ef85dca19c9"
+    },
+    "harness-receipt.json.gz": {
+      "bytes": 2838,
+      "sha256": "383758962d521c516107eb0b40955ea0b40616c80c4f5e7c8cdc66ec9cc966b2"
+    },
+    "harness.json.gz": {
+      "bytes": 54583,
+      "sha256": "bb0353043747e4cf61c79b7ecc7e4a406bd278ebc54baf41e3d20ce31a730779"
+    },
+    "host-failed.json.gz": {
+      "bytes": 609,
+      "sha256": "6d13b602daadf500c9682da580319cf890af0e8e7c1de6a01b3c73bd922ba414"
+    },
+    "manifest.json.gz": {
+      "bytes": 1979,
+      "sha256": "1e10c3d22c324f80ba7cec16091f37c2ed30e8ea2d8c877c32a457d0cc0f81e6"
+    },
+    "source-build-receipt.json": {
+      "bytes": 365,
+      "sha256": "747942134f6615832c0508e69bdbd097690bc954ebc47195aa62e13f71cda8fe"
+    },
+    "source-receipt.json.gz": {
+      "bytes": 13718,
+      "sha256": "fe68e9aa947a557e022b69a5c22449005df8d2ecd4375781701a6f4e186e563c"
+    },
+    "source.json.gz": {
+      "bytes": 735110,
+      "sha256": "0687fb9299a6b1ff16236a3870e286ee1eadb2c8ffce2897e3570b811e4684db"
+    }
+  }
+}

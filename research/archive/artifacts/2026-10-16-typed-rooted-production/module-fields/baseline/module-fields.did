@@ -1,0 +1,21 @@
+type Measurement = record {
+  instructions : nat64;
+  checksum : nat64;
+  loop_instructions : nat64;
+};
+type State = record {
+  counter : nat64;
+  cell : nat64;
+  allocated_bytes : nat64;
+  placement_stable : bool;
+  label : text;
+  live_resources : nat64;
+  neighbor : nat64;
+  allocated_blocks : nat64;
+  sequence : vec nat64;
+};
+type Work = variant { DequePush; DequeRead; ScalarRead; ScalarWrite; CellRead };
+service : () -> {
+  measure : (Work, nat64) -> (Measurement);
+  state : () -> (State) query;
+}

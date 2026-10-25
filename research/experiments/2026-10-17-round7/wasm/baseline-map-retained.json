@@ -1,0 +1,302 @@
+{
+  "artifact": "map-retained",
+  "wasm_sha256": "e5d5defb2befd890cbc1716d06220d2d33206a8f4daf8e85d3b5409b7c487d5c",
+  "wasm_bytes": 1261762,
+  "provenance": "bench/results/2026-10-17-055802/merged/provenance.json",
+  "provenance_sha256": "c2fc437ce7df4fec9b18b31da6ecc4a44285325de346bebc2553fd2744aa8d55",
+  "functions": [
+    {
+      "role": "Read-meta",
+      "symbol": "$_RNvXs6_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_4ReadINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEENtB5_9StoreRead4metaCsipbiT55fiTI_26cdk_rsx_bench_map_retained",
+      "wat_lines": 284,
+      "stack_frame_bytes": 880,
+      "static_memory_copies": [
+        {
+          "line": 51,
+          "constant_bytes": 88
+        },
+        {
+          "line": 200,
+          "constant_bytes": 152
+        },
+        {
+          "line": 256,
+          "constant_bytes": 88
+        }
+      ],
+      "static_allocator_calls": [],
+      "static_opcode_counts": {
+        "memory.copy": 3,
+        "memory.fill": 0,
+        "v128.load": 7,
+        "v128.store": 6,
+        "call": 6,
+        "call_indirect": 0
+      },
+      "extract_sha256": "f98e928879c02a9c6ff4f769de64dc487dccba2dadf5a730b654be9391ac52d9",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-map-retained-Read-meta.wat.txt"
+    },
+    {
+      "role": "Read-block-access",
+      "symbol": "$_RNvMs4_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_4ReadINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEE12block_accessCsipbiT55fiTI_26cdk_rsx_bench_map_retained",
+      "wat_lines": 493,
+      "stack_frame_bytes": 928,
+      "static_memory_copies": [
+        {
+          "line": 224,
+          "constant_bytes": 152
+        }
+      ],
+      "static_allocator_calls": [],
+      "static_opcode_counts": {
+        "memory.copy": 1,
+        "memory.fill": 0,
+        "v128.load": 8,
+        "v128.store": 8,
+        "call": 11,
+        "call_indirect": 0
+      },
+      "extract_sha256": "dd0966c88e8ca6d0cebcef5ca9f44d6dfb5e6b65ba98adac1ef8498d92ae8270",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-map-retained-Read-block-access.wat.txt"
+    },
+    {
+      "role": "Read-bounded-block-bytes",
+      "symbol": "$_RNvXs6_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_4ReadINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEENtB5_9StoreRead24with_bounded_block_bytesCsipbiT55fiTI_26cdk_rsx_bench_map_retained",
+      "wat_lines": 643,
+      "stack_frame_bytes": 944,
+      "static_memory_copies": [
+        {
+          "line": 295,
+          "constant_bytes": 152
+        }
+      ],
+      "static_allocator_calls": [],
+      "static_opcode_counts": {
+        "memory.copy": 1,
+        "memory.fill": 0,
+        "v128.load": 9,
+        "v128.store": 9,
+        "call": 15,
+        "call_indirect": 0
+      },
+      "extract_sha256": "5bf2fc2418ec831debde102f8d539e639786abb9812d55cb914383b26def80ca",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-map-retained-Read-bounded-block-bytes.wat.txt"
+    },
+    {
+      "role": "Read-object-bytes",
+      "symbol": "$_RNvXs6_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_4ReadINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEENtB5_9StoreRead17with_object_bytesCsipbiT55fiTI_26cdk_rsx_bench_map_retained",
+      "wat_lines": 965,
+      "stack_frame_bytes": 800,
+      "static_memory_copies": [
+        {
+          "line": 239,
+          "constant_bytes": 152
+        },
+        {
+          "line": 308,
+          "constant_bytes": 152
+        }
+      ],
+      "static_allocator_calls": [],
+      "static_opcode_counts": {
+        "memory.copy": 2,
+        "memory.fill": 0,
+        "v128.load": 13,
+        "v128.store": 13,
+        "call": 19,
+        "call_indirect": 2
+      },
+      "extract_sha256": "8a9c3d88aa440655d93c651e33b8b54dda0fa4c3020d0061a714d23285d2e58f",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-map-retained-Read-object-bytes.wat.txt"
+    },
+    {
+      "role": "Descriptor-cache-insert",
+      "symbol": "$_RNvMs3_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_11InlineCacheNtNtB7_8identity10ResourceIdNtB5_10DescriptorE6insertCsipbiT55fiTI_26cdk_rsx_bench_map_retained",
+      "wat_lines": 2042,
+      "stack_frame_bytes": 1552,
+      "static_memory_copies": [
+        {
+          "line": 43,
+          "constant_bytes": 280
+        },
+        {
+          "line": 47,
+          "constant_bytes": 280
+        },
+        {
+          "line": 65,
+          "constant_bytes": 280
+        },
+        {
+          "line": 71,
+          "constant_bytes": 312
+        },
+        {
+          "line": 385,
+          "constant_bytes": 280
+        },
+        {
+          "line": 389,
+          "constant_bytes": 280
+        },
+        {
+          "line": 554,
+          "constant_bytes": 272
+        },
+        {
+          "line": 577,
+          "constant_bytes": null
+        },
+        {
+          "line": 595,
+          "constant_bytes": null
+        },
+        {
+          "line": 615,
+          "constant_bytes": 272
+        },
+        {
+          "line": 660,
+          "constant_bytes": null
+        },
+        {
+          "line": 680,
+          "constant_bytes": null
+        },
+        {
+          "line": 703,
+          "constant_bytes": 280
+        },
+        {
+          "line": 724,
+          "constant_bytes": 272
+        },
+        {
+          "line": 744,
+          "constant_bytes": 272
+        },
+        {
+          "line": 839,
+          "constant_bytes": 272
+        },
+        {
+          "line": 859,
+          "constant_bytes": null
+        },
+        {
+          "line": 892,
+          "constant_bytes": null
+        },
+        {
+          "line": 904,
+          "constant_bytes": 272
+        },
+        {
+          "line": 927,
+          "constant_bytes": null
+        },
+        {
+          "line": 1148,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1171,
+          "constant_bytes": null
+        },
+        {
+          "line": 1189,
+          "constant_bytes": null
+        },
+        {
+          "line": 1209,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1245,
+          "constant_bytes": null
+        },
+        {
+          "line": 1390,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1445,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1465,
+          "constant_bytes": null
+        },
+        {
+          "line": 1498,
+          "constant_bytes": null
+        },
+        {
+          "line": 1510,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1533,
+          "constant_bytes": null
+        },
+        {
+          "line": 1684,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1708,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1805,
+          "constant_bytes": 272
+        },
+        {
+          "line": 1910,
+          "constant_bytes": null
+        },
+        {
+          "line": 1930,
+          "constant_bytes": null
+        },
+        {
+          "line": 1953,
+          "constant_bytes": 280
+        },
+        {
+          "line": 2021,
+          "constant_bytes": 280
+        }
+      ],
+      "static_allocator_calls": [
+        {
+          "line": 503,
+          "constant_requested_bytes": 3448
+        },
+        {
+          "line": 1097,
+          "constant_requested_bytes": 3544
+        },
+        {
+          "line": 1727,
+          "constant_requested_bytes": 3544
+        },
+        {
+          "line": 1988,
+          "constant_requested_bytes": 3448
+        }
+      ],
+      "static_opcode_counts": {
+        "memory.copy": 38,
+        "memory.fill": 0,
+        "v128.load": 32,
+        "v128.store": 30,
+        "call": 19,
+        "call_indirect": 0
+      },
+      "extract_sha256": "2afde7e179c8690f20fa3e5ac2311ff655eb09c27280c2470a11a0595fdd6fd3",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-map-retained-Descriptor-cache-insert.wat.txt"
+    }
+  ],
+  "limits": "Static per-function frame reservations, copy sites and allocator-request constants; not peak stack, dynamic frequency, rounded heap allocation or IC charge attribution."
+}

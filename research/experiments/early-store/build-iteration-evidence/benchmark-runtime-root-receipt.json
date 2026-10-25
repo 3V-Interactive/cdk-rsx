@@ -1,0 +1,46 @@
+{
+  "source_sha256": "8e46e5762d70bb961407a1f36bda2c3caf9d83f00b2665e94ad29ffbb2161715",
+  "binary_sha256": "12e7a41f613c3b1c8975098a76735550f5edef444022c6068952730e33dd663f",
+  "cases": [
+    {
+      "case": "first",
+      "cwd": "/srv/shared/code/icrustmem/bench",
+      "selected": null,
+      "status": 0,
+      "stdout": "/srv/shared/code/icrustmem/bench\n",
+      "stderr": ""
+    },
+    {
+      "case": "second",
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench",
+      "selected": null,
+      "status": 0,
+      "stdout": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench\n",
+      "stderr": ""
+    },
+    {
+      "case": "override",
+      "cwd": "/srv/shared/code/icrustmem/bench",
+      "selected": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench",
+      "status": 0,
+      "stdout": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench\n",
+      "stderr": ""
+    },
+    {
+      "case": "override-reverse",
+      "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench",
+      "selected": "/srv/shared/code/icrustmem/bench",
+      "status": 0,
+      "stdout": "/srv/shared/code/icrustmem/bench\n",
+      "stderr": ""
+    },
+    {
+      "case": "wrong-root",
+      "cwd": "/srv/shared/code/icrustmem/bench",
+      "selected": "/srv/shared/code/icrustmem",
+      "status": 101,
+      "stdout": "",
+      "stderr": "\nthread 'main' (1438111) panicked at bench/runner/src/lib.rs:9:5:\nrun from bench/ or set RSX_BENCH_ROOT to the benchmark checkout\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ]
+}

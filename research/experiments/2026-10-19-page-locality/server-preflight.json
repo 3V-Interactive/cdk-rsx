@@ -1,0 +1,96 @@
+{
+  "timestamp": "2026-10-19T20:20:54.659065+00:00",
+  "server": {
+    "path": "/home/devbox/.local/bin/pocket-ic",
+    "bytes": 108564320,
+    "sha256": "ee3ef3cd56bf6d08f13242f239b0f489cdeb1c75fcdd942eba7c5dc1d5a7f1f2"
+  },
+  "version": "pocket-ic-server 16.1.0",
+  "source_head": "ee8086a9773725fd1058832a9400297cf0990112",
+  "source_branch": "pocketic-memory-access-tracing",
+  "tracked_diff_sha256": "1e596748c9a428487a32ba4566190e7fa0b78b5dfbd9708000e257b551835f0a",
+  "source_files": [
+    {
+      "path": "/srv/shared/ic/packages/pocket-ic/src/lib.rs",
+      "bytes": 104132,
+      "sha256": "2cb36748cb1a5f4bdd4a415a52a595c7f62b61e7ccad9e34900e7f4a15442c66"
+    },
+    {
+      "path": "/srv/shared/ic/packages/pocket-ic/src/nonblocking.rs",
+      "bytes": 88659,
+      "sha256": "90cb18e6e7a2506e72e31a34bae5cb70e69a74becdbf9bf5fb5f49af89d1bbf2"
+    },
+    {
+      "path": "/srv/shared/ic/packages/pocket-ic/src/common/rest.rs",
+      "bytes": 57417,
+      "sha256": "d6c902b6346e637a10b6ff823100a2aac053657a365400f5ed4236c52aeef18a"
+    },
+    {
+      "path": "/srv/shared/ic/packages/pocket-ic/tests/memory_access_tracing.rs",
+      "bytes": 16689,
+      "sha256": "5eec889a6029d1a7f044a789e80716ca5823abfdc5b69d3ca6bb03eb0347a808"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder.rs",
+      "bytes": 61976,
+      "sha256": "ca72ef901554e51ee8b3ae3f1139b8ef452fd20128836ea669bbb98ac51eaa77"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasm_executor.rs",
+      "bytes": 40351,
+      "sha256": "c1ba44374b41593f5997381af8aca956dc6b3b5c683de7a3d4f13293e1890c4f"
+    },
+    {
+      "path": "/srv/shared/ic/rs/pocket_ic_server/src/memory_access_tracing.rs",
+      "bytes": 11016,
+      "sha256": "38e5a320093e9001b2ce259de8feb1a4113aea25ec6c9696527571beeb67e335"
+    },
+    {
+      "path": "/srv/shared/ic/rs/pocket_ic_server/src/memory_access_viewer.rs",
+      "bytes": 50377,
+      "sha256": "47d33cf1e30d7ae4445adb5c8c17ab4d2f6fcc5ed9aff1863a95f0f7f2d92b1e"
+    },
+    {
+      "path": "/srv/shared/ic/rs/pocket_ic_server/src/state_api/state.rs",
+      "bytes": 52589,
+      "sha256": "5c42d538a6f3ba2f2b2fdd3ab6f84e5c7334c8d6d933cfbfd804ac29a0dd0f58"
+    },
+    {
+      "path": "/srv/shared/ic/rs/canister_sandbox/src/replica_controller/sandboxed_execution_controller.rs",
+      "bytes": 118957,
+      "sha256": "ab212557883af9467a4cdf8e92015fcbe5c2ef51a9f361014202273e574158bd"
+    }
+  ],
+  "build_correspondence": "User-reported; no independently reproduced server build receipt",
+  "entry_fixture": {
+    "source": {
+      "path": "/srv/shared/ic/packages/pocket-ic/tests/memory_access_tracing.rs",
+      "bytes": 16689,
+      "sha256": "5eec889a6029d1a7f044a789e80716ca5823abfdc5b69d3ca6bb03eb0347a808"
+    },
+    "wat": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wat",
+      "bytes": 2178,
+      "sha256": "49b7f62a917162969642171c1ea1f0d5055801dd9e5af4175bcf0cdcbe1ecc10"
+    },
+    "wasm": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+      "bytes": 836,
+      "sha256": "bd285f6a3676e8a11288feadc004b005507290e0f44670a6867ab4b0b3e3811b"
+    },
+    "command": [
+      "wat2wasm",
+      "--enable-memory64",
+      "--debug-names",
+      "research/experiments/2026-10-19-page-locality/calibration/entry-probe.wat",
+      "-o",
+      "research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm"
+    ],
+    "wabt": "1.0.36"
+  },
+  "legacy_charge_fixture": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+    "bytes": 5218,
+    "sha256": "54698831b63d8823e733d03b1fb7a157777bb7563d92bf577fae10cf17d33856"
+  }
+}

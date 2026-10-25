@@ -1,0 +1,506 @@
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+index c42ca6fbbb79792f351271b69f593ef860bcbc09..417c8d767b138dd654f5d5dc971b18f40c7841cb 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+@@ -256,7 +256,7 @@ impl<M: Memory> Arena<M> {
+             || !(block.offset - HEADER_BYTES).is_multiple_of(32) { return Err(Error::Corrupt("Hylix block address")); }
+         Ok(())
+     }
+-    fn decode_header(&self, block: Block, bytes: &[u8]) -> Result<Header> {
++    fn decode_header(block: Block, bytes: &[u8], memory_len: u64) -> Result<Header> {
+         // The caller checks the handle's address before reading these bytes.
+         let generation = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+         let packed = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
+@@ -264,14 +264,14 @@ impl<M: Memory> Arena<M> {
+         let len = packed & LENGTH_MASK;
+         if generation != block.generation || packed & LIVE == 0 || class >= BINS || len == 0 { return Err(Error::Corrupt("stale Hylix block")); }
+         let capacity = (32u64 << class) - HEADER_BYTES;
+-        if len > capacity || block.offset.checked_add(capacity).is_none_or(|end| end > self.working.len()) { return Err(Error::Corrupt("Hylix block capacity")); }
++        if len > capacity || block.offset.checked_add(capacity).is_none_or(|end| end > memory_len) { return Err(Error::Corrupt("Hylix block capacity")); }
+         Ok(Header { generation, len, class })
+     }
+     fn header(&self, block: Block) -> Result<Header> {
+         Self::address(block)?;
+         let mut bytes = [0; 16];
+         self.working.read(block.offset - HEADER_BYTES, &mut bytes)?;
+-        self.decode_header(block, &bytes)
++        Self::decode_header(block, &bytes, self.working.len())
+     }
+     fn save_header(&mut self, block: Block, header: Header) {
+         let mut bytes = [0; 16];
+@@ -403,7 +403,7 @@ impl<M: Memory> Storage for Arena<M> {
+                 // One initialized segment loan validates the live allocation
+                 // and lends its payload without a second cache lookup/pin.
+                 return self.working.visit(header_at, span as usize, |bytes| {
+-                    let header = self.decode_header(block, bytes)?;
++                    let header = Self::decode_header(block, bytes, self.working.len())?;
+                     let offset = Self::payload_address(block, header, at, len)?;
+                     visit(&bytes[(offset - header_at) as usize..])
+                 });
+@@ -413,6 +413,19 @@ impl<M: Memory> Storage for Arena<M> {
+         self.working.visit(offset, len, visit)
+     }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        if self.working.active() && self.working.writable() && !block.is_null() {
++            Self::address(block)?;
++            let header_at = block.offset - HEADER_BYTES;
++            let segment = self.working.segment_bytes() as u64;
++            let remaining = segment - (header_at & (segment - 1));
++            if let Some(span) = at.checked_add(bytes.len() as u64).and_then(|n| n.checked_add(HEADER_BYTES)).filter(|n| *n <= remaining) {
++                let memory_len = self.working.len();
++                return self.working.write_checked(header_at, span as usize, bytes, |window| {
++                    let header = Self::decode_header(block, window, memory_len)?;
++                    Self::payload_address(block, header, at, bytes.len()).map(|_| ())
++                });
++            }
++        }
+         let offset = self.checked_address(block, at, bytes.len())?;
+         self.persist(offset, bytes);
+         Ok(())
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+index cff27717921760c89a6cfbf8bb737c82d1313921..1256daf5b58d391800777a982502e756d2ac8ba7 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+@@ -156,6 +156,7 @@ impl Drop for Buffer {
+     }
+ }
+ struct Segment {
++    offset: u64,
+     buffer: Buffer,
+     dirty_start: Cell<usize>,
+     dirty_end: Cell<usize>,
+@@ -180,9 +181,13 @@ impl Segment {
+ }
+ #[derive(Default)]
+ struct State {
+-    segments: HashMap<u64, Rc<Segment>, BuildHasherDefault<OffsetHash>>,
+-    fifo: VecDeque<u64>,
+-    dirty: Vec<u64>,
++    index: HashMap<u64, usize, BuildHasherDefault<OffsetHash>>,
++    // Slot identities survive table growth and FIFO rotation. Only callback
++    // loans pin an Rc; copying reads and exclusive writes use their slot once.
++    segments: Vec<Rc<Segment>>,
++    free: Vec<usize>,
++    fifo: VecDeque<usize>,
++    dirty: Vec<usize>,
+     pools: Vec<Rc<Pool>>,
+     stats: WorkingSetStats,
+ }
+@@ -197,32 +202,36 @@ impl State {
+         self.pools.push(pool);
+         buffer
+     }
+-    fn mark_dirty(&mut self, offset: u64, start: usize, end: usize) -> &mut Segment {
+-        let segment = Rc::get_mut(self.segments.get_mut(&offset).expect("resident writable segment"))
++    fn mark_dirty(&mut self, slot: usize, start: usize, end: usize) -> &mut Segment {
++        let segment = Rc::get_mut(&mut self.segments[slot])
+             .expect("exclusive writable segment");
+         if segment.range().is_none() && start != end {
+             segment.dirty_position.set(self.dirty.len());
+-            self.dirty.push(offset);
++            self.dirty.push(slot);
+             #[cfg(feature = "working-set-profile")]
+             { self.stats.peak_dirty_segments = self.stats.peak_dirty_segments.max(self.dirty.len()); }
+         }
+         segment.mark(start, end);
+         segment
+     }
+-    fn remove_dirty(&mut self, offset: u64, segment: &Segment) {
+-        let position = segment.dirty_position.get();
+-        debug_assert_eq!(self.dirty[position], offset);
++    fn remove_dirty(&mut self, slot: usize) {
++        let position = self.segments[slot].dirty_position.get();
++        debug_assert_eq!(self.dirty[position], slot);
+         self.dirty.swap_remove(position);
+         if position < self.dirty.len() {
+             // The moved entry may have a live immutable byte view. Only this
+             // independent Cell changes; neither its payload nor pin moves.
+-            self.segments.get(&self.dirty[position]).expect("moved dirty segment")
+-                .dirty_position.set(position);
++            self.segments[self.dirty[position]].dirty_position.set(position);
+         }
+-        segment.clear_dirty();
++        self.segments[slot].clear_dirty();
+     }
+ }
+ 
++enum Loaded {
++    Resident(usize),
++    Scoped(Rc<Segment>),
++}
++
+ pub(crate) struct WorkingSet<M: Memory> {
+     memory: RefCell<M>,
+     state: RefCell<State>,
+@@ -259,7 +268,7 @@ impl<M: Memory> WorkingSet<M> {
+     }
+     pub fn begin(&self, writable: bool) -> Result<()> {
+         if self.active.replace(true) { return Err(Error::InvalidInput("working set already active")); }
+-        if (!self.config.retain_clean && !self.state.borrow().segments.is_empty()) || self.views.get() != 0 {
++        if (!self.config.retain_clean && !self.state.borrow().index.is_empty()) || self.views.get() != 0 {
+             self.active.set(false);
+             return Err(Error::InvalidInput("uncleared Hylix working set"));
+         }
+@@ -283,10 +292,10 @@ impl<M: Memory> WorkingSet<M> {
+             let mut state = self.state.borrow_mut();
+             // Visit only dirty resident identities. Clean cached payloads and
+             // Rc metadata are not scanned or written on unrelated admissions.
+-            while let Some(offset) = state.dirty.pop() {
+-                let segment = state.segments.get(&offset).expect("dirty resident segment");
++            while let Some(slot) = state.dirty.pop() {
++                let segment = &state.segments[slot];
+                 let (start, end) = segment.range().expect("tracked dirty span");
+-                let outcome = self.memory.borrow_mut().write(offset + start as u64, &segment.bytes()[start..end]);
++                let outcome = self.memory.borrow_mut().write(segment.offset + start as u64, &segment.bytes()[start..end]);
+                 if let Err(error) = outcome { self.abort(error); }
+                 segment.clear_dirty();
+                 traffic!(state, stats, {
+@@ -307,66 +316,86 @@ impl<M: Memory> WorkingSet<M> {
+     fn bounds(&self, offset: u64, len: usize) -> Result<()> {
+         if offset.checked_add(len as u64).is_none_or(|end| end > self.len()) { Err(Error::Bounds) } else { Ok(()) }
+     }
+-    fn load(&self, offset: u64) -> Result<Rc<Segment>> {
++    fn load(&self, offset: u64) -> Result<Loaded> {
+         let mut state = self.state.borrow_mut();
+-        if let Some(segment) = state.segments.get(&offset).cloned() {
++        if let Some(&slot) = state.index.get(&offset) {
+             traffic!(state, stats, { stats.hits += 1; });
+-            return Ok(segment);
++            return Ok(Loaded::Resident(slot));
+         }
+         let mut cacheable = true;
+-        let mut recycled = None;
+-        if state.segments.len() == self.config.max_segments {
++        let mut slot = state.free.pop();
++        if slot.is_none() && state.index.len() == self.config.max_segments {
+             // Never remove a lent buffer. Rotate pinned entries, and use an
+             // operation-local uncached buffer when every cache slot is pinned.
+             // This adds no arbitrary limit to nested immutable comparisons.
+             let mut victim = None;
+             for _ in 0..state.fifo.len() {
+                 let candidate = state.fifo.pop_front().expect("segment FIFO");
+-                if Rc::strong_count(state.segments.get(&candidate).unwrap()) == 1 {
++                if Rc::strong_count(&state.segments[candidate]) == 1 {
+                     victim = Some(candidate);
+                     break;
+                 }
+                 state.fifo.push_back(candidate);
+             }
+             if let Some(victim) = victim {
+-                let segment = state.segments.remove(&victim).expect("segment cache entry");
++                let segment = &state.segments[victim];
++                let old_offset = segment.offset;
+                 if let Some((start, end)) = segment.range() {
+                     if !self.writable.get() { self.abort(Error::InvalidInput("dirty read-only working set")); }
+-                    let outcome = self.memory.borrow_mut().write(victim + start as u64, &segment.bytes()[start..end]);
++                    let outcome = self.memory.borrow_mut().write(old_offset + start as u64, &segment.bytes()[start..end]);
+                     if let Err(error) = outcome { self.abort(error); }
+-                    state.remove_dirty(victim, &segment);
++                    state.remove_dirty(victim);
+                     traffic!(state, stats, { stats.writes += 1; });
+                     traffic!(state, stats, { stats.written_bytes += (end - start) as u64; });
+                 }
+                 traffic!(state, stats, { stats.evictions += 1; });
++                state.index.remove(&old_offset).expect("segment cache entry");
+                 // This victim had no live byte/native view. Reuse its control
+                 // allocation and initialized slot without a pool search or zeroing.
+-                recycled = Some(segment);
++                slot = Some(victim);
+             } else {
+                 cacheable = false;
+                 traffic!(state, stats, { stats.uncached_reads += 1; });
+             }
+         }
+-        let mut segment = recycled.unwrap_or_else(|| {
++        let mut new_segment = if slot.is_none() {
+             let buffer = if cacheable { state.buffer(self.config.segment_bytes) }
+                 else { Buffer::Scoped(vec![0; self.config.segment_bytes / 8]) };
+-            Rc::new(Segment { buffer,
+-                dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0) })
+-        });
+-        let refill = Rc::get_mut(&mut segment).expect("unpinned refill");
++            Some(Rc::new(Segment { offset, buffer,
++                dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0) }))
++        } else { None };
++        let segment = match slot {
++            Some(slot) => &mut state.segments[slot],
++            None => new_segment.as_mut().unwrap(),
++        };
++        let refill = Rc::get_mut(segment).expect("unpinned refill");
++        refill.offset = offset;
+         refill.clear_dirty();
+         refill.dirty_position.set(0);
+-        self.memory.borrow().read(offset, refill.bytes_mut())?;
++        if let Err(error) = self.memory.borrow().read(offset, refill.bytes_mut()) {
++            // A failed provider may have changed any prefix of this initialized
++            // buffer. Its slot is no longer indexed or dirty and cannot be lent
++            // until a later complete refill succeeds.
++            if let Some(slot) = slot { state.free.push(slot); }
++            return Err(error);
++        }
+         traffic!(state, stats, { stats.misses += 1; });
+         traffic!(state, stats, { stats.reads += 1; });
+         traffic!(state, stats, { stats.read_bytes += self.config.segment_bytes as u64; });
+         if cacheable {
+-            state.segments.insert(offset, Rc::clone(&segment));
+-            state.fifo.push_back(offset);
++            let slot = slot.unwrap_or_else(|| {
++                let slot = state.segments.len();
++                state.segments.push(new_segment.take().unwrap());
++                slot
++            });
++            state.index.insert(offset, slot);
++            state.fifo.push_back(slot);
++            #[cfg(feature = "working-set-profile")]
++            { let count = state.index.len(); state.stats.peak_segments = state.stats.peak_segments.max(count); }
++            Ok(Loaded::Resident(slot))
++        } else {
++            Ok(Loaded::Scoped(new_segment.take().unwrap()))
+         }
+-        #[cfg(feature = "working-set-profile")]
+-        { let count = state.segments.len(); state.stats.peak_segments = state.stats.peak_segments.max(count); }
+-        Ok(segment)
+     }
+     fn view(&self) -> Result<View<'_>> {
+         self.views.set(self.views.get().checked_add(1).ok_or(Error::Overflow)?);
+@@ -383,8 +412,15 @@ impl<M: Memory> WorkingSet<M> {
+             let base = at & !mask;
+             let start = (at - base) as usize;
+             let count = (out.len() - done).min(self.config.segment_bytes - start);
+-            let segment = self.load(base)?;
+-            out[done..done + count].copy_from_slice(&segment.bytes()[start..start + count]);
++            match self.load(base)? {
++                Loaded::Resident(slot) => {
++                    // This copy calls no user code. No cache mutation or
++                    // eviction can intervene before this short state loan ends.
++                    let state = self.state.borrow();
++                    out[done..done + count].copy_from_slice(&state.segments[slot].bytes()[start..start + count]);
++                }
++                Loaded::Scoped(segment) => out[done..done + count].copy_from_slice(&segment.bytes()[start..start + count]),
++            }
+             done += count;
+             at += count as u64;
+         }
+@@ -398,7 +434,10 @@ impl<M: Memory> WorkingSet<M> {
+         let start = (offset - base) as usize;
+         if self.active.get() && len <= self.config.segment_bytes - start {
+             let _view = self.view()?;
+-            let segment = self.load(base)?;
++            let segment = match self.load(base)? {
++                Loaded::Resident(slot) => Rc::clone(&self.state.borrow().segments[slot]),
++                Loaded::Scoped(segment) => segment,
++            };
+             // Rc pins this buffer while nested immutable reads may evict it.
+             // Only an exclusive WorkingSet borrow can change buffer bytes.
+             return f(&segment.bytes()[start..start + len]);
+@@ -418,6 +457,27 @@ impl<M: Memory> WorkingSet<M> {
+         }
+         self.edit(offset, bytes.len(), |target| { target.copy_from_slice(bytes); Ok(()) })
+     }
++    /// The caller has selected one active segment containing a validation
++    /// prefix and the complete write as its suffix. Validate before registering
++    /// any dirty bytes; the header and intervening bytes stay read-only.
++    pub fn write_checked(&mut self, offset: u64, span: usize, bytes: &[u8],
++        check: impl FnOnce(&[u8]) -> Result<()>) -> Result<()> {
++        debug_assert!(self.active.get() && bytes.len() <= span);
++        self.bounds(offset, span)?;
++        let mask = self.config.segment_bytes as u64 - 1;
++        let base = offset & !mask;
++        let start = (offset - base) as usize;
++        debug_assert!(span <= self.config.segment_bytes - start);
++        let Loaded::Resident(slot) = self.load(base)? else { unreachable!("exclusive cache access has no pinned segments"); };
++        let state = self.state.get_mut();
++        check(&state.segments[slot].bytes()[start..start + span])?;
++        if !self.writable.get() { return Err(Error::InvalidInput("read-only Hylix working set")); }
++        let payload = start + span - bytes.len();
++        traffic!(state, stats, { stats.dirty_bytes += bytes.len() as u64; });
++        let segment = state.mark_dirty(slot, payload, start + span);
++        segment.bytes_mut()[payload..start + span].copy_from_slice(bytes);
++        Ok(())
++    }
+     pub fn edit<R>(&mut self, offset: u64, len: usize, f: impl FnOnce(&mut [u8]) -> Result<R>) -> Result<R> {
+         self.bounds(offset, len)?;
+         if !self.active.get() {
+@@ -434,10 +494,10 @@ impl<M: Memory> WorkingSet<M> {
+         let base = offset & !mask;
+         let start = (offset - base) as usize;
+         if len <= self.config.segment_bytes - start {
+-            drop(self.load(base)?);
++            let Loaded::Resident(slot) = self.load(base)? else { unreachable!("exclusive cache access has no pinned segments"); };
+             let state = self.state.get_mut();
+             traffic!(state, stats, { stats.dirty_bytes += len as u64; });
+-            let segment = state.mark_dirty(base, start, start + len);
++            let segment = state.mark_dirty(slot, start, start + len);
+             return f(&mut segment.bytes_mut()[start..start + len]);
+         }
+         // Multi-segment writes use one transient initialized value. Such a view
+@@ -451,9 +511,9 @@ impl<M: Memory> WorkingSet<M> {
+             let base = at & !mask;
+             let start = (at - base) as usize;
+             let count = (len - done).min(self.config.segment_bytes - start);
+-            drop(self.load(base)?);
++            let Loaded::Resident(slot) = self.load(base)? else { unreachable!("exclusive cache access has no pinned segments"); };
+             traffic!(self.state.get_mut(), stats, { stats.dirty_bytes += count as u64; });
+-            let segment = self.state.get_mut().mark_dirty(base, start, start + count);
++            let segment = self.state.get_mut().mark_dirty(slot, start, start + count);
+             segment.bytes_mut()[start..start + count].copy_from_slice(&bytes[done..done + count]);
+             at += count as u64;
+             done += count;
+@@ -501,6 +561,13 @@ mod pool_tests {
+         (ALLOCATIONS.get(), DEALLOCATIONS.get())
+     }
+ 
++    fn resident<M: Memory>(set: &WorkingSet<M>, loaded: Loaded) -> Rc<Segment> {
++        match loaded {
++            Loaded::Resident(slot) => Rc::clone(&set.state.borrow().segments[slot]),
++            Loaded::Scoped(_) => panic!("expected a resident cache entry"),
++        }
++    }
++
+     #[test]
+     fn eviction_reuses_control_and_payload_without_allocator_traffic() {
+         let mut memory = VecMemory::new();
+@@ -508,14 +575,14 @@ mod pool_tests {
+         for slot in 0..3 { memory.write(slot * 4096, &[slot as u8; 8]).unwrap(); }
+         let mut set = WorkingSet::new(memory, WorkingSetConfig { segment_bytes: 4096, max_segments: 1, retain_clean: true }).unwrap();
+         set.begin(true).unwrap();
+-        let first = set.load(0).unwrap();
++        let first = resident(&set, set.load(0).unwrap());
+         let control = Rc::as_ptr(&first);
+         let payload = first.bytes().as_ptr();
+         drop(first);
+         // Warm the dirty list as well as the map, FIFO and pool before refill.
+         set.write(8, &[17; 8]).unwrap();
+         let counts = allocation_traffic(|| {
+-            let second = set.load(4096).unwrap();
++            let second = resident(&set, set.load(4096).unwrap());
+             assert_eq!(Rc::as_ptr(&second), control);
+             assert_eq!(second.bytes().as_ptr(), payload);
+             assert_eq!(&second.bytes()[..8], &[1; 8]);
+@@ -528,7 +595,7 @@ mod pool_tests {
+         set.finish().unwrap();
+         set.begin(false).unwrap();
+         let counts = allocation_traffic(|| {
+-            let third = set.load(8192).unwrap();
++            let third = resident(&set, set.load(8192).unwrap());
+             assert_eq!(Rc::as_ptr(&third), control);
+             assert_eq!(third.bytes().as_ptr(), payload);
+             assert_eq!(&third.bytes()[..8], &[2; 8]);
+@@ -604,7 +671,33 @@ mod pool_tests {
+         set.discard();
+         assert!(backing.upgrade().is_none(), "query discard drops control and owned payload backing");
+         let state = set.state.borrow();
+-        assert_eq!((state.pools.capacity(), state.segments.capacity(), state.fifo.capacity(), state.dirty.capacity()), (0, 0, 0, 0));
++        assert_eq!((state.pools.capacity(), state.segments.capacity(), state.index.capacity(),
++            state.free.capacity(), state.fifo.capacity(), state.dirty.capacity()), (0, 0, 0, 0, 0, 0));
++    }
++
++    #[test]
++    fn nested_read_keeps_its_pin_across_slot_growth_and_fifo_rotation() {
++        let mut memory = VecMemory::new();
++        memory.grow_to(POOL_BYTES as u64).unwrap();
++        for slot in 0..16 { memory.write(slot * 4096, &[slot as u8; 8]).unwrap(); }
++        let set = WorkingSet::new(memory, WorkingSetConfig { segment_bytes: 4096, max_segments: 8, retain_clean: true }).unwrap();
++        set.begin(false).unwrap();
++        set.visit(0, 8, |outer| {
++            let pointer = outer.as_ptr();
++            for slot in 1..16 {
++                let mut bytes = [0; 8];
++                set.read(slot * 4096, &mut bytes)?;
++                assert_eq!(bytes, [slot as u8; 8]);
++                assert_eq!(outer.as_ptr(), pointer);
++                assert_eq!(outer, [0; 8]);
++            }
++            let state = set.state.borrow();
++            assert_eq!(state.index.len(), 8);
++            assert_eq!(state.segments.len(), 8);
++            assert!(state.free.is_empty());
++            Ok(())
++        }).unwrap();
++        set.discard();
+     }
+ 
+     struct PartialFailure { failed: Cell<bool> }
+@@ -662,7 +755,7 @@ mod pool_tests {
+     }
+ 
+     #[test]
+-    fn failed_refill_releases_the_victim_and_removes_its_dirty_identity() {
++    fn failed_refill_vacates_the_slot_and_removes_its_dirty_identity() {
+         let mut memory = VecMemory::new();
+         memory.grow_to(POOL_BYTES as u64).unwrap();
+         memory.write(4096, &[43; 8]).unwrap();
+@@ -674,10 +767,12 @@ mod pool_tests {
+         assert_eq!(set.read(4096, &mut [0; 8]), Err(Error::Bounds));
+         {
+             let state = set.state.borrow();
+-            assert!(state.segments.is_empty());
++            assert!(state.index.is_empty());
++            assert_eq!(state.free, [0]);
++            assert_eq!(state.segments.len(), 1);
+             assert!(state.fifo.is_empty());
+             assert!(state.dirty.is_empty());
+-            assert_eq!(state.pools[0].free.get().count_ones(), 16);
++            assert_eq!(state.pools[0].free.get().count_ones(), 15);
+             assert_eq!(state.pools[0].initialized.get(), 1);
+         }
+         let mut got = [0; 8];
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs b/ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs
+index e77d4a345d1c967edb9f9919212b18824e8b3a53..c2ceb29b7c61309f5985c025fca93fa89b113ff7 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs
+@@ -65,6 +65,43 @@ fn hot_rows_load_once_flush_one_span_and_reopen_cold() {
+     assert_eq!(arena.working_set_stats().misses, 1);
+ }
+ 
++#[test]
++fn contained_writes_validate_before_dirtying_only_the_requested_payload() {
++    let (mut arena, traffic) = fresh(2);
++    let row = arena.allocate(64).unwrap();
++    arena.write(row, 0, &[7; 64]).unwrap();
++    let mut stale = cdk_rsx_engine_hylix::encode(&row);
++    stale[8..].copy_from_slice(&(row.generation() + 1).to_le_bytes());
++    let stale = cdk_rsx_engine_hylix::decode(&stale).unwrap();
++    let writes = traffic.writes.get();
++    let bytes_written = traffic.bytes_written.get();
++    arena.frame_begin(true).unwrap();
++    assert_eq!(arena.write(stale, 0, &[19]), Err(Error::Corrupt("stale Hylix block")));
++    assert_eq!(arena.write(row, 64, &[19]), Err(Error::Bounds));
++    assert_eq!(arena.write(row, 65, &[]), Err(Error::Bounds));
++    arena.write(row, 64, &[]).unwrap();
++    arena.frame_finish().unwrap();
++    assert_eq!(traffic.writes.get(), writes, "rejected and empty writes cannot dirty the header or payload");
++    assert_eq!(arena.working_set_stats().dirty_bytes, 0);
++
++    arena.frame_begin(true).unwrap();
++    arena.reset_working_set_stats();
++    arena.write(row, 16, &29u64.to_le_bytes()).unwrap();
++    #[cfg(feature = "working-set-profile")]
++    {
++        let stats = arena.working_set_stats();
++        assert_eq!((stats.misses, stats.hits, stats.dirty_bytes), (1, 0, 8));
++    }
++    arena.frame_finish().unwrap();
++    assert_eq!(traffic.writes.get(), writes + 1);
++    assert_eq!(traffic.bytes_written.get(), bytes_written + 8);
++    let mut payload = [0; 64];
++    arena.read(row, 0, &mut payload).unwrap();
++    assert_eq!(&payload[..16], &[7; 16]);
++    assert_eq!(&payload[16..24], &29u64.to_le_bytes());
++    assert_eq!(&payload[24..], &[7; 40]);
++}
++
+ #[test]
+ fn nested_read_pins_outer_buffer_and_falls_back_when_cache_is_full() {
+     let (mut arena, traffic) = fresh(1);
+@@ -221,6 +258,10 @@ fn discarded_allocator_changes_reload_committed_anchor_and_queries_reject_mutati
+     arena.frame_begin(false).unwrap();
+     assert_eq!(arena.allocate(64), Err(Error::InvalidInput("read-only Hylix working set")));
+     assert_eq!(arena.deallocate(live), Err(Error::InvalidInput("read-only Hylix working set")));
++    let rejected_write = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        arena.write(live, 0, &[31; 8]).unwrap();
++    }));
++    assert!(rejected_write.is_err(), "persistent writes in read-only frames retain the trapping boundary");
+     assert_eq!(arena.frame_finish(), Err(Error::InvalidInput("no writable working set")));
+     arena.frame_discard();
+     assert_eq!(traffic.writes.get(), writes);

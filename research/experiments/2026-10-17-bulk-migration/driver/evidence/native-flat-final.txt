@@ -1,0 +1,41 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized] target(s) in 6.94s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/targets/driver/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/6f98f0b4f50b0512/out/cdk_rsx_collections-6f98f0b4f50b0512)
+
+running 6 tests
+
+thread 'map::consuming::tests::retained_source_alias_and_unattached_target_reject_before_consumption' (3469978) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'map::consuming::tests::hidden_persistent_alias_rejects_the_exclusivity_proof' (3469977) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test map::consuming::tests::hidden_persistent_alias_rejects_the_exclusivity_proof ... ok
+
+thread 'map::consuming::tests::retained_source_alias_and_unattached_target_reject_before_consumption' (3469978) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test map::consuming::tests::retained_source_alias_and_unattached_target_reject_before_consumption ... ok
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test map::consuming::tests::declaration_and_mapper_are_not_replayed_between_consumed_leaves ... ok
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test map::consuming::tests::target_allocations_reuse_consumed_source_addresses_with_new_incarnations ... ok
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image' (3469975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test map::consuming::tests::first_middle_and_final_release_traps_restore_the_complete_image ... ok
+test map::consuming::tests::flat_generated_installation_preserves_data_adoption_placement_and_reopen ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.14s

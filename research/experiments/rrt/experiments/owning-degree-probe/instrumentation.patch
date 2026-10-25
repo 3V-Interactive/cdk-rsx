@@ -1,0 +1,193 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map.rs b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+index adc272fa..3a08c879 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+@@ -1563,6 +1563,8 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+                 None => store.create(KIND, Self::SCHEMA)?,
+             };
+             let block = store.alloc(id, directory_bytes(1)? as u64)?;
++            #[cfg(graph_degree_probe)]
++            cdk_rsx_store::graph_degree_probe::type_name(id, core::any::type_name::<Self>());
+             store.with_retained_block_mut(id, block, &mut |bytes| {
+                 Header::new().save(bytes);
+                 Ok(())
+diff --git a/ver1/crates/cdk-rsx-store/src/graph_degree_probe.rs b/ver1/crates/cdk-rsx-store/src/graph_degree_probe.rs
+new file mode 100644
+index 00000000..39a088a0
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-store/src/graph_degree_probe.rs
+@@ -0,0 +1,47 @@
++//! Native diagnostic only. No persistent layout or production path changes.
++#![cfg(not(target_family = "wasm"))]
++use crate::{ResourceId, storage::{BlockId, Stats}};
++use std::{cell::RefCell, collections::BTreeMap};
++type Description = (u64, u32, u64, Option<u32>, u64);
++thread_local! {
++    static DESCRIPTIONS: RefCell<BTreeMap<ResourceId, Description>> = RefCell::new(BTreeMap::new());
++}
++fn image(id: ResourceId) -> u128 { u128::from_le_bytes(id.store_id().to_bytes()) }
++pub fn begin(label: &str) {
++    DESCRIPTIONS.with_borrow_mut(BTreeMap::clear);
++    eprintln!("graph\tcase\t{label}");
++}
++pub fn descriptor(id: ResourceId, state: u64, kind: u32, schema: u64, rank: Option<u32>, degree: u64) {
++    let next = (state, kind, schema, rank, degree);
++    let changed = DESCRIPTIONS.with_borrow_mut(|seen| seen.insert(id, next) != Some(next));
++    if changed {
++        eprintln!("graph\tdescriptor\t{:032x}\t{}\t{}\t{state}\t{kind}\t{schema}\t{}\t{degree}", image(id), id.serial(), id.slot(), rank.map_or(-1, i64::from));
++    }
++}
++pub fn type_name(id: ResourceId, label: &str) {
++    eprintln!("graph\ttype\t{:032x}\t{}\t{label}", image(id), id.serial());
++}
++pub fn edge(from: ResourceId, to: ResourceId, count: u64) {
++    eprintln!("graph\tedge\t{:032x}\t{}\t{}\t{count}", image(from), from.serial(), to.serial());
++}
++pub fn remove(from: ResourceId, to: ResourceId) {
++    eprintln!("graph\tremove\t{:032x}\t{}\t{}", image(from), from.serial(), to.serial());
++}
++pub fn allocation(from: ResourceId, id: BlockId, payload: u64, extent: u64) {
++    eprintln!("graph\tallocate\t{:032x}\t{}\t{}\t{}\t{payload}\t{extent}", image(from), from.serial(), id.offset, id.incarnation);
++}
++pub fn graph_allocation(from: ResourceId, id: BlockId, role: &str) {
++    eprintln!("graph\tgraph_allocate\t{:032x}\t{}\t{}\t{}\t{role}", image(from), from.serial(), id.offset, id.incarnation);
++}
++pub fn free(from: ResourceId, id: BlockId) {
++    eprintln!("graph\tfree\t{:032x}\t{}\t{}\t{}", image(from), from.serial(), id.offset, id.incarnation);
++}
++pub fn graph_write(from: ResourceId, id: BlockId, bytes: usize) {
++    eprintln!("graph\tgraph_write\t{:032x}\t{}\t{}\t{}\t{bytes}", image(from), from.serial(), id.offset, id.incarnation);
++}
++pub fn branch_write(store: crate::StoreId, id: BlockId, bytes: usize) {
++    eprintln!("graph\tgraph_write\t{:032x}\t0\t{}\t{}\t{bytes}", u128::from_le_bytes(store.to_bytes()), id.offset, id.incarnation);
++}
++pub fn checkpoint(label: &str, stats: &Stats) {
++    eprintln!("graph\tcheckpoint\t{label}\t{}\t{}\t{}\t{}\t{}", stats.live_resources, stats.retired_resources, stats.allocated_blocks, stats.allocated_bytes, stats.physical_bytes);
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/lib.rs b/ver1/crates/cdk-rsx-store/src/lib.rs
+index e2f82ef0..31758f1a 100644
+--- a/ver1/crates/cdk-rsx-store/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store/src/lib.rs
+@@ -12,6 +12,9 @@ pub mod object;
+ pub mod retained;
+ pub mod storage;
+ 
++#[cfg(graph_degree_probe)]
++pub mod graph_degree_probe;
++
+ #[cfg(feature = "derive")]
+ pub use cdk_rsx_store_derive::{Bindings, MemoryContract, Native, Persistent, Retained, upgrade_plan};
+ pub use codec::{Codec, FixedCodec, MemoryContract, Record, Schema};
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/cell.rs b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+index dbd63777..8c0f394d 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/cell.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+@@ -68,6 +68,8 @@ impl<T: Native> Cell<T> {
+                     None => write.create(Self::KIND, Self::SCHEMA)?,
+                 };
+                 let mut changes = ReferenceChanges::default();
++                #[cfg(graph_degree_probe)]
++                crate::graph_degree_probe::type_name(id, core::any::type_name::<Self>());
+                 changes.add(&slot);
+                 changes.apply(write, id)?;
+                 let block = write.alloc(id, size_of::<T::Slot>().max(1) as u64)?;
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 228f8030..4a6763c6 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -2722,6 +2722,8 @@ impl<M: Memory> Write<'_, M> {
+             cache.pop_first();
+         }
+         cache.insert(id.slot, d.clone());
++        #[cfg(graph_degree_probe)]
++        crate::graph_degree_probe::descriptor(id, d.state, d.meta.kind, d.meta.schema, d.reference_depth, d.edge_count);
+         Ok(())
+     }
+     fn save_allocation_head(&mut self, resource: ResourceId, d: &Descriptor) -> Result<()> {
+@@ -3018,6 +3020,8 @@ impl<M: Memory> Write<'_, M> {
+         self.initialize_payload(offset + BLOCK_HEADER, initialized_len, prefix)?;
+         self.live_start(offset, true)?;
+         self.add_counters(H_BLOCKS, 1, MIN_BLOCK << order)?;
++        #[cfg(graph_degree_probe)]
++        crate::graph_degree_probe::allocation(resource, BlockId { offset, incarnation }, len, MIN_BLOCK << order);
+         Ok(BlockId {
+             offset,
+             incarnation,
+@@ -3173,11 +3177,16 @@ impl<M: Memory> Write<'_, M> {
+             .discard(id.offset, (MIN_BLOCK << b.order) as usize);
+         self.live_start(id.offset, false)?;
+         self.sub_counters(H_BLOCKS, 1, MIN_BLOCK << b.order)?;
+-        if b.group.is_some() {
++        let result = if b.group.is_some() {
+             self.release_group_allocation(id, &b)
+         } else {
+             self.release_chunk(id.offset, b.order, None)
++        };
++        #[cfg(graph_degree_probe)]
++        if result.is_ok() {
++            crate::graph_degree_probe::free(resource, id);
+         }
++        result
+     }
+     fn descriptor_page(&mut self) -> Result<()> {
+         let id = self.alloc_raw(
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/graph.rs b/ver1/crates/cdk-rsx-store/src/storage/graph.rs
+index b361051c..942150d1 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/graph.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/graph.rs
+@@ -10,7 +10,13 @@ impl<M: Memory> Write<'_, M> {
+         put64(&mut bytes, 16, edge.count);
+         put_id(&mut bytes, 24, edge.reverse_prev);
+         put_id(&mut bytes, 40, edge.reverse_next);
+-        self.write(id.offset + BLOCK_HEADER, &bytes)
++        let result = self.write(id.offset + BLOCK_HEADER, &bytes);
++        #[cfg(graph_degree_probe)]
++        if result.is_ok() {
++            crate::graph_degree_probe::edge(resource, edge.target, edge.count);
++            crate::graph_degree_probe::graph_write(resource, id, bytes.len());
++        }
++        result
+     }
+     pub(super) fn branch(
+         &self,
+@@ -37,7 +43,12 @@ impl<M: Memory> Write<'_, M> {
+         put64(&mut b, 0, bit);
+         put_id(&mut b, 8, Some(left));
+         put_id(&mut b, 24, Some(right));
+-        self.write(id.offset + BLOCK_HEADER, &b)
++        let result = self.write(id.offset + BLOCK_HEADER, &b);
++        #[cfg(graph_degree_probe)]
++        if result.is_ok() {
++            crate::graph_degree_probe::branch_write(self.store.id, id, b.len());
++        }
++        result
+     }
+     pub(super) fn edge_path(&self, from: ResourceId, target: u64) -> Result<Vec<(BlockId, bool)>> {
+         let d = self.store.descriptor(from, self.owner, true)?;
+@@ -240,6 +251,8 @@ impl<M: Memory> Write<'_, M> {
+             self.check_cycle(from, to)?;
+         }
+         let leaf = self.allocate(from, EDGE_BYTES)?;
++        #[cfg(graph_degree_probe)]
++        crate::graph_degree_probe::graph_allocation(from, leaf, "leaf");
+         // Fetch after allocation, because it can update descriptor allocation
+         // links. Never write an old descriptor over those updates.
+         let mut target = self.store.descriptor(to, self.owner, false)?;
+@@ -292,6 +305,8 @@ impl<M: Memory> Write<'_, M> {
+                 subtree = if right { old_right } else { left };
+             }
+             let branch = self.allocate(from, 48)?;
++            #[cfg(graph_degree_probe)]
++            crate::graph_degree_probe::graph_allocation(from, branch, "branch");
+             let right = (to.serial >> bit) & 1 != 0;
+             self.write_branch(
+                 branch,
+@@ -370,6 +385,8 @@ impl<M: Memory> Write<'_, M> {
+                 self.free_member(from, parent, retired)?;
+             }
+             self.free_member(from, leaf, retired)?;
++            #[cfg(graph_degree_probe)]
++            crate::graph_degree_probe::remove(from, to);
+             let mut d = self.store.descriptor(from, self.owner, retired)?;
+             d.edge_count = d
+                 .edge_count

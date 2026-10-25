@@ -1,0 +1,13 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-store-next/qualification/native.sh"
+  ],
+  "returncode": 101,
+  "started_unix": 1792277162.8768854,
+  "elapsed_seconds": 235.05240321159363,
+  "runner_pid": 3349985,
+  "signalled_owned_descendants": [],
+  "reaped_owned_descendants": [],
+  "remaining_owned_descendants": []
+}

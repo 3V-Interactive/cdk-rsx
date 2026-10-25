@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "rrt/tests/takt-ic/build.py",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt"
+  ],
+  "sourceHead": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "environment": {
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "RUSTC": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc"
+  },
+  "startedAt": "2026-10-19T00:25:05.346688+00:00",
+  "source_files": 497,
+  "source_snapshot_sha256": "b380f83d2f11aac59a64805b49d8a115c2d378f5b190230581d2711263aaa3bb",
+  "returncode": -15,
+  "hostBuildSeconds": 436.84345692099305,
+  "source_unchanged_during_build": true,
+  "finishedAt": "2026-10-19T00:32:22.190260+00:00"
+}

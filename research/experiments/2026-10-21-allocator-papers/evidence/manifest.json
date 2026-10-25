@@ -1,0 +1,15 @@
+{
+  "status": "SEALED; selected with explicit Hylix performance tradeoffs",
+  "packets": {
+    "paper-review.tar.xz": {
+      "bytes": 16884,
+      "sha256": "81d9e026211b4a0f3d3c1d17907d1f7d630e3c1c7949d33b5795ff8be7d95577"
+    },
+    "allocator-trials.tar.xz": {
+      "bytes": 55330200,
+      "sha256": "0922219d73882e2990cba8439871a5162ed222595c69ed32e55d8b18e3b975de"
+    }
+  },
+  "trialsManifest": "trials-manifest.json",
+  "limits": "Full Heavy16 raw traces are external; included strict audit receipts are preserved. The included verifier checks packet bytes, not builds or behavior."
+}

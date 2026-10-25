@@ -1,0 +1,25 @@
+diff --git a/rrts/Cargo.lock b/rrts/Cargo.lock
+index d5238b4bdee9a94384419a8ad341f2cb80ec1bca..8b02ab355cfba5a788945a70ec1921055b4227c1 100644
+--- a/rrts/Cargo.lock
++++ b/rrts/Cargo.lock
+@@ -314,6 +314,7 @@ dependencies = [
+  "cdk-rsx-collections",
+  "cdk-rsx-memory",
+  "cdk-rsx-memory-abi",
++ "cdk-rsx-platform",
+  "cdk-rsx-rrts-common",
+  "cdk-rsx-rrts-reactor",
+  "cdk-rsx-stable",
+diff --git a/ver1/Cargo.lock b/ver1/Cargo.lock
+index d8e77afdabdc001d7870230d25c7f7401983c86d..67da0f687eb5b76e21a9d62f51f3feee29c81dfb 100644
+--- a/ver1/Cargo.lock
++++ b/ver1/Cargo.lock
+@@ -224,6 +224,8 @@ name = "cdk-rsx-collections"
+ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-memory",
++ "cdk-rsx-platform",
++ "cdk-rsx-stable",
+  "ic_principal",
+  "serde",
+  "serde_json",

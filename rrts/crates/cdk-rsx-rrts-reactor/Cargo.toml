@@ -1,0 +1,27 @@
+[package]
+license-file = "../../../LICENSE-ICP3V.md"
+name = "cdk-rsx-rrts-reactor"
+version.workspace = true
+edition.workspace = true
+
+[features]
+page-profile = ["cdk-rsx/page-profile"]
+instruction-profile = ["cdk-rsx-common/hylix-profile"]
+hylix-page-reuse = ["cdk-rsx-common/hylix-page-reuse"]
+
+[dependencies]
+cdk-rsx-engine-hylix.workspace = true
+cdk-rsx-engine-nyxus = { workspace = true }
+cdk-rsx-store.workspace = true
+cdk-rsx-common = { workspace = true }
+cdk-rsx.workspace = true
+cdk-rsx-timers.workspace = true
+serde.workspace = true
+cdk-rsx-collections = { workspace = true }
+cdk-rsx-memory-abi = { workspace = true }
+[lib]
+name = "cdk_rsx_reactor"
+
+[dev-dependencies]
+cdk-rsx-platform.workspace = true
+serde_json.workspace = true

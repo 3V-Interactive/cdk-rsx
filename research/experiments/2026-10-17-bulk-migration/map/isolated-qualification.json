@@ -1,0 +1,320 @@
+{
+  "baseline_commit": "1eadee26811bbee62521ae24abee52154adda695",
+  "candidate_source_commit": "ad36f0c108c702f7d5b87b6d9dd633ccca4ac300",
+  "candidate_build_git_head": "f43fd03ece5262340e80ac803cffafc033636ff9",
+  "candidate_sdk_source_inventory_sha256": "9e9cc98fcbea2d5c747735617fd7ef77e8ac284c40a6037d69b36f39ba48d430",
+  "baseline_sdk_source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "candidate_artifacts": {
+    "retained-v2.wasm": "fc948d9017493b6881ec50e31a977cec39d073b3dbb033fed5a8f7dda02ec979",
+    "stable-v2.wasm": "1ce8acaf240b9430b3149f52ee7f8c468e8fb7cb7186a97e06e73f39c98308cf"
+  },
+  "baseline_artifacts": {
+    "retained-fail.wasm": "dd89126aab1242ca9ee770fcd0e3006443147b8a439abb2feb8d1b06508c5ccd",
+    "retained-v1.wasm": "6732ca888aed0e37c7eb0c70aa08ca7cb916edaa3ab96fa0d4024269e5d1acf7",
+    "retained-v2.wasm": "549f533f43e499857368e41a9df6b549bb8cbf2a49a01b9bee46c940b46ea7c9",
+    "stable-fail.wasm": "80691dd8e795cb2288a0be7e0cc2df14492e254dbef3430745c17c52cb5812ff",
+    "stable-v1.wasm": "eb326c8a29d790737d8ac24175cbfeba06b24ec3aa06efd7c032d3d6d1ce591a",
+    "stable-v2.wasm": "68133f52fa9b7ef4b091879e91d5b8bc9500ebda0e41d777b0dc376dcb83bfac"
+  },
+  "fixture_inputs": {
+    "Cargo.lock": "923a8862a5aef624aa743f7afa9d4409b909e00528f7e3eeb0078834e2b74e6c",
+    "Cargo.toml": "4089962853a8340466412cbd8757c51ca0a0fc3ae9928e40106aad3669ed1465",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "d7d027072a96a6443170d470e0f5012e43da3978974ddc5d05d7f7e2bca7c90e",
+    "src/lib.rs": "c7cc104d2dd72dee63cad44b82146baf6f7f5a0868f58072dbf41e9b428f207f",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "decision": "Parent provisionally accepts isolated non-consuming candidate; explicit four +1 instruction scalar increases and small100 complete charged-cycle increases remain. Separate ordered authoring follow-up pending.",
+  "evidence": {
+    "comparison-map-candidate.json": {
+      "path": "../ic/comparison-map-candidate.json",
+      "sha256": "cafe9af7d7e3a1d173329a6bff1b45bc19cf0e0e818250ae684890c533b323a1"
+    },
+    "comparison-map-candidate-repeat3.json": {
+      "path": "../ic/comparison-map-candidate-repeat3.json",
+      "sha256": "77f16f289857da789ac9357def7571f1075b414b0d8e9a58e911e233a833b42b"
+    },
+    "map-candidate-build.json": {
+      "path": "../ic/map-candidate-build.json",
+      "sha256": "a21a936f61ddf72b5c5c4470a4f14d819ea3d48f4910b064f4dcc5e80b82be0b"
+    },
+    "baseline-build.json": {
+      "path": "../ic/baseline-build.json",
+      "sha256": "8a44af89ff47ee7415d46d1deaf3b322aa11105e5069e8738285844300edbbb7"
+    }
+  },
+  "comparison_summaries": {
+    "comparison-map-candidate.json": {
+      "candidate": "map-candidate",
+      "baseline": "baseline",
+      "matched_cases": 6,
+      "population_kind": "scalar",
+      "post_upgrade_prefix_boundary": "post_upgrade entry through startup bind after conversion and cleanup; excludes tail, compile and pre_upgrade",
+      "rate_limiting_exception": "Disabled; instruction/page limits unchanged",
+      "runner_binary_sha256_baseline": "985c119ac0aff07599fc73e753f3e875b9b0d2bc76a15bdeb980092795ec29f8",
+      "runner_binary_sha256_candidate": "985c119ac0aff07599fc73e753f3e875b9b0d2bc76a15bdeb980092795ec29f8",
+      "rows": [
+        {
+          "placement": "retained",
+          "population": 100,
+          "post_upgrade_prefix_baseline": 63824864,
+          "post_upgrade_prefix_candidate": 62677924,
+          "prefix_percent": -1.797011271344029,
+          "charged_cycles_baseline": "6307754806",
+          "charged_cycles_candidate": "6330303866",
+          "charged_cycle_percent": 0.3574815555378086,
+          "allocated_bytes_baseline": 38656,
+          "allocated_bytes_candidate": 38656,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "retained",
+          "population": 10000,
+          "post_upgrade_prefix_baseline": 368484273,
+          "post_upgrade_prefix_candidate": 234074769,
+          "prefix_percent": -36.47632038830596,
+          "charged_cycles_baseline": "3091984115",
+          "charged_cycles_candidate": "2967858091",
+          "charged_cycle_percent": -4.014445721044724,
+          "allocated_bytes_baseline": 1341184,
+          "allocated_bytes_candidate": 1341184,
+          "retained_capacity_baseline": 3424768,
+          "retained_capacity_candidate": 3424768,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "retained",
+          "population": 100000,
+          "post_upgrade_prefix_baseline": 3180435764,
+          "post_upgrade_prefix_candidate": 1778445130,
+          "prefix_percent": -44.081715149521884,
+          "charged_cycles_baseline": "9424365706",
+          "charged_cycles_candidate": "8046071072",
+          "charged_cycle_percent": -14.624799981207348,
+          "allocated_bytes_baseline": 13217536,
+          "allocated_bytes_candidate": 13217536,
+          "retained_capacity_baseline": 24396288,
+          "retained_capacity_candidate": 24396288,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "stable",
+          "population": 100,
+          "post_upgrade_prefix_baseline": 64174166,
+          "post_upgrade_prefix_candidate": 62730632,
+          "prefix_percent": -2.249400483054198,
+          "charged_cycles_baseline": "6308122108",
+          "charged_cycles_candidate": "6330374574",
+          "charged_cycle_percent": 0.35275896089232983,
+          "allocated_bytes_baseline": 38656,
+          "allocated_bytes_candidate": 38656,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 1376256,
+          "stable_capacity_candidate": 1376256
+        },
+        {
+          "placement": "stable",
+          "population": 10000,
+          "post_upgrade_prefix_baseline": 435732038,
+          "post_upgrade_prefix_candidate": 231391441,
+          "prefix_percent": -46.895931255805436,
+          "charged_cycles_baseline": "3159249880",
+          "charged_cycles_candidate": "2965192763",
+          "charged_cycle_percent": -6.1425061128751235,
+          "allocated_bytes_baseline": 1341184,
+          "allocated_bytes_candidate": 1341184,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 3473408,
+          "stable_capacity_candidate": 3473408
+        },
+        {
+          "placement": "stable",
+          "population": 100000,
+          "post_upgrade_prefix_baseline": 3918301510,
+          "post_upgrade_prefix_candidate": 1753238102,
+          "prefix_percent": -55.25515079619281,
+          "charged_cycles_baseline": "10162249452",
+          "charged_cycles_candidate": "8020882044",
+          "charged_cycle_percent": -21.071785514756915,
+          "allocated_bytes_baseline": 13217536,
+          "allocated_bytes_candidate": 13217536,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 24444928,
+          "stable_capacity_candidate": 24444928
+        }
+      ],
+      "memory_comparisons": 156,
+      "memory_differences": [],
+      "increases": 4,
+      "decreases": 0,
+      "equal": 38,
+      "increased_operations": [
+        {
+          "placement": "retained",
+          "population": 10000,
+          "operation": "insert_maximum",
+          "baseline": 1248463,
+          "candidate": 1248464,
+          "delta": 1,
+          "percent": 8.009848910806028e-05
+        },
+        {
+          "placement": "retained",
+          "population": 100000,
+          "operation": "insert_maximum",
+          "baseline": 1077472,
+          "candidate": 1077473,
+          "delta": 1,
+          "percent": 9.280983634951667e-05
+        },
+        {
+          "placement": "stable",
+          "population": 10000,
+          "operation": "insert_maximum",
+          "baseline": 1098452,
+          "candidate": 1098453,
+          "delta": 1,
+          "percent": 9.103720508552016e-05
+        },
+        {
+          "placement": "stable",
+          "population": 100000,
+          "operation": "insert_maximum",
+          "baseline": 930326,
+          "candidate": 930327,
+          "delta": 1,
+          "percent": 0.00010748920271641538
+        }
+      ]
+    },
+    "comparison-map-candidate-repeat3.json": {
+      "candidate": "map-candidate",
+      "baseline": "baseline",
+      "matched_cases": 6,
+      "population_kind": "payload",
+      "post_upgrade_prefix_boundary": "post_upgrade entry through startup bind after conversion and cleanup; excludes tail, compile and pre_upgrade",
+      "rate_limiting_exception": "Disabled; instruction/page limits unchanged",
+      "runner_binary_sha256_baseline": "985c119ac0aff07599fc73e753f3e875b9b0d2bc76a15bdeb980092795ec29f8",
+      "runner_binary_sha256_candidate": "985c119ac0aff07599fc73e753f3e875b9b0d2bc76a15bdeb980092795ec29f8",
+      "rows": [
+        {
+          "placement": "retained",
+          "population": 100,
+          "post_upgrade_prefix_baseline": 119853722,
+          "post_upgrade_prefix_candidate": 99946090,
+          "prefix_percent": -16.609940574060765,
+          "charged_cycles_baseline": "6363783664",
+          "charged_cycles_candidate": "6367572032",
+          "charged_cycle_percent": 0.0595301191872899,
+          "allocated_bytes_baseline": 770304,
+          "allocated_bytes_candidate": 770304,
+          "retained_capacity_baseline": 2376192,
+          "retained_capacity_candidate": 2376192,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "retained",
+          "population": 4096,
+          "post_upgrade_prefix_baseline": 2455625701,
+          "post_upgrade_prefix_candidate": 1571151010,
+          "prefix_percent": -36.0183024082138,
+          "charged_cycles_baseline": "5179125543",
+          "charged_cycles_candidate": "4304934332",
+          "charged_cycle_percent": -16.87912763925059,
+          "allocated_bytes_baseline": 33740032,
+          "allocated_bytes_candidate": 33740032,
+          "retained_capacity_baseline": 68993536,
+          "retained_capacity_candidate": 68993536,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "retained",
+          "population": 49152,
+          "post_upgrade_prefix_baseline": 28961809213,
+          "post_upgrade_prefix_candidate": 18262077141,
+          "prefix_percent": -36.94428063284542,
+          "charged_cycles_baseline": "31693415795",
+          "charged_cycles_candidate": "21003967203",
+          "charged_cycle_percent": -33.727663376966724,
+          "allocated_bytes_baseline": 541102848,
+          "allocated_bytes_candidate": 541102848,
+          "retained_capacity_baseline": 955990528,
+          "retained_capacity_candidate": 955990528,
+          "stable_capacity_baseline": 65536,
+          "stable_capacity_candidate": 65536
+        },
+        {
+          "placement": "stable",
+          "population": 100,
+          "post_upgrade_prefix_baseline": 120632946,
+          "post_upgrade_prefix_candidate": 99825041,
+          "prefix_percent": -17.248940434564197,
+          "charged_cycles_baseline": "6364580888",
+          "charged_cycles_candidate": "6367468983",
+          "charged_cycle_percent": 0.04537761481584468,
+          "allocated_bytes_baseline": 770304,
+          "allocated_bytes_candidate": 770304,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 2424832,
+          "stable_capacity_candidate": 2424832
+        },
+        {
+          "placement": "stable",
+          "population": 4096,
+          "post_upgrade_prefix_baseline": 2520118020,
+          "post_upgrade_prefix_candidate": 1585913185,
+          "prefix_percent": -37.069884330258475,
+          "charged_cycles_baseline": "5243635862",
+          "charged_cycles_candidate": "4319714507",
+          "charged_cycle_percent": -17.61986109095689,
+          "allocated_bytes_baseline": 33740032,
+          "allocated_bytes_candidate": 33740032,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 69009408,
+          "stable_capacity_candidate": 69009408
+        },
+        {
+          "placement": "stable",
+          "population": 49152,
+          "post_upgrade_prefix_baseline": 29814881343,
+          "post_upgrade_prefix_candidate": 18473698913,
+          "prefix_percent": -38.03866364426336,
+          "charged_cycles_baseline": "32546508717",
+          "charged_cycles_candidate": "21215609767",
+          "charged_cycle_percent": -34.81448363179286,
+          "allocated_bytes_baseline": 541102848,
+          "allocated_bytes_candidate": 541102848,
+          "retained_capacity_baseline": 1327616,
+          "retained_capacity_candidate": 1327616,
+          "stable_capacity_baseline": 956039168,
+          "stable_capacity_candidate": 956039168
+        }
+      ],
+      "memory_comparisons": 2262,
+      "memory_differences": [],
+      "increases": 0,
+      "decreases": 42,
+      "equal": 18,
+      "snapshot_repeats_identical_baseline": true,
+      "snapshot_repeats_identical_candidate": true,
+      "increased_operations": []
+    }
+  }
+}

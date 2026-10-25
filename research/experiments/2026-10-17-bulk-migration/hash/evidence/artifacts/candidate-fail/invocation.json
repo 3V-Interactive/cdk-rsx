@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/ver1/tools/build-app.py",
+    "--manifest-path",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/canister/Cargo.toml",
+    "--offline",
+    "--locked",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/candidate-fail",
+    "--name",
+    "hash",
+    "--features",
+    "revision-two,grouped,fail-after-conversion"
+  ],
+  "sdk_control": "0a702c82528271f94a37b33d529ee835f4c9560e",
+  "features": "revision-two,grouped,fail-after-conversion"
+}

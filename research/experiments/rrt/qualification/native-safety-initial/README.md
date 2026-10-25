@@ -1,0 +1,1 @@
+Historical initial native value fixture before adding BoundedNat. Exact fixture source, qualification result, build guard and receipts are preserved here. Original Wasm bytes are also copied under gitignored rrt/tmp/native-safety-initial with unchanged hashes. Current fixture extends these checks; this is evidence, not a compatibility implementation.

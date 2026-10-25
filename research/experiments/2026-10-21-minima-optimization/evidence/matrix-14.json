@@ -1,0 +1,181 @@
+{
+  "memberCount": 5292,
+  "regularLogicalFiles": 5291,
+  "uniqueStoredFiles": 3604,
+  "logicalBytes": 741425585,
+  "uniqueStoredBytes": 717112897,
+  "membersInventorySha256": "80af136ce9ded4d87319ba8eff7b95ef7ad7518a59613ffaec466fcc73e4e842",
+  "status": "FROZEN14_MATRIX_PRESERVED_FINAL_QUALIFICATION_OPEN",
+  "archive": "matrix-14-2026-10-22.tar.xz",
+  "archiveBytes": 222690832,
+  "archiveSha256": "cec0777e330328d4ef0dca1e2404aec4c13a80601a387da18aca321f6a58fb41",
+  "contents": "matrix-14.contents.json",
+  "contentsSha256": "15a7708a2aec2aaf99185c2d9fdf5ba70c719682bd6f9c1aa5ab9954c797c49d",
+  "membersInventory": "matrix-14.members.SHA256SUMS",
+  "extractionAndStandardSha256Check": "PASS",
+  "trialCount": 14,
+  "matrixTraceCount": 966,
+  "recordedCommittedExecutions": 15288,
+  "baselineDependency": {
+    "path": "research/experiments/2026-10-21-minima-paper-collections/evidence/minima-papers-2026-10-21.tar.xz",
+    "bytes": 18131752,
+    "sha256": "fbf30fa3be0e5750dc49e5a6eb3e696ff3f281edd3f34eda406a9996b1434108",
+    "indexSha256": "ea3288b9386952cebc2bb15f7046143f1e44bcffb10c6ba3def4e8683be587c1",
+    "packetJsonSha256": "6c65dd425b5227308b63d3f53b4469bc7df5b1c4c6b6a394a5516dd14ceea829",
+    "role": "Exact qualified baseline source bytes and prepared module; not duplicated"
+  },
+  "baselineArtifact": {
+    "label": "baseline",
+    "wasmSha256": "223a7922409eda959fa1d252d1619d7f4f181d9a82baf7593090b49c78a3f3b0",
+    "manifestSha256": "6128ab549153bdf74c9744607bbaed5f88cafcc41d7967ca639488e6a6a38fed",
+    "interfaceSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+    "archiveSha256": "a299b77118260ffe7e48f4bf457200a140d37c59588132d13a956300bbe2203e",
+    "filesChecked": 8303,
+    "archivedInputs": 8285,
+    "commit": "eadeea6bb4d19470f21c2ae415290c6c0db4b039",
+    "scope": "Frozen canonical source archive checked against every manifest source record; nonarchived inputs and all outputs checked from original paths."
+  },
+  "sourceCoverage": [
+    {
+      "trial": "baseline-v4",
+      "canonicalFiles": 8285,
+      "baselineSourceReferences": 8285,
+      "includedSourceFiles": 0,
+      "originalSourceArchiveSha256": "a299b77118260ffe7e48f4bf457200a140d37c59588132d13a956300bbe2203e"
+    },
+    {
+      "trial": "authority-v2",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8289,
+      "includedSourceFiles": 3,
+      "originalSourceArchiveSha256": "9c9892506df90ee88097c2b2de8e7bf6d38d292c92e6d151682f06efcc63d328"
+    },
+    {
+      "trial": "alignment-v1",
+      "canonicalFiles": 8291,
+      "baselineSourceReferences": 8288,
+      "includedSourceFiles": 3,
+      "originalSourceArchiveSha256": "4a6de5426e275c9c88f559305a35a3fdbf7e5aa0487f1ecb56b55e48c26490a8"
+    },
+    {
+      "trial": "heap-v1",
+      "canonicalFiles": 8291,
+      "baselineSourceReferences": 8287,
+      "includedSourceFiles": 4,
+      "originalSourceArchiveSha256": "addc856ad888cbc8c7b7e1fc382e2cbb983d59cefd48d1b2874a7522274b1893"
+    },
+    {
+      "trial": "loan-v1",
+      "canonicalFiles": 8291,
+      "baselineSourceReferences": 8287,
+      "includedSourceFiles": 4,
+      "originalSourceArchiveSha256": "dbe7ed206ed3ee38c58bb8d55d932e74b3cbbe051116beb77363da44ed5e30e3"
+    },
+    {
+      "trial": "combined-v2",
+      "canonicalFiles": 8293,
+      "baselineSourceReferences": 8267,
+      "includedSourceFiles": 26,
+      "originalSourceArchiveSha256": "850bbc88f148a18e57b915b63069cfc91b43c2143985358a2e7e3454a38a92a3"
+    },
+    {
+      "trial": "combined-v3",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8271,
+      "includedSourceFiles": 21,
+      "originalSourceArchiveSha256": "0f11022e8086b73afafb7aa9b165aab4d3884c6d2ba2ad284d4f29f194800f88"
+    },
+    {
+      "trial": "cached-global",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8269,
+      "includedSourceFiles": 23,
+      "originalSourceArchiveSha256": "052da79337ed144cdc016a472da3464d1120ece92882b117ac4518eaf4cc813c"
+    },
+    {
+      "trial": "cached-nyxus",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8269,
+      "includedSourceFiles": 23,
+      "originalSourceArchiveSha256": "6c494cd9a03831383901a3f366bcc538d4c0982125426d10a53026ffb6f05e8b"
+    },
+    {
+      "trial": "main-inline-v1",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8263,
+      "includedSourceFiles": 29,
+      "originalSourceArchiveSha256": "15641761dd32a1e880633bfa59359d409d9f8495744e8951668199e1ec983f9b"
+    },
+    {
+      "trial": "cached-global-inline",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8262,
+      "includedSourceFiles": 30,
+      "originalSourceArchiveSha256": "a7b5a0d0872fca6f1a3d1f4bc1d9f531b890009d03115707b8911e6079fec167"
+    },
+    {
+      "trial": "cached-nyxus-inline",
+      "canonicalFiles": 8292,
+      "baselineSourceReferences": 8262,
+      "includedSourceFiles": 30,
+      "originalSourceArchiveSha256": "5bcf545e8bad92dffa27774f724c6145b58284e6671bc654a6e8a4ff8611345d"
+    },
+    {
+      "trial": "control-placement-global",
+      "canonicalFiles": 8293,
+      "baselineSourceReferences": 8260,
+      "includedSourceFiles": 33,
+      "originalSourceArchiveSha256": "acba8671cdb7ef96feac7353c4086029feade7b2be72bd7e291cf53fcbf20e5f"
+    },
+    {
+      "trial": "control-placement-nyxus",
+      "canonicalFiles": 8293,
+      "baselineSourceReferences": 8260,
+      "includedSourceFiles": 33,
+      "originalSourceArchiveSha256": "5397b08e6f7818430c5471cf2c274fd6e5428d2e7feb7efe82ece27af5ebd058"
+    }
+  ],
+  "selectionAtFreeze": "Root rejected ALL shared SDK/Store changes on placed Nyxus Heavy +599,477,161 instructions (+0.625254%) without latency gain. Minimal A+B selected; original-SDK Minima-only candidate with Global scratch and measured graph-prefix preparation is pending.",
+  "sourcePolicy": "Canonical source/debug bytes are available as original historical packet objects by SHA or ordinary included files. Original source/debug gzip containers are not duplicated or reconstructed.",
+  "exclusions": [
+    "Protected user draft before hashing",
+    "Native executable copies/tool binaries",
+    "Targets/caches",
+    "Whole repository/reference clones",
+    "PocketIC state/server binaries",
+    "Large Heavy raw shards, to preserve separately",
+    "Pending replacement Minima-only results"
+  ],
+  "finalAccepted": false,
+  "archiveStoredAs": "Standard split byte sequence; concatenate lexically ordered part-00 through part-04",
+  "archiveFileRetained": false,
+  "chunkLimitBytes": 50331648,
+  "chunks": [
+    {
+      "path": "matrix-14-2026-10-22.tar.xz.part-00",
+      "bytes": 50331648,
+      "sha256": "d1f4fa9ad1a922a0626d298f21ef3eac7e0a14279e211188bf4a0d1c9ded3812"
+    },
+    {
+      "path": "matrix-14-2026-10-22.tar.xz.part-01",
+      "bytes": 50331648,
+      "sha256": "df31ba8455560d021575d8a332289791828b7e0243ddaec337a0ba7af39a529b"
+    },
+    {
+      "path": "matrix-14-2026-10-22.tar.xz.part-02",
+      "bytes": 50331648,
+      "sha256": "f3bcd4b18ea3d497b73d18cae76a9be4c14e13f6d86a1a60997912984ecca341"
+    },
+    {
+      "path": "matrix-14-2026-10-22.tar.xz.part-03",
+      "bytes": 50331648,
+      "sha256": "fee4ba06895a8c576ba467d4d81cd0bf678e31f585602b4dcab26bd372c157df"
+    },
+    {
+      "path": "matrix-14-2026-10-22.tar.xz.part-04",
+      "bytes": 21364240,
+      "sha256": "ca44421c23647008586b9a2d16c315703377cfe5156f19d2829ee934da9616bb"
+    }
+  ],
+  "chunkConcatenationSha256Check": "PASS"
+}

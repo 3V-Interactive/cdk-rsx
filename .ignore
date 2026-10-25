@@ -1,0 +1,9 @@
+# Keep ordinary source searches focused. Git still tracks these historical files.
+# Use rg --no-ignore research/archive or an explicit filename to inspect them.
+research/archive/
+research/**/sources/
+research/**/inputs/
+research/**/focused-inputs/
+research/**/candidate-inputs/
+research/experiments/worktree-recovery/files/
+research/experiments/worktree-recovery/patches/

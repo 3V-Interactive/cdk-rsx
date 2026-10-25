@@ -1,0 +1,23 @@
+{
+  "inputs": [
+    {
+      "local_path": "playground/forum-graph-opt-20261024/results/baseline-small-profile-01/results.json",
+      "bytes": 7547813,
+      "sha256": "50a7fb5175310357d1a1ef6dcc0ae8b7b439a478dbfe46c25f4ef26719d6bb13",
+      "publication": "Local input retained; raw fixture replies/source archives are not duplicated here."
+    },
+    {
+      "local_path": "playground/forum-graph-opt-20261024/results/app-and-small-root-01/results.json",
+      "bytes": 7546864,
+      "sha256": "f9bc654d8ff5a461bb7133085ab76d9de499cffb39caba514f2f7175fc66aa6a",
+      "publication": "Local input retained; raw fixture replies/source archives are not duplicated here."
+    },
+    {
+      "local_path": "playground/forum-graph-opt-20261024/results/app-and-artifact-proof.json",
+      "bytes": 18843,
+      "sha256": "396d426349d455de92446b4e771a6fa83cfd740d5394779685bce0b732017cc0",
+      "publication": "Local input retained; raw fixture replies/source archives are not duplicated here."
+    }
+  ],
+  "comparisonSha256": "e5e9f01a9b4e3b1e11ca942741b9bcf1203bc0da0a5720c264962ce022fda7b0"
+}

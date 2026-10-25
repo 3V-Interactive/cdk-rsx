@@ -1,0 +1,79 @@
+Minima HLL span experiment v3 — 2026-10-21
+
+Preserved commit: 0f5f21fe
+Base HLL implementation: 0eb0cf31
+Only committed files: cdk-rsx-collections-minima/src/{hll.rs,hll_tests.rs}.
+No main-worktree, project lib.rs or user game document edits. No more builds
+or source changes after this result. Root owns integration and IC comparison.
+
+Change
+
+observe_many keeps the existing bounded hashing/sorting scratch and API. Each
+sorted logical-page group reads only its minimum..maximum targeted register
+span through one Collection::read_at, into the existing workspace prefix.
+Updates address register-first within that prefix. Only targeted register
+ranks are interpreted/validated; copied gaps remain opaque bytes. A changed
+group writes only its first..last increased-register span, preserving any gap
+bytes. An unchanged group performs no write. Merge and estimate retain their
+full-page scans because they require every register.
+
+P<=12 has one compile-time known group. P14/P16 locate group ends with
+partition_point on sorted remaining entries, avoiding a second linear scan
+merely to find the upper read bound. No new allocation or implicit cache was
+introduced. The existing convenience Vec remains four transient bytes/key;
+the caller-owned entry form remains available.
+
+Scalar and batch paths skip ensure_nodes when their private collection already
+has a block. This invariant follows from supported P8..16 fitting exactly one
+owned 64KiB block, construction/clear being the only empty states, and no public
+operation exposing or partially resizing the underlying Collection. Initial
+owner/storage validation and provider bounds/generation checks remain intact.
+Admitted payload read/write or targeted-rank failures still trap; an earlier
+page mutation cannot escape as a catchable Err. No compatibility path was added.
+
+Native evidence
+
+19 tests passed, 0 failed, 2.48 seconds execution. This includes 17 HLL tests
+and 2 shared-hash tests. native-tests.log preserves the final run.
+
+An external standalone harness at native-harness/Cargo.toml imports the exact
+owned hash/HLL modules and worktree engine dependencies without modifying the
+project lib.rs. Its dependency lock was generated offline, and the final run
+used --offline --locked with the pinned compiler/environment and an isolated
+existing target. The worktree retains the earlier Workspace API; root has a
+borrowed-only Workspace and owns adapting new test constructor sites.
+
+Command:
+cargo test --manifest-path results/hll/span-v3/native-harness/Cargo.toml \
+  --offline --locked -- --nocapture
+
+Tests establish:
+- A singleton batch reads/writes exactly one register byte.
+- A 30-far-register group reads exactly 4032 bytes once, with one additional
+  singleton page reading one byte. No full 4096-byte page fetch is repeated.
+- A batch spanning 3995 bytes but increasing only one middle register writes
+  exactly that one byte.
+- A 4096-key batch fetches each of 16 page groups at its exact bounding span;
+  its duplicate batch performs the same reads and no writes.
+- Untargeted invalid ranks inside copied gaps and outside the span are not
+  interpreted by the update; estimate subsequently detects corruption. A
+  targeted invalid rank traps.
+- A later span-read failure traps after an earlier group has already written;
+  the native fixture discards the entire image after the simulated IC abort.
+- All nine independent official-XXH64/author-C++ full-register fingerprints and
+  estimates remain exact, across P12/P14/P16 and three seeds. Existing merge,
+  saturation, ownership, scratch bounds, restore and clear tests remain green.
+
+The deterministic seed ensemble is unchanged at 100k distinct integer keys:
+P12/24 seeds: mean +0.0881421%, RMS 1.0968735%.
+P14/12 seeds: mean +0.1688968%, RMS 0.6190649%.
+P16/12 seeds: mean +0.0705504%, RMS 0.2490763%.
+
+Limits
+
+These are native provider-count and behavior results. No actual IC instruction,
+latency, page-charge, KEEP or rollback claim is made by this agent. Whole-block
+ownership remains 64KiB per nonempty sketch. Span reads still include gap bytes,
+and broad/random groups can approach 4096 bytes; hashing, sorting and group-end
+lookup remain real CPU costs. Root will compare the combined v3 artifact with
+the frozen v2 artifact and keep only measured wins.

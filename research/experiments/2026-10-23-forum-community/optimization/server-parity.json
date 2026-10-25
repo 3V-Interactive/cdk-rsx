@@ -1,0 +1,117 @@
+{
+  "status": "PASS_BOUNDED_SAME_GUEST_REQUEST_COST_AND_REPLY_PARITY",
+  "beforePin": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+  "afterPin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "guest": "d2ce4f22b88869fda446776d806afa9a3266c841cb93c9fa3916d29f673737ff",
+  "fixture": {
+    "users": "100",
+    "categories": "16",
+    "topics": "200",
+    "posts": "2000",
+    "likes": "6000"
+  },
+  "representativeCalls": 8,
+  "additionalRealJointBitCalls": 3,
+  "rows": [
+    {
+      "scope": "rows",
+      "label": "stable-body-get",
+      "function": "canister_query get_post",
+      "instructions": "1042663",
+      "heapPageFees": "800000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "public-profile",
+      "function": "canister_query public_profile",
+      "instructions": "1181365",
+      "heapPageFees": "960000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "following-feed",
+      "function": "canister_query following_feed",
+      "instructions": "1035305",
+      "heapPageFees": "800000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "tag-and-browse",
+      "function": "canister_query tagged_topics",
+      "instructions": "1127500",
+      "heapPageFees": "800000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "real-setsketch-joint-many",
+      "function": "canister_query related_categories",
+      "instructions": "1832707",
+      "heapPageFees": "560000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "private-notification-inbox",
+      "function": "canister_query notification_inbox",
+      "instructions": "918520",
+      "heapPageFees": "560000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "private-send-4096",
+      "function": "canister_update send_message",
+      "instructions": "2501103",
+      "heapPageFees": "1920000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "rows",
+      "label": "private-body-page",
+      "function": "canister_query thread_messages",
+      "instructions": "1152505",
+      "heapPageFees": "720000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "scalarBits",
+      "label": "bits-scalar-1",
+      "function": "canister_query related_categories",
+      "instructions": "1211319",
+      "heapPageFees": "560000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "scalarBits",
+      "label": "bits-scalar-2",
+      "function": "canister_query related_categories",
+      "instructions": "1211356",
+      "heapPageFees": "560000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    },
+    {
+      "scope": "batchBits",
+      "label": "bits-many-asymmetric-subset",
+      "function": "canister_query related_categories",
+      "instructions": "1834400",
+      "heapPageFees": "560000",
+      "exactReplyAndBits": true,
+      "exactWholeCallCosts": true
+    }
+  ],
+  "scope": "Actual fresh Small fixture, sameimmutablebaseguest, same11requests including8representativeAPIcalls and3realfull5float-bit+3countjoint probes. No fullbinary/coreprovenance proof, no generalizedallworkloadparity and no relabelingof d34 Large/Heavy16 as6a9 measurements. Bothowninstances/serversclosed."
+}

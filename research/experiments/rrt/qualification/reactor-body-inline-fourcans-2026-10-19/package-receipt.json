@@ -1,0 +1,15 @@
+{
+  "ordinary": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans/reactor_cell.wasm",
+    "bytes": 6046884,
+    "sha256": "41130bb38ed68feb9233d3ccaceb0e3df085c9e763108be414f6865b5d024711"
+  },
+  "observer": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-outer/reactor_cell.wasm",
+    "bytes": 6048467,
+    "sha256": "e23ddd35d5cf021badcafdc399006f00634e72168f31cc9c0587407f67b5c78e"
+  },
+  "source_guarded": 565,
+  "fresh_native_did_equal_87e_control": true,
+  "observer_original_bodies_unchanged": true
+}

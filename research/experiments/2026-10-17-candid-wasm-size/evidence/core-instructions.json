@@ -1,0 +1,547 @@
+{
+  "cases": [
+    {
+      "case": "small",
+      "fresh_install": true,
+      "method": "endpoint_001",
+      "module_hash_verified": true,
+      "request_bytes": 726,
+      "request_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+      "samples": [
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1311990,
+          "encode_instructions": 594818,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 726,
+          "reply_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1120512,
+          "encode_instructions": 645497,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1113964,
+          "encode_instructions": 643821,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1104222,
+          "encode_instructions": 641304,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "repeated_records",
+      "fresh_install": true,
+      "method": "endpoint_001",
+      "module_hash_verified": true,
+      "request_bytes": 10770,
+      "request_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+      "samples": [
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8048736,
+          "encode_instructions": 1159458,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8019236,
+          "encode_instructions": 1206243,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8018452,
+          "encode_instructions": 1207639,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8015113,
+          "encode_instructions": 1205629,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "large_vector_blob",
+      "fresh_install": true,
+      "method": "endpoint_001",
+      "module_hash_verified": true,
+      "request_bytes": 99006,
+      "request_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+      "samples": [
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8056948,
+          "encode_instructions": 1337434,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8025388,
+          "encode_instructions": 1228734,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8027867,
+          "encode_instructions": 1225009,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8020680,
+          "encode_instructions": 1222927,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "small",
+      "fresh_install": true,
+      "method": "endpoint_065",
+      "module_hash_verified": true,
+      "request_bytes": 726,
+      "request_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+      "samples": [
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1311990,
+          "encode_instructions": 594818,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 726,
+          "reply_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1120512,
+          "encode_instructions": 645497,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1113964,
+          "encode_instructions": 643821,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1104222,
+          "encode_instructions": 641304,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "repeated_records",
+      "fresh_install": true,
+      "method": "endpoint_065",
+      "module_hash_verified": true,
+      "request_bytes": 10770,
+      "request_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+      "samples": [
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8048736,
+          "encode_instructions": 1159458,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8019236,
+          "encode_instructions": 1206243,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8018452,
+          "encode_instructions": 1207639,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8015113,
+          "encode_instructions": 1205629,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "large_vector_blob",
+      "fresh_install": true,
+      "method": "endpoint_065",
+      "module_hash_verified": true,
+      "request_bytes": 99006,
+      "request_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+      "samples": [
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8056948,
+          "encode_instructions": 1337434,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8025388,
+          "encode_instructions": 1228734,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8027867,
+          "encode_instructions": 1225009,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8020680,
+          "encode_instructions": 1222927,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "small",
+      "fresh_install": true,
+      "method": "endpoint_127",
+      "module_hash_verified": true,
+      "request_bytes": 726,
+      "request_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+      "samples": [
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1311990,
+          "encode_instructions": 594818,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 726,
+          "reply_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1120512,
+          "encode_instructions": 645497,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1113964,
+          "encode_instructions": 643821,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 726,
+          "counter_read_instructions": 200,
+          "decode_instructions": 1104222,
+          "encode_instructions": 641304,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 726,
+          "reply_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "repeated_records",
+      "fresh_install": true,
+      "method": "endpoint_127",
+      "module_hash_verified": true,
+      "request_bytes": 10770,
+      "request_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+      "samples": [
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8048736,
+          "encode_instructions": 1159458,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8019236,
+          "encode_instructions": 1206243,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8018452,
+          "encode_instructions": 1207639,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 10770,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8015113,
+          "encode_instructions": 1205629,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 10770,
+          "reply_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    },
+    {
+      "case": "large_vector_blob",
+      "fresh_install": true,
+      "method": "endpoint_127",
+      "module_hash_verified": true,
+      "request_bytes": 99006,
+      "request_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+      "samples": [
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8056948,
+          "encode_instructions": 1337434,
+          "exact_roundtrip": true,
+          "phase": "first_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+          "sample": 0,
+          "sequence": 1
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8025388,
+          "encode_instructions": 1228734,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+          "sample": 1,
+          "sequence": 2
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8027867,
+          "encode_instructions": 1225009,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+          "sample": 2,
+          "sequence": 3
+        },
+        {
+          "argument_bytes": 99006,
+          "counter_read_instructions": 200,
+          "decode_instructions": 8020680,
+          "encode_instructions": 1222927,
+          "exact_roundtrip": true,
+          "phase": "warmed_update",
+          "reply_bytes": 99006,
+          "reply_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+          "sample": 3,
+          "sequence": 4
+        }
+      ]
+    }
+  ],
+  "instrumentation": {
+    "cache_policy": "fresh installation per method and payload; first update then repeated updates with identical bytes; decode warms this echo schema before encode even on the first update",
+    "counter": "ic0.performance_counter(0)",
+    "counter_control": "raw delta between adjacent performance_counter(0) calls immediately before decode; reported without subtraction",
+    "decode_excludes": "ingress byte copy, counter scratch writes, input Vec destruction, root access and application code",
+    "decode_interval": "immediately before cdk_rsx::decode_arguments(&bytes).unwrap() through immediately after; includes configured envelope, quota, type-table and decoding work",
+    "encode_excludes": "counter scratch writes and msg_reply",
+    "encode_interval": "immediately before cdk_rsx::encode_reply((value,)).unwrap() through immediately after; includes Candid encoding, consumed-value destruction and the normal reply envelope check",
+    "interval_counter_overhead": "raw timed intervals include counter instrumentation; adjacent control is reported independently",
+    "omissions": "no persistent business mutation, upgrades, rollback or asynchronous calls; this does not measure complete endpoint cost",
+    "sample_order": "first update followed by warmed updates, each followed by an ordinary query of transient metrics",
+    "units": "IC instruction counter delta, not host time or cycles"
+  },
+  "pocket_ic": {
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "version": "pocket-ic-server 16.0.0"
+  },
+  "prepared_wasm_bytes": 7950353,
+  "prepared_wasm_sha256": "b7210927ff3be3f311a1196dbf2fcdda51b104da86bf0ac711f6136b63f1bc9e",
+  "service_did_sha256": "132a6e65355a3cc8a8896e1ecbc5fbd90f536fa38d33586608c2764d83d1cfb2",
+  "warmed_samples_per_case": 3
+}

@@ -1,0 +1,11 @@
+[workspace]
+members = ["candid"]
+exclude = ["candid_derive"]
+resolver = "3"
+
+[patch.crates-io]
+candid_derive = { path = "candid_derive" }
+
+[profile.dev]
+debug = 0
+incremental = false

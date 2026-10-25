@@ -1,0 +1,4096 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "query",
+      "name": "activity_counts",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "item": {
+            "k": "ref",
+            "name": "Type0"
+          },
+          "k": "list"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "analytics_dashboard",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type2"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type5"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "analytics_overview",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type6"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "archive_audit",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type17"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "archive_lookup",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type18"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "archive_range",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type19"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "archive_sync_difference",
+      "request": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "item": {
+            "k": "ref",
+            "name": "Type20"
+          },
+          "k": "list"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "archive_sync_step",
+      "request": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type21"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "audit_content",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type23"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "begin_archive_sync",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type21"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "build_archive",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "ref",
+            "name": "Type25"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type26"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "capture_archive",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type26"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "capture_archive_selected",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 3145728,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 131072,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type26"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "cohort_overlap",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type15"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "create_category",
+      "request": {
+        "items": [
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type27"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "create_topic",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type28"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "dashboard",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type31"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "discovery_status",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type34"
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "drop_archive",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "unit"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "edit_post",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type30"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "end_archive_sync",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "unit"
+        }
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "event_count",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type4"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type16"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_post",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type35"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_topic",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type36"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_user",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type32"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "list_topics",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type37"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "list_user_posts",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type38"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "mark_read",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "noop",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "popular_posts",
+      "request": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type10"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "post_hint",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 262144,
+      "requestDepth": 16,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type39"
+      },
+      "responseAllocation": 524288,
+      "responseBytes": 65536,
+      "responseDepth": 16,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "probe_like_then_trap",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type40"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "reconcile_topics",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type41"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "record_view",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type43"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "refresh_analytics",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type2"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type44"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "register",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type45"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type32"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "reply",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type30"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "revision_distribution",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type3"
+            },
+            "k": "list"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type12"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "rollback_reply",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type30"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "rollup_authors",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type46"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "seed_batch",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type48"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type51"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_hidden",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_like",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type40"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_locked",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_watch",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "stats",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type51"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "update_profile",
+      "request": {
+        "items": [
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type1"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type32"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "estimated_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type1": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "NotFound",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Unauthorized",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Invalid",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Conflict",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Limit",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "NotReady",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type10": {
+      "fields": [
+        {
+          "name": "accepted_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "total_post_activity_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate_capacity",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidates_considered",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate_evictions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "exhaustive_candidates",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "nominal_additive_error",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "nominal_failure_probability",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type11"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type11": {
+      "fields": [
+        {
+          "name": "post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "estimated_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "nomination_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "nomination_error",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "nomination_lower_bound",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type12": {
+      "fields": [
+        {
+          "name": "revision_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "exact_total_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "relative_accuracy",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "minimum_supported",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "maximum_supported",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "weighted_distinct_bytes",
+          "value": {
+            "k": "ref",
+            "name": "Type13"
+          }
+        },
+        {
+          "name": "quantiles",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type14"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type13": {
+      "fields": [
+        {
+          "name": "estimate",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "lower_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "upper_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type14": {
+      "fields": [
+        {
+          "name": "probability",
+          "value": {
+            "k": "ref",
+            "name": "Type3"
+          }
+        },
+        {
+          "name": "estimated_bytes",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "float"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type15": {
+      "fields": [
+        {
+          "name": "categories",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 2
+          }
+        },
+        {
+          "name": "reader_events",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 2
+          }
+        },
+        {
+          "name": "left_audience",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "right_audience",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "union_audience",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "intersection_audience",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "jaccard",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "nominal_relative_error",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "left_greater_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "right_greater_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "equal_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type16": {
+      "fields": [
+        {
+          "name": "query",
+          "value": {
+            "k": "ref",
+            "name": "Type4"
+          }
+        },
+        {
+          "name": "accepted_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "estimate",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "intersection_samples",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_cell_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "sampled",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "cells_read",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type17": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "fingerprint",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "start",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checked",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "filter_probes",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "exact_lookups",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type18": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "member",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "exact_lookup",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "category_id",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type19": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "lower",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "upper",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "exact_lookup",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type2": {
+      "fields": [
+        {
+          "name": "popular_limit",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "probabilities",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type3"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "dimensions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type4"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type20": {
+      "fields": [
+        {
+          "name": "post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "source_only",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type21": {
+      "fields": [
+        {
+          "name": "source",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "source_fingerprint",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "target",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "target_fingerprint",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "state",
+          "value": {
+            "k": "ref",
+            "name": "Type22"
+          }
+        },
+        {
+          "name": "received",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "recovered",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "expected_differences",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "verified",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "work",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "transitions",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "stable_blocks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type22": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "AwaitingSymbol",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Working",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Verifying",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Complete",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "SymbolLimit",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "DifferenceLimit",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "InvalidStream",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type23": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "through_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "distinct_authors",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type24"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type24": {
+      "fields": [
+        {
+          "name": "category_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type25": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Membership",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Categories",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "BodyBytes",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "IdRanges",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type26": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "fingerprint",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "contract_version",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "first_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "last_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "membership_ready",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "categories_ready",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "body_bytes_ready",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "ranges_ready",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "range_imported",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "stable_blocks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "fuse_attempts",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "ribbon_attempts",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "ribbon_reductions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type27": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "description",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type28": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type29"
+          }
+        },
+        {
+          "name": "first_post",
+          "value": {
+            "k": "ref",
+            "name": "Type30"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type29": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "category_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "author_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "title",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "created",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "post_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "latest_post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "locked",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type3": {
+      "fields": [
+        {
+          "name": "numerator",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "denominator",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type30": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topic_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "author_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "created",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "updated",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "like_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "hidden",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type31": {
+      "fields": [
+        {
+          "name": "user",
+          "value": {
+            "k": "ref",
+            "name": "Type32"
+          }
+        },
+        {
+          "name": "watched",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type33"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "unread_watched",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type32": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "principal",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "username",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "display_name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "bio",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "post_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type33": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type29"
+          }
+        },
+        {
+          "name": "last_read",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "unread",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type34": {
+      "fields": [
+        {
+          "name": "contract_version",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_snapshots",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_snapshot_posts",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_range_length",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_import_batch",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_sync_work",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_sync_transitions",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "max_sync_symbols",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bloom_split_blocks",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bloom_insertions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bloom_stable_blocks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "fuse_fingerprint_bits",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "memento_quotient_bits",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "memento_fingerprint_bits",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "build_max_attempts",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "build_max_work_bytes",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "snapshots",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type26"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "sync",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type21"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type35": {
+      "fields": [
+        {
+          "name": "post",
+          "value": {
+            "k": "ref",
+            "name": "Type30"
+          }
+        },
+        {
+          "name": "liked_by_me",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type36": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type29"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type35"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type37": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type29"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type38": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type35"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type39": {
+      "fields": [
+        {
+          "name": "may_contain",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "exists",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "exact_lookup",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type4": {
+      "fields": [
+        {
+          "name": "category_id",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "author_bucket",
+          "value": {
+            "item": {
+              "bits": 32,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type40": {
+      "fields": [
+        {
+          "name": "liked",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "like_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type41": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_rows",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "rows",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type42"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type42": {
+      "fields": [
+        {
+          "name": "topic_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "latest_post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type43": {
+      "fields": [
+        {
+          "name": "post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "view_sequence",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type44": {
+      "fields": [
+        {
+          "name": "refresh",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "accepted_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "digest",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "dashboard",
+          "value": {
+            "k": "ref",
+            "name": "Type5"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type45": {
+      "fields": [
+        {
+          "name": "username",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "display_name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "bio",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type46": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_rows",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "rows",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type47"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type47": {
+      "fields": [
+        {
+          "name": "user_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes_received",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "watches",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "unread_watched",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type48": {
+      "fields": [
+        {
+          "name": "config",
+          "value": {
+            "k": "ref",
+            "name": "Type49"
+          }
+        },
+        {
+          "name": "phase",
+          "value": {
+            "k": "ref",
+            "name": "Type50"
+          }
+        },
+        {
+          "name": "start",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "count",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type49": {
+      "fields": [
+        {
+          "name": "users",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topics",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type5": {
+      "fields": [
+        {
+          "name": "overview",
+          "value": {
+            "k": "ref",
+            "name": "Type6"
+          }
+        },
+        {
+          "name": "popular",
+          "value": {
+            "k": "ref",
+            "name": "Type10"
+          }
+        },
+        {
+          "name": "revisions",
+          "value": {
+            "k": "ref",
+            "name": "Type12"
+          }
+        },
+        {
+          "name": "cohorts",
+          "value": {
+            "k": "ref",
+            "name": "Type15"
+          }
+        },
+        {
+          "name": "dimensions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type16"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type50": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Users",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Categories",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Topics",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Posts",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Likes",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type51": {
+      "fields": [
+        {
+          "name": "users",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topics",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "watches",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "read_positions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_user",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_category",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_topic",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "sequence",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type6": {
+      "fields": [
+        {
+          "name": "accepted_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "events_by_kind",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type7"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "reader_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "interaction_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "post_activity_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "cohort_reader_events",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 2
+          }
+        },
+        {
+          "name": "event_checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "distinct_readers",
+          "value": {
+            "k": "ref",
+            "name": "Type8"
+          }
+        },
+        {
+          "name": "distinct_interacting_users",
+          "value": {
+            "k": "ref",
+            "name": "Type8"
+          }
+        },
+        {
+          "name": "candidates",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate_evictions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "stable_blocks_by_family",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 7
+          }
+        },
+        {
+          "name": "report_refreshes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "last_report_events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "last_report_digest",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "config",
+          "value": {
+            "k": "ref",
+            "name": "Type9"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type7": {
+      "fields": [
+        {
+          "name": "kind",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "events",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type8": {
+      "fields": [
+        {
+          "name": "estimate",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "nominal_relative_error",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "float"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "zero_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "saturated_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type9": {
+      "fields": [
+        {
+          "name": "seeds",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 6
+          }
+        },
+        {
+          "name": "max_event_batch",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "reader_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "interactor_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "count_min_rows",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "count_min_width",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "candidate_capacity",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision_relative_accuracy",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "revision_minimum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision_maximum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "cohort_categories",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 2
+          }
+        },
+        {
+          "name": "cohort_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "cohort_base",
+          "value": {
+            "bits": 64,
+            "k": "float"
+          }
+        },
+        {
+          "name": "weighted_revision_registers",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "author_buckets",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "dimension_attributes",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "dimension_rows",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "dimension_width",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "dimension_samples",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

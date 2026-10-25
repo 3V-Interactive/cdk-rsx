@@ -1,0 +1,34 @@
+{
+  "scope": "Read-only source review; no execution or performance qualification",
+  "verdict": "No blocking lifetime or scheduler-boundary issue in exact V2 source. Historical V1 route-materialization caveat is resolved.",
+  "runtime_revision": "e8b70cb47ec1418731fea5ac1f3917426c2c55cf",
+  "base_revision": "7cd645fd30ae74da78e6340e3d924e0ab638f2d7",
+  "fixture_revision": "e22725b517dbde7921ce2e0feb0472d95d43b7a0",
+  "runtime_files": {
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "de1fdadb5d24b04e70e608e2a9422da3c6e5ae421bf9b70e3ec679ab232e0f73",
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "c45e473b600966580e9c5248b9499db3aa71cd626ff29f1d5a889a1fe074dadf",
+    "rrt/crates/cdk-rsx-reactor/src/wire.rs": "f33c54c113c2c34484a02d8be8a51cf67cf74d549c1d79887ca364246cf2432a",
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": "c44ad8ae93066edfe7877d8b943cfb11de75aa9a443c5ceb3436c4ad741f0908"
+  },
+  "source_archive": {
+    "path": "v2-runtime-source.json.gz",
+    "sha256": "1021e01e09b84f373fc36a038e14cddca0fdba8d89bc9319e7add2262fd6b5ff"
+  },
+  "findings": [
+    "select_frame lifts payload metadata and owned UTF-8 route at original prepare/FrameRead boundary.",
+    "Only immutable body and operation byte handles remain shallow until original first sender poll.",
+    "Persistent outbox owns selected bytes; one in-flight peer prevents a separate flight from acknowledging them.",
+    "encode_exchange checks runtime epoch and in-flight peer, admits checked slots in synchronous root::read, serializes normal Candid, and clears one-shot staging before owned arguments await.",
+    "finish clears staging on unencoded failure; retained per-lane maximum preserves original ACK prefix bounds.",
+    "Chunk errors propagate and first Candid serializer error survives; custom serialization types preserve public wire shape.",
+    "Motoko launch performs shallow immutable Blob/Text selection before its async exchange; remote-call serialization occurs in that deferred body."
+  ],
+  "limitations": [
+    "Safe generic Host sequencing remains required; no new arbitrary double-finish contract.",
+    "No persisted layout or peer wire contract change; upgrades/rollback and complete IC measurement remain separate gates.",
+    "Primary tiny-fixture total must include queue and every prepare/poll/receive/ACK/cleanup entry; excluding queue is only a labeled secondary total.",
+    "This review does not infer IC instruction savings from fewer buffers or native wall time."
+  ],
+  "prior_primary_source_receipt": "receipt.json",
+  "prior_primary_source_receipt_sha256": "6be6d7fca9404ccdc1fab5d15ecc851e1f927d3ad5cf4437ffe00d20e46c6bea"
+}

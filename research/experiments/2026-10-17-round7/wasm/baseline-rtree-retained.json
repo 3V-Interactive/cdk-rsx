@@ -1,0 +1,120 @@
+{
+  "artifact": "rtree-retained",
+  "wasm_sha256": "2163b6786ed512788231d8d28b27b7524304547eef3884c8b818a884873548ef",
+  "wasm_bytes": 1010401,
+  "provenance": "bench/results/2026-10-17-055802/merged/provenance.json",
+  "provenance_sha256": "c2fc437ce7df4fec9b18b31da6ecc4a44285325de346bebc2553fd2744aa8d55",
+  "functions": [
+    {
+      "role": "recursive-insert",
+      "symbol": "$_RINvMs3_NtCs2Jymg4ThaI3_19cdk_rsx_collections7spatialNtB6_5RTree9insert_atINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1f_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2s_12StableMemoryEEECsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 775,
+      "stack_frame_bytes": 368,
+      "static_bulk_operations": [],
+      "extract_sha256": "c5fae83b41cc531ee7bf4ac6a2c0e6e80ce73f7d3d8d0372b54054d0553b32e9",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-recursive-insert.wat.txt"
+    },
+    {
+      "role": "load-node",
+      "symbol": "$_RINvMs3_NtCs2Jymg4ThaI3_19cdk_rsx_collections7spatialNtB6_5RTree9load_nodeINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1f_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2s_12StableMemoryEEECsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 997,
+      "stack_frame_bytes": 720,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 270,
+          "constant_bytes": 248
+        }
+      ],
+      "extract_sha256": "805ab4323f819359f7db6fc0ffc4ab9b94073b2c5e19e0b786561ae79ee61bfa",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-load-node.wat.txt"
+    },
+    {
+      "role": "read-callback",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_bounded_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections7spatial4NodeINtB4_4ReadINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2C_12StableMemoryEENvMs3_B18_NtB18_5RTree11decode_nodeE0CsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 104,
+      "stack_frame_bytes": 64,
+      "static_bulk_operations": [],
+      "extract_sha256": "d86429af0fef4ef7020fec20ef4406f073d061fa165245afa16cba934bd02a7e",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-read-callback.wat.txt"
+    },
+    {
+      "role": "recursive-remove",
+      "symbol": "$_RINvMs3_NtCs2Jymg4ThaI3_19cdk_rsx_collections7spatialNtB6_5RTree9remove_atINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1f_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2s_12StableMemoryEEECsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 625,
+      "stack_frame_bytes": 144,
+      "static_bulk_operations": [],
+      "extract_sha256": "ce880ef9df7261a23356dfcded5cb3998b31030c1d1ed7802e1a28073596dc8b",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-recursive-remove.wat.txt"
+    },
+    {
+      "role": "search-page",
+      "symbol": "$_RINvXs7_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7bindingINtB6_5QueryINtNtB8_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1q_12StableMemoryEENtB6_6Access4readNtNtCs2Jymg4ThaI3_19cdk_rsx_collections7spatial10SearchPageNCNvMNtNtB30_7binding7spatialINtB40_10CollectionNtB2Y_5RTreeBJ_E11search_page0ECsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 1828,
+      "stack_frame_bytes": 1136,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 792,
+          "constant_bytes": 152
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1773,
+          "constant_bytes": 88
+        }
+      ],
+      "extract_sha256": "a9fd059806cc2aa5fff8cf74233114f43beaedaf6e552139926aae178d455fb6",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-search-page.wat.txt"
+    },
+    {
+      "role": "read-callback-vtable",
+      "symbol": "$_RNSNvYNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_bounded_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections7spatial4NodeINtB9_4ReadINtNtBb_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2H_12StableMemoryEENvMs3_B1d_NtB1d_5RTree11decode_nodeE0INtNtNtCskWZPj53a0AE_4core3ops8function6FnOnceTRShEE9call_once6vtableCsdPv5IOe0RIN_19cdk_rsx_bench_rtree",
+      "wat_lines": 99,
+      "stack_frame_bytes": 32,
+      "static_bulk_operations": [],
+      "extract_sha256": "212391063d9e4a070e22abc4fdc59e15d4995bd75dd05ad1b23c69b1d4a676d5",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-read-callback-vtable.wat.txt"
+    },
+    {
+      "role": "decoder",
+      "symbol": "$_RNvMs3_NtCs2Jymg4ThaI3_19cdk_rsx_collections7spatialNtB5_5RTree11decode_node",
+      "wat_lines": 521,
+      "stack_frame_bytes": 32,
+      "static_bulk_operations": [],
+      "extract_sha256": "f6a28323a594e5a93bbbbad3f557172cb67bb20f819cb6c516aa4f50e5ee5cb0",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-decoder.wat.txt"
+    },
+    {
+      "role": "split-node",
+      "symbol": "$_RNvNtCs2Jymg4ThaI3_19cdk_rsx_collections7spatial10split_node",
+      "wat_lines": 2944,
+      "stack_frame_bytes": 480,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 982,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1029,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1180,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1234,
+          "constant_bytes": null
+        }
+      ],
+      "extract_sha256": "aad82665ccca1fd0f040b97bfe6f6f35c42d5a5610ceb50a01a4540fe997a05c",
+      "extract": "research/experiments/2026-10-17-round7/wasm/baseline-rtree-retained-split-node.wat.txt"
+    }
+  ],
+  "limits": "Static submitted code shape; copy sites can lie on different paths. Frame sizes are individual reservations, not peak stack. No dynamic frequency or IC charge attribution."
+}

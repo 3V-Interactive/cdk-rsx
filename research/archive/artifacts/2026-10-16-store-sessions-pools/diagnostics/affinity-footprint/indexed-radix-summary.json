@@ -1,0 +1,74 @@
+[
+  {
+    "variant": "production",
+    "codec": "fixed_object64",
+    "storage": "retained",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 3,
+    "index_regions_65536": 3
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object64",
+    "storage": "stable",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 3,
+    "index_regions_65536": 3
+  },
+  {
+    "variant": "production",
+    "codec": "variable_inline64",
+    "storage": "retained",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 3,
+    "index_regions_65536": 3
+  },
+  {
+    "variant": "production",
+    "codec": "variable_inline64",
+    "storage": "stable",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 3,
+    "index_regions_65536": 3
+  },
+  {
+    "variant": "affinity",
+    "codec": "fixed_object64",
+    "storage": "retained",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 33,
+    "index_regions_65536": 30
+  },
+  {
+    "variant": "affinity",
+    "codec": "fixed_object64",
+    "storage": "stable",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 33,
+    "index_regions_65536": 30
+  },
+  {
+    "variant": "affinity",
+    "codec": "variable_inline64",
+    "storage": "retained",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 33,
+    "index_regions_65536": 30
+  },
+  {
+    "variant": "affinity",
+    "codec": "variable_inline64",
+    "storage": "stable",
+    "index_pointer_reads": 90,
+    "index_pointer_bytes": 720,
+    "index_regions_4096": 33,
+    "index_regions_65536": 30
+  }
+]

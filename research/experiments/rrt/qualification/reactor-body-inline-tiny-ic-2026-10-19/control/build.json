@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-control/rrt/examples/reactor-probe/Cargo.toml",
+  "package": "rrt-reactor-probe",
+  "library": "rrt_reactor_probe",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/rrt_reactor_probe.wasm",
+  "raw_wasm_sha256": "907156faa68d69b0c9d8dc733da7dcdc450f519128249dbc1532a995e16cca5a",
+  "wasm_tool_sha256": "0b43ce70986862de7e5bf65ce8f610020ef99f8d35da45891e343390807201dc",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 21.834193051967304,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "did_sha256": "d9614ae205cd824c9a0f518486818ec375bbfbf159f6e55fca9feb6bda73a2a2"
+      },
+      "wasm": {
+        "seconds": 36.17311145598069,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/rrt_reactor_probe.wasm",
+        "raw_sha256": "907156faa68d69b0c9d8dc733da7dcdc450f519128249dbc1532a995e16cca5a"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-ic/control/frozen.json",
+    "input_manifest_sha256": "dde27f52e0d7d99a6d22d99067128499742aec8073e6a7e6aec07032eeba1145"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ordinary": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans/reactor_cell.wasm",
+    "bytes": 6021398,
+    "sha256": "ed7dd20df87d406c8463fd4640a67989aadeb841e4908b011ff6f1ff1030f7ec"
+  },
+  "observer": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-outer/reactor_cell.wasm",
+    "bytes": 6022981,
+    "sha256": "41164a082c164c7d6b7012a8068a3967e0ebb4b0ac75ccbebd8fa2db83be50bb"
+  },
+  "source_guarded": 566,
+  "fresh_native_did_equal_87e_control": true,
+  "observer_original_bodies_unchanged": true
+}

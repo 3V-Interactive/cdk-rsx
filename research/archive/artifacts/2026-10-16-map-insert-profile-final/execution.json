@@ -1,0 +1,163 @@
+{
+  "workers": [
+    {
+      "name": "control-retained",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/control-retained.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/control-retained.json",
+        "control",
+        "retained",
+        "3"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 11.42350459098816,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ipwvg2j8wk",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1751953,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "name": "profile-retained",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/profile-retained.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/profile-retained.json",
+        "profile",
+        "retained",
+        "3"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 11.658856391906738,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ipnoqes_rp",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1751948,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "name": "trace-retained",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/trace-retained.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/trace-retained.json",
+        "trace",
+        "retained",
+        "1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 7.359697580337524,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ip0btlrn7h",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1751959,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "name": "control-stable",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/control-stable.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/control-stable.json",
+        "control",
+        "stable",
+        "3"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 11.730257272720337,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ipg9znno_q",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1751978,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "name": "profile-stable",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/profile-stable.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/profile-stable.json",
+        "profile",
+        "stable",
+        "3"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 11.819737672805786,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ip963o9zdb",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1752003,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "name": "trace-stable",
+      "command": [
+        "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-insert-profile-runner",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/wasm/trace-stable.wasm",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-map-insert-profile-final/trace-stable.json",
+        "trace",
+        "stable",
+        "1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 7.4890220165252686,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ipi8jc7wrm",
+      "temporary_removed": true,
+      "server_cleanup": [
+        {
+          "pid": 1752001,
+          "start": "28935938",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ]
+    }
+  ],
+  "elapsed_seconds": 11.824735879898071,
+  "runner_sha256": "3ef37aa7e94c4f082d393156e1ceea4722bf2842c29ca8115355cfdf4dc057c9",
+  "status": "complete"
+}

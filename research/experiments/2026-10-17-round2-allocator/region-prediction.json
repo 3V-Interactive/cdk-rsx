@@ -1,0 +1,52 @@
+{
+  "status": "candidate address prediction, not a candidate measurement",
+  "baseline": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "trace": "research/artifacts/2026-10-17-round2/profile/analysis/ordered-events.csv",
+  "filter": {
+    "kind": "node-store",
+    "size": 100000,
+    "case": "remove-single",
+    "mode": "profile",
+    "trial": 1
+  },
+  "tracking_region_bytes": 65536,
+  "retained_base_bytes": 16777280,
+  "rows": [
+    {
+      "role": "buddy state",
+      "measured_baseline_stable_offset": 1101876,
+      "calculated_candidate_stable_offset": 1314356,
+      "baseline_stable_region": 16,
+      "candidate_stable_region": 20,
+      "baseline_retained_physical_region": 272,
+      "candidate_retained_physical_region": 276
+    },
+    {
+      "role": "old free-head predecessor",
+      "measured_baseline_stable_offset": 10228768,
+      "calculated_candidate_stable_offset": 1662608,
+      "baseline_stable_region": 156,
+      "candidate_stable_region": 25,
+      "baseline_retained_physical_region": 412,
+      "candidate_retained_physical_region": 281
+    },
+    {
+      "role": "second old free-head predecessor",
+      "measured_baseline_stable_offset": 10350112,
+      "calculated_candidate_stable_offset": 1666400,
+      "baseline_stable_region": 157,
+      "candidate_stable_region": 25,
+      "baseline_retained_physical_region": 413,
+      "candidate_retained_physical_region": 281
+    },
+    {
+      "role": "resource-list next predecessor",
+      "measured_baseline_stable_offset": 5317152,
+      "calculated_candidate_stable_offset": 1345280,
+      "baseline_stable_region": 81,
+      "candidate_stable_region": 20,
+      "baseline_retained_physical_region": 337,
+      "candidate_retained_physical_region": 276
+    }
+  ]
+}

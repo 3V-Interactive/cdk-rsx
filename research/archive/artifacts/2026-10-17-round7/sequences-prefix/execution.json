@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_unix_ns": 1792236575386281437,
+  "max_workers": 4,
+  "readonly_inputs_before": {
+    "research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin": "d4a421b5fd52c2b3d37116ca6cbdf141526f3b767c195b76b6b53545f966662f",
+    "ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "research/artifacts/2026-10-17-round7/sequences-prefix/build-linked.json": "f79807a2cae5f7221e1f90620a860b66109e4de6c9e0de42ae856824e9ca28d0",
+    "research/experiments/2026-10-17-round7/sequences-prefix/main.rs": "a4e2c6be6046842b15a3c55148cb8beca0fd25e10147a1f770a78126419efdc1",
+    "research/experiments/2026-10-17-round7/sequences-prefix/README.md": "eaf4df3ce6c95dd7ef61d1fc1a0e16c20d7dd208f8751e6f305989bda1b5358d",
+    "bench/results/2026-10-17-055802/source-manifest.json": "01afc08e2ba97862277bd13acebb482e02f0be109c90b96e977333ea9fa5f8fb",
+    "bench/results/2026-10-17-055802/source-inputs.tar.gz": "46aac9c212a54eb50d79694af5dd537b5510503fd3f327f6085d8e5edfff185a",
+    "bench/results/2026-10-17-055802/execution.json": "1a5db3785c817c2e6864e24c84cd21b5894f4c7b4b377c4bb356f2eaf35d7487",
+    "bench/results/2026-10-17-111948/source-manifest.json": "e68a22fc9afd4a45adb9ae69cedd7f85801323300b343a49b2b3e18eaf85051d",
+    "bench/results/2026-10-17-111948/source-inputs.tar.gz": "4f48124c2f5a5bcf294c0d5858842844d6930f0f66ec7acf639317b61ccf1da9",
+    "bench/results/2026-10-17-111948/execution.json": "2c716d9df07d04719796a332382d76214fc34324dbb8ddc10331251c38be82f8",
+    "bench/protocol/src/api.rs": "745a24c93026178dc915c0754abbd6622f3ae227333a1ffb215fb591f826776e",
+    "bench/protocol/src/collections.rs": "c76d5515d15263a6f6bea7bf627770f76971c499780abd8075a439739b6fe584",
+    "bench/protocol/src/lib.rs": "de1315f8b48e0136a8b9f7f97ca72a29c002ba09a5267bf6206bf8c0811f9b16",
+    "bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+    "bench/results/2026-10-17-055802/merged/artifacts/deque-retained.wasm": "32a2bc6246a3167902a5683ea23368b5dfdd226bbd8348488692e6f0b5e38dab",
+    "bench/results/2026-10-17-111948/merged/artifacts/deque-retained.wasm": "bda37eab6e6737f6fa0c66845c27cd6c2aacc6063fc0101335d54c36ce513574",
+    "bench/results/2026-10-17-055802/merged/artifacts/deque-stable.wasm": "26f64899852d8df4f658ae016799447ddd64befe7638a4910286f192060be372",
+    "bench/results/2026-10-17-111948/merged/artifacts/deque-stable.wasm": "0c05d6772c724e333e963f9847ad68ac720872c0041b6ff1fc1f09688dfeb0c3",
+    "bench/results/2026-10-17-055802/merged/artifacts/history-ring-retained.wasm": "147cde89187e0104c0f4f987490009d29ebe2b9591bb3a26efb587e05cd74171",
+    "bench/results/2026-10-17-111948/merged/artifacts/history-ring-retained.wasm": "c328723a703cd8348b8fbc5c54435f6f9673d700d1fb36053f9f9ff596cf6003",
+    "bench/results/2026-10-17-055802/merged/artifacts/history-ring-stable.wasm": "67f9d0e0021628fcc30844d5001603b07b8303dc866d0bac1fa9dae6a1f924f6",
+    "bench/results/2026-10-17-111948/merged/artifacts/history-ring-stable.wasm": "2fc018cc400e8030e7dc668f717520e310e430509ec0d22c9adbad55d7655eec",
+    "bench/results/2026-10-17-055802/merged/artifacts/append-log-retained.wasm": "414d5aaf2b4df656af7762d08ec5924aa713cad50b3b9ad30c05655c55977bff",
+    "bench/results/2026-10-17-111948/merged/artifacts/append-log-retained.wasm": "ba8ec240e9a09915f86ae8022014c7ca8251c9865cf97a62881591b92e0a3494",
+    "bench/results/2026-10-17-055802/merged/artifacts/append-log-stable.wasm": "c47353f1521e86b17cc401d5311e8db5387de424e754a2df3b5f6706de9afd26",
+    "bench/results/2026-10-17-111948/merged/artifacts/append-log-stable.wasm": "b5d733b82ae63cd2fbfff773c57c70c0f2c482a254fc7d874b9038e38bcb2030"
+  },
+  "archived_fixture_sources_equal": {
+    "append-log/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+    "append-log/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "append-log/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+    "append-log/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+    "append-log/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "append-log/src/service/memory/v1.rs": "a33a3672e931a99cf3db9af58c2561bcf475581dda732b4739520b7713dc8d78",
+    "append-log/src/service.rs": "fa469d61d8376b13113e297e9f75d9c55b485813797b88063d763672a982eb53",
+    "common/api_endpoints.rs": "2e0d4e51763acd9460da673fbbae805ac38ce30116390482eac1d754c3465b2b",
+    "common/sequence_api.rs": "8f89e2037f5b4c2fac6c511ea36c952c49031a506d71d0d7d6e237a13d6d55b9",
+    "deque/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+    "deque/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "deque/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+    "deque/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+    "deque/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "deque/src/service/memory/v1.rs": "0fc5a57e15798fef9eb5cbd43ba4244f8ee07cad80a6af22fb9a938c0abc58e7",
+    "deque/src/service.rs": "5b3f1d1d2b3391dae3890b37cd5260ef7b7772520bbd16ac56740a0f9c015a49",
+    "history-ring/src/lib.rs": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3",
+    "history-ring/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "history-ring/src/root/memory/v1.rs": "6daa3f123f8c2d91fe3468b50a13be8cd969435f051afc39c164fcf6004dcf85",
+    "history-ring/src/root/mod.rs": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9",
+    "history-ring/src/service/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "history-ring/src/service/memory/v1.rs": "8aa1626750e3b85b248dd1fc950a066a8ccf80c96382144cbe622291f0bb84d3",
+    "history-ring/src/service.rs": "bf314c1c7b50eb553a406341a9be107f1366e072ff4dfb2dfd4ecf3737abc15d",
+    "protocol/src/api.rs": "745a24c93026178dc915c0754abbd6622f3ae227333a1ffb215fb591f826776e",
+    "protocol/src/collections.rs": "c76d5515d15263a6f6bea7bf627770f76971c499780abd8075a439739b6fe584",
+    "protocol/src/lib.rs": "de1315f8b48e0136a8b9f7f97ca72a29c002ba09a5267bf6206bf8c0811f9b16",
+    "protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+    "runner/src/bin/api.rs": "2a86ef04d1d2ca78f82012421826d1175513badce02493fe06fc7c6857755ff8"
+  },
+  "comparison": "Fresh supplemental identical prefix requests against frozen055802 and111948 Wasms; no canonical fixture or artifact modification.",
+  "jobs": [
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "deque",
+      "placement": "retained",
+      "artifact_sha256": "32a2bc6246a3167902a5683ea23368b5dfdd226bbd8348488692e6f0b5e38dab",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/deque-retained.wasm",
+        "deque",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx0",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2523947,
+      "started_unix_ns": 1792236575389467030,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236582281085296,
+      "result_sha256": "f087b7ae7d76ef50852da3204e77230baae4fbec3d8c0ed839eda617e8118284",
+      "log_sha256": "7fd68419e7c899532629b8416b67f2f9c9f815cde31a51f4b6e68876e163f282",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524075,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx0/pocket_ic_2523947.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "deque",
+      "placement": "retained",
+      "artifact_sha256": "bda37eab6e6737f6fa0c66845c27cd6c2aacc6063fc0101335d54c36ce513574",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/deque-retained.wasm",
+        "deque",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx1",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2523952,
+      "started_unix_ns": 1792236575398991646,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236582342477508,
+      "result_sha256": "14962789cac685664351b3a6129be3e298b16d3ebd9c6bcc6e453c583bb10869",
+      "log_sha256": "7fd68419e7c899532629b8416b67f2f9c9f815cde31a51f4b6e68876e163f282",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524076,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx1/pocket_ic_2523952.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "deque",
+      "placement": "stable",
+      "artifact_sha256": "26f64899852d8df4f658ae016799447ddd64befe7638a4910286f192060be372",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/deque-stable.wasm",
+        "deque",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-deque-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx2",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2523950,
+      "started_unix_ns": 1792236575390480760,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236582319820952,
+      "result_sha256": "97767dea8feb67e27b67ecfe6e15106a2358e6df88e898f1fd706456b5ed771f",
+      "log_sha256": "2c22eeb92478314c980f25602140a776783127a9930a2452a5cbaabe93b0ca2f",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524077,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx2/pocket_ic_2523950.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "deque",
+      "placement": "stable",
+      "artifact_sha256": "0c05d6772c724e333e963f9847ad68ac720872c0041b6ff1fc1f09688dfeb0c3",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/deque-stable.wasm",
+        "deque",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-deque-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx3",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2523966,
+      "started_unix_ns": 1792236575399573957,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236582302154550,
+      "result_sha256": "12a51dcdba0a5c48f2113bf8cf79cd417e569c3f09de0b8a8c0dd6e419c433ab",
+      "log_sha256": "2c22eeb92478314c980f25602140a776783127a9930a2452a5cbaabe93b0ca2f",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524144,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx3/pocket_ic_2523966.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "history-ring",
+      "placement": "retained",
+      "artifact_sha256": "147cde89187e0104c0f4f987490009d29ebe2b9591bb3a26efb587e05cd74171",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/history-ring-retained.wasm",
+        "history-ring",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx4",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2524781,
+      "started_unix_ns": 1792236582282695427,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236589312794327,
+      "result_sha256": "be2051db0b100be8e6ee5e705213f491dd556b563d4e001e8e0990b8bcb4c208",
+      "log_sha256": "1d09424e0deef725a05b298984a05620191f4f16fda5cb6c5a582e5694c1f95c",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524872,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx4/pocket_ic_2524781.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "history-ring",
+      "placement": "retained",
+      "artifact_sha256": "c328723a703cd8348b8fbc5c54435f6f9673d700d1fb36053f9f9ff596cf6003",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/history-ring-retained.wasm",
+        "history-ring",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx5",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2524799,
+      "started_unix_ns": 1792236582303562631,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236589320893982,
+      "result_sha256": "0573228d43964d64388b21fbf3442a188e25102fc1c9f339e375e8fe4a24c1c6",
+      "log_sha256": "1d09424e0deef725a05b298984a05620191f4f16fda5cb6c5a582e5694c1f95c",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524914,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx5/pocket_ic_2524799.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "history-ring",
+      "placement": "stable",
+      "artifact_sha256": "67f9d0e0021628fcc30844d5001603b07b8303dc866d0bac1fa9dae6a1f924f6",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/history-ring-stable.wasm",
+        "history-ring",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-history-ring-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx6",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2524817,
+      "started_unix_ns": 1792236582321162483,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236589475636947,
+      "result_sha256": "8b47ec763c94eb3f1e4cd74149ef57e9ab3dbe895eed50432cb34b45ce319fd2",
+      "log_sha256": "d3d169fc485000ebb93ad9237e0c18193acf57aa5c57a246e15eb3de99e42e81",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524954,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx6/pocket_ic_2524817.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "history-ring",
+      "placement": "stable",
+      "artifact_sha256": "2fc018cc400e8030e7dc668f717520e310e430509ec0d22c9adbad55d7655eec",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/history-ring-stable.wasm",
+        "history-ring",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-history-ring-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx7",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2524835,
+      "started_unix_ns": 1792236582344657049,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236589449331859,
+      "result_sha256": "822869d3d35384d636ce3ab47b11589d46e07bdab8bb180a63f529b30dc343ce",
+      "log_sha256": "d3d169fc485000ebb93ad9237e0c18193acf57aa5c57a246e15eb3de99e42e81",
+      "owned_server_cleanup": [
+        {
+          "pid": 2524991,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx7/pocket_ic_2524835.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "append-log",
+      "placement": "retained",
+      "artifact_sha256": "414d5aaf2b4df656af7762d08ec5924aa713cad50b3b9ad30c05655c55977bff",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/append-log-retained.wasm",
+        "append-log",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx8",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2525802,
+      "started_unix_ns": 1792236589314439588,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236596289115258,
+      "result_sha256": "c59549418cf249cde640aef2ae14533fd1cc120387670f4fb338fe6b936d8474",
+      "log_sha256": "7df4b62da5c93cee2e449fbf43adcd2062d03576b829a4e57612ecb51ca201b3",
+      "owned_server_cleanup": [
+        {
+          "pid": 2525894,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx8/pocket_ic_2525802.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "append-log",
+      "placement": "retained",
+      "artifact_sha256": "ba8ec240e9a09915f86ae8022014c7ca8251c9865cf97a62881591b92e0a3494",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/append-log-retained.wasm",
+        "append-log",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-retained.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-retained.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-retained.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx9",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2525820,
+      "started_unix_ns": 1792236589322067383,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236596285429136,
+      "result_sha256": "a4f11b0c4114d79e39e3341cbdfb931aa26c49ce98a1cb75a11143ef15349d3c",
+      "log_sha256": "7df4b62da5c93cee2e449fbf43adcd2062d03576b829a4e57612ecb51ca201b3",
+      "owned_server_cleanup": [
+        {
+          "pid": 2525929,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx9/pocket_ic_2525820.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "run": "055802",
+      "kind": "append-log",
+      "placement": "stable",
+      "artifact_sha256": "c47353f1521e86b17cc401d5311e8db5387de424e754a2df3b5f6706de9afd26",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-055802/merged/artifacts/append-log-stable.wasm",
+        "append-log",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/baseline-append-log-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx10",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2525840,
+      "started_unix_ns": 1792236589450801400,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236596563733903,
+      "result_sha256": "6750119a2d01726a6d9d1653c9f0d11d334f9a0be3a4a3e4af8b593417f61144",
+      "log_sha256": "cfcafeb0e98971a0064776bb9163648fce5e9ee512ad3e72452ca188fc8abdac",
+      "owned_server_cleanup": [
+        {
+          "pid": 2525967,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx10/pocket_ic_2525840.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "run": "111948",
+      "kind": "append-log",
+      "placement": "stable",
+      "artifact_sha256": "b5d733b82ae63cd2fbfff773c57c70c0f2c482a254fc7d874b9038e38bcb2030",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin",
+        "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/append-log-stable.wasm",
+        "append-log",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-stable.json"
+      ],
+      "output": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-stable.json",
+      "log": "research/artifacts/2026-10-17-round7/sequences-prefix/candidate-append-log-stable.log",
+      "environment": {
+        "PREFIX_REPOSITORY": "/srv/shared/code/icrustmem",
+        "TMPDIR": "/srv/shared/code/icrustmem/tmp/pfx11",
+        "POCKET_IC_MUTE_SERVER": "1"
+      },
+      "status": "passed",
+      "pid": 2525858,
+      "started_unix_ns": 1792236589476781887,
+      "exit_code": 0,
+      "finished_unix_ns": 1792236596515240170,
+      "result_sha256": "587a95a148b664fa0172832b771c7b42931225fad4048592c9330fbb4370e515",
+      "log_sha256": "cfcafeb0e98971a0064776bb9163648fce5e9ee512ad3e72452ca188fc8abdac",
+      "owned_server_cleanup": [
+        {
+          "pid": 2526003,
+          "port_file": "/srv/shared/code/icrustmem/tmp/pfx11/pocket_ic_2525858.port",
+          "signal": "SIGTERM process group after host exited"
+        }
+      ]
+    }
+  ],
+  "finished_unix_ns": 1792236596736128848,
+  "readonly_inputs_after": {
+    "research/artifacts/2026-10-17-round7/sequences-prefix/sequences-prefix.bin": "d4a421b5fd52c2b3d37116ca6cbdf141526f3b767c195b76b6b53545f966662f",
+    "ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "research/artifacts/2026-10-17-round7/sequences-prefix/build-linked.json": "f79807a2cae5f7221e1f90620a860b66109e4de6c9e0de42ae856824e9ca28d0",
+    "research/experiments/2026-10-17-round7/sequences-prefix/main.rs": "a4e2c6be6046842b15a3c55148cb8beca0fd25e10147a1f770a78126419efdc1",
+    "research/experiments/2026-10-17-round7/sequences-prefix/README.md": "eaf4df3ce6c95dd7ef61d1fc1a0e16c20d7dd208f8751e6f305989bda1b5358d",
+    "bench/results/2026-10-17-055802/source-manifest.json": "01afc08e2ba97862277bd13acebb482e02f0be109c90b96e977333ea9fa5f8fb",
+    "bench/results/2026-10-17-055802/source-inputs.tar.gz": "46aac9c212a54eb50d79694af5dd537b5510503fd3f327f6085d8e5edfff185a",
+    "bench/results/2026-10-17-055802/execution.json": "1a5db3785c817c2e6864e24c84cd21b5894f4c7b4b377c4bb356f2eaf35d7487",
+    "bench/results/2026-10-17-111948/source-manifest.json": "e68a22fc9afd4a45adb9ae69cedd7f85801323300b343a49b2b3e18eaf85051d",
+    "bench/results/2026-10-17-111948/source-inputs.tar.gz": "4f48124c2f5a5bcf294c0d5858842844d6930f0f66ec7acf639317b61ccf1da9",
+    "bench/results/2026-10-17-111948/execution.json": "2c716d9df07d04719796a332382d76214fc34324dbb8ddc10331251c38be82f8",
+    "bench/protocol/src/api.rs": "745a24c93026178dc915c0754abbd6622f3ae227333a1ffb215fb591f826776e",
+    "bench/protocol/src/collections.rs": "c76d5515d15263a6f6bea7bf627770f76971c499780abd8075a439739b6fe584",
+    "bench/protocol/src/lib.rs": "de1315f8b48e0136a8b9f7f97ca72a29c002ba09a5267bf6206bf8c0811f9b16",
+    "bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+    "bench/results/2026-10-17-055802/merged/artifacts/deque-retained.wasm": "32a2bc6246a3167902a5683ea23368b5dfdd226bbd8348488692e6f0b5e38dab",
+    "bench/results/2026-10-17-111948/merged/artifacts/deque-retained.wasm": "bda37eab6e6737f6fa0c66845c27cd6c2aacc6063fc0101335d54c36ce513574",
+    "bench/results/2026-10-17-055802/merged/artifacts/deque-stable.wasm": "26f64899852d8df4f658ae016799447ddd64befe7638a4910286f192060be372",
+    "bench/results/2026-10-17-111948/merged/artifacts/deque-stable.wasm": "0c05d6772c724e333e963f9847ad68ac720872c0041b6ff1fc1f09688dfeb0c3",
+    "bench/results/2026-10-17-055802/merged/artifacts/history-ring-retained.wasm": "147cde89187e0104c0f4f987490009d29ebe2b9591bb3a26efb587e05cd74171",
+    "bench/results/2026-10-17-111948/merged/artifacts/history-ring-retained.wasm": "c328723a703cd8348b8fbc5c54435f6f9673d700d1fb36053f9f9ff596cf6003",
+    "bench/results/2026-10-17-055802/merged/artifacts/history-ring-stable.wasm": "67f9d0e0021628fcc30844d5001603b07b8303dc866d0bac1fa9dae6a1f924f6",
+    "bench/results/2026-10-17-111948/merged/artifacts/history-ring-stable.wasm": "2fc018cc400e8030e7dc668f717520e310e430509ec0d22c9adbad55d7655eec",
+    "bench/results/2026-10-17-055802/merged/artifacts/append-log-retained.wasm": "414d5aaf2b4df656af7762d08ec5924aa713cad50b3b9ad30c05655c55977bff",
+    "bench/results/2026-10-17-111948/merged/artifacts/append-log-retained.wasm": "ba8ec240e9a09915f86ae8022014c7ca8251c9865cf97a62881591b92e0a3494",
+    "bench/results/2026-10-17-055802/merged/artifacts/append-log-stable.wasm": "c47353f1521e86b17cc401d5311e8db5387de424e754a2df3b5f6706de9afd26",
+    "bench/results/2026-10-17-111948/merged/artifacts/append-log-stable.wasm": "b5d733b82ae63cd2fbfff773c57c70c0f2c482a254fc7d874b9038e38bcb2030"
+  },
+  "readonly_inputs_equal": true,
+  "passed_cohorts": 12,
+  "measured_calls": 144
+}

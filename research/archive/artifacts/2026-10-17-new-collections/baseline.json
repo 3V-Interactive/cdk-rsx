@@ -1,0 +1,36 @@
+{
+  "baseline_commit": "3c6aacb62e2199a9c9277ce7dd85db4db698b943",
+  "baseline_api": "bench/results/2026-10-17-014045/merged/api.json",
+  "source_manifest": "bench/results/2026-10-17-014045/source-before-build.json",
+  "baseline_scope": "Accepted nine-family014045 benchmark; new four families have no historical comparison. Shared existing cases require explicit intersection and truthful State.entries normalization if representation changes.",
+  "canonical_tracked_source_clean": true,
+  "inputs": {
+    "bench/results/2026-10-17-014045/merged/api.json": "88eb5be5f18c4f36283ac5e1742678aab13112cc654db892def18e220615d02b",
+    "bench/results/2026-10-17-014045/source-before-build.json": "448c458384053a54959c7d9f9c3c58889df489908523e676f588aea8ae07b79f",
+    "bench/results/2026-10-17-014045/compiler-input-audit.json": "79e217d6536794ff234c6f1c854d68ff065dcb4a99b02976c594583480bbe9da",
+    "research/artifacts/2026-10-17-round2/combined/points-comparison.json": "7c993bffa75ec81f9720660d8946af200c119ebe8fb31ac52765ab8c4f167348",
+    "research/artifacts/2026-10-17-round2/qualification/source.json": "84a51fce980c451a0e232daed0e8aa0f8d8f83979f96c6f121c01fb31c26b6b1",
+    "research/artifacts/2026-10-17-round2/qualification/execution-provenance.json": "5fa6a1e16d95eab980b0d66d2c1abad125b657db33371ccfaf981879caedd13d"
+  },
+  "baseline_wasms": {
+    "bench/artifacts/api/append-log-retained.wasm": "02151a87babf3ae052fa9bd24a1da940b5a12a51535229dee08de647bd8fada0",
+    "bench/artifacts/api/append-log-stable.wasm": "3c2df1db22a1ca0920c8c011468c1b8207240d61d0a98d3e1d40b7c54ea2510b",
+    "bench/artifacts/api/blob-retained.wasm": "659ac10ba95eec79bf5dd83e61061e35ca06aa2dde17ef5144a486fef5aed0de",
+    "bench/artifacts/api/blob-stable.wasm": "9f2a1f0f38c2cf7c47a082fe4c742e3b4dcbc8eef93d74c46c33b60a303a8fd3",
+    "bench/artifacts/api/cell-retained.wasm": "7c8bb3d306fd4051f852c79f9d6350885b7d8ac87a0b34fd33461f380fccaa79",
+    "bench/artifacts/api/cell-stable.wasm": "5b77c087b4185b2782f325439254680f01ba5befcdc618da1c87f955a36a13e2",
+    "bench/artifacts/api/deque-retained.wasm": "dc6786959a3d480b67ffc9e7ae93480919e22bf871b748f9c26f276ef1679070",
+    "bench/artifacts/api/deque-stable.wasm": "affc6e3b2b70ddff464fcdbe9b94f37683bf5419008c317e8f5a7547a942e74b",
+    "bench/artifacts/api/history-ring-retained.wasm": "935fc0e4f65c04b71f46a5db5859f3eef1f9ccef39eef6a57146c541b873d611",
+    "bench/artifacts/api/history-ring-stable.wasm": "027ecddc09da6aab8fc792a3d27146811013c242d745679da16e632bf676ba31",
+    "bench/artifacts/api/map-retained.wasm": "9ddec60fb197505ba1649a427bd1de088aa75145f10f3347cafa84f6651cb64c",
+    "bench/artifacts/api/map-stable.wasm": "4e69f06bd5096a58459fc15e300ec5dca326289f88b269bdb9fe8d18c81d5278",
+    "bench/artifacts/api/node-store-retained.wasm": "04831924243fa4152edf25815163a32448ce81cfbd40975c26265d17ce2ba6ae",
+    "bench/artifacts/api/node-store-stable.wasm": "f034f0b25a06eef2cdf4377c020df0caa7dffd2113c0c668f651cdbe88e394b7",
+    "bench/artifacts/api/rtree-retained.wasm": "b0a992453db4546a0f8dbe37360dfc6360afcab40b54ceb3b3c7e1b71c2f73cc",
+    "bench/artifacts/api/rtree-stable.wasm": "6b34a5f60c01feb855130e8cded39de2872428809ee1211427c343ddaa5ac801",
+    "bench/artifacts/api/set-retained.wasm": "b1f1b03a8605164e19b3279a68d93c72a6f53222aa21eed88f7317e0201e940e",
+    "bench/artifacts/api/set-stable.wasm": "73be1c219d98664c2b9b2ad4043a04c62759b6d0d37698ec056cc5e0d851454a"
+  },
+  "policy": "No standalone variant campaign. Preserve exact source/compiler/artifact/runner/runtime provenance; final expanded raw uses deterministic gzip without a redundant plain merged file."
+}

@@ -1,0 +1,25 @@
+type Info = record {
+  kept_len : nat64;
+  changed_id : blob;
+  changed_len : nat64;
+  startup_instructions : nat64;
+  kept_id : blob;
+  revision : nat32;
+  scalar_len : nat64;
+};
+type Verified = record {
+  byte_sum : nat64;
+  entries : nat64;
+  payload_bytes : nat64;
+  value_sum : nat64;
+};
+service : () -> {
+  info : () -> (Info) query;
+  observe : () -> (Info);
+  scalar_read : (nat64) -> (vec nat64) query;
+  scalar_scan : (nat64, nat64) -> (vec nat64) query;
+  scalar_write : (bool, nat64, nat64) -> (nat64);
+  seed : (nat8, nat64, nat64) -> ();
+  stats : () -> (vec nat64) query;
+  verify : (nat8, nat64, nat64) -> (Verified) query;
+}

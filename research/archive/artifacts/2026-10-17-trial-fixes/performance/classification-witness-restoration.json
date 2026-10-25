@@ -1,0 +1,15 @@
+{
+  "classification": "Publication-only documentation witnesses absent from minimal snapshot; restored exact baseline Git bytes. No compiler/runtime/benchmark input changed.",
+  "files": [
+    {
+      "path": "convention.md",
+      "sha256": "b0f433ae55d843f1e2a15db4909ca325f59c8b27365a51d2db33396aa86568d0",
+      "source": "976a31e"
+    },
+    {
+      "path": "ver1/docs/verification.md",
+      "sha256": "c6ddaed50f18cc3838ba8ca7bffc490eda324931d8681015f6bee7b31b98c8df",
+      "source": "976a31e"
+    }
+  ]
+}

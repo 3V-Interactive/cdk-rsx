@@ -1,0 +1,42 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/ver1/tests/fixtures/standalone-app/Cargo.toml",
+  "package": "build-validation-app",
+  "library": "validation_canister",
+  "features": [
+    "default",
+    "default-api"
+  ],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/validation_canister.wasm",
+  "raw_wasm_sha256": "a576c2b87c04586a0b828c13e9442c6dec4c67a669369344f9f0ef8d9de46869",
+  "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib"
+}

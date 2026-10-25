@@ -1,0 +1,9 @@
+{
+  "source": "5c31b716486c7d88a047281cdffed92b650a53fc",
+  "source_unchanged": true,
+  "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce",
+  "process_count": 63,
+  "pairs": 3,
+  "scope": "historical indexed-token source5c31; superseded privacy design, short loops, not adoption evidence",
+  "input_manifest_sha256": "0b8c05d0c7873ad1956c4c2908ebf6ab176ec16571e959221419daf64631b721"
+}

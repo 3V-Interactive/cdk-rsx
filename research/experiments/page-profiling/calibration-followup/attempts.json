@@ -1,0 +1,13 @@
+{
+  "preservedOutsidePacket": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/logical-profile-03",
+      "classification": "Host assertion mistake after25 checks: grow_high reply preserved old Counter0 timing slots, which intentionally differ between instrumented and original. Fixed comparison checks semantic checksum/memory and host prefix. No instrumenter change."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/profile-upgrade-final-01",
+      "classification": "IC rejected KEEP upgrade because raw WAT does not support enhanced orthogonal persistence. Subsequent Replace-upgrade tests explicit invalid128, no KEEP continuity claim."
+    }
+  ],
+  "prototype": "Initial12-column profile01 and runner are historical prototype evidence. Final parser accepts only14 columns; no runtime compatibility mode."
+}

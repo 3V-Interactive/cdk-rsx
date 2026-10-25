@@ -1,0 +1,30 @@
+{
+  "ver1/crates/cdk-rsx-collections/tests/contracts.rs": {
+    "before": "2b720de67a1bdc647eac8cb6c7628190287cff3c561a08683e342f35901f98dd",
+    "after": "23d44ece57025e1adbaa1946b873ec698db26a0e68590df0fdeff6eee7e35b2a"
+  },
+  "ver1/crates/cdk-rsx-store/tests/recursive_contract.rs": {
+    "before": "e32ca34d1bcd9f4b39977a966c6a7a860642ab6030b2d121db258298045a3362",
+    "after": "adf7596b62419dad7fa64763a9c3960237c61fa776b0f9504de90fc03535d266"
+  },
+  "ver1/crates/cdk-rsx-store-derive/src/lib.rs": {
+    "before": "dbbaf89aa7d6b9047b4aea02926512248dc95e4f592e533f156dd0f4675d7bd3",
+    "after": "78f6989345609f2ba7a84b574dc35b8b7a50d59893f6f2c979a2d9b0a83b9d2c"
+  },
+  "ver1/tools/build-app.py": {
+    "before": "1c357d7991c6e355c5f3fa59fa3228ad47307688d6b08f6369213c2278205ecf",
+    "after": "f0b911293415bc8697f08662d1f9a35a0100190d5e1b6b5c63c38163319d3fdb"
+  },
+  "ver1/tools/check-codec-contracts.py": {
+    "before": "9f8ba8d310d041730fb88c0f57a1bc771bf8971af9d7d0e672af81dad5de37c1",
+    "after": "00e8e089fe8a0dcae61381b6620e2fef8ccf8b36a3dd08994305179815dbcf5b"
+  },
+  "ver1/tools/test-build-app.py": {
+    "before": "36b5e8b02b7174346313d8ee02fc657ed09ca94282549e5efc1b1a68ac7b1ed3",
+    "after": "51be9faa9de10f01495975424eef1b8bd7350bb716a4ef590349cabfb6be3503"
+  },
+  "ver1/tests/codecs.rs": {
+    "before": "92d70ed9205f8707c96a3e498612839fb72a4dfadc770fa2ca71940b5ada25f0",
+    "after": "a78931d329f3194bce1fe00f6b69de76338acad0ee0c0647a2edf289759a96e0"
+  }
+}

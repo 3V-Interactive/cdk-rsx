@@ -1,0 +1,16 @@
+{
+  "base": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "candidate": "packed inline Hash mutation",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "6bf3ef87a3c364f80b2f64894bd13386bdf67c2ebc69f850bf8e59846f031233",
+    "ver1/crates/cdk-rsx-collections/tests/hash_packed.rs": "c581ae2062d6f6474fd7042c3f38d33a9df83dd5c1b18e2c555932b67d953307"
+  },
+  "patch_sha256": "0635b86062dacaf84965f2519f919bd5a579e5fe5424b7e76d2ad097f8d55047",
+  "native_tests": [
+    "hash_packed",
+    "hash_inline",
+    "hash_map",
+    "scoped_hash",
+    "new_collection_upgrades"
+  ]
+}

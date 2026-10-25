@@ -1,0 +1,14 @@
+# Small allocation lifecycle qualification
+
+Candidate `f1244b00` passes independent native and actual PocketIC lifetime checks. The same strengthened fixture first passes on unchanged SDK `296f6309`. These are safety results; the separate matched Heavy16 and populated SDK screens decide performance and adoption.
+
+- 25 platform tests and 26 tests with `page-profile` pass independently.
+- 65 GlobalAlloc cases cover 13 sizes from 1 to 8,185 bytes and five alignments from 1 to 4,096. Each checks grow to 64 KiB, prefix preservation, shrink, an opaque impossible grow preserving the original allocation, free and zeroed allocation. The returned prefix total is 157,510 bytes. All cases repeat after KEEP.
+- Seven ordinary general buffers, including both sides of the largest small-slot boundary, remain owned across a genuine pending cross-canister call. Competing calls, codec pressure, queries and traps execute before its explicit release; all buffer contents survive. A real generated-decoder 4 KiB argument separately survives and reallocates into the general domain.
+- Positive compact-query discard, exhausted-compact fallback, active-codec trap selection reset, late trap rollback of compact payload and root, release outside codec scope, and changed-binary KEEP all pass. KEEP occurs after pending calls finish: it resets transient allocator state and preserves the retained root; live Rust futures are not preserved through executable replacement.
+
+[Control](baseline.json), [candidate](candidate.json) and [qualification index](qualification.json) contain exact results and hashes. The candidate has 490 unchanged source inputs and 17 unchanged artifact/harness/server inputs. Both distinct Wasms were freshly built with the canonical builder and pinned checksum-freshness toolchain. The standard PocketIC server is version 16.0.0, SHA256 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`. The owned server was stopped; other benchmark servers were untouched.
+
+The focused fixture is `8008b224` plus failure-observability fix `228c36d8`; no production allocator behavior is added by the test. Existing native tests additionally cover row-bank reuse, protected gap, upper-origin fallback and burst/drain recovery. This packet does not yet run the larger 100→120 MiB / sparse 900 MiB gate against this candidate. Raw binaries, build logs and full source inventories remain in `rrt/tmp/perf-round9/lifecycle/{baseline,candidate}` outside the sparse worktree.
+
+Reproduction uses `cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-platform --target x86_64-unknown-linux-gnu --locked --offline`, repeated with `--features page-profile`. Build `async-probe` revisions with `ver1/tools/build-app.py`, including `--features revision-two` for V2, retain the standard source/artifact manifests, then run `cdk-rsx-app-tests --source-root <checkout> --codec-only`. Use a leased warm target and a short private repository-local TMPDIR.

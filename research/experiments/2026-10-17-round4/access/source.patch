@@ -1,0 +1,469 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/binding.rs b/ver1/crates/cdk-rsx-store/src/binding.rs
+--- a/ver1/crates/cdk-rsx-store/src/binding.rs
++++ b/ver1/crates/cdk-rsx-store/src/binding.rs
+@@ -3,7 +3,7 @@
+ //! On a `Bindings` service, a private `memory: Memory<Mem::State>` field
+ //! generates `Service::bind(memory: Mem::MemoryHandle, deps...)` in field order.
+ //! The companion handle's `inner: ModuleRef<State>` must be visible inside the
+-//! owning module. Its generated View has a private `memory: StateView<A>` field,
++//! owning module. Its generated View has a private `memory: StateView<'_, A>` field,
+ //! so operations use generated field methods or `get`/`edit` directly.
+ //! Binding constructs no persistent object and performs no storage access.
+ //! Other service dependencies retain borrowed view getters; `#[binding(value)]`
+@@ -37,6 +37,8 @@
+     /// mutate their Store between separate read calls.
+     #[doc(hidden)]
+     fn immutable_scope(self, key: AccessKey) -> Option<ImmutableScope<Self>>;
++    #[doc(hidden)]
++    fn store_epoch(self, key: AccessKey) -> u64;
+ }
+ pub trait MutAccess: Access {
+     type Writer: StoreWrite;
+@@ -108,6 +110,9 @@
+     fn immutable_scope(self, _: AccessKey) -> Option<ImmutableScope<Self>> {
+         Some(ImmutableScope { access: self })
+     }
++    fn store_epoch(self, _: AccessKey) -> u64 {
++        self.read.store_epoch()
++    }
+ }
+ impl<'s, M: BackendMemory> Access for Update<'_, '_, 's, M> {
+     type Reader = Write<'s, M>;
+@@ -117,6 +122,9 @@
+     }
+     fn immutable_scope(self, _: AccessKey) -> Option<ImmutableScope<Self>> {
+         None
++    }
++    fn store_epoch(self, _: AccessKey) -> u64 {
++        self.write.borrow().store_epoch()
+     }
+ }
+ impl<'s, M: BackendMemory> MutAccess for Update<'_, '_, 's, M> {
+@@ -144,7 +152,8 @@
+     }
+ }
+ 
+-/// A service's typed memory identity, with no storage borrow or decoded record.
++/// A service's typed memory identity and bounded copies of small fixed fields.
++/// Cached bytes confer no ownership and never retain a storage borrow.
+ ///
+ /// Declare a private `Memory<Mem::State>` field under `#[derive(Bindings)]`.
+ /// The derive accepts `Mem::MemoryHandle` in the generated constructor and lends
+@@ -153,27 +162,42 @@
+ /// It has no codec, raw-handle getter or lifetime pin.
+ pub struct Memory<R: MemoryContract> {
+     module: ModuleRef<R>,
+-}
+-impl<R: MemoryContract> Copy for Memory<R> {}
+-impl<R: MemoryContract> Clone for Memory<R> {
+-    fn clone(&self) -> Self {
+-        *self
+-    }
++    fields: RefCell<FieldCache>,
++}
++
++const CACHED_FIELD_BYTES: usize = 32;
++#[derive(Default)]
++struct FieldCache {
++    epoch: u64,
++    fields: Vec<Option<CachedField>>,
++}
++struct CachedField {
++    revision: u64,
++    offset: usize,
++    len: usize,
++    bytes: [u8; CACHED_FIELD_BYTES],
+ }
+ impl<R: MemoryContract> Memory<R> {
+     /// Generated owner-local binding from an already unwrapped module identity.
+     #[doc(hidden)]
+     pub fn from_module(module: ModuleRef<R>) -> Self {
+-        Self { module }
++        Self {
++            module,
++            fields: RefCell::new(FieldCache::default()),
++        }
+     }
+ }
+ impl<R: MemoryContract> Binding for Memory<R> {
+     type View<'a, A: Access>
+-        = Bound<R, A>
++        = Bound<'a, R, A>
+     where
+         Self: 'a;
+-    fn view<A: Access>(&self, access: A) -> Bound<R, A> {
+-        self.module.view(access)
++    fn view<A: Access>(&self, access: A) -> Bound<'_, R, A> {
++        Bound {
++            target: Target::Child(self.module),
++            access,
++            fields: Some(&self.fields),
++        }
+     }
+ }
+ 
+@@ -238,41 +262,44 @@
+         *self
+     }
+ }
+-pub struct Bound<R: MemoryContract, A: Access> {
++pub struct Bound<'m, R: MemoryContract, A: Access> {
+     target: Target<R>,
+     access: A,
+-}
+-impl<R: MemoryContract, A: Access> Copy for Bound<R, A> {}
+-impl<R: MemoryContract, A: Access> Clone for Bound<R, A> {
++    fields: Option<&'m RefCell<FieldCache>>,
++}
++impl<R: MemoryContract, A: Access> Copy for Bound<'_, R, A> {}
++impl<R: MemoryContract, A: Access> Clone for Bound<'_, R, A> {
+     fn clone(&self) -> Self {
+         *self
+     }
+ }
+ impl<R: MemoryContract> Binding for Module<R> {
+     type View<'a, A: Access>
+-        = Bound<R, A>
++        = Bound<'static, R, A>
+     where
+         Self: 'a;
+-    fn view<A: Access>(&self, access: A) -> Bound<R, A> {
++    fn view<A: Access>(&self, access: A) -> Bound<'static, R, A> {
+         Bound {
+             target: Target::Root(*self),
+             access,
++            fields: None,
+         }
+     }
+ }
+ impl<R: MemoryContract> Binding for ModuleRef<R> {
+     type View<'a, A: Access>
+-        = Bound<R, A>
++        = Bound<'static, R, A>
+     where
+         Self: 'a;
+-    fn view<A: Access>(&self, access: A) -> Bound<R, A> {
++    fn view<A: Access>(&self, access: A) -> Bound<'static, R, A> {
+         Bound {
+             target: Target::Child(*self),
+             access,
++            fields: None,
+         }
+     }
+ }
+-impl<R: MemoryContract, A: Access> Bound<R, A> {
++impl<R: MemoryContract, A: Access> Bound<'_, R, A> {
+     pub fn get(self) -> Result<R> {
+         self.access.read(KEY, |read| match self.target {
+             Target::Root(root) => root.read_record(read),
+@@ -297,16 +324,70 @@
+     #[doc(hidden)]
+     pub fn project_layout<T: MemoryField>(
+         self,
++        field: usize,
+         offset: Option<usize>,
+         decode: impl FnOnce(&[u8]) -> Result<T>,
+     ) -> Result<T::Projection<A>> {
+         let Some(offset) = offset else {
+             return self.project(decode);
+         };
+-        let value: T = self.access.read(KEY, |read| match self.target {
+-            Target::Root(root) => root.read_object_field(read, offset),
+-            Target::Child(child) => child.read_object_field(read, offset),
+-        })?;
++        let value: T = if let (Target::Child(child), Some(fields), Some(len)) = (
++            self.target,
++            self.fields,
++            T::OBJECT_SIZE.filter(|len| *len <= CACHED_FIELD_BYTES),
++        ) && field < R::FIELD_COUNT
++        {
++            let epoch = self.access.store_epoch(KEY);
++            self.access.read(KEY, |read| {
++                // The binding fixes exact resource identity and compiled type.
++                // Current owner/liveness admission always precedes a cache hit.
++                let revision = read.meta(child.resource())?.revision;
++                let cached = {
++                    let fields = fields.borrow();
++                    fields
++                        .fields
++                        .get(field)
++                        .and_then(Option::as_ref)
++                        .filter(|saved| {
++                            fields.epoch == epoch
++                                && saved.revision == revision
++                                && saved.offset == offset
++                                && saved.len == len
++                        })
++                        .map(|saved| saved.bytes)
++                };
++                if let Some(bytes) = cached {
++                    return T::decode_object(&bytes[..len]);
++                }
++                let (value, bytes) =
++                    child.read_object_field_with::<T, _>(read, offset, |bytes| {
++                        let value = T::decode_object(bytes)?;
++                        let mut saved = [0; CACHED_FIELD_BYTES];
++                        saved[..len].copy_from_slice(bytes);
++                        Ok((value, saved))
++                    })?;
++                let mut fields = fields.borrow_mut();
++                if fields.epoch != epoch {
++                    fields.fields.clear();
++                    fields.epoch = epoch;
++                }
++                if fields.fields.len() < R::FIELD_COUNT {
++                    fields.fields.resize_with(R::FIELD_COUNT, || None);
++                }
++                fields.fields[field] = Some(CachedField {
++                    revision,
++                    offset,
++                    len,
++                    bytes,
++                });
++                Ok(value)
++            })?
++        } else {
++            self.access.read(KEY, |read| match self.target {
++                Target::Root(root) => root.read_object_field(read, offset),
++                Target::Child(child) => child.read_object_field(read, offset),
++            })?
++        };
+         Ok(value.into_projection(self.access))
+     }
+     /// Project a nested typed handle using this memory's execution scope.
+@@ -318,7 +399,7 @@
+     }
+ }
+ 
+-impl<R: MemoryContract, A: MutAccess> Bound<R, A> {
++impl<R: MemoryContract, A: MutAccess> Bound<'_, R, A> {
+     /// Generated field replacement. Fixed fields write their compiled slot and
+     /// adjust only that field's retaining occurrences. Variable fields repack.
+     #[doc(hidden)]
+@@ -340,7 +421,7 @@
+         })
+     }
+ }
+-impl<R: MemoryContract, A: MutAccess> Bound<R, A> {
++impl<R: MemoryContract, A: MutAccess> Bound<'_, R, A> {
+     /// Pure record edit. A nested memory operation is rejected by the execution
+     /// borrow guard, preventing stale snapshot writeback.
+     pub fn edit<T>(self, edit: impl FnOnce(&mut R) -> Result<T>) -> Result<T> {
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -17,6 +17,18 @@
+ pub use pool::{MAX_PRIVATE_SLOT, PRIVATE_SLOT_ALIGNMENT};
+ use std::cell::RefCell;
+ use std::collections::{BTreeMap, BTreeSet, VecDeque};
++use std::sync::atomic::{AtomicU64, Ordering};
++
++// A runtime incarnation, never persisted. Reopening a native snapshot must not
++// reuse a service's copied field bytes even if its persisted revision repeats.
++static NEXT_STORE_EPOCH: AtomicU64 = AtomicU64::new(1);
++fn next_store_epoch() -> Result<u64> {
++    NEXT_STORE_EPOCH
++        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
++            epoch.checked_add(1)
++        })
++        .map_err(|_| Error::Overflow)
++}
+ 
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub struct OwnerId(pub u64);
+@@ -938,6 +950,7 @@
+ 
+ pub struct Store<M: Memory> {
+     memory: M,
++    epoch: u64,
+     id: StoreId,
+     actor_owner: Option<OwnerId>,
+     // Derived, bounded caches of immutable metadata locations. No startup scan.
+@@ -961,6 +974,9 @@
+     objects: InlineCache<ResourceId, ObjectAccess>,
+ }
+ impl<'a, M: Memory> Read<'a, M> {
++    pub(crate) fn store_epoch(&self) -> u64 {
++        self.store.epoch
++    }
+     fn new(store: &'a Store<M>, owner: OwnerId) -> Self {
+         Self {
+             store,
+@@ -1089,6 +1105,7 @@
+ impl<M: Memory> Store<M> {
+     /// Initialize only a genuinely empty backing. Never treats corrupt bytes as empty.
+     pub fn format(mut memory: M) -> Result<Self> {
++        let epoch = next_store_epoch()?;
+         if !memory.is_empty() {
+             return Err(Error::AlreadyExists);
+         }
+@@ -1126,6 +1143,7 @@
+         }
+         Ok(Self {
+             memory,
++            epoch,
+             id,
+             actor_owner: None,
+             descriptor_pages: RefCell::new(InlineCache::default()),
+@@ -1139,6 +1157,7 @@
+         }
+         let mut store = Self {
+             memory,
++            epoch: next_store_epoch()?,
+             id: StoreId::default(),
+             actor_owner: None,
+             descriptor_pages: RefCell::new(InlineCache::default()),
+@@ -2033,6 +2052,9 @@
+ }
+ 
+ impl<M: Memory> Write<'_, M> {
++    pub(crate) fn store_epoch(&self) -> u64 {
++        self.store.epoch
++    }
+     fn object(&self, resource: ResourceId, layout: ObjectType) -> Result<ObjectAccess> {
+         if let Some(access) = self.object_reads.borrow().get(&resource) {
+             if access.layout == layout {
+diff --git a/ver1/crates/cdk-rsx-store/src/object.rs b/ver1/crates/cdk-rsx-store/src/object.rs
+--- a/ver1/crates/cdk-rsx-store/src/object.rs
++++ b/ver1/crates/cdk-rsx-store/src/object.rs
+@@ -132,10 +132,19 @@
+         store: &(impl StoreRead + ?Sized),
+         offset: usize,
+     ) -> Result<F> {
++        self.read_object_field_with::<F, _>(store, offset, F::decode_object)
++    }
++
++    pub(crate) fn read_object_field_with<F: Codec, R>(
++        &self,
++        store: &(impl StoreRead + ?Sized),
++        offset: usize,
++        decode: impl FnOnce(&[u8]) -> Result<R>,
++    ) -> Result<R> {
+         let size = F::OBJECT_SIZE.ok_or(Error::Codec("variable object field"))?;
+         self.check_prefix_range(offset, size)?;
+         if let Some(layout) = Self::object_type() {
+-            return self.read_object_range(store, layout, offset, size, F::decode_object);
++            return self.read_object_range(store, layout, offset, size, decode);
+         }
+         let meta = self.metadata(store)?;
+         match meta.root {
+@@ -145,9 +154,9 @@
+                 block,
+                 offset as u64,
+                 size,
+-                F::decode_object,
++                decode,
+             ),
+-            None if size == 0 => F::decode_object(&[]),
++            None if size == 0 => decode(&[]),
+             None => Err(Error::Corrupt("cell object prefix missing")),
+         }
+     }
+diff --git a/ver1/crates/cdk-rsx-store/src/codec.rs b/ver1/crates/cdk-rsx-store/src/codec.rs
+--- a/ver1/crates/cdk-rsx-store/src/codec.rs
++++ b/ver1/crates/cdk-rsx-store/src/codec.rs
+@@ -232,6 +232,9 @@
+ /// ```
+ pub trait MemoryContract: Record {
+     const VERSION: u32;
++    /// Generated field count for bounded, owner-local projection caches.
++    #[doc(hidden)]
++    const FIELD_COUNT: usize = 0;
+ }
+ 
+ /// Read the terminal module component for the `MemoryContract` derive.
+diff --git a/ver1/crates/cdk-rsx-store/src/module/reference.rs b/ver1/crates/cdk-rsx-store/src/module/reference.rs
+--- a/ver1/crates/cdk-rsx-store/src/module/reference.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/reference.rs
+@@ -91,6 +91,16 @@
+         offset: usize,
+     ) -> Result<T> {
+         self.object.read_object_field(store, offset)
++    }
++
++    pub(crate) fn read_object_field_with<T: Codec, U>(
++        &self,
++        store: &(impl StoreRead + ?Sized),
++        offset: usize,
++        decode: impl FnOnce(&[u8]) -> Result<U>,
++    ) -> Result<U> {
++        self.object
++            .read_object_field_with::<T, U>(store, offset, decode)
+     }
+ 
+     pub(crate) fn write_object_field<T: Codec>(
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/bindings.rs b/ver1/crates/cdk-rsx-store-derive/src/bindings.rs
+--- a/ver1/crates/cdk-rsx-store-derive/src/bindings.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/bindings.rs
+@@ -74,7 +74,7 @@
+             });
+             // Expanded inside the owning module: the opaque handle never gains
+             // a public Binding implementation or a public raw-memory accessor.
+-            memory_fields.push(quote! { #field_name: #state_view<A> });
++            memory_fields.push(quote! { #field_name: #state_view<'a, A> });
+             memory_initializers.push(quote! {
+                 #field_name: #state_view::__from_bound(::cdk_rsx_store::binding::Binding::view(&self.#field_name, access))
+             });
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs b/ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs
+--- a/ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs
+@@ -30,6 +30,7 @@
+     members.sort_by_key(|member| member.0);
+     let tags: Vec<_> = members.iter().map(|member| member.0).collect();
+     let types: Vec<_> = members.iter().map(|member| member.2).collect();
++    let field_count = members.len();
+     let mut accessors = Vec::new();
+     let mut setters = Vec::new();
+     for (index, (_, field, ty, field_vis)) in members.iter().enumerate() {
+@@ -52,7 +53,7 @@
+             #field_vis fn #field(&self) -> ::cdk_rsx_store::Result<
+                 <#ty as ::cdk_rsx_store::binding::MemoryField>::Projection<A>
+             > {
+-                self.__rsx_memory.project_layout(#offset, |bytes| {
++                self.__rsx_memory.project_layout(#index, #offset, |bytes| {
+                     let () = <#name as ::cdk_rsx_store::Codec>::VALIDATE;
+                     if bytes.len() > <#name as ::cdk_rsx_store::Codec>::MAX_SIZE {
+                         return Err(::cdk_rsx_store::Error::Codec("record exceeds declared maximum size"));
+@@ -77,6 +78,7 @@
+         impl ::cdk_rsx_store::MemoryContract for #name {
+             const VERSION: u32 =
+                 ::cdk_rsx_store::codec::memory_version_from_module_path(module_path!());
++            const FIELD_COUNT: usize = #field_count;
+         }
+         const _: () = {
+             let _ = <#name as ::cdk_rsx_store::MemoryContract>::VERSION;
+@@ -85,25 +87,25 @@
+             ::cdk_rsx_store::codec::validate_codec::<#name>();
+         };
+         /// Execution-scoped typed projections of this exact memory contract.
+-        #vis struct #view<A: ::cdk_rsx_store::binding::Access> {
+-            __rsx_memory: ::cdk_rsx_store::binding::Bound<#name, A>,
++        #vis struct #view<'a, A: ::cdk_rsx_store::binding::Access> {
++            __rsx_memory: ::cdk_rsx_store::binding::Bound<'a, #name, A>,
+         }
+-        impl<A: ::cdk_rsx_store::binding::Access> Copy for #view<A> {}
+-        impl<A: ::cdk_rsx_store::binding::Access> Clone for #view<A> {
++        impl<A: ::cdk_rsx_store::binding::Access> Copy for #view<'_, A> {}
++        impl<A: ::cdk_rsx_store::binding::Access> Clone for #view<'_, A> {
+             fn clone(&self) -> Self { *self }
+         }
+-        impl<A: ::cdk_rsx_store::binding::Access> #view<A> {
++        impl<'a, A: ::cdk_rsx_store::binding::Access> #view<'a, A> {
+             #[doc(hidden)]
+-            #vis fn __from_bound(memory: ::cdk_rsx_store::binding::Bound<#name, A>) -> Self {
++            #vis fn __from_bound(memory: ::cdk_rsx_store::binding::Bound<'a, #name, A>) -> Self {
+                 Self { __rsx_memory: memory }
+             }
+             #(#accessors)*
+         }
+-        impl<A: ::cdk_rsx_store::binding::MutAccess> #view<A> {
++        impl<A: ::cdk_rsx_store::binding::MutAccess> #view<'_, A> {
+             #(#setters)*
+         }
+-        impl<A: ::cdk_rsx_store::binding::Access> ::core::ops::Deref for #view<A> {
+-            type Target = ::cdk_rsx_store::binding::Bound<#name, A>;
++        impl<'a, A: ::cdk_rsx_store::binding::Access> ::core::ops::Deref for #view<'a, A> {
++            type Target = ::cdk_rsx_store::binding::Bound<'a, #name, A>;
+             fn deref(&self) -> &Self::Target { &self.__rsx_memory }
+         }
+     })

@@ -1,0 +1,81 @@
+{
+  "candidate": "e5a4d14eb93d954825972e8d0e14e0bfbf4d7e08",
+  "review": "PASS",
+  "implementation_scope": "Only request permutation selection; singleton stack index, multi-key Vec allocation/sort unchanged",
+  "unchanged_paths": [
+    "output-length rejection before all reads/output/scratch",
+    "empty keys or empty map owner validation and fill(None)",
+    "directory seek and child bounds",
+    "one leaf read after seek",
+    "nonzero/bounded leaf count check",
+    "leaf maximum decode before search",
+    "above-maximum None suffix",
+    "key search and stored value decode",
+    "output assignment only after completed successful search/decode"
+  ],
+  "native_evidence": "373 collection tests plus3 write tests passed in the combined screen; singleton hit/miss/above-max, corrupt count/child and injected read failures covered",
+  "known_cost_changes": [
+    "singleton removes one heap allocation, initialization of one index and sorting call",
+    "all nonempty calls add singleton selection branch and stack index; code placement may affect other paths"
+  ],
+  "actual_existing_coverage": {
+    "core": {
+      "rows": 159,
+      "sorted_rows": 11,
+      "singleton_grouped_rows": 0
+    },
+    "batches": {
+      "rows": 48,
+      "sorted_rows": 16,
+      "singleton_grouped_rows": 0,
+      "grouped_counts": [
+        32,
+        256
+      ]
+    },
+    "operations": {
+      "rows": 37,
+      "sorted_build_rows": 3,
+      "singleton_grouped_rows": 0
+    }
+  },
+  "coverage_limit": "Original broad matrices omit singleton grouped lookups. The separate4-row fresh finalMain614c supplement now qualifies the exact4edf7122 preparedcore artifact, reusing unchanged saved baselinev2; other future binary changes still require their own qualification.",
+  "slot_selection": "9694cdec deferred/rejected for current combined candidate; no benchmark code or artifacts authored after stop request",
+  "actual_singleton_supplement": {
+    "status": "PASS",
+    "baseline_wasm_sha256": "a714a8715b0dba54390383c8d0af0312d17e64bb091792ac1a6ec97e13dca861",
+    "candidate_wasm_sha256": "26c7a4c3c378b1e597554245b621787facd6578e5e51d537c311784dde1328ea",
+    "candidate_commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e",
+    "scenarios": 4,
+    "samples_per_scenario": 32,
+    "matched_call_instruction_delta": -812,
+    "per_call_page_fees_and_region_counts_identical": true,
+    "each_call_has_one_committed_attempt": true,
+    "aborted_attempts": 0,
+    "evidence": "singletons-comparison.json",
+    "scope": "Combined8f parent-built artifact only; any later differing Main binary requires its own qualification"
+  },
+  "final_main_singleton_supplement": {
+    "status": "PASS",
+    "artifact": {
+      "label": "sorted-singleton",
+      "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.wasm",
+      "interfacePath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.wire.json",
+      "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.manifest.json",
+      "manifestSha256": "00361b696701e3c65b25b4d96e17f880f934849b8dc4d61ef5b62b15a328d0d6",
+      "wasmSha256": "4edf71221ad311767a1fb86dc767ae06d8c7a3bca002a63f8b0c536507c01f22",
+      "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+      "filesChecked": 8325,
+      "commit": "614c714fa372e48132ecf85006ccd43f056f3110",
+      "features": [],
+      "sourceUnchangedDuringBuild": true
+    },
+    "baselineResultsSha256": "e469deafdba6139aafa5db0e71a6708b91d1db5324396dab3acbd6863445debd",
+    "scenarios": 4,
+    "samplesPerScenario": 32,
+    "eachMatchedCompleteInstructionDelta": -812,
+    "perCallPageMetricsIdentical": true,
+    "abortedAttempts": 0,
+    "evidence": "singletons-selected-main-comparison.json"
+  }
+}

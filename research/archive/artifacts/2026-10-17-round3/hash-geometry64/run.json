@@ -1,0 +1,17 @@
+{
+  "run": "bench/results/2026-10-17-030005",
+  "cohorts": 12,
+  "samples": 522,
+  "trials": 1,
+  "kinds": [
+    "hash-map",
+    "hash-set"
+  ],
+  "sizes": [
+    100,
+    10000,
+    100000
+  ],
+  "jobs": 24,
+  "phase": "building"
+}

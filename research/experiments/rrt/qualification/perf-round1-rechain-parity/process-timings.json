@@ -1,0 +1,45 @@
+{
+  "measurement": "Process wall time from Linux start ticks to observed child reaping, polling every20ms; includes server startup/shutdown for IC stages and tool/native+Wasm work for canonical stage. Native runner compile happened before observer; see its Cargo duration in native-runners.log. Not throughput measurements.",
+  "processes": [
+    {
+      "pid": 1034612,
+      "start_monotonic_seconds": 465808.83,
+      "argv": [
+        "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12",
+        "rrt/tests/rechain-ic/build.py",
+        "--ledger-only",
+        "--reader-protocol",
+        "--out-dir",
+        "rrt/tmp/rechain-parity/canonical",
+        "--receipt",
+        "rrt/tmp/rechain-parity/source-build-guard.json"
+      ],
+      "wall_seconds": 139.736,
+      "stage": "canonical-build"
+    },
+    {
+      "pid": 1038485,
+      "start_monotonic_seconds": 465948.6,
+      "argv": [
+        "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12",
+        "rrt/tests/rechain-ic/run.py",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/canonical/ledger/rechain-ledger.wasm",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/ledger-ic.json"
+      ],
+      "wall_seconds": 4.645,
+      "stage": "ledger-ic"
+    },
+    {
+      "pid": 1038844,
+      "start_monotonic_seconds": 465953.29,
+      "argv": [
+        "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12",
+        "rrt/tests/rechain-ic/run.py",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/canonical/ledger-protocol/rechain-ledger-protocol.wasm",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/reader-protocol-ic.json"
+      ],
+      "wall_seconds": 6.802,
+      "stage": "reader-protocol-ic"
+    }
+  ]
+}

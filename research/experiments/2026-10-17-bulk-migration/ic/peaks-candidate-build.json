@@ -1,0 +1,65 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/peaks-driver-sdk/ver1",
+  "sdk_git_head": "f7e1dce638c4e69125eeabbeeb17605f93fa88d5",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/consuming-peak-canister",
+  "sdk_source_inventory_sha256": "6830a56cd6e26dc716f3c880cb021ba9e9edea745d751bee4d1638e7ae6572a9",
+  "sdk_source_inventory_path": "evidence/sdk-inputs/6830a56cd6e26dc716f3c880cb021ba9e9edea745d751bee4d1638e7ae6572a9.sha256",
+  "fixture_inputs": {
+    "Cargo.lock": "e8316038dc6ea417f198d17944acf455c9e8786e512a55d98c9afc96b9cf5cc8",
+    "Cargo.toml": "a3b9e5707f88cb317832f9b26c4308d9164fe39069e34bc3fbf753b1db396d06",
+    "src/catalog/mod.rs": "d579eeda5a638bc152c21474ef9826e4e0327cf8cb4932b94d0069d751aebac7",
+    "src/lib.rs": "370261f82ed3ae47751704eecc048b5034b48de47f2c7414096527f040337b6f",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "82c33363f33f3bb0b8701af6a37b93b9c67b4d9e169a73975fbcfbab958f2420",
+    "src/root/memory/v2.rs": "ac1c83f738d00306f01be9313edb91659c99e9459148ffcdaf05f3d200277322",
+    "src/root/mod.rs": "dfdab671ac3e5711bcf6e5b0264aac2219530f572f6f8cbe02b062ba3def2184"
+  },
+  "built_versions": [
+    "v2"
+  ],
+  "extra_fixture_features": "consuming",
+  "expected_source_endpoints": {
+    "seed": "update",
+    "info": "query",
+    "observe": "update",
+    "verify": "query",
+    "scalar_read": "query",
+    "scalar_scan": "query",
+    "scalar_write": "update",
+    "payload_seed": "update",
+    "payload_verify": "query",
+    "payload_read": "query",
+    "payload_scan": "query",
+    "payload_write": "update",
+    "payload_fill": "update",
+    "stats": "query",
+    "alias_source": "update",
+    "control": "query",
+    "peak": "query"
+  },
+  "fresh_artifact_checks": {
+    "retained-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  },
+  "artifacts": {
+    "retained-v2.wasm": "65265fa779e05f0272415f995464051b4b69ed8cebc5e41ebcc27128d235be10",
+    "stable-v2.wasm": "dffcee253c64b1bc58e02f11c09d3b1eb36ed8b8333a7874d75b0afa05adfffc"
+  },
+  "research_sdk_snapshot_provenance": {
+    "base_sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1",
+    "base_git_head": "d71801b8ac00283c4a83e8934d327a0f368f7a2e",
+    "base_inventory_sha256": "1a5bcbac0016e7e64b83063dcc0d90e383d23c45157ed2de82f47edd86918340",
+    "instrumented_inventory_sha256": "6830a56cd6e26dc716f3c880cb021ba9e9edea745d751bee4d1638e7ae6572a9",
+    "patch_sha256": "8920de4ab114ed770285f7b45e2196b19f4bd249597e1314ce17448a615b8cb0",
+    "added_research_module_sha256": "90674bee2a83301c05fbc08a47c767aea69f2327f7c72d03feca1306dc0629b3",
+    "scope": "research-only allocator high-water/reuse; instruction/cycle comparisons forbidden; not replica/Rust-heap peak"
+  }
+}

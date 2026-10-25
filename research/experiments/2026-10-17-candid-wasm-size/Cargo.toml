@@ -1,0 +1,15 @@
+[workspace]
+members = ["canister", "runner"]
+exclude = ["vendor/candid", "vendor/candid_derive"]
+resolver = "3"
+
+# Match ver1's production release profile; only the Candid source changes.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Research-only fork. The SDK workspace continues to use registry Candid.
+[patch.crates-io]
+candid = { path = "vendor/candid" }
+candid_derive = { path = "vendor/candid_derive" }
+

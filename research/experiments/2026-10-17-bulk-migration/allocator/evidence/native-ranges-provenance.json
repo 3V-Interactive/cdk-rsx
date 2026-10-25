@@ -1,0 +1,36 @@
+{
+  "source_commit": "6c8f9990839637badef9fdd8a98ada9b6f39571e",
+  "sdk_manifest_sha256": "e030e7bf46203fe1b701540f0e89ad0444405f63fd2b80ff57b67eea1b5a183b",
+  "files": [
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/native-trace/Cargo.toml",
+      "sha256": "998d4dec04df625cbdf5790bf44ccaa3e3fe53c5473c02f58c54bfca9959731a",
+      "bytes": 362
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/native-trace/Cargo.lock",
+      "sha256": "31d0b80985c5d20efcb028c20592688a8de9addb5a5445f4161cf1d84bc25fc9",
+      "bytes": 6167
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/native-trace/src/main.rs",
+      "sha256": "99bc20becc41cc5b8ebaecf53214e6eb36a12a6aa7cfffe38f2a01dd719e0c85",
+      "bytes": 17856
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/native-trace/prepare.py",
+      "sha256": "88a2f2a5d2ac496bd54ba560aa8bb0e8206561da83d82c4d145a82fe6422242f",
+      "bytes": 2555
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/native-trace/analyze.py",
+      "sha256": "3ef4f65937687c723913a330cbee22f9a21e0bf4cfe687d78c8ded49a00551fe",
+      "bytes": 4465
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/targets/allocator/x86_64-unknown-linux-gnu/release/consuming-persistent-range-trace",
+      "sha256": "07a6c65f517f51d86d63ab2e0da94b15d73dc92913ae0bd91e773b32f962474e",
+      "bytes": 1526992
+    }
+  ]
+}

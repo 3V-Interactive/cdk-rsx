@@ -1,0 +1,240 @@
+--- a/README.md
++++ b/README.md
+@@ -6,9 +6,9 @@
+ proof. Measurement owns all builds and runs.
+ 
+ One owner-private HashMap adds the missing committed inline case. A fixed
+-reference-free eight-byte key and u64 value prepare 64 distinct hash groups,
++reference-free eight-byte key and u64 value prepare 32 distinct hash groups,
+ including the all-zero key/hash/value. The next call adds a true collision and
+-the 65th group. A late trap follows normal scope finalization; the host checks
++the 33rd group. A late trap follows normal scope finalization; the host checks
+ exact pairs, Store statistics/capacities and complete stable bytes, retries the
+ same work, then reopens the populated map with same-artifact KEEP. Removing the
+ collision, restoring zero, bounded clear and refill exercise the resulting tree.
+@@ -17,7 +17,7 @@
+ conversion is implied. Existing new12 qualifies typed application conversion.
+ 
+ The inherited reference-bearing clear case changes only its deterministic
+-geometry so either 16- or 64-group leaves exercise the full release batch. It
++geometry so 16-, 32- or 64-group leaves exercise the full release batch. It
+ uses 114 keys: 50 share hash zero and 64 supply distinct nonzero hashes. Clear
+ budgets 1+7 then 98 leave eight survivors. Source-derived private releases are
+ 51 short Map entries plus 14 nodes (64+1); Set releases 98 entries plus 14 nodes
+--- a/pooling-canister/README.md
++++ b/pooling-canister/README.md
+@@ -66,7 +66,7 @@
+ Let N(i) = (i/15)*16 + (i%15) + 1 for i in 0..63. Insert zero and all N(i),
+ then all 16*N(i) followed by 256, then all 256*N(i) except i=0 followed by 4096.
+ These 191 distinct keys force capacity growth and splits under both root and
+-private branch parents for either 16- or 64-group leaves. It checks all keys
++private branch parents for 16-, 32- or 64-group leaves. It checks all keys
+ during growth, stale cursors and unique iteration, removes/refills the last 64
+ keys while zero keeps the branch alive, clears with budget 1, refills, verifies,
+ and disposes the temporary map.
+@@ -149,7 +149,7 @@
+ provides bounded cleanup. After all three empty, preparation can refill them.
+ 
+ Hash IDs 0..49 share hash zero. IDs 50..113 hash to `(id-49)<<56`,
+-producing 65 groups and the same final shared path for 16- or 64-group leaves.
++producing 65 groups and the same final shared path for 16-, 32- or 64-group leaves.
+ The clear order starts `[113,97,81,65]`, then 49 down to 0, followed by
+ `[97+j,81+j,65+j,49+j]` for j=1..15. Initial budgets 1+7 leave 106 entries;
+ late trap/retry with budget 98 leaves IDs 63,64,79,80,95,96,111,112.
+@@ -172,10 +172,10 @@
+ 
+ ## Committed inline Hash companion
+ 
+-`hash_inline_prepare` creates 64 groups in a private saved HashMap. Explicit key
+-encoding is `(identity<<8)|rank`, stable hash `rank<<56`, value `rank`; ranks 1..63
++`hash_inline_prepare` creates 32 groups in a private saved HashMap. Explicit key
++encoding is `(identity<<8)|rank`, stable hash `rank<<56`, value `rank`; ranks 1..31
+ are inserted before zero. `hash_inline_mutate` adds rank0/identity1 with value1000
+-and rank64/identity0 with value64. `hash_inline_trap` performs those same writes
++and rank32/identity0 with value32. `hash_inline_trap` performs those same writes
+ and traps after the root scope ends. `hash_inline_verify` returns sorted flat
+ key/value pairs, independently checked by the host before/after trap and KEEP.
+ `hash_inline_collapse` removes each colliding zero-group key and reinserts zero;
+--- a/pooling-canister/manifest.json
++++ b/pooling-canister/manifest.json
+@@ -4,12 +4,12 @@
+   "verified": "Round7 inline Hash and universal clear geometry source, pinned rustfmt only; no builds or IC runs.",
+   "files": {
+     "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-    "README.md": "a67908eddb5f21618b309601d6cb9808e587d3a3fbdaa69cb9c980d7de1b856a",
++    "README.md": "c6ae25342a00c78c03666363b24a598d8eb8d2b1e3726bf221c9810b769b1e53",
+     "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+     "src/lib.rs": "02b3976fa35b9b5464e2124a110c137c819e93d43d9d55650114d97d8efc3564",
+     "src/probe/clear.rs": "3f24316e4f1ce93d2f8c0de7d3653a81968c3aa8004cd8915454ffc5dc44383b",
+     "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+-    "src/probe/hash_inline.rs": "499be58ab1c04f17f31dae1ed83cdc19d78a29645f4317155f29d19b2087bb6f",
++    "src/probe/hash_inline.rs": "bfbee3a10aab43f7f3f95ab9c1642ab800d5535c25eb8cabff344f3246d761f9",
+     "src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+     "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "src/probe/memory/v1.rs": "356c641f68a6afd9f5530fbc291ca8b31dacc4eed2658d5534162fda62560485",
+--- a/pooling-canister/src/probe/hash_inline.rs
++++ b/pooling-canister/src/probe/hash_inline.rs
+@@ -18,16 +18,16 @@
+     rows.sort_unstable();
+     assert_eq!(map.len()?, rows.len() as u64);
+     assert!(rows.windows(2).all(|pair| pair[0].0 != pair[1].0));
+-    assert!(map.get(&key(65))?.is_none());
++    assert!(map.get(&key(33))?.is_none());
+     Ok(rows)
+ }
+ 
+ fn initial() -> Vec<(u64, u64)> {
+-    (0..64).map(|rank| (rank, rank)).collect()
++    (0..32).map(|rank| (rank, rank)).collect()
+ }
+ 
+ fn promoted() -> Vec<(u64, u64)> {
+-    (0..65)
++    (0..33)
+         .map(|rank| (rank, rank))
+         .chain([(256, 1000)])
+         .collect()
+@@ -49,8 +49,8 @@
+             return Err(Error::AlreadyExists);
+         }
+         // Appending the zero pair last exercises the high inline-mask bit when
+-        // the selected leaf geometry holds all 64 distinct full hashes.
+-        for rank in (1..64).chain(core::iter::once(0)) {
++        // the selected leaf geometry holds all 32 distinct full hashes.
++        for rank in (1..32).chain(core::iter::once(0)) {
+             assert!(data.insert(key(rank), rank)?);
+         }
+         assert_eq!(rows(&data)?, initial());
+@@ -72,7 +72,7 @@
+         assert_eq!(rows(&data)?, expected);
+ 
+         let mut stale = data.iter()?;
+-        assert!(data.insert(key(64), 64)?);
++        assert!(data.insert(key(32), 32)?);
+         assert_eq!(stale.try_next(), Err(Error::StaleCursor));
+         assert_eq!(rows(&data)?, promoted());
+         data.len()
+@@ -92,7 +92,7 @@
+         assert!(data.insert(key(0), 0)?);
+         assert_eq!(
+             rows(&data)?,
+-            (0..65).map(|rank| (rank, rank)).collect::<Vec<_>>()
++            (0..33).map(|rank| (rank, rank)).collect::<Vec<_>>()
+         );
+         data.len()
+     }
+--- a/runner/src/hash_inline.rs
++++ b/runner/src/hash_inline.rs
+@@ -2,7 +2,7 @@
+ use super::*;
+ 
+ fn expected(stage: u8) -> Vec<u64> {
+-    let end = if stage == 0 { 64 } else { 65 };
++    let end = if stage == 0 { 32 } else { 33 };
+     let mut entries: Vec<(u64, u64)> = (0..end).map(|rank| (rank, rank)).collect();
+     if stage == 1 {
+         entries.push((256, 1000));
+@@ -20,7 +20,7 @@
+ }
+ 
+ pub(super) fn run(pic: &PocketIc, cid: Principal, wasm: &[u8]) -> Value {
+-    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_prepare", ()), 64);
++    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_prepare", ()), 32);
+     reclaim(pic, cid);
+     let prepared = inspect(pic, cid, 0);
+     let before = memory(pic, cid);
+@@ -41,7 +41,7 @@
+     assert_eq!(inspect(pic, cid, 0), prepared);
+     assert_eq!(memory(pic, cid), before);
+     assert_eq!(pic.get_stable_memory(cid), stable);
+-    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_mutate", ()), 66);
++    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_mutate", ()), 34);
+     let changed = inspect(pic, cid, 1);
+     reclaim(pic, cid);
+     let before_keep = memory(pic, cid);
+@@ -60,18 +60,18 @@
+     assert_eq!(after_keep["state"], before_keep["state"]);
+     assert_eq!(after_keep["stats"], before_keep["stats"]);
+     assert_eq!(pic.get_stable_memory(cid), keep_stable);
+-    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_collapse", ()), 65);
++    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_collapse", ()), 33);
+     let after_collapse = inspect(pic, cid, 2);
+     assert_eq!(
+         update::<Vec<u64>, _>(pic, cid, "hash_inline_clear", (1u64,)),
+-        [1, 64]
++        [1, 32]
+     );
+     let partial: Vec<u64> = query(pic, cid, "hash_inline_verify", ());
+-    assert_eq!(partial.len(), 128);
++    assert_eq!(partial.len(), 64);
+     assert!(
+         partial
+             .chunks_exact(2)
+-            .all(|pair| pair[0] <= 64 && pair[0] == pair[1])
++            .all(|pair| pair[0] <= 32 && pair[0] == pair[1])
+     );
+     assert!(
+         partial
+@@ -79,23 +79,23 @@
+             .map(|pair| pair[0])
+             .collect::<std::collections::BTreeSet<_>>()
+             .len()
+-            == 64
++            == 32
+     );
+     assert_eq!(
+         update::<Vec<u64>, _>(pic, cid, "hash_inline_clear", (u64::MAX,)),
+-        [64, 0]
++        [32, 0]
+     );
+     assert!(query::<Vec<u64>, _>(pic, cid, "hash_inline_verify", ()).is_empty());
+-    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_prepare", ()), 64);
++    assert_eq!(update::<u64, _>(pic, cid, "hash_inline_prepare", ()), 32);
+     assert_eq!(inspect(pic, cid, 0), prepared);
+     assert_eq!(
+         update::<Vec<u64>, _>(pic, cid, "hash_inline_clear", (u64::MAX,)),
+-        [64, 0]
++        [32, 0]
+     );
+     assert!(query::<Vec<u64>, _>(pic, cid, "hash_inline_verify", ()).is_empty());
+     reclaim(pic, cid);
+-    json!({"prepared_entries":64,"prepared":prepared,"after_retry":changed,
+-        "same_hash_unequal_key_promotion":true,"distinct_hash_groups_after_mutation":65,
++    json!({"prepared_entries":32,"prepared":prepared,"after_retry":changed,
++        "same_hash_unequal_key_promotion":true,"distinct_hash_groups_after_mutation":33,
+         "all_zero_key_hash_and_value":true,
+         "late_trap":{"before":before,"expected_reject":reject.reject_message,
+             "stable_image_sha256":digest(&stable)},
+--- a/source-ready.json
++++ b/source-ready.json
+@@ -1,17 +1,17 @@
+ {
+-  "README.md": "ad4b55af362268d3c07a05f7f4597e413c625eac816ac6962706b8015c00cfee",
++  "README.md": "f9f2d9b15359525af05a1d412961f00ff8a9ac896897cf3302c7771608f39ebf",
+   "archive-sources.py": "dd92430a718bca80b95a2c5c26ae716cb76ceeb864d7d4fc2d853d4164593d36",
+   "build.sh": "450fe38c12a35fb5d32e3ec669aaabe33ef3850398fc46a394d04fe95530e286",
+   "freeze.py": "6ba7fbd75eef04b5c09d028b00f101926ea35c4d2f0a830f3a855b6050066eb2",
+   "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+   "pooling-canister/Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-  "pooling-canister/README.md": "a67908eddb5f21618b309601d6cb9808e587d3a3fbdaa69cb9c980d7de1b856a",
+-  "pooling-canister/manifest.json": "b12be652ba4e853a7834979246871c653ba93af96b79f6e0b09206a98035f061",
++  "pooling-canister/README.md": "c6ae25342a00c78c03666363b24a598d8eb8d2b1e3726bf221c9810b769b1e53",
++  "pooling-canister/manifest.json": "72fce767de8ab98e2f2f09b0eb0cb82b48ed372cea158c8a0d9a49dafc3c3874",
+   "pooling-canister/src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+   "pooling-canister/src/lib.rs": "02b3976fa35b9b5464e2124a110c137c819e93d43d9d55650114d97d8efc3564",
+   "pooling-canister/src/probe/clear.rs": "3f24316e4f1ce93d2f8c0de7d3653a81968c3aa8004cd8915454ffc5dc44383b",
+   "pooling-canister/src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+-  "pooling-canister/src/probe/hash_inline.rs": "499be58ab1c04f17f31dae1ed83cdc19d78a29645f4317155f29d19b2087bb6f",
++  "pooling-canister/src/probe/hash_inline.rs": "bfbee3a10aab43f7f3f95ab9c1642ab800d5535c25eb8cabff344f3246d761f9",
+   "pooling-canister/src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+   "pooling-canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/probe/memory/v1.rs": "356c641f68a6afd9f5530fbc291ca8b31dacc4eed2658d5534162fda62560485",
+@@ -26,7 +26,7 @@
+   "runner/Cargo.lock": "4e8aadbe48222d46488ba7c6041756caedaf19996b00ac52bf08d4f7c6bde997",
+   "runner/Cargo.toml": "e0e3eed7cc410f8063e2ea7f6e70c8d8c607ef5134f8284ff70ee5af4e8eb39e",
+   "runner/src/clear.rs": "1e4c88a618f0affeef9d4cfe8c13addd2adbf3799047f54d01ee3ca05bf5bfe5",
+-  "runner/src/hash_inline.rs": "98cbd4377f2b925944e19ecb25f03a95bcca65e2ed75f5e9d4130f52bed1c1ca",
++  "runner/src/hash_inline.rs": "8016dbb7346e6d5e67e2835b4becd823882e10231d9ba185edad9894ec247022",
+   "runner/src/main.rs": "2bdd0f676eda59b9a9571bc75f43a67a89eafa3c7f1096c3cff4cdfe47ab9297",
+   "runner/src/packed.rs": "f6dca4fd8e32a9449965444cd1810ecc2c144ca08dcbb49436cc8066e4fd57cb",
+   "runner/src/radix_links.rs": "9417a2bb72d7ad79ebe0cde3c1e7bcd5f48ad795105c08b5110b50fdeb1d9159",

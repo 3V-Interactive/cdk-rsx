@@ -1,0 +1,141 @@
+
+/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/native-cell-cache-direct:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000c2130 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen>:
+   c2130:	55                   	push   %rbp
+   c2131:	41 57                	push   %r15
+   c2133:	41 56                	push   %r14
+   c2135:	41 55                	push   %r13
+   c2137:	41 54                	push   %r12
+   c2139:	53                   	push   %rbx
+   c213a:	49 89 e3             	mov    %rsp,%r11
+   c213d:	49 81 eb 00 00 01 00 	sub    $0x10000,%r11
+   c2144:	48 81 ec 00 10 00 00 	sub    $0x1000,%rsp
+   c214b:	48 c7 04 24 00 00 00 	movq   $0x0,(%rsp)
+   c2152:	00 
+   c2153:	4c 39 dc             	cmp    %r11,%rsp
+   c2156:	75 ec                	jne    c2144 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x14>
+   c2158:	48 83 ec 68          	sub    $0x68,%rsp
+   c215c:	49 89 cc             	mov    %rcx,%r12
+   c215f:	49 89 d5             	mov    %rdx,%r13
+   c2162:	48 89 f5             	mov    %rsi,%rbp
+   c2165:	48 89 fb             	mov    %rdi,%rbx
+   c2168:	0f 10 06             	movups (%rsi),%xmm0
+   c216b:	0f 10 4e 10          	movups 0x10(%rsi),%xmm1
+   c216f:	0f 29 44 24 40       	movaps %xmm0,0x40(%rsp)
+   c2174:	0f 29 4c 24 50       	movaps %xmm1,0x50(%rsp)
+   c2179:	48 8b 41 50          	mov    0x50(%rcx),%rax
+   c217d:	0f 10 06             	movups (%rsi),%xmm0
+   c2180:	0f 10 4e 10          	movups 0x10(%rsi),%xmm1
+   c2184:	0f 29 4c 24 20       	movaps %xmm1,0x20(%rsp)
+   c2189:	0f 29 44 24 10       	movaps %xmm0,0x10(%rsp)
+   c218e:	48 8d 7c 24 60       	lea    0x60(%rsp),%rdi
+   c2193:	48 8d 54 24 10       	lea    0x10(%rsp),%rdx
+   c2198:	4c 89 ee             	mov    %r13,%rsi
+   c219b:	ff d0                	call   *%rax
+   c219d:	4c 8b 74 24 60       	mov    0x60(%rsp),%r14
+   c21a2:	48 8b 54 24 68       	mov    0x68(%rsp),%rdx
+   c21a7:	48 8b 74 24 70       	mov    0x70(%rsp),%rsi
+   c21ac:	4c 8b 7c 24 78       	mov    0x78(%rsp),%r15
+   c21b1:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c21b6:	49 83 fe 02          	cmp    $0x2,%r14
+   c21ba:	74 7b                	je     c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c21bc:	81 bc 24 b0 00 00 00 	cmpl   $0x4e43454c,0xb0(%rsp)
+   c21c3:	4c 45 43 4e 
+   c21c7:	75 62                	jne    c222b <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0xfb>
+   c21c9:	48 b8 fa cd e0 f3 19 	movabs $0x23c05a19f3e0cdfa,%rax
+   c21d0:	5a c0 23 
+   c21d3:	49 39 c7             	cmp    %rax,%r15
+   c21d6:	75 5a                	jne    c2232 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x102>
+   c21d8:	48 89 74 24 30       	mov    %rsi,0x30(%rsp)
+   c21dd:	49 89 d7             	mov    %rdx,%r15
+   c21e0:	49 8b 44 24 38       	mov    0x38(%r12),%rax
+   c21e5:	0f 10 45 00          	movups 0x0(%rbp),%xmm0
+   c21e9:	0f 10 4d 10          	movups 0x10(%rbp),%xmm1
+   c21ed:	0f 29 4c 24 70       	movaps %xmm1,0x70(%rsp)
+   c21f2:	0f 29 44 24 60       	movaps %xmm0,0x60(%rsp)
+   c21f7:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+   c21fc:	48 8d 6c 24 60       	lea    0x60(%rsp),%rbp
+   c2201:	4c 89 ee             	mov    %r13,%rsi
+   c2204:	48 89 ea             	mov    %rbp,%rdx
+   c2207:	ff d0                	call   *%rax
+   c2209:	48 8b 4c 24 10       	mov    0x10(%rsp),%rcx
+   c220e:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+   c2213:	48 83 f9 ff          	cmp    $0xffffffffffffffff,%rcx
+   c2217:	74 42                	je     c225b <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x12b>
+   c2219:	4c 8b 7c 24 20       	mov    0x20(%rsp),%r15
+   c221e:	48 89 ca             	mov    %rcx,%rdx
+   c2221:	48 89 c6             	mov    %rax,%rsi
+   c2224:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c2229:	eb 0c                	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c222b:	ba 08 00 00 00       	mov    $0x8,%edx
+   c2230:	eb 05                	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c2232:	ba 04 00 00 00       	mov    $0x4,%edx
+   c2237:	48 89 53 08          	mov    %rdx,0x8(%rbx)
+   c223b:	48 89 73 10          	mov    %rsi,0x10(%rbx)
+   c223f:	4c 89 7b 18          	mov    %r15,0x18(%rbx)
+   c2243:	48 89 0b             	mov    %rcx,(%rbx)
+   c2246:	48 89 d8             	mov    %rbx,%rax
+   c2249:	48 81 c4 68 00 01 00 	add    $0x10068,%rsp
+   c2250:	5b                   	pop    %rbx
+   c2251:	41 5c                	pop    %r12
+   c2253:	41 5d                	pop    %r13
+   c2255:	41 5e                	pop    %r14
+   c2257:	41 5f                	pop    %r15
+   c2259:	5d                   	pop    %rbp
+   c225a:	c3                   	ret
+   c225b:	48 85 c0             	test   %rax,%rax
+   c225e:	74 19                	je     c2279 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x149>
+   c2260:	41 bf 27 00 00 00    	mov    $0x27,%r15d
+   c2266:	48 8d 35 68 09 f5 ff 	lea    -0xaf698(%rip),%rsi        # 12bd5 <anon.9c8e2721721d60d2feb99f14cbe0e213.1.llvm.10783956601602708539+0x43>
+   c226d:	ba 0f 00 00 00       	mov    $0xf,%edx
+   c2272:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c2277:	eb be                	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c2279:	41 83 fe 01          	cmp    $0x1,%r14d
+   c227d:	75 57                	jne    c22d6 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x1a6>
+   c227f:	48 c7 44 24 60 00 00 	movq   $0x0,0x60(%rsp)
+   c2286:	00 00 
+   c2288:	48 89 6c 24 38       	mov    %rbp,0x38(%rsp)
+   c228d:	48 8d 05 34 74 04 00 	lea    0x47434(%rip),%rax        # 1096c8 <anon.3de796db222e7987c5a705a2f030c693.2.llvm.1203605858701573944+0x40>
+   c2294:	48 89 04 24          	mov    %rax,(%rsp)
+   c2298:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+   c229d:	48 8d 54 24 40       	lea    0x40(%rsp),%rdx
+   c22a2:	4c 8d 4c 24 38       	lea    0x38(%rsp),%r9
+   c22a7:	4c 89 ee             	mov    %r13,%rsi
+   c22aa:	4c 89 f9             	mov    %r15,%rcx
+   c22ad:	4c 8b 44 24 30       	mov    0x30(%rsp),%r8
+   c22b2:	41 ff 54 24 68       	call   *0x68(%r12)
+   c22b7:	48 8b 54 24 10       	mov    0x10(%rsp),%rdx
+   c22bc:	48 83 fa ff          	cmp    $0xffffffffffffffff,%rdx
+   c22c0:	74 30                	je     c22f2 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x1c2>
+   c22c2:	48 8b 74 24 18       	mov    0x18(%rsp),%rsi
+   c22c7:	4c 8b 7c 24 20       	mov    0x20(%rsp),%r15
+   c22cc:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c22d1:	e9 61 ff ff ff       	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c22d6:	41 bf 18 00 00 00    	mov    $0x18,%r15d
+   c22dc:	48 8d 35 da 08 f5 ff 	lea    -0xaf726(%rip),%rsi        # 12bbd <anon.9c8e2721721d60d2feb99f14cbe0e213.1.llvm.10783956601602708539+0x2b>
+   c22e3:	ba 02 00 00 00       	mov    $0x2,%edx
+   c22e8:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c22ed:	e9 45 ff ff ff       	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c22f2:	f6 44 24 60 01       	testb  $0x1,0x60(%rsp)
+   c22f7:	b9 01 00 00 00       	mov    $0x1,%ecx
+   c22fc:	74 33                	je     c2331 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x201>
+   c22fe:	4c 8b 74 24 68       	mov    0x68(%rsp),%r14
+   c2303:	4c 8b 64 24 70       	mov    0x70(%rsp),%r12
+   c2308:	4c 8b 7c 24 78       	mov    0x78(%rsp),%r15
+   c230d:	48 8d b4 24 80 00 00 	lea    0x80(%rsp),%rsi
+   c2314:	00 
+   c2315:	48 8d 7b 20          	lea    0x20(%rbx),%rdi
+   c2319:	ba e8 ff 00 00       	mov    $0xffe8,%edx
+   c231e:	ff 15 ec 97 04 00    	call   *0x497ec(%rip)        # 10bb10 <memcpy@GLIBC_2.14>
+   c2324:	4c 89 e6             	mov    %r12,%rsi
+   c2327:	4c 89 f2             	mov    %r14,%rdx
+   c232a:	31 c9                	xor    %ecx,%ecx
+   c232c:	e9 06 ff ff ff       	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>
+   c2331:	41 bf 10 00 00 00    	mov    $0x10,%r15d
+   c2337:	48 8d 35 a2 d4 f4 ff 	lea    -0xb2b5e(%rip),%rsi        # f7e0 <GCC_except_table146+0x48>
+   c233e:	ba 02 00 00 00       	mov    $0x2,%edx
+   c2343:	e9 ef fe ff ff       	jmp    c2237 <_RNvMs3_NtNtCscIgibd0Kn95_13cdk_rsx_store8retained4cellINtB5_4CellAyj2000_E3getCsiWqthP8DS0l_25native_cell_direct_screen+0x107>

@@ -1,0 +1,9 @@
+{
+  "reason": "Before any benchmark build: moved one memory-demo UpgradeCollections import into its cfg(v2) module to remove V1 unused import; no timed benchmark source changed.",
+  "changed": {
+    "ver1/canisters/memory-demo/src/actor_upgrade_probe.rs": {
+      "before": "4517e44ec979a1892dad6429ab9acb3f346b560c23f892de95653b8904be2c78",
+      "after": "eebb7528297a047ee5fd64d4123b0acd2bd2f7ae2366c8beee7fcb5508ae4990"
+    }
+  }
+}

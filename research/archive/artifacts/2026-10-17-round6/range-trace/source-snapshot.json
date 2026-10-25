@@ -1,0 +1,10 @@
+{
+  "scope": "Exact small diagnostic inputs preserved after failed native compile, before correction; no production snapshot copy.",
+  "files": {
+    "research/artifacts/2026-10-17-round6/range-trace/inputs/main.rs": "66b35b2e99037ca346c535698f99f0edb27d10338eda0a4fe14f7c4343151a94",
+    "research/artifacts/2026-10-17-round6/range-trace/inputs/Cargo.toml": "895ec2a1aaf3608495d049ede0ed2a6dfebacb6e03ebdbd4e10b9dd42d1edaaa",
+    "research/artifacts/2026-10-17-round6/range-trace/inputs/Cargo.lock": "21b46d877deec730ddda93faeabf271e05fe800dbfa8d6dd2bfc5504846f129b",
+    "research/artifacts/2026-10-17-round6/range-trace/inputs/README.md": "30a9a7d68f90d3166edafcaf478efc77c4ac39982dc20c66b6c7a5aa41b8e6ef",
+    "research/artifacts/2026-10-17-round6/range-trace/inputs/source.json": "96b6ec042f40a51acc2eb1ff755c09722bfef5a78cea9e1e6f915bd6617fa051"
+  }
+}

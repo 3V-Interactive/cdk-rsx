@@ -1,0 +1,236 @@
+{
+  "cases": [
+    {
+      "alternating_new_decoder": {
+        "allocated_or_reallocated_bytes": 26947,
+        "allocations_and_reallocations": 336,
+        "median_ns": 16783,
+        "samples_ns": [
+          15862,
+          16023,
+          16782,
+          16783,
+          16795,
+          16858,
+          16943
+        ]
+      },
+      "arguments": 1,
+      "case": "small",
+      "decode": {
+        "allocated_or_reallocated_bytes": 28333,
+        "allocations_and_reallocations": 383,
+        "median_ns": 27382,
+        "samples_ns": [
+          27230,
+          27305,
+          27346,
+          27382,
+          27416,
+          27478,
+          27525
+        ]
+      },
+      "header_bytes": 312,
+      "input_bytes": 726,
+      "make_graph": {
+        "allocated_or_reallocated_bytes": 14630,
+        "allocations_and_reallocations": 234,
+        "median_ns": 12911,
+        "samples_ns": [
+          12845,
+          12870,
+          12909,
+          12911,
+          12912,
+          12913,
+          12947
+        ]
+      },
+      "new_decoder": {
+        "allocated_or_reallocated_bytes": 26659,
+        "allocations_and_reallocations": 331,
+        "median_ns": 17157,
+        "samples_ns": [
+          16360,
+          16480,
+          17105,
+          17157,
+          17161,
+          17173,
+          17173
+        ]
+      },
+      "parse_only": {
+        "allocated_or_reallocated_bytes": 11725,
+        "allocations_and_reallocations": 91,
+        "median_ns": 3112,
+        "samples_ns": [
+          3090,
+          3100,
+          3104,
+          3112,
+          3123,
+          3146,
+          3150
+        ]
+      },
+      "table_entries": 26
+    },
+    {
+      "alternating_new_decoder": {
+        "allocated_or_reallocated_bytes": 26947,
+        "allocations_and_reallocations": 336,
+        "median_ns": 15691,
+        "samples_ns": [
+          15630,
+          15649,
+          15690,
+          15691,
+          15712,
+          15749,
+          15982
+        ]
+      },
+      "arguments": 1,
+      "case": "repeated_records",
+      "decode": {
+        "allocated_or_reallocated_bytes": 72167,
+        "allocations_and_reallocations": 1499,
+        "median_ns": 252528,
+        "samples_ns": [
+          251414,
+          252024,
+          252350,
+          252528,
+          252561,
+          254172,
+          255463
+        ]
+      },
+      "header_bytes": 312,
+      "input_bytes": 10770,
+      "make_graph": {
+        "allocated_or_reallocated_bytes": 14630,
+        "allocations_and_reallocations": 234,
+        "median_ns": 11791,
+        "samples_ns": [
+          11746,
+          11746,
+          11765,
+          11791,
+          11793,
+          11794,
+          11910
+        ]
+      },
+      "new_decoder": {
+        "allocated_or_reallocated_bytes": 26659,
+        "allocations_and_reallocations": 331,
+        "median_ns": 15993,
+        "samples_ns": [
+          15887,
+          15972,
+          15982,
+          15993,
+          16007,
+          16010,
+          16430
+        ]
+      },
+      "parse_only": {
+        "allocated_or_reallocated_bytes": 11725,
+        "allocations_and_reallocations": 91,
+        "median_ns": 3343,
+        "samples_ns": [
+          3318,
+          3331,
+          3332,
+          3343,
+          3351,
+          3353,
+          3371
+        ]
+      },
+      "table_entries": 26
+    },
+    {
+      "alternating_new_decoder": {
+        "allocated_or_reallocated_bytes": 26947,
+        "allocations_and_reallocations": 336,
+        "median_ns": 19355,
+        "samples_ns": [
+          19059,
+          19080,
+          19129,
+          19355,
+          19380,
+          19543,
+          19596
+        ]
+      },
+      "arguments": 1,
+      "case": "large_vector_blob",
+      "decode": {
+        "allocated_or_reallocated_bytes": 126610,
+        "allocations_and_reallocations": 383,
+        "median_ns": 137026,
+        "samples_ns": [
+          136250,
+          136461,
+          136719,
+          137026,
+          137318,
+          137437,
+          140258
+        ]
+      },
+      "header_bytes": 312,
+      "input_bytes": 99006,
+      "make_graph": {
+        "allocated_or_reallocated_bytes": 14630,
+        "allocations_and_reallocations": 234,
+        "median_ns": 11703,
+        "samples_ns": [
+          11619,
+          11680,
+          11699,
+          11703,
+          11723,
+          11766,
+          11767
+        ]
+      },
+      "new_decoder": {
+        "allocated_or_reallocated_bytes": 26659,
+        "allocations_and_reallocations": 331,
+        "median_ns": 19364,
+        "samples_ns": [
+          19150,
+          19240,
+          19252,
+          19364,
+          19756,
+          19803,
+          19924
+        ]
+      },
+      "parse_only": {
+        "allocated_or_reallocated_bytes": 11725,
+        "allocations_and_reallocations": 91,
+        "median_ns": 3385,
+        "samples_ns": [
+          3346,
+          3347,
+          3370,
+          3385,
+          3391,
+          3398,
+          3437
+        ]
+      },
+      "table_entries": 26
+    }
+  ],
+  "warning": "Native timing only, not IC instruction cost; expected Rust type environment remains warm; no encode between repeats"
+}

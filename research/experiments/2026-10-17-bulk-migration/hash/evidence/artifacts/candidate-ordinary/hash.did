@@ -1,0 +1,20 @@
+type Info = record {
+  len : nat64;
+  kind : nat8;
+  startup_instructions : nat64;
+  map_id : blob;
+  shared_id : blob;
+  revision : nat32;
+  population : nat64;
+};
+service : (bool, nat8) -> {
+  build : (nat64, nat64) -> (vec nat64);
+  info : () -> (Info) query;
+  read : (nat64, nat64) -> (vec nat64) query;
+  read_update : (nat64, nat64) -> (vec nat64);
+  scan : (nat64) -> (vec nat64) query;
+  seed : (nat64, nat8) -> (vec nat64);
+  stats : () -> (vec nat64) query;
+  verify : (nat64, nat64) -> (nat64) query;
+  write : (bool, nat64, nat64) -> (nat64);
+}

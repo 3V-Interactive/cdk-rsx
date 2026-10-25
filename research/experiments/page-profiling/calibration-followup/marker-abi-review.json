@@ -1,0 +1,16 @@
+{
+  "markers-off.wasm": {
+    "sha256": "2af0a5ace3c72196bbdcf5746ab10529d63d1ba48cc06fb6033856cc5c78890e",
+    "bytes": 488
+  },
+  "markers-on.wasm": {
+    "sha256": "4375939d40d65684d187d8aaf0fccc71dca88a72fa1876bff11e02ad37f3f3c7",
+    "bytes": 1943
+  },
+  "sdk-enabled-raw.wasm": {
+    "sha256": "8e2660739b51bb7dca93db2185c410e11aed1ce0174ef35a9b0e6192c13ed6a7",
+    "bytes": 841312
+  },
+  "result": "PASS independent hashes and standard WABT parsed ABI/call retention/off absence",
+  "scope": "Specific release marker fixture; not whole-SDK default-off equivalence. Enabled metadata also occupies linear data. No actual IC retention claim from this static check."
+}

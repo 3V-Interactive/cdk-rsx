@@ -1,0 +1,103 @@
+{
+  "scope": "Actual fresh canonical Rechain failure-path parity on base SDK; no throughput comparison or later integrated qualification",
+  "createdAt": "2026-10-18T23:27:30.444502+00:00",
+  "head": "6b4312cb0f0339e13ec4e2e0e569bb6b8e998a0a",
+  "source_unchanged_build_and_run": true,
+  "source_file_count": 441,
+  "source_sha256": "81eea43cc497c7b830fa54338cce9e2efc10bcb0abd48928d4df49d3c8d27b90",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "artifact_hashes_match_ic": true,
+  "runner_sources_match_embedded_sources": true,
+  "commands": [
+    [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "-p",
+      "rrt-rechain-ic",
+      "--bins"
+    ],
+    [
+      "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+      "rrt/tests/rechain-ic/build.py",
+      "--ledger-only",
+      "--reader-protocol",
+      "--out-dir",
+      "rrt/tmp/rechain-parity/canonical",
+      "--receipt",
+      "rrt/tmp/rechain-parity/source-build-guard.json"
+    ],
+    [
+      "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+      "rrt/tests/rechain-ic/run.py",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/canonical/ledger/rechain-ledger.wasm",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/ledger-ic.json"
+    ],
+    [
+      "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+      "rrt/tests/rechain-ic/run.py",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/canonical/ledger-protocol/rechain-ledger-protocol.wasm",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/rechain-parity/reader-protocol-ic.json"
+    ]
+  ],
+  "native_runners": {
+    "rrt-rechain-ic": "26317e1a07f3dda1e0c46a3152fbea4daba9f1e3ad95bfd99d24e0fbe50bb782",
+    "reader-protocol": "68061fd242695432493d19dfa7e6ede1d423f545424884567f56746f378e0404"
+  },
+  "known_creation_identity_intentionally_unresolved": "dxpiw-yd777-77776-qaaca-cai",
+  "reader_cases": [
+    {
+      "accepted": 0,
+      "archive_mode": 2,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 0
+    },
+    {
+      "accepted": 0,
+      "archive_mode": 3,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 0
+    },
+    {
+      "accepted": 1,
+      "archive_mode": 4,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 1
+    },
+    {
+      "accepted": 3,
+      "archive_mode": 1,
+      "errors": 0,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 6
+    }
+  ],
+  "sdk_base": "59e3bfa1dbce1639b6a273845bfb7c27a3786e6f",
+  "last_production_commit": "0c9e038a",
+  "native_gate": {
+    "rechain_tests": 40,
+    "authority_compile_fail_doctests": 2,
+    "ledger_tests": 2,
+    "log": "native-tests.log.gz"
+  },
+  "timing_scope": "Qualification process wall time only; IC stages include server startup/shutdown and no compilation. No throughput comparison.",
+  "native_runner_cargo_seconds": 0.79,
+  "stage_wall_seconds": {
+    "canonical-build": 139.736,
+    "ledger-ic": 4.645,
+    "reader-protocol-ic": 6.802
+  },
+  "linux_start_tick_hz": 100,
+  "failure_archive": "failed-attempts.json",
+  "fatal_probe_scope": "Synchronous ingress rollback, not a standalone fatal asynchronous-callback cleanup qualification",
+  "reader_physical_scope": "Wrong-chain, UnknownChain, network rejection and valid sibling replies retain4 units until held handler resolves, then0",
+  "known_creation_state": "Known principal deliberately remains unresolved; not a full ledger-maintenance-drain claim"
+}

@@ -1,0 +1,19 @@
+{
+  "control": {
+    "result_original_path": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-first-complete-server-1fc9/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-396d8865-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+    "result_sha256": "53ae99b492a7ac16b974ab71f8c43a06b5fba3f5f86120523c7610306d93b414",
+    "wasm_sha256": "396d8865875ab939a53f611ac022e9b40ef2613a3e1de34df91b11431f3b7b14"
+  },
+  "candidate": {
+    "result_original_path": "research/experiments/2026-10-19-page-locality/runs/rrt-shared-pages-deferred-first-complete/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e7ce6534-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+    "result_sha256": "6d8a1831ebbb4fd1d7f51fa87e01dedc8ec7a8d7a195c7954af2e6d6a86abee1",
+    "wasm_sha256": "e7ce653406253061a016abe08aa7d079c09efe220c819cffb50277196276e8f4"
+  },
+  "candidate_source": {
+    "commit": "be687a22",
+    "git_inputs_verified": 685,
+    "build_receipt_source_unchanged": true,
+    "full_source_snapshot_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/shared-pages-deferred-ingress/source-before.json.gz",
+    "full_source_snapshot_sha256": "7aace9a26edbc88a22f247b8d4bdae60cc2365cac9408f60fe210858b536052b"
+  }
+}

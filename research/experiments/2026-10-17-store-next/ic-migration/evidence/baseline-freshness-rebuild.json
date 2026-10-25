@@ -1,0 +1,43 @@
+{
+  "mode": "baseline",
+  "rebuilt_artifacts_byte_identical": {
+    "retained-fail.wasm": true,
+    "retained-v1.wasm": true,
+    "retained-v2.wasm": true,
+    "stable-fail.wasm": true,
+    "stable-v1.wasm": true,
+    "stable-v2.wasm": true
+  },
+  "fresh_compilation_and_endpoint_checks": {
+    "retained-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  }
+}

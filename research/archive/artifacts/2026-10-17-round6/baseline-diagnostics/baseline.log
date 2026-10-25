@@ -1,0 +1,47 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.07s
+     Running tests/hash_clear_diagnostic.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/b6269c1e899f1d24/out/hash_clear_diagnostic-b6269c1e899f1d24)
+
+running 5 tests
+test counting::tests::counts_ranges_and_rejects_failed_operations ... ok
+test counting::tests::forwards_lending_without_falling_back_to_copied_reads ... ok
+test counting::tests::preserves_the_wrapped_backends_identity_authority ... ok
+test counting::tests::wrapper_preserves_composite_storage_and_nonempty_checks ... ok
+clear_diagnostic size=4096 placement=Retained budget=1 removed=1 hash=0 decode=0 eq=0 retained=Counts { reads: 14, read_bytes: 1747, writes: 9, write_bytes: 504, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Retained budget=32 removed=32 hash=0 decode=0 eq=0 retained=Counts { reads: 209, read_bytes: 8613, writes: 221, write_bytes: 2848, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Retained budget=1024 removed=1024 hash=0 decode=0 eq=0 retained=Counts { reads: 7294, read_bytes: 389204, writes: 4944, write_bytes: 52671, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=1 removed=1 hash=0 decode=0 eq=0 retained=Counts { reads: 2, read_bytes: 256, writes: 4, write_bytes: 80, growths: 0, grown_bytes: 0 } stable=Counts { reads: 11, read_bytes: 1491, writes: 5, write_bytes: 424, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=32 removed=32 hash=0 decode=0 eq=0 retained=Counts { reads: 35, read_bytes: 784, writes: 71, write_bytes: 880, growths: 0, grown_bytes: 0 } stable=Counts { reads: 173, read_bytes: 7829, writes: 150, write_bytes: 1968, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=1024 removed=1024 hash=0 decode=0 eq=0 retained=Counts { reads: 1442, read_bytes: 23136, writes: 2856, write_bytes: 34416, growths: 0, grown_bytes: 0 } stable=Counts { reads: 5851, read_bytes: 366068, writes: 2088, write_bytes: 18255, growths: 0, grown_bytes: 0 }
+test clear_diagnostic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+
+     Running tests/radix_parent_diagnostic.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/166f0c055312e674/out/radix_parent_diagnostic-166f0c055312e674)
+
+running 5 tests
+test counting::tests::counts_ranges_and_rejects_failed_operations ... ok
+test counting::tests::forwards_lending_without_falling_back_to_copied_reads ... ok
+test counting::tests::preserves_the_wrapped_backends_identity_authority ... ok
+parent_diagnostic case=insert_same_link placement=Retained retained=Counts { reads: 16, read_bytes: 1386, writes: 9, write_bytes: 368, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=insert_same_link placement=Retained stats=Stats { physical_bytes: 1328128, logical_bytes: 1328128, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 1, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 6, private_slot_bytes: 464, pool_reserved_bytes: 8192 }
+test counting::tests::wrapper_preserves_composite_storage_and_nonempty_checks ... ok
+parent_diagnostic case=insert_relocated_child placement=Retained retained=Counts { reads: 56, read_bytes: 2626, writes: 39, write_bytes: 1190, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=insert_relocated_child placement=Retained stats=Stats { physical_bytes: 1328128, logical_bytes: 1328128, live_resources: 1, retired_resources: 0, allocated_blocks: 10, allocated_bytes: 30208, descriptor_pages: 1, arena_count: 1, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 8, private_slot_bytes: 696, pool_reserved_bytes: 12288 }
+parent_diagnostic case=remove_same_link placement=Retained retained=Counts { reads: 4, read_bytes: 552, writes: 5, write_bytes: 272, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=remove_same_link placement=Retained stats=Stats { physical_bytes: 1328128, logical_bytes: 1328128, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 1, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 5, private_slot_bytes: 400, pool_reserved_bytes: 8192 }
+parent_diagnostic case=remove_collapsed_child placement=Retained retained=Counts { reads: 19, read_bytes: 1236, writes: 11, write_bytes: 296, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=remove_collapsed_child placement=Retained stats=Stats { physical_bytes: 1328128, logical_bytes: 1328128, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 1, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 3, private_slot_bytes: 232, pool_reserved_bytes: 8192 }
+parent_diagnostic case=insert_same_link placement=Stable retained=Counts { reads: 4, read_bytes: 736, writes: 5, write_bytes: 88, growths: 0, grown_bytes: 0 } stable=Counts { reads: 12, read_bytes: 650, writes: 4, write_bytes: 280, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=insert_same_link placement=Stable stats=Stats { physical_bytes: 2655232, logical_bytes: 2655232, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 2, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 6, private_slot_bytes: 464, pool_reserved_bytes: 8192 }
+parent_diagnostic case=insert_relocated_child placement=Stable retained=Counts { reads: 21, read_bytes: 1368, writes: 19, write_bytes: 496, growths: 0, grown_bytes: 0 } stable=Counts { reads: 37, read_bytes: 1274, writes: 25, write_bytes: 769, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=insert_relocated_child placement=Stable stats=Stats { physical_bytes: 2655232, logical_bytes: 2655232, live_resources: 1, retired_resources: 0, allocated_blocks: 10, allocated_bytes: 30208, descriptor_pages: 1, arena_count: 2, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 8, private_slot_bytes: 696, pool_reserved_bytes: 12288 }
+parent_diagnostic case=remove_same_link placement=Stable retained=Counts { reads: 1, read_bytes: 240, writes: 3, write_bytes: 64, growths: 0, grown_bytes: 0 } stable=Counts { reads: 3, read_bytes: 312, writes: 2, write_bytes: 208, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=remove_same_link placement=Stable stats=Stats { physical_bytes: 2655232, logical_bytes: 2655232, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 2, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 5, private_slot_bytes: 400, pool_reserved_bytes: 8192 }
+parent_diagnostic case=remove_collapsed_child placement=Stable retained=Counts { reads: 3, read_bytes: 272, writes: 7, write_bytes: 112, growths: 0, grown_bytes: 0 } stable=Counts { reads: 16, read_bytes: 964, writes: 4, write_bytes: 184, growths: 0, grown_bytes: 0 }
+parent_diagnostic final case=remove_collapsed_child placement=Stable stats=Stats { physical_bytes: 2655232, logical_bytes: 2655232, live_resources: 1, retired_resources: 0, allocated_blocks: 8, allocated_bytes: 25856, descriptor_pages: 1, arena_count: 2, allocation_groups: 0, group_reserved_bytes: 0, private_slots: 3, private_slot_bytes: 232, pool_reserved_bytes: 8192 }
+test parent_diagnostic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+

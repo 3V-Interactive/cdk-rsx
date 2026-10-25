@@ -1,0 +1,11 @@
+type Sample = record { value : nat64; instructions : nat64; parts : vec nat64 };
+type Setup = record { ids : vec blob; sample : Sample };
+service : () -> {
+  map_fill : (blob, nat32, bool, nat64, nat64) -> (Sample);
+  map_new : (nat32, bool, bool) -> (blob);
+  map_operation : (blob, nat32, bool, nat32, nat64) -> (Sample);
+  map_query : (blob, nat32, bool, nat32, nat64) -> (Sample) query;
+  memory_snapshot : () -> (vec record { text; nat64 }) query;
+  metadata_scope : (vec blob, bool) -> (Sample);
+  metadata_setup : (bool) -> (Setup);
+}

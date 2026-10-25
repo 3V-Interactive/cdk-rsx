@@ -1,0 +1,15 @@
+[package]
+name = "reactor-schema-check"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+srrt-arena = { path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-arena" }
+srrt-store = { path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-store" }
+srrt-abi = { path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-abi" }
+cdk-rsx = { package = "srrt-cdk", path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-cdk" }
+cdk-rsx-wire = { path = "../../../../ver1/crates/cdk-rsx-wire" }
+serde = { version = "1", features = ["derive", "rc"] }
+[profile.dev]
+debug = 0
+incremental = false

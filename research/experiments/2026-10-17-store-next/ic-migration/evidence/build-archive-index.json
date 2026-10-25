@@ -1,0 +1,82 @@
+[
+  {
+    "mode": "baseline",
+    "reports": "evidence/build/baseline/reports.json",
+    "sha256": "c80fa7aaef9ca0516989eb584984b2f2f19553f3fcd9ec19fa852442f2f2bbe7"
+  },
+  {
+    "mode": "dense8",
+    "reports": "evidence/build/dense8/reports.json",
+    "sha256": "f9ff4dc4bbb86a988afad08797d8ef7676514bf3ac8542c962fd05c6d6ce2d66"
+  },
+  {
+    "mode": "final",
+    "reports": "evidence/build/final/reports.json",
+    "sha256": "a711e15bb64912f4d893988fe764e86bc77d171641cbef654c002b00b62f7e3a"
+  },
+  {
+    "mode": "headroom8",
+    "reports": "evidence/build/headroom8/reports.json",
+    "sha256": "80dd7c5bcfa462c77b57550fc32d524cba7f03d9fd4759a92c2bda7ef10192b4"
+  },
+  {
+    "mode": "payload-baseline",
+    "reports": "evidence/build/payload-baseline/reports.json",
+    "sha256": "33e7dbe5f0b78c2d5f8967ca8ebf659348b4db853acad6ba0c447c9836158b44"
+  },
+  {
+    "mode": "payload-final",
+    "reports": "evidence/build/payload-final/reports.json",
+    "sha256": "224282b65b8c72db6c56bd137dd39d0dbe38c7c085a6fd87e00d6647ffac9ebc"
+  },
+  {
+    "mode": "payload-reserved128",
+    "reports": "evidence/build/payload-reserved128/reports.json",
+    "sha256": "cf88cd2eb7ca2739c679acfb841b9e7f5d7d409f9829378aeae057fb18f0173c"
+  },
+  {
+    "mode": "payload-stream128",
+    "reports": "evidence/build/payload-stream128/reports.json",
+    "sha256": "d642df9611d8b71e78c70cf1cb043649c93a307c1be8ee69107fc8882b4f98b7"
+  },
+  {
+    "mode": "payload-topology128",
+    "reports": "evidence/build/payload-topology128/reports.json",
+    "sha256": "d00b785e2a586ae164d94c32e15e05ba2e8caed806ada983aab6660cb5522ce7"
+  },
+  {
+    "mode": "stack-baseline",
+    "reports": "evidence/build/stack-baseline/reports.json",
+    "sha256": "2f14d58c38ceae1e180e0ba082853ac37f96a62c7b2966eb2b012289cda154fb"
+  },
+  {
+    "mode": "stack-dense8",
+    "reports": "evidence/build/stack-dense8/reports.json",
+    "sha256": "8e99135f7f58e0a0cfdf0a0c7c5f7639f33b8d7f4b05c33af3a095aaa88b030c"
+  },
+  {
+    "mode": "stack-final",
+    "reports": "evidence/build/stack-final/reports.json",
+    "sha256": "17faa2e48b24708cbecb2227355fde5ae191cec57977223d198d1b2980993cd4"
+  },
+  {
+    "mode": "stack-topology128",
+    "reports": "evidence/build/stack-topology128/reports.json",
+    "sha256": "e841785566130b7d2079f92a74b18eba54b674db403c011f79b86e6d4368dec0"
+  },
+  {
+    "mode": "stream128",
+    "reports": "evidence/build/stream128/reports.json",
+    "sha256": "24aa57975c7f99927eb232eea49741d83b3c649798748542c8b31df6ea3d76f5"
+  },
+  {
+    "mode": "topology128",
+    "reports": "evidence/build/topology128/reports.json",
+    "sha256": "ce2c10fe0ef085e0c003d8a5222d56b13b355eb87377cf8d63ce7c2f6fbaeb9a"
+  },
+  {
+    "mode": "topology8",
+    "reports": "evidence/build/topology8/reports.json",
+    "sha256": "1f2136c4e28e1e3c53e82067cd285dee967702848731ec2743004228b8587047"
+  }
+]

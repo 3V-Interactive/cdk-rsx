@@ -1,0 +1,53 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/bench/forum-analytics/Cargo.toml",
+  "package": "forum-analytics-bench",
+  "library": "forum_analytics_bench",
+  "features": [
+    "rollback-probe"
+  ],
+  "feature_options": [
+    "--features",
+    "rollback-probe"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1081344",
+    "-Clink-arg=--global-base=1085440",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+  "host": "x86_64-unknown-linux-gnu",
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/forum_analytics_bench.wasm",
+  "raw_wasm_sha256": "8a9af8c84e05627f9a96feb8206dfbc6fa10e6e13fc6e3ca0d379310a138b1bb",
+  "wasm_tool_sha256": "9852dfbb0cd8b94134fa32fe6a9696a6d552f126e511dae566b44ee37dfd3cb8",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "wire_source": "root::wire_interface() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "runtime": "typed-root",
+  "source_unchanged_during_build": true,
+  "source_files": 473,
+  "build_seconds": 54.6992371060187,
+  "debug_artifacts": false
+}

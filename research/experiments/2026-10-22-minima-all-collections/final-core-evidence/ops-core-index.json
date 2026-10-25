@@ -1,0 +1,74 @@
+{
+  "format": "minima-all-final-core-operator-index-v1",
+  "status": "PASS_CORRECTNESS_WITH_EXPLICIT_PER_FUNCTION_PERFORMANCE_RESULTS",
+  "cohort": "ops",
+  "frozenAt": "2026-10-22T03:03:41.587207+00:00",
+  "freezer": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/freeze-final-core.py",
+    "bytes": 8066,
+    "sha256": "625587552439518735bf388f268371a4b7bdd16236000791144be8a696393a09"
+  },
+  "counts": {
+    "primaryRows": 309,
+    "profiles": 26,
+    "lifecycleStages": 9,
+    "savedPrimaryReplies": 9856,
+    "savedProfileReplies": 52,
+    "completeCommittedExecutions": 9940,
+    "traceCount": 361
+  },
+  "allGuardsReleased": true,
+  "allRunnerAndServerExit0": true,
+  "comparisons": {},
+  "records": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-artifact-preflight.json",
+      "bytes": 10254,
+      "sha256": "ad73372c8d13dc3175fb32909d2f45a534ce4df3dc17669ec316eb82c63bb444"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-audit.json",
+      "bytes": 298875,
+      "sha256": "02a5389b0a9f956d269f77d18524d9274d9e6f95f8ec03238e02f5587592ab4e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-audit.json",
+      "bytes": 297033,
+      "sha256": "5bbc8d1817d5373855a2a8c6151adae9ddb32774906ece8cd6e183b26f37c1fa"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run/operator-receipt.json",
+      "bytes": 4144,
+      "sha256": "30fc901761e7d4a7fa2f31166c9b47c74d359f719e09342d86b69b3f1a178d19"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-run/operator-receipt.json",
+      "bytes": 4116,
+      "sha256": "77c5c020a8644a8878440820e4308e239f35a03476718bc70f44e592a6d6d763"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-regressions.json",
+      "bytes": 172,
+      "sha256": "f20854d66aa49bf0528781e1d2c83e3194d15147e5f909ebbf718e547743f55c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-regressions.csv",
+      "bytes": 19,
+      "sha256": "d3f94af7abb32c42f0eaf4a286ac6f2b6d26f6ece574ca23b48227838da9187d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/incomplete-core-recorder-receipt.json",
+      "bytes": 3625,
+      "sha256": "875649c790711282dc927866b753a446c1e3513e65eb673146869ebd873c5995"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/incomplete-core-path-map.json",
+      "bytes": 151914,
+      "sha256": "4cb8d6d9707cd48f045826e61ba6912d67560a96f4748c647099920f32ab2847"
+    }
+  ],
+  "operatorBuilds": 0,
+  "extraICRuns": 1,
+  "scope": "Existing159 core+150 sketch rows,13 collection families,26 bounded profile pairs and9 lifecycle stages. Separate paper lanes cover the other13 families; new APIs require equivalent-work evidence.",
+  "incompleteControlRun": "Preserved and excluded from saved-primary-reply comparisons; explicit relocation map applies."
+}

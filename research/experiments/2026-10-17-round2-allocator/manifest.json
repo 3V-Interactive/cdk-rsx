@@ -1,0 +1,34 @@
+{
+  "baseline_revision": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "files": [
+    {
+      "destination": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "baseline": "baseline/storage.rs",
+      "candidate": "candidate/storage.rs",
+      "baseline_sha256": "45915d1876048c542068e0abc2e3df5f65d7751cf4ade414372806ce7d9188be",
+      "candidate_sha256": "d23533e0f187d4345ec336373e781313be470a320b6f135da509220f7e4fbb74"
+    },
+    {
+      "destination": "ver1/crates/cdk-rsx-store/src/storage/directory.rs",
+      "baseline": "baseline/storage/directory.rs",
+      "candidate": "candidate/storage/directory.rs",
+      "baseline_sha256": "bac09bd1ab5ffa80677e0d0127721652f398b939cd52091e619123a7e5e94dc5",
+      "candidate_sha256": "9b8b578cb4b4a34b3ba767d9161ff6852913deb7b5e35a71f7d3ffed92401a18"
+    }
+  ],
+  "patch": {
+    "path": "candidate.patch",
+    "sha256": "f53d9d9f27df673c9f909a14e8e86e16f36642295260b0d76a6bdc0a4d944d93"
+  },
+  "test_fragment": {
+    "path": "tests/side_predecessor_test.rs",
+    "sha256": "a896886dd49fb6b56b9e0484ed81a6118cfd1a980684f2eacd3f1e5e67258446",
+    "included_in": "candidate/storage.rs"
+  },
+  "status": "source frozen and independently reviewed; qualification and performance pending",
+  "source_review": {
+    "reviewer": "/root/compact_review/allocation_authority",
+    "patch_sha256": "f53d9d9f27df673c9f909a14e8e86e16f36642295260b0d76a6bdc0a4d944d93",
+    "result": "pass; executable qualification pending"
+  }
+}

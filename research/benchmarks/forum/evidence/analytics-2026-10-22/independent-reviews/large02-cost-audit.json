@@ -1,0 +1,472 @@
+{
+  "status": "PASS_SAVED_ROWS",
+  "terminalRunStatus": "PASS",
+  "run": "playground/forum-analytics-20261022/results-large-02",
+  "recordSha256": "072dff40feb1781cb31585ed7d94cfbd4ca4915968845bcf647467ac7980d9c2",
+  "wasmSha256": "b2116a1eb24d666f636d920102ddca7cb6674696b713c08240e6aa8993a35045",
+  "serverSha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+  "scenarioRows": 30,
+  "calls": 835,
+  "categories": {
+    "query": 275,
+    "replicated": 560,
+    "inspection": 0
+  },
+  "summedScenarioInstructions": 16715484404,
+  "summedScenarioPageFees": 1137760000,
+  "rows": [
+    {
+      "label": "noop",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 2611040,
+      "pageFees": 2560000,
+      "traceSha256": "821bdd43a4d78d9132cbdc5ae94fb649f95c38a9dab59907a7993c5c2c346ef8"
+    },
+    {
+      "label": "post-read",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 10972291,
+      "pageFees": 10240000,
+      "traceSha256": "2b1fa61ed77d49644e4a2e1d7dfc26a6f66afb98fbc2f99c0ea7e325a1424b9a"
+    },
+    {
+      "label": "topic-page",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 20942748,
+      "pageFees": 14800000,
+      "traceSha256": "1b62a984754aa87081e460006ee24e38cb11a8bb913025c7237888758ca89a8c"
+    },
+    {
+      "label": "category-topics",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 18817141,
+      "pageFees": 15360000,
+      "traceSha256": "64e07b22a40a715b02a12415390b2c4b2a940448ec29f882322795388d686203"
+    },
+    {
+      "label": "watched-dashboard",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 18523343,
+      "pageFees": 17120000,
+      "traceSha256": "4b0dd19bcea34067cf71ec9b5994c01fec2fb030996de00cc8bbe65b0f25cf93"
+    },
+    {
+      "label": "record-view",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 43634039,
+      "pageFees": 17200000,
+      "traceSha256": "bed6a6bebd07c87fb24a5e39a50bf24c702a64da05ebeebae6a6b28d619ae0bf"
+    },
+    {
+      "label": "reply",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 74125170,
+      "pageFees": 39120000,
+      "traceSha256": "b61a0bc1c72a53d92ed18783be2b4cb5a182c072d60cad83b5138a7e98acaa0f"
+    },
+    {
+      "label": "edit-post",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 61947858,
+      "pageFees": 29440000,
+      "traceSha256": "0fb1109e6eeef28aa0918e212b95bd6b11713ce8c184edb11078e69207f26ca1"
+    },
+    {
+      "label": "like-addition",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 44895672,
+      "pageFees": 18480000,
+      "traceSha256": "98b737aa14ee71fd5d0ec782ec6882b28a4ad211247e9df01f4fb630bacbac72"
+    },
+    {
+      "label": "reader-advance",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 43667222,
+      "pageFees": 17200000,
+      "traceSha256": "82d0684e8c36e9765d7b530ee31055b1b0952d472d924d7f24a43da89bcd3bb1"
+    },
+    {
+      "label": "discussion-interaction",
+      "samples": 16,
+      "calls": 64,
+      "queryCalls": 16,
+      "replicatedCalls": 48,
+      "dirtyTrackingComplete": false,
+      "instructions": 188881472,
+      "pageFees": 94880000,
+      "traceSha256": "3c7cd15f7c36d6e42a28f83f32ade7c7d9ec406755448c6646c4e23e07e1948c"
+    },
+    {
+      "label": "content-audit",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 1869581278,
+      "pageFees": 129520000,
+      "traceSha256": "15bce9312f218eb2d745360adda64a4400aa26b96a650a1030c136197aabbee0"
+    },
+    {
+      "label": "topic-reconciliation",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 552434706,
+      "pageFees": 42160000,
+      "traceSha256": "912d79d74d463f7f3fbf9941b3e5eaa0cf4548f571083bfba6df9d164906e0c7"
+    },
+    {
+      "label": "author-rollup",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 1095245220,
+      "pageFees": 90400000,
+      "traceSha256": "4c55349982f6737785c77864038b7fa24df6e2770402f1aa934b8f51ffaf78b1"
+    },
+    {
+      "label": "analytics-overview",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 20209024,
+      "pageFees": 6400000,
+      "traceSha256": "cc731797ffd73ff016e93511b1a4f7d0466eab92697f9f0fed279650a60f7a1f"
+    },
+    {
+      "label": "popular-posts",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 9316995,
+      "pageFees": 3840000,
+      "traceSha256": "835de9ff830d8ac6df2b1c100a59c400c2832183b84e4430fa6dd6908fe8c5d5"
+    },
+    {
+      "label": "revision-distribution",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 9834512,
+      "pageFees": 5120000,
+      "traceSha256": "236ce2f2985abfe0a7b07126b4a2d921711f45821221f5860b9b9e135478d7fb"
+    },
+    {
+      "label": "cohort-overlap",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 13717088,
+      "pageFees": 6400000,
+      "traceSha256": "15e1e504b5b268215f3a6ad6f7415206af61045d0a59f6c1f1eb41ed7ce0440e"
+    },
+    {
+      "label": "dimension-conjunctions",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 4842264,
+      "pageFees": 3840000,
+      "traceSha256": "a655463ee43eb079df7eaea609d60fe58e27b80189536b34a748f975a31d3542"
+    },
+    {
+      "label": "analytics-dashboard",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 48276143,
+      "pageFees": 6400000,
+      "traceSha256": "f280c65cd252c86cfe0af9714f71f4dfaa8057687d6f9b252c9e0ac4f930cf8e"
+    },
+    {
+      "label": "refresh-analytics-report",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 0,
+      "replicatedCalls": 16,
+      "dirtyTrackingComplete": true,
+      "instructions": 56093671,
+      "pageFees": 14080000,
+      "traceSha256": "c2a965918d91ad1eb373ab703962776b6ada9c27948a80795bfae9eba60878d3"
+    },
+    {
+      "label": "post-hint-exact-verification",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 3934283,
+      "pageFees": 3840000,
+      "traceSha256": "d56098d34873138573ab5ab22eee434761ce95bbbfe7f100c500de7e5ee4835c"
+    },
+    {
+      "label": "archive-membership-and-retrieval",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 5677974,
+      "pageFees": 5520000,
+      "traceSha256": "a5f102556374ddb08ed9e41cfa4af303eef572d01fc9af43db346bb8f9837119"
+    },
+    {
+      "label": "archive-range-rejection",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 10717752,
+      "pageFees": 6800000,
+      "traceSha256": "978ecd501f14edfb9c7e585e7cc471e7c0c65c614ee53d6a0655678b26363bc3"
+    },
+    {
+      "label": "archive-audit-256",
+      "samples": 16,
+      "calls": 16,
+      "queryCalls": 16,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 751381338,
+      "pageFees": 7680000,
+      "traceSha256": "9c2bad8a011ab6238d5982cdb30b5cc7489503c3730573f5faa5c28dcd48ea2a"
+    },
+    {
+      "label": "archive-rateless-reconciliation",
+      "samples": 16,
+      "calls": 288,
+      "queryCalls": 16,
+      "replicatedCalls": 272,
+      "dirtyTrackingComplete": false,
+      "instructions": 10718606880,
+      "pageFees": 285440000,
+      "traceSha256": "b5c139ecdd5d68ae7fea63c58c74052771dc6c5081d1f338ca4294c415daa208"
+    },
+    {
+      "label": "archive-refresh-and-bounded-import",
+      "samples": 16,
+      "calls": 96,
+      "queryCalls": 0,
+      "replicatedCalls": 96,
+      "dirtyTrackingComplete": true,
+      "instructions": 1013692816,
+      "pageFees": 241920000,
+      "traceSha256": "4433798444907a3211a413a608f181efc896770a8c0ece7be31adb12e832b9ab"
+    },
+    {
+      "label": "profile-post-read",
+      "samples": 1,
+      "calls": 1,
+      "queryCalls": 1,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 774549,
+      "pageFees": 720000,
+      "traceSha256": "a7033040785b3f41fd7b3a6a5c774eee118775b9d847057b310d41bd5b63fd79"
+    },
+    {
+      "label": "profile-content-audit-32",
+      "samples": 1,
+      "calls": 1,
+      "queryCalls": 1,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 1883920,
+      "pageFees": 1040000,
+      "traceSha256": "554846842e36a5286982157b57d6a03d8814735a671d34c7144195a08f22f590"
+    },
+    {
+      "label": "profile-post-hint",
+      "samples": 1,
+      "calls": 1,
+      "queryCalls": 1,
+      "replicatedCalls": 0,
+      "dirtyTrackingComplete": false,
+      "instructions": 245995,
+      "pageFees": 240000,
+      "traceSha256": "61159bde66c58c914ccc66d0c7e67898da73c309b5fe8fa6fda6d6e16aa45a15"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/noop/receipt.json",
+      "sha256": "9cfbb29baf56714b9eef4b75e9651ec19ef7e6837b49c36af6797e3561153300"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/post-read/receipt.json",
+      "sha256": "cb7113496e7516ce76dd11468856850d7cb52d6c7fb179f0b8deefeb307884cb"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/topic-page/receipt.json",
+      "sha256": "55ebb18edc4ae2382ca1edfaca135a3b215fedcf1f5e0d1711e13283b8c9ef2e"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/category-topics/receipt.json",
+      "sha256": "f3c661fdaa6915514bcbeabc59e08695a06e6df5612d88e567b7eb3275cd62cf"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/watched-dashboard/receipt.json",
+      "sha256": "cf9774b1f43fba91ddf9fdbef53e6dcc70115465009784f3f3941c40b3bbba63"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/record-view/receipt.json",
+      "sha256": "3d5dd2ca43cde8e90b79fc9a27b343d8b0e372bb5e7b7eced0d0af48f30e4098"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/reply/receipt.json",
+      "sha256": "edc286001b8ba95aaab667078da284462cab5e34ba8bbfa837f0b99ddeb5a381"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/edit-post/receipt.json",
+      "sha256": "c034b4b32d438ebc48e2d6d7e28058415fe325b3705d7dccfcf621326c58efff"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/like-addition/receipt.json",
+      "sha256": "32d4b0d8e5742c705acc91d45dc9ea77929ca98dc5d81a7cb33d755b60adfb5c"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/reader-advance/receipt.json",
+      "sha256": "310f713141e22e6a2ea9b233d920aca9218d5a315ed55284e58377bbb5f8242e"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/discussion-interaction/receipt.json",
+      "sha256": "7cc258d998ee28ab5a12d75acdf087e1c4873ee2850384c2339faa0f30e69a54"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/content-audit/receipt.json",
+      "sha256": "bf7c54f5ea53c81eafe9eb218fca897f450729cd103413c4fb083045fb634aa5"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/topic-reconciliation/receipt.json",
+      "sha256": "47982934bd418f340a9903f4b8590ed75eb893068d1ffd2f0f72abc3fec82b8e"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/author-rollup/receipt.json",
+      "sha256": "3d0b4a7d851c6b5e54c9f98ed101e7c5c082008cb84b09fff1b6b1342d3b9a3f"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/analytics-overview/receipt.json",
+      "sha256": "fe9c3b6c1a3302aa52cb43e14e1ec01121a1522c73ca8df04dbf949372fbc97f"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/popular-posts/receipt.json",
+      "sha256": "61d7aa3fd507adcf842bae2b84634c6ad166962db0cfd662bf60ea729f9eb86a"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/revision-distribution/receipt.json",
+      "sha256": "6cc840424861bd8f7d8b5152f9c58eb94d4c5eed3e8bf144d5750ae635fa9e5a"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/cohort-overlap/receipt.json",
+      "sha256": "a0656c8b094713a118390be68446f9fb30d2dcbd9eb913513685c0bf79a20ade"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/dimension-conjunctions/receipt.json",
+      "sha256": "2e46d04032a37915325b2c05b45724096ea492ca11b9cceb1044fdce0be83e32"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/analytics-dashboard/receipt.json",
+      "sha256": "6657abd1989dc82917511cb37c4d77bb7bf95c5fc6e80fe7c920bf0e46fdd7e8"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/refresh-analytics-report/receipt.json",
+      "sha256": "ca07c1caffcc1521584c0e28229ef6593f8e3a8eed3b322658bc5683d87feb85"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/post-hint-exact-verification/receipt.json",
+      "sha256": "a0f79f764f44303e2ed9898b4c7d4a23e438c0e44b846d45015ae1a05d999446"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/archive-membership-and-retrieval/receipt.json",
+      "sha256": "67ee50121b706cb6f9dfaa0597b1ca0cb6b60a7cdd3734bb6259e7eebcfbfcce"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/archive-range-rejection/receipt.json",
+      "sha256": "1fa8ecb838625ae3b1a5ba59cbc32ed2a17be4f39dd0ac313ac469b174135641"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/archive-audit-256/receipt.json",
+      "sha256": "b6b12ac69e26d59cd2cfa6248fbb33b1628324a7afb1ad363a8a489ccd6fcd48"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/archive-rateless-reconciliation/receipt.json",
+      "sha256": "652c53395b5aea13de77724e01ff72a87b08e89e146169dd9ae1be4ea61b0c00"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/archive-refresh-and-bounded-import/receipt.json",
+      "sha256": "6295148738fd745c57fede05ea697f76871617889646e143b692449e0db75ada"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/profile-post-read/receipt.json",
+      "sha256": "912f6d5741ea817b07c4a79d897233d147af6af79016352ce398f7d31e510298"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/profile-content-audit-32/receipt.json",
+      "sha256": "deff062d941da5b265844b4bdf3771de10aaa816c36cfac45ab52f3528063a7a"
+    },
+    {
+      "path": "playground/forum-analytics-20261022/results-large-02/traces/profile-post-hint/receipt.json",
+      "sha256": "0752b78517ef9c9452e3eb5abfb7781955e93f4611cdc3f608511eafe906e9fe"
+    }
+  ],
+  "scope": "Independent reconciliation of saved explicit scenario calls, per-interaction denominators, exact instruction/page/cycle totals, query disposition and unavailable dirty tracking. Summed scenario totals are an audit checksum, not a pooled workload score. Seed/lifecycle rows and source-build receipts are outside this script."
+}

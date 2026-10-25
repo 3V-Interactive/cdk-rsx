@@ -1,0 +1,26 @@
+{
+  "executions": {
+    "native-all": {
+      "passed": 769,
+      "ignored": 3,
+      "log_sha256": "36fe36e4f811b7d25d6ec65efa249cf200ce2c266850e14f2d5fc16cd7a77939"
+    },
+    "shop-v1": {
+      "passed": 4,
+      "ignored": 0,
+      "log_sha256": "32f976fa3e08f08e2fd7247ab4f7f81fc0c74fdc05aee5cbb9ca1b3d5f86c82b"
+    },
+    "store-no-derive": {
+      "passed": 167,
+      "ignored": 0,
+      "log_sha256": "e5946de99ec9778b33b3e4d4da3991a9d56f6513b692b57287546cd8e90d156b"
+    },
+    "collections-no-derive": {
+      "passed": 294,
+      "ignored": 0,
+      "log_sha256": "74e0ed675fe9a92bdf436f56a6ac44d4b84a68566df949eefdcbd604adfe391e"
+    }
+  },
+  "passing_executions": 1234,
+  "scope": "Broad overlapping executions, not unique tests"
+}

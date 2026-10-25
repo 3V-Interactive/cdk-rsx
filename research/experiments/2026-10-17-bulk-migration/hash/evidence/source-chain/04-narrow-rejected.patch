@@ -1,0 +1,251 @@
+From 3788e22fe93819a8a619444a0747c64aa3f8d5c5 Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Sun, 18 Oct 2026 00:27:07 +0000
+Subject: [PATCH] Publish hash batch leaf changes with narrow writes
+
+---
+ .../cdk-rsx-collections/src/hash_map/bulk.rs  | 145 +++++++++++++++---
+ 1 file changed, 125 insertions(+), 20 deletions(-)
+
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+index bb2eec1..53ab33e 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+@@ -15,6 +15,12 @@ struct Change {
+     added: u64,
+     changed: bool,
+ }
++#[derive(Default)]
++struct LeafChange {
++    change: Change,
++    groups: u32,
++    header: bool,
++}
+ impl Change {
+     fn combine(&mut self, other: Self) {
+         self.added += other.added;
+@@ -85,6 +91,13 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+         }
+         let () = Self::VALIDATE;
+         mutation(write, |write| {
++            // Small inline windows reuse the ordinary narrow mutation path;
++            // their grouping/owned-node cost exceeds the shared-prefix savings.
++            if const { N <= 1 || (Self::INLINE_WIDTHS.is_some() && N <= 16) } {
++                return entries.into_iter().try_fold(0, |added, (key, value)| {
++                    Ok(added + u64::from(self.put_inner(write, key, value, false, true)?.0))
++                });
++            }
+             let entries = entries
+                 .into_iter()
+                 .map(|(key, value)| {
+@@ -116,7 +129,7 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+                 let mut groups = Vec::new();
+                 let change = self
+                     .batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, entries)?
+-                    .0;
++                    .change;
+                 let node = self.split(write, groups, 0)?;
+                 meta.root = Some(write.alloc_initialized(
+                     self.id,
+@@ -142,13 +155,16 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+     ) -> Result<Change> {
+         match self.read_node(write, link)? {
+             Node::Leaf(mut groups) => {
+-                let (change, dirty) =
++                let old_count = groups.len();
++                let changed =
+                     self.batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, entries)?;
+-                if dirty {
++                if groups.len() > LEAF_CAPACITY {
+                     let node = self.split(write, groups, depth)?;
+                     self.write_node(write, link, &node)?;
++                } else if changed.groups != 0 {
++                    self.write_leaf_changes(write, link, &groups, old_count, &changed)?;
+                 }
+-                Ok(change)
++                Ok(changed.change)
+             }
+             Node::Branch(mut children) => {
+                 if depth == 16 {
+@@ -169,7 +185,7 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+                         let mut groups = Vec::new();
+                         let part = self
+                             .batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, bucket)?
+-                            .0;
++                            .change;
+                         let node = self.split(write, groups, depth + 1)?;
+                         children[index] = self.alloc_node(write, &node)?;
+                         dirty = true;
+@@ -196,19 +212,22 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+         write: &mut S,
+         groups: &mut Vec<Group>,
+         entries: Vec<Pending<K, V>>,
+-    ) -> Result<(Change, bool)> {
+-        let mut change = Change::default();
+-        let mut dirty = false;
++    ) -> Result<LeafChange> {
++        let mut changed = LeafChange::default();
+         for Pending { hash, key, value } in entries {
+             let Some(index) = groups.iter().position(|group| group.hash == hash) else {
++                let index = groups.len();
+                 let prepared = Self::prepare(&key, &value, EntryId::default())?;
+                 groups.push(Group {
+                     hash,
+                     data: self.allocate_group(write, prepared)?,
+                 });
+-                change.added += 1;
+-                change.changed = true;
+-                dirty = true;
++                changed.change.added += 1;
++                changed.change.changed = true;
++                changed.header = true;
++                if index < LEAF_CAPACITY {
++                    changed.groups |= 1 << index;
++                }
+                 continue;
+             };
+             let group = &mut groups[index];
+@@ -224,8 +243,10 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+                                     unreachable!("compiled inline profile");
+                                 };
+                                 group.data = GroupData::Inline(pair);
+-                                change.changed = true;
+-                                dirty = true;
++                                changed.change.changed = true;
++                                if index < LEAF_CAPACITY {
++                                    changed.groups |= 1 << index;
++                                }
+                             }
+                             continue;
+                         }
+@@ -238,10 +259,13 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+                             if stored == key {
+                                 if OVERWRITE {
+                                     let prepared = Self::prepare(&stored, &value, header.next)?;
+-                                    dirty |= self.batch_replace(
++                                    if self.batch_replace(
+                                         write, group, entry, header, previous, prepared,
+-                                    )?;
+-                                    change.changed = true;
++                                    )? && index < LEAF_CAPACITY
++                                    {
++                                        changed.groups |= 1 << index;
++                                    }
++                                    changed.change.changed = true;
+                                 }
+                                 found = true;
+                                 break;
+@@ -257,6 +281,7 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+             }
+             let mut head = group.data.chain();
+             if let GroupData::Inline(pair) = group.data {
++                changed.header = true;
+                 head = self.allocate_entry(
+                     write,
+                     &Self::external(Prepared::Inline(pair), EntryId::default()),
+@@ -264,11 +289,86 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+             }
+             let prepared = Self::external(Self::prepare(&key, &value, head)?, head);
+             group.data = GroupData::Chain(self.allocate_entry(write, &prepared)?);
+-            change.added += 1;
+-            change.changed = true;
+-            dirty = true;
++            changed.change.added += 1;
++            changed.change.changed = true;
++            if index < LEAF_CAPACITY {
++                changed.groups |= 1 << index;
++            }
++        }
++        Ok(changed)
++    }
++
++    /// Existing groups keep their positions. Publish only changed pairs and
++    /// appended groups; the count/inline mask changes only on append/promotion.
++    fn write_leaf_changes<S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        link: Link,
++        groups: &[Group],
++        old_count: usize,
++        changed: &LeafChange,
++    ) -> Result<()> {
++        let mut bytes = [0; NODE_BYTES];
++        let mut ranges = [(0usize, 0usize); LEAF_CAPACITY + 1];
++        let mut count = 0;
++        if changed.header {
++            bytes[1] = groups.len() as u8;
++            let mask = groups.iter().enumerate().fold(0u32, |mask, (i, group)| {
++                mask | if matches!(group.data, GroupData::Inline(_)) {
++                    1 << i
++                } else {
++                    0
++                }
++            });
++            bytes[INLINE_MASK_OFFSET..NODE_HEADER].copy_from_slice(&mask.to_le_bytes());
++            ranges[count] = (0, NODE_HEADER);
++            count += 1;
++        }
++        let mut dirty = changed.groups;
++        while dirty != 0 {
++            let index = dirty.trailing_zeros() as usize;
++            dirty &= dirty - 1;
++            let at = NODE_HEADER + index * 24;
++            let group = groups[index];
++            match group.data {
++                GroupData::Inline(pair) => bytes[at + 8..at + 24].copy_from_slice(&pair),
++                GroupData::Chain(head) => head.encode(&mut bytes[at + 8..at + 24]),
++            }
++            let (offset, len) = if index < old_count {
++                (at + 8, 16)
++            } else {
++                put64(&mut bytes, at, group.hash);
++                (at, 24)
++            };
++            ranges[count] = (offset, len);
++            count += 1;
++        }
++        match link {
++            Link::Root(block) => {
++                let writes = core::array::from_fn::<_, { LEAF_CAPACITY + 1 }, _>(|i| {
++                    let (offset, len) = ranges[i];
++                    BlockWrite {
++                        block,
++                        offset: offset as u64,
++                        data: &bytes[offset..offset + len],
++                    }
++                });
++                write.write_blocks(self.id, &writes[..count], None)
++            }
++            Link::Child(address) => {
++                let writes = core::array::from_fn::<_, { LEAF_CAPACITY + 1 }, _>(|i| {
++                    let (offset, len) = ranges[i];
++                    PrivateWrite {
++                        address,
++                        offset: offset as u64,
++                        data: &bytes[offset..offset + len],
++                    }
++                });
++                // SAFETY: this admitted leaf remains initialized and live while
++                // encoding and publication hold the exclusive writer capability.
++                unsafe { write.write_private_blocks(self.id, &writes[..count], None) }
++            }
+         }
+-        Ok((change, dirty))
+     }
+ 
+     fn batch_replace<S: StoreWrite + ?Sized>(
+@@ -330,6 +430,11 @@ impl<K: StableHash + Eq> HashSet<K> {
+         }
+         let () = Self::VALIDATE;
+         mutation(write, |write| {
++            if const { N <= 1 || (HashMap::<K, ()>::INLINE_WIDTHS.is_some() && N <= 16) } {
++                return keys.into_iter().try_fold(0, |added, key| {
++                    Ok(added + u64::from(self.0.put_inner(write, key, (), false, false)?.0))
++                });
++            }
+             let entries = keys
+                 .into_iter()
+                 .map(|key| {
+-- 
+2.50.1
+

@@ -1,0 +1,143 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "fixture.typed_controls",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/lib",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Start": "M.Start",
+    "Intermediate": "M.Intermediate",
+    "First": "M.First",
+    "Second": "M.Second",
+    "Result": "M.Result",
+    "Failure": "M.Failure"
+  },
+  "Defaults": {
+    "Retry": [
+      {
+        "When": "R.all",
+        "Backoff": {
+          "IntervalMillis": 2,
+          "MaxDelayMillis": 100,
+          "MaxRetries": 3
+        }
+      }
+    ]
+  },
+  "StartAt": "开始",
+  "States": {
+    "开始": {
+      "Type": "Transform",
+      "Input": "Start",
+      "Output": "Intermediate",
+      "Handler": "R.prepare",
+      "Next": "Foo"
+    },
+    "Foo": {
+      "Type": "Local",
+      "Input": "Intermediate",
+      "Output": "Intermediate",
+      "Handler": "ops.apply",
+      "SafeUntil": "R.safe_until",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "foo",
+      "Catch": [
+        {
+          "When": "R.all",
+          "Map": "R.failure",
+          "Next": "9zero"
+        }
+      ]
+    },
+    "foo": {
+      "Type": "Choice",
+      "Input": "Intermediate",
+      "Routes": [
+        {
+          "Select": "R.ready",
+          "Next": "self"
+        },
+        {
+          "Select": "R.rejected",
+          "Next": "9zero"
+        }
+      ]
+    },
+    "self": {
+      "Type": "Wait",
+      "Input": "First",
+      "Delay": "R.delay",
+      "Next": "n0"
+    },
+    "n0": {
+      "Type": "Parallel",
+      "Input": "Second",
+      "Branches": [
+        {
+          "StartAt": "with spaces",
+          "Result": "First",
+          "Merge": "R.merge"
+        },
+        {
+          "StartAt": "lower",
+          "Result": "Second",
+          "Merge": "R.merge"
+        }
+      ],
+      "Next": "async"
+    },
+    "with spaces": {
+      "Type": "Transform",
+      "Input": "First",
+      "Output": "Second",
+      "Handler": "R.branch_one",
+      "Next": "type"
+    },
+    "type": {
+      "Type": "Succeed",
+      "Input": "Second"
+    },
+    "lower": {
+      "Type": "Read",
+      "Input": "Second",
+      "Output": "First",
+      "Handler": "R.branch_two",
+      "Capabilities": [
+        "Read"
+      ],
+      "Next": "大小"
+    },
+    "大小": {
+      "Type": "Succeed",
+      "Input": "First"
+    },
+    "async": {
+      "Type": "AwaitEvent",
+      "Input": "Result",
+      "Event": "R.finished",
+      "Next": "crate"
+    },
+    "crate": {
+      "Type": "Succeed",
+      "Input": "Result"
+    },
+    "9zero": {
+      "Type": "Fail",
+      "Input": "Failure",
+      "Error": "R.error"
+    }
+  }
+}

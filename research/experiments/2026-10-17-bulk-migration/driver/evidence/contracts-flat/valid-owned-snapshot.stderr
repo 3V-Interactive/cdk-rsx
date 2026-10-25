@@ -1,0 +1,13 @@
+warning: unused imports: `Exclusive` and `ResourceId`
+ --> src/main.rs:2:29
+  |
+2 | use cdk_rsx_store::{Result, ResourceId, module::consuming::{Context, Exclusive}};
+  |                             ^^^^^^^^^^                               ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Cell`
+ --> src/main.rs:3:66
+  |
+3 | use cdk_rsx_collections::{map::{Map, consuming::MapConsumption}, Cell};
+  |                                                                  ^^^^

@@ -1,0 +1,19 @@
+{
+  "status": "ALL_OWNED_RUNS_COMPLETED_AND_RESOURCES_RELEASED",
+  "recordedUtc": "2026-10-23T00:40:03.316201+00:00",
+  "sharedCompileLeasesTaken": false,
+  "ownedStateDirectories": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/nyxus-state",
+      "remainingServerPortFiles": 0
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/hylix-state",
+      "remainingServerPortFiles": 0
+    }
+  ],
+  "protectedUserViewerPort": 38337,
+  "protectedUserProcess": 4056539,
+  "protectedViewerOrProcessChanged": false,
+  "neighborSourceEdits": false
+}

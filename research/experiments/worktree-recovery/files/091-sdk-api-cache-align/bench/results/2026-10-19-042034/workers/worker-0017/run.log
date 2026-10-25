@@ -1,0 +1,23 @@
+2026-10-19T04:21:42.853843Z  INFO pocket_ic_server: The PocketIC server is listening on port 39397
+blob-retained n=100 trial=1 len: 12534 body / 8453 inner, verified
+blob-retained n=100 trial=1 is_empty: 12526 body / 8445 inner, verified
+blob-retained n=100 trial=1 stats: 12459 body / 8378 inner, verified
+blob-retained n=100 trial=1 builder_stats: 12260 body / 8179 inner, verified
+blob-retained n=100 trial=1 read_range_first64: 102774 body / 98549 inner, verified
+blob-retained n=100 trial=1 read_range_middle128: 102687 body / 98583 inner, verified
+blob-retained n=100 trial=1 read_range_chunk_boundary128: 102309 body / 98205 inner, verified
+blob-retained n=100 trial=1 read_range_full: 103205 body / 99101 inner, verified
+blob-retained n=100 trial=1 read_range_eof: 12841 body / 8760 inner, verified
+blob-retained n=100 trial=1 read_range_past_eof: 13298 body / 9338 inner, verified
+blob-retained n=100 trial=1 cursor_full_chunk4096: 107060 body / 102831 inner, verified
+blob-retained n=100 trial=1 cursor_full_chunk16000: 118964 body / 114735 inner, verified
+blob-retained n=100 trial=1 cursor_prefix64: 102823 body / 98598 inner, verified
+blob-retained n=100 trial=1 cursor_seek_middle128: 103507 body / 99403 inner, verified
+blob-retained n=100 trial=1 cursor_seek_eof: 13693 body / 9612 inner, verified
+blob-retained n=100 trial=1 cursor_seek_past_eof: 12622 body / 8541 inner, verified
+blob-retained n=100 trial=1 append_byte: 178406 body / 95013 inner, verified
+blob-retained n=100 trial=1 append_chunk16000: 388745 body / 305352 inner, verified
+blob-retained n=100 trial=1 append_empty: 86413 body / 3426 inner, verified
+blob-retained n=100 trial=1 finish: 168084 body / 85097 inner, verified
+blob-retained n=100 trial=1 finish_idempotent: 86377 body / 3390 inner, verified
+PASS: 22 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0017/api.json

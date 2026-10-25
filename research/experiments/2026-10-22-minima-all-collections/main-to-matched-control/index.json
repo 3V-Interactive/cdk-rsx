@@ -1,0 +1,64 @@
+{
+  "format": "minima-final-core-publication-index-v1",
+  "status": "FROZEN",
+  "publishedAt": "2026-10-22T03:06:16.584986+00:00",
+  "rawReportDirectory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/comparison-matched-control",
+  "records": [
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/capacity-vs-matched-control.json",
+      "bytes": 9168,
+      "sha256": "42002cb13195ab46f2c8ccdaf95aa65bebcc0c71726404293c8657b6efb05500"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/comparison.json",
+      "bytes": 3379674,
+      "sha256": "10ecdbf60dd5c9e79232927bff210f15f3ed5dcb8859eb1f32fd46e9b0df3668"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/coverage.md",
+      "bytes": 2819,
+      "sha256": "a3e2bca48801809f9d2de268f16332bf29fc1facc71e13bd52ce0377c38dc548"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/functions.csv",
+      "bytes": 104226,
+      "sha256": "a8e5b9974321e19b5d81fa900ddb795e853458bc9c0892fa144dea0998ebd62b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/matching-proof.json",
+      "bytes": 110667,
+      "sha256": "72c7ab44381469a50105739ffc4dfd52affa5f6e0f74d86ec7938539f3e42a24"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/profiles-vs-matched-control.csv",
+      "bytes": 5275,
+      "sha256": "f72713e76cb2d8688af2f6e4f4959d9527251d0044bfda7f6a94d0086b905bd4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/profiles-vs-matched-control.json",
+      "bytes": 178472,
+      "sha256": "9fe45900e0ca2dbd392a201e37be3c02e1afefb27dbaa562bdbec9ec736cf6be"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/validation.json",
+      "bytes": 731,
+      "sha256": "5530f2c9753650919e2e14f4dcec3e05938fe631d38450c7a1b155ce9608d850"
+    }
+  ],
+  "mainOperatorIndex": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/main-core-index.json",
+    "bytes": 8400,
+    "sha256": "78972386ec60714663dfa2eb5fb8ece2c327cab3066344e86add1e22193aa34b"
+  },
+  "matchedControlOperatorIndex": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/ops-core-index.json",
+    "bytes": 3230,
+    "sha256": "af91ec25ab1421c1c7efd29513afe19143a249dfc9128ad52cdd39b33fed8a5d"
+  },
+  "comparatorReview": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/final-comparator-review.json",
+    "bytes": 3337,
+    "sha256": "6704b770a3d6cb437a3ac852fdbd2b019fdc9c3a21bbef6c72ce6ca46967cb0e"
+  },
+  "scope": "309 existing core/sketch rows,13 Minima collection families plus controls. Exact endpoint schemas/work/replies; other13 paper families and supplemental operations are separate evidence lanes. Whole fixture differences and historical denominator boundaries remain explicit."
+}

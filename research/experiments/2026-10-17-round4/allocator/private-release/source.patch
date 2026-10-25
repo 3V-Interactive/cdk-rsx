@@ -1,0 +1,74 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -12,6 +12,7 @@
+ const CONTROL_MAGIC: u64 = 0x504f4f4c43545231;
+ const SLAB_MAGIC: u64 = 0x504f4f4c534c4231;
+ const CONTROL_BYTES: u64 = 64;
++const _: () = assert!(BLOCK_HEADER + 16 <= MIN_BLOCK);
+ const SLAB_BYTES: u64 = 4096;
+ const SLAB_META: u64 = 64;
+ const C_AVAILABLE: u64 = 32;
+@@ -143,6 +144,49 @@
+         }
+         self.private_pools.insert((resource, slot_stride), control);
+         Ok(control)
++    }
++    // Caller has admitted an active resource. Class controls cannot be freed
++    // or overwritten while that resource is live; only their identity is cached.
++    fn admit_pool_control(
++        &mut self,
++        resource: ResourceId,
++        control: BlockId,
++        slot_stride: u64,
++        storage: Storage,
++    ) -> Result<()> {
++        if self.private_pools.get(&(resource, slot_stride)) == Some(&control) {
++            return Ok(());
++        }
++        if Storage::of_address(control.offset) != storage {
++            return Err(Error::StaleHandle);
++        }
++        let arena = self.store.live_arena(control.offset)?;
++        // A live start lies in a grown MIN_BLOCK extent, making this bounded
++        // preflight readable. The exact control length is checked below before
++        // interpreting its class prefix. One fused read avoids a second stable
++        // request solely to establish the cache's class identity.
++        let mut bytes = [0; BLOCK_HEADER as usize + 16];
++        self.store.memory.read(control.offset, &mut bytes)?;
++        let block = self.store.decode_block(control.offset, arena, &bytes)?;
++        if block.incarnation != control.incarnation {
++            return Err(Error::StaleHandle);
++        }
++        if block.resource != resource {
++            return Err(Error::WrongOwner);
++        }
++        if block.flags != POOL_CONTROL || block.len != CONTROL_BYTES {
++            return Err(Error::Corrupt("private slot control"));
++        }
++        if get64(&bytes, BLOCK_HEADER as usize) != CONTROL_MAGIC
++            || get64(&bytes, BLOCK_HEADER as usize + 8) != slot_stride
++        {
++            return Err(Error::Corrupt("private slot control class"));
++        }
++        if self.private_pools.len() >= 128 {
++            self.private_pools.pop_first();
++        }
++        self.private_pools.insert((resource, slot_stride), control);
++        Ok(())
+     }
+     fn pool_slab(&self, address: u64) -> Result<Slab> {
+         let mut bytes = [0; SLAB_META as usize];
+@@ -281,12 +325,7 @@
+         if slot >= slab.capacity || slab.free & (1 << slot) != 0 {
+             return Err(Error::StaleHandle);
+         }
+-        let control_block = self
+-            .store
+-            .block_in_storage(resource, slab.control, storage)?;
+-        if control_block.flags != POOL_CONTROL {
+-            return Err(Error::Corrupt("private slot control"));
+-        }
++        self.admit_pool_control(resource, slab.control, slab.stride, storage)?;
+         let free = slab.free | (1 << slot);
+         self.u64(address + BLOCK_HEADER + S_FREE, free)?;
+         if slab.free == 0 {

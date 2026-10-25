@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "scope": "Absolute-only expanded 13-family benchmark; historical 014045 is source lineage, not a numeric comparison.",
+  "families": 13,
+  "placements": [
+    "retained",
+    "stable"
+  ],
+  "sizes": [
+    100,
+    10000,
+    100000
+  ],
+  "trials": 3,
+  "cohorts": 78,
+  "case_rows": 2940,
+  "samples": 8820,
+  "discarded_cohorts": [],
+  "ordinary_wasms": 26,
+  "source_inputs": 411,
+  "jobs": 24,
+  "execution_elapsed_seconds": 195.002,
+  "raw": {
+    "path": "bench/results/2026-10-17-022339/merged/api.json.gz",
+    "sha256": "5af6edcd490df6e8cfcde890573e8324f98213689f72e5ebfddf1997279fd9d1",
+    "bytes": 16668726
+  },
+  "execution": {
+    "path": "bench/results/2026-10-17-022339/execution.json",
+    "sha256": "ba590fad93c9dd82d035e975654bc9acb1c24ffb78d4eb0a039351696916babc",
+    "bytes": 89608
+  },
+  "source": {
+    "path": "bench/results/2026-10-17-022339/source-manifest.json",
+    "sha256": "0b73dff075491317449f9f5da2c6a51ea1beb1f14cc780d3a11e0757954ecffd",
+    "bytes": 46359
+  },
+  "full_report": {
+    "path": "bench-2026-10-17-022339.md",
+    "sha256": "9535a6f9130a27569ec05c7707ad62005f912026c0bd110ccd9b5d1ef6374a2e",
+    "bytes": 753332
+  },
+  "cleanup": {
+    "drivers_reaped": 78,
+    "temporary_directories_removed": 78,
+    "remaining_running_owned_servers": 0,
+    "server_process_states_at_summary": {
+      "gone": 78
+    },
+    "duplicate_plain_merged_json": false
+  }
+}

@@ -1,0 +1,51 @@
+type Kind = variant {
+  NativeHash;
+  HeapHashMap;
+  StableHash;
+  StableDeque;
+  HeapVec;
+  HeapNativeMap;
+  HeapNativeVec;
+  HeapNativeHash;
+  StableMap;
+  EncodedRetainedDeque;
+  HeapBTreeMap;
+  EncodedRetainedMap;
+  EncodedRetainedHash;
+  NativeMap;
+  NativeVec;
+};
+type Operation = variant { Get; Scan; WarmGetBatch; Insert; GetBatch };
+type Outcome = record { found : nat64; operations : nat64; checksum : nat64 };
+type Request = record {
+  repeat : nat32;
+  keys : vec nat64;
+  kind : Kind;
+  operation : Operation;
+};
+type Sample = record {
+  hot : nat64;
+  body : nat64;
+  warmup : nat64;
+  outcome : Outcome;
+};
+type State = record {
+  counters : vec record { text; nat64 };
+  length : nat64;
+  revision : nat64;
+};
+service : () -> {
+  discarded_insert : (Kind, vec nat64) -> (nat64) query;
+  entities : (vec nat64) -> (
+      vec opt record { nat64; nat64; nat64; nat64 },
+    ) query;
+  entity : (nat64) -> (opt record { nat64; nat64; nat64 }) query;
+  entity_level : (nat64) -> (opt nat64) query;
+  measure : (Request) -> (Sample);
+  save_entity : (nat64, nat64, nat64) -> ();
+  seed_entities : (nat64) -> ();
+  state : (Kind) -> (State) query;
+  trap_after_insert : (Kind, vec nat64) -> ();
+  verify : (Request) -> (Outcome) query;
+  verify_exact : (Kind, vec nat64, vec opt nat64) -> () query;
+}

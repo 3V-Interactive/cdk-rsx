@@ -1,0 +1,16 @@
+[
+  {
+    "new_artifact": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/mixed-record/mixed-record-retained.wasm",
+    "executed_artifact": "research/artifacts/2026-10-16-store-sessions-pools/mixed-record/final/mixed-record-retained.wasm",
+    "new_sha256": "ff0bfc08f07777c707a731c1aaeb6b51790f023d69050ad48ee5f220c7121370",
+    "previous_sha256": "ff0bfc08f07777c707a731c1aaeb6b51790f023d69050ad48ee5f220c7121370",
+    "identical": true
+  },
+  {
+    "new_artifact": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/mixed-record/mixed-record-stable.wasm",
+    "executed_artifact": "research/artifacts/2026-10-16-store-sessions-pools/mixed-record/final/mixed-record-stable.wasm",
+    "new_sha256": "8950305630ca8bb9b544a5383dba0c4d73a412c13c1e76ab9558c73d82cac7ce",
+    "previous_sha256": "8950305630ca8bb9b544a5383dba0c4d73a412c13c1e76ab9558c73d82cac7ce",
+    "identical": true
+  }
+]

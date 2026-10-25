@@ -1,0 +1,43 @@
+{
+  "base_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round8/baseline.json",
+    "sha256": "29915129f38807f9593e1a54a1d9441d9bf45139d3c0c191c7a85dcc828a8483"
+  },
+  "trials": 1,
+  "label": "map-object-values-only",
+  "patches": {
+    "research/experiments/2026-10-17-round8/map/object-values/candidate.patch": "5fd968fd15b00d32fc43152542a08680c060db3302efdbebab1dc81f8ebe6d53"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/map.rs": "8d25f3827eff079a268e7d3a696b77d7a7f2153dffc707caa9ea7ef9b5818d0b",
+    "ver1/crates/cdk-rsx-collections/src/map/packed_leaf.rs": "62dd442aa8e190146a927e1e74aac0c9447cb6eaee8e260cdbc078e40c9421e4",
+    "ver1/crates/cdk-rsx-collections/src/map/navigation.rs": "669e8d1934f9344afb5621ab6944b3a143fe7363ec10f95f6484896514403675",
+    "ver1/crates/cdk-rsx-collections/tests/collection_object_abi.rs": "9a835eca03f57a2232ee4cec393216b54a974c08ab9eea12eeec869946341c31",
+    "ver1/crates/cdk-rsx-collections/tests/map_object_values.rs": "fff495948841ec215fa3528445f1125018175fb6d0aa99e69df19a4e2696698a"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round8/profiles/map.json",
+  "scope": "Map static object-value profile ONLY; full Map/Set/NodeStore scalar catalog at all3sizes/bothplacements guards primitive paths. Separate identical-fixture Record8/16 actual IC companion compares baseline wire with selected object profile. Packed edit excluded from this standalone.",
+  "native": {
+    "status": "complete",
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/map.rs": "8d25f3827eff079a268e7d3a696b77d7a7f2153dffc707caa9ea7ef9b5818d0b",
+      "ver1/crates/cdk-rsx-collections/src/map/packed_leaf.rs": "62dd442aa8e190146a927e1e74aac0c9447cb6eaee8e260cdbc078e40c9421e4",
+      "ver1/crates/cdk-rsx-collections/src/map/navigation.rs": "669e8d1934f9344afb5621ab6944b3a143fe7363ec10f95f6484896514403675",
+      "ver1/crates/cdk-rsx-collections/tests/collection_object_abi.rs": "9a835eca03f57a2232ee4cec393216b54a974c08ab9eea12eeec869946341c31",
+      "ver1/crates/cdk-rsx-collections/tests/map_object_values.rs": "fff495948841ec215fa3528445f1125018175fb6d0aa99e69df19a4e2696698a"
+    },
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --no-fail-fast --locked -p cdk-rsx-collections --lib --test map_object_values --test collection_object_abi --test map_mutation --test map_packed_leaf --test map_slots --test map_navigation --test map_bulk --test nodes --test nodes_cursor --test module_ref_upgrade --test upgrade"
+    ],
+    "cwd": "ver1",
+    "started_unix_ms": 1792245425669,
+    "exit_code": 0,
+    "finished_unix_ms": 1792245450029,
+    "log_sha256": "4d5254f44c91352bcba28610bf65ebc764ee0b2bbe6b5434145ec5b50fb1c4c7",
+    "passing_executions": 98
+  }
+}

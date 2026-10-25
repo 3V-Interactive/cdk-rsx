@@ -1,0 +1,8 @@
+{
+  "map.rs": "29f9808877147ddba15eab212a81243372e548cb68fd8d4ede8436751b556ff8",
+  "nodes.rs": "8a347be5a821fd9d83a8fd91a38cf12af3eacc59e9ac1fb2af8ad7092c4baa91",
+  "candidate.patch": "1b473ce6520a7b42125f54a569c894af638c254ada9bbb31b4eba453620ff424",
+  "map_packed_edit.rs": "a533f2614dd862ecde892c5710e14fafafbd60ca77eba95e43e0a910515cd467",
+  "map/navigation.rs": "f11d1bc25b900f740dae1c0bdfc3c019dde5c0d4d7943f28085e3e84c0ab4303",
+  "map/packed_leaf.rs": "14001ede3a7c7365a42b79f1f54f4765887198daa495b8b9ee4bbb839c14b058"
+}

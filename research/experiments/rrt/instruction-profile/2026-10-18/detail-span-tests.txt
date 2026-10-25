@@ -1,0 +1,10 @@
+
+running 5 tests
+test enabled::tests::disjoint_self_times_sum_to_outer_span ... ok
+test enabled::tests::counter_reset_cannot_silently_produce_a_measurement - should panic ... ok
+test enabled::tests::recursive_same_phase_counts_instances_without_double_counting ... ok
+test enabled::tests::stack_overflow_is_explicit_and_does_not_corrupt_parent ... ok
+test query_tests::query_prefix_and_nested_suppression_do_not_change_snapshot ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

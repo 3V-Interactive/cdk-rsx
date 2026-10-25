@@ -1,0 +1,115 @@
+{
+  "status": "PASS_FROZEN_MAIN_REVIEW",
+  "sourceCommit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "scope": "Actual Main48 batch raw/profile audit plus regular378 saved-result comparison. Independent core/sketch raw review is separately linked; no new server/build or library change.",
+  "regularSummary": {
+    "families": 26,
+    "rows": 378,
+    "savedRepliesCompared": 12064,
+    "sameApiRows": 372,
+    "equivalentWorkRows": 6,
+    "instructions": {
+      "lower": 322,
+      "equal": 24,
+      "higher": 32
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 378,
+      "higher": 0
+    },
+    "accessedHeapRegions": {
+      "lower": 0,
+      "equal": 378,
+      "higher": 0
+    },
+    "dirtyHeapRegions": {
+      "lower": 0,
+      "equal": 378,
+      "higher": 0
+    },
+    "bodyCounter0": {
+      "lower": 322,
+      "equal": 35,
+      "higher": 20
+    }
+  },
+  "regularCollectionOnly": {
+    "lower": 308,
+    "equal": 11,
+    "higher": 16
+  },
+  "supplementalSummary": {
+    "rows": 48,
+    "instructions": {
+      "lower": 30,
+      "equal": 0,
+      "higher": 18
+    },
+    "all48HeapStatisticsUnchanged": true,
+    "all48FullStatisticsEqualToC": true
+  },
+  "frozenCandidateEvidenceUnchanged": true,
+  "files": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/tools/main-comparison-plan.json",
+      "bytes": 22316,
+      "sha256": "782b113e20ca807b525ae21421f88865b87d99450d53e53f93a6d8be8cd841ed"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/comparison/comparison.json",
+      "bytes": 4163458,
+      "sha256": "ad6c83bb746bcbc6b0032d6e6ee55f0f2a0d95608a624f43f2f5610209638873"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/comparison/functions.csv",
+      "bytes": 113989,
+      "sha256": "9d52d9f7d879bb1a5670ee89094226f4b9fc96aed9a10cf10071578a9fed3c68"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/comparison/coverage.md",
+      "bytes": 3022,
+      "sha256": "f91d3fc7660f4036d7a223aaa59198e8c9d97f4aed499d0279ac1d5aa2b0aacd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/comparison/coverage-presentation-receipt.json",
+      "bytes": 2082,
+      "sha256": "76820bc97234bd7ea6485e2b6ebb40e0440a75ad65e35a4bf60a29b63276f9d5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/indexed/batch-review-main.json",
+      "bytes": 38154,
+      "sha256": "847ff8b0aaffa366696467930a7e163cb6b166788c4a134c46e998f2e4a0fe35"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/indexed/batch-review-main-pair.json",
+      "bytes": 25688,
+      "sha256": "b11672efa5f192aa159281f3ad5a8f5cd31f0c76733f2db3d8f2a039aa8f5142"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/indexed/batch-review-main-notes.md",
+      "bytes": 2558,
+      "sha256": "258e7e5bdc598e45885197d7693fa04bca61517b1685530423c47e0f43dc78a3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-comparison/comparison.json",
+      "bytes": 52159,
+      "sha256": "f06e1c5e91a2aeeb15d2655e8cf36964ff722cd8a8dcd086f9b79611d670a465"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-comparison/functions.csv",
+      "bytes": 4565,
+      "sha256": "fb1428310fccaaefaa0b74117c0b8ef2215f13824fc34edfa7338f656245c3ed"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-vs-c/comparison.json",
+      "bytes": 50000,
+      "sha256": "d8a6aa4b66b7c5a1624a8ee632d9f6e978386a9cdb2e2537047dc6a0c41c01a7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/ic-review/main-audit-index.json",
+      "bytes": 5871,
+      "sha256": "3fec092e43ea1091eac9bbdd3ce496825d1311d9c8b133a2ad5f5bce7ea62285"
+    }
+  ]
+}

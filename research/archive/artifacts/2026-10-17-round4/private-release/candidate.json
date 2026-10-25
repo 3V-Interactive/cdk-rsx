@@ -1,0 +1,34 @@
+{
+  "label": "private-release",
+  "base_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round4/baseline.json",
+    "sha256": "edb1c491a08aaf47713bf2c3d61eac156cf0819e2da84806c289e57f3f47a359"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round4/private-release/source.patch": "4673221b01b63d643b09c0e6756dee708920a6ec74cc8c0c4c9b1ec37027ca42",
+    "research/artifacts/2026-10-17-round4/private-release/tests.patch": "a6e80822541bfe735c0c19e72549449ba344557694cebabca24a1da9c2a562a8"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "46846d5d45689649cca9e80e54f05735735464448d193a9a1b478780680e9935",
+    "ver1/crates/cdk-rsx-store/tests/group_allocation.rs": "4f1164448a64a45da637e9ded69750209d86953c3bac6c7e4d2badc629a76739"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round4/profiles/private-release.json",
+  "trials": 1,
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 108,
+    "test_binary_counts": [
+      51,
+      3,
+      13,
+      6,
+      7,
+      27,
+      1
+    ],
+    "log_sha256": "1a0a8e788b99813d893aead404c540bd8ebc4b8591e34d058a9d1dc1060d79d9"
+  },
+  "benchmark_contract_preflight": "All pinned benchmark source files and runner match exact032600 control before build. Production and tests patches independently replayed together; tests-manifest describes tests-only overlay."
+}

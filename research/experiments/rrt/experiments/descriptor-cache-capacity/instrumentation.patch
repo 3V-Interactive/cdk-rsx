@@ -1,0 +1,26 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 9d3e1fe0..ebdb0bcb 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1183,0 +1184,13 @@ impl<K: Ord, V> InlineCache<K, V> {
++#[cfg(descriptor_cache_probe)]
++pub mod descriptor_probe {
++    use std::cell::Cell;
++    #[derive(Clone, Copy, Debug, Default)]
++    pub struct Counts { pub hits: u64, pub misses: u64, pub decodes: u64, pub saves: u64 }
++    std::thread_local! { static COUNTS: Cell<Counts> = Cell::new(Counts::default()); }
++    pub fn take() -> Counts { COUNTS.with(|c| c.replace(Counts::default())) }
++    pub(super) fn hit() { COUNTS.with(|c| { let mut n = c.get(); n.hits += 1; c.set(n); }); }
++    pub(super) fn miss() { COUNTS.with(|c| { let mut n = c.get(); n.misses += 1; c.set(n); }); }
++    pub(super) fn decode() { COUNTS.with(|c| { let mut n = c.get(); n.decodes += 1; c.set(n); }); }
++    pub(super) fn save() { COUNTS.with(|c| { let mut n = c.get(); n.saves += 1; c.set(n); }); }
++}
++
+@@ -1735,0 +1749 @@ impl<M: Memory> Store<M> {
++        #[cfg(descriptor_cache_probe)] descriptor_probe::decode();
+@@ -2670,0 +2685 @@ impl<M: Memory> Write<'_, M> {
++                #[cfg(descriptor_cache_probe)] descriptor_probe::hit();
+@@ -2674,0 +2690 @@ impl<M: Memory> Write<'_, M> {
++        #[cfg(descriptor_cache_probe)] descriptor_probe::miss();
+@@ -2781,0 +2798 @@ impl<M: Memory> Write<'_, M> {
++        #[cfg(descriptor_cache_probe)] descriptor_probe::save();

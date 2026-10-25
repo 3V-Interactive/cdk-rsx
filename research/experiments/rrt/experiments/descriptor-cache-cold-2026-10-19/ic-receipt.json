@@ -1,0 +1,148 @@
+{
+  "decision": "REJECT: population regression remains; no application or RRT follow-up",
+  "runtimeSource": "0a577e708bbf7a2e9de6b43bc95ca42b6a0991c4",
+  "storageSha256": "ddc8b47ee2c26d31191ac86e93035c89b0ee8c05acca5070921a496e578c010f",
+  "canisterChangesVsA44": [
+    "ver1/crates/cdk-rsx-store/src/storage.rs"
+  ],
+  "hostPrerequisite": "410c0310296f4588f3733aca3aecc267f2522857",
+  "cases": 62,
+  "cohorts": 4,
+  "messages": 62,
+  "size": 100,
+  "trials": 1,
+  "allOutputsMatch": true,
+  "allAggregateMemoryEqual": true,
+  "all124StepMemoryBoundariesEqual": true,
+  "all4DidsByteEqual": true,
+  "allObserverOraclesPass": true,
+  "sourceConfigInputs": 606,
+  "compilerLocalInputs": 136,
+  "contentMetadata": 33,
+  "contentFingerprintFiles": 165,
+  "allSourceArtifactGuards": "verified",
+  "allOwnedProcessesReaped": true,
+  "driverWallSeconds": 62.28506765502971,
+  "buildWallWholeSeconds": 58,
+  "measurementWallSeconds": 3.779,
+  "sums": {
+    "control": {
+      "whole_baseline": 63810118,
+      "whole_candidate": 64303070,
+      "whole_pct": 0.7725295226691076,
+      "cycles_baseline": 605352236,
+      "cycles_candidate": 606338140,
+      "cycles_pct": 0.1628645177747412,
+      "regression_thresholds": {
+        "0": 38,
+        "1": 4,
+        "2": 4,
+        "5": 4,
+        "10": 4
+      }
+    },
+    "candidate": {
+      "whole_baseline": 64302388,
+      "whole_candidate": 64303070,
+      "whole_pct": 0.0010606137986757247,
+      "cycles_baseline": 606336776,
+      "cycles_candidate": 606338140,
+      "cycles_pct": 0.00022495749127937614,
+      "regression_thresholds": {
+        "0": 24,
+        "1": 0,
+        "2": 0,
+        "5": 0,
+        "10": 0
+      }
+    }
+  },
+  "populations": [
+    {
+      "kind": "blob",
+      "placement": "retained",
+      "control": 1240306,
+      "mask": 1398752,
+      "pctVsControl": 12.77475074699308
+    },
+    {
+      "kind": "blob",
+      "placement": "stable",
+      "control": 1225295,
+      "mask": 1383807,
+      "pctVsControl": 12.93663974797905
+    },
+    {
+      "kind": "cell",
+      "placement": "retained",
+      "control": 1040121,
+      "mask": 1198918,
+      "pctVsControl": 15.267166031644397
+    },
+    {
+      "kind": "cell",
+      "placement": "stable",
+      "control": 1194820,
+      "mask": 1353678,
+      "pctVsControl": 13.295559163723404
+    }
+  ],
+  "comparisonAudit": {
+    "candidate": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-cache-cold/bench/results/2026-10-19-031600/merged/api.json.gz",
+    "candidateSha256": "75a9fc5cae9787e304cd3121f6132a07e3671dc29752a13f19da50361bcdc261",
+    "cases": 62,
+    "cohorts": 4,
+    "measurementsUnchanged": true,
+    "allObserverChecks": true,
+    "sourceArtifactGuards": "verified",
+    "allOwnedProcessesReaped": true,
+    "qualifiedReader": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-18-candid-allocation/api-qualification/compare.py",
+      "sha256": "697309dfc83e1772bf9c5ca3731e5b8d11a8ec9f6c0d38ee95484aaa70d0413c"
+    },
+    "lineage": [
+      {
+        "label": "control",
+        "parentFile": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench/results/2026-10-19-023838/merged/api.json.gz",
+        "parentSha256": "545ba7f7f90c698956b4c1d9042309f3059c2586a1f924195800ce55714aab42",
+        "subsetFile": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-cold/control-four-cohort-subset.json.gz",
+        "subsetSha256": "540face5ce92e42925fbec91c484e3f27a9c5f0bec307c49284682a206b0428d",
+        "selectedCases": 62,
+        "aggregateAndStepMemoryExact": true,
+        "stepBoundaries": 124,
+        "allDidsByteEqual": true
+      },
+      {
+        "label": "candidate",
+        "parentFile": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-candidate/bench/results/2026-10-19-025437/merged/api.json.gz",
+        "parentSha256": "4b632abaa4a67c3aa39837df4d02c6da97fc3db18e620f10c6fc0167a9856e7a",
+        "subsetFile": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-cold/candidate-four-cohort-subset.json.gz",
+        "subsetSha256": "49b0bccb0f6ba403eba32492654fbb82cee289dee646831e40821a4ac3e7087c",
+        "selectedCases": 62,
+        "aggregateAndStepMemoryExact": true,
+        "stepBoundaries": 124,
+        "allDidsByteEqual": true
+      }
+    ],
+    "scope": "Four-cohort early rejection screen. The original full control/candidate files are never modified; derivative subsets preserve all selected samples and artifacts. No noop or tracking-charge subtraction."
+  },
+  "emittedCode": {
+    "function": "  (func $_RNvMs3_NtCsda7322aVfmc_13cdk_rsx_store7storageNtB5_15DescriptorCache6insert (type 14) (param i64 i64 i64)",
+    "line": 264384,
+    "lines": 61,
+    "hasStackPointer": false,
+    "stores64": 4,
+    "copies": 1,
+    "contains18440": true,
+    "watSha256": "b542911bf5a1abccd8770943da0403a3343e50063f3102120eefbdca336acffb",
+    "extractSha256": "e4f9e60bbaa6f16c0d3b08a83ce0b962b3ea892b01fda6de3358c5c4ccf6a46d"
+  },
+  "archive": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-cold/ic-screen.tar.gz",
+    "bytes": 4842516,
+    "sha256": "50b18e00847369715befafc32182dae74d627de4681130f22df2af765d465dcd",
+    "members": 54,
+    "allMemberHashesVerified": true,
+    "status": "Preserved ignored local archive; not copied into tracked research during early rejection."
+  }
+}

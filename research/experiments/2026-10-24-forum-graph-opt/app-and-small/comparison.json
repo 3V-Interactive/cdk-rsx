@@ -1,0 +1,3380 @@
+{
+  "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+  "mode": "exact",
+  "fixture": "small",
+  "config": {
+    "users": "100",
+    "categories": "16",
+    "topics": "200",
+    "posts": "2000",
+    "likes": "6000"
+  },
+  "samples": 16,
+  "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "beforeArtifact": "f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824",
+  "afterArtifact": "8b9c7185cf3b7414bcc5b2fcb448143cf06454002a67e1cc46192a92f373506a",
+  "primaryRows": 107,
+  "primarySamples": 1667,
+  "primaryPhysicalCalls": 2147,
+  "cheaper": 2,
+  "tied": 102,
+  "costlier": 3,
+  "rows": [
+    {
+      "label": "transition-first-follow-growth",
+      "samples": 1,
+      "physicalCalls": 1,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "1302983",
+        "afterTotal": "1302983",
+        "samples": 1,
+        "beforeMean": "1302983",
+        "afterMean": "1302983",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "1280000",
+        "afterTotal": "1280000",
+        "samples": 1,
+        "beforeMean": "1280000",
+        "afterMean": "1280000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "noop",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "2611376",
+        "afterTotal": "2611376",
+        "samples": 16,
+        "beforeMean": "163211",
+        "afterMean": "163211",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "2560000",
+        "afterTotal": "2560000",
+        "samples": 16,
+        "beforeMean": "160000",
+        "afterMean": "160000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "post-read",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16260318",
+        "afterTotal": "16260318",
+        "samples": 16,
+        "beforeMean": "1016269.875",
+        "afterMean": "1016269.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "12480000",
+        "afterTotal": "12480000",
+        "samples": 16,
+        "beforeMean": "780000",
+        "afterMean": "780000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "topic-page",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "27621554",
+        "afterTotal": "27621554",
+        "samples": 16,
+        "beforeMean": "1726347.125",
+        "afterMean": "1726347.125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "17520000",
+        "afterTotal": "17520000",
+        "samples": 16,
+        "beforeMean": "1095000",
+        "afterMean": "1095000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "category-topics",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15114275",
+        "afterTotal": "15114275",
+        "samples": 16,
+        "beforeMean": "944642.1875",
+        "afterMean": "944642.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "watched-dashboard",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "20810860",
+        "afterTotal": "20810860",
+        "samples": 16,
+        "beforeMean": "1300678.75",
+        "afterMean": "1300678.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16400000",
+        "afterTotal": "16400000",
+        "samples": 16,
+        "beforeMean": "1025000",
+        "afterMean": "1025000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "record-view",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "23965337",
+        "afterTotal": "23965337",
+        "samples": 16,
+        "beforeMean": "1497833.5625",
+        "afterMean": "1497833.5625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "17920000",
+        "afterTotal": "17920000",
+        "samples": 16,
+        "beforeMean": "1120000",
+        "afterMean": "1120000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reply",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "81431098",
+        "afterTotal": "81431098",
+        "samples": 16,
+        "beforeMean": "5089443.625",
+        "afterMean": "5089443.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "54480000",
+        "afterTotal": "54480000",
+        "samples": 16,
+        "beforeMean": "3405000",
+        "afterMean": "3405000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "edit-post",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "79568046",
+        "afterTotal": "79568046",
+        "samples": 16,
+        "beforeMean": "4973002.875",
+        "afterMean": "4973002.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "48160000",
+        "afterTotal": "48160000",
+        "samples": 16,
+        "beforeMean": "3010000",
+        "afterMean": "3010000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "like-addition",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "32941420",
+        "afterTotal": "32941420",
+        "samples": 16,
+        "beforeMean": "2058838.75",
+        "afterMean": "2058838.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "26880000",
+        "afterTotal": "26880000",
+        "samples": 16,
+        "beforeMean": "1680000",
+        "afterMean": "1680000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reader-advance",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "24023614",
+        "afterTotal": "24023614",
+        "samples": 16,
+        "beforeMean": "1501475.875",
+        "afterMean": "1501475.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "18000000",
+        "afterTotal": "18000000",
+        "samples": 16,
+        "beforeMean": "1125000",
+        "afterMean": "1125000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "discussion-interaction",
+      "samples": 16,
+      "physicalCalls": 64,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "170648046",
+        "afterTotal": "170648046",
+        "samples": 16,
+        "beforeMean": "10665502.875",
+        "afterMean": "10665502.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "122000000",
+        "afterTotal": "122000000",
+        "samples": 16,
+        "beforeMean": "7625000",
+        "afterMean": "7625000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "content-audit",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "1214573092",
+        "afterTotal": "1214573092",
+        "samples": 16,
+        "beforeMean": "75910818.25",
+        "afterMean": "75910818.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "35840000",
+        "afterTotal": "35840000",
+        "samples": 16,
+        "beforeMean": "2240000",
+        "afterMean": "2240000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "analytics-overview",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16615072",
+        "afterTotal": "16615072",
+        "samples": 16,
+        "beforeMean": "1038442",
+        "afterMean": "1038442",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "popular-posts",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15762864",
+        "afterTotal": "15762864",
+        "samples": 16,
+        "beforeMean": "985179",
+        "afterMean": "985179",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "activity-counts-16",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10559264",
+        "afterTotal": "10559264",
+        "samples": 16,
+        "beforeMean": "659954",
+        "afterMean": "659954",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "6400000",
+        "afterTotal": "6400000",
+        "samples": 16,
+        "beforeMean": "400000",
+        "afterMean": "400000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "revision-distribution",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "11145280",
+        "afterTotal": "11145280",
+        "samples": 16,
+        "beforeMean": "696580",
+        "afterMean": "696580",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "analytics-dashboard",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "23984416",
+        "afterTotal": "23984416",
+        "samples": 16,
+        "beforeMean": "1499026",
+        "afterMean": "1499026",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "duplicate-preflight-existing",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "29282844",
+        "afterTotal": "29282844",
+        "samples": 16,
+        "beforeMean": "1830177.75",
+        "afterMean": "1830177.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "22960000",
+        "afterTotal": "22960000",
+        "samples": 16,
+        "beforeMean": "1435000",
+        "afterMean": "1435000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "duplicate-preflight-unseen",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "11700838",
+        "afterTotal": "11700838",
+        "samples": 16,
+        "beforeMean": "731302.375",
+        "afterMean": "731302.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8400000",
+        "afterTotal": "8400000",
+        "samples": 16,
+        "beforeMean": "525000",
+        "afterMean": "525000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-author-activity",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10000292",
+        "afterTotal": "10000292",
+        "samples": 16,
+        "beforeMean": "625018.25",
+        "afterMean": "625018.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "6400000",
+        "afterTotal": "6400000",
+        "samples": 16,
+        "beforeMean": "400000",
+        "afterMean": "400000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-duplicate-advisory",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "29292652",
+        "afterTotal": "29292652",
+        "samples": 16,
+        "beforeMean": "1830790.75",
+        "afterMean": "1830790.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "22960000",
+        "afterTotal": "22960000",
+        "samples": 16,
+        "beforeMean": "1435000",
+        "afterMean": "1435000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "duplicate-preview-reply-moderation",
+      "samples": 16,
+      "physicalCalls": 64,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "167568259",
+        "afterTotal": "167568259",
+        "samples": 16,
+        "beforeMean": "10473016.1875",
+        "afterMean": "10473016.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "125840000",
+        "afterTotal": "125840000",
+        "samples": 16,
+        "beforeMean": "7865000",
+        "afterMean": "7865000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "transition-first-view-new-day",
+      "samples": 1,
+      "physicalCalls": 1,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "2372080",
+        "afterTotal": "2372080",
+        "samples": 1,
+        "beforeMean": "2372080",
+        "afterMean": "2372080",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "1840000",
+        "afterTotal": "1840000",
+        "samples": 1,
+        "beforeMean": "1840000",
+        "afterMean": "1840000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "rolling-daily-activity",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "20417472",
+        "afterTotal": "20417472",
+        "samples": 16,
+        "beforeMean": "1276092",
+        "afterMean": "1276092",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "rolling-trending-posts",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "27503656",
+        "afterTotal": "27503656",
+        "samples": 16,
+        "beforeMean": "1718978.5",
+        "afterMean": "1718978.5",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "12800000",
+        "afterTotal": "12800000",
+        "samples": 16,
+        "beforeMean": "800000",
+        "afterMean": "800000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "rolling-category-activity",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13407437",
+        "afterTotal": "13407437",
+        "samples": 16,
+        "beforeMean": "837964.8125",
+        "afterMean": "837964.8125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "rolling-size-percentiles",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "14881600",
+        "afterTotal": "14881600",
+        "samples": 16,
+        "beforeMean": "930100",
+        "afterMean": "930100",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reading-session",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "22398841",
+        "afterTotal": "22398841",
+        "samples": 16,
+        "beforeMean": "1399927.5625",
+        "afterMean": "1399927.5625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16640000",
+        "afterTotal": "16640000",
+        "samples": 16,
+        "beforeMean": "1040000",
+        "afterMean": "1040000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reading-session-retry",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10683814",
+        "afterTotal": "10683814",
+        "samples": 16,
+        "beforeMean": "667738.375",
+        "afterMean": "667738.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10480000",
+        "afterTotal": "10480000",
+        "samples": 16,
+        "beforeMean": "655000",
+        "afterMean": "655000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "category-engagement-16",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "41561504",
+        "afterTotal": "41561504",
+        "samples": 16,
+        "beforeMean": "2597594",
+        "afterMean": "2597594",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "11520000",
+        "afterTotal": "11520000",
+        "samples": 16,
+        "beforeMean": "720000",
+        "afterMean": "720000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "related-categories-10",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "75202890",
+        "afterTotal": "75202890",
+        "samples": 16,
+        "beforeMean": "4700180.625",
+        "afterMean": "4700180.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "read-discussion-engagement",
+      "samples": 16,
+      "physicalCalls": 64,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "130372666",
+        "afterTotal": "130372666",
+        "samples": 16,
+        "beforeMean": "8148291.625",
+        "afterMean": "8148291.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "50480000",
+        "afterTotal": "50480000",
+        "samples": 16,
+        "beforeMean": "3155000",
+        "afterMean": "3155000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "report-submission",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "19734290",
+        "afterTotal": "19734290",
+        "samples": 16,
+        "beforeMean": "1233393.125",
+        "afterMean": "1233393.125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16800000",
+        "afterTotal": "16800000",
+        "samples": 16,
+        "beforeMean": "1050000",
+        "afterMean": "1050000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "report-submission-retry",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10129670",
+        "afterTotal": "10129670",
+        "samples": 16,
+        "beforeMean": "633104.375",
+        "afterMean": "633104.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "9920000",
+        "afterTotal": "9920000",
+        "samples": 16,
+        "beforeMean": "620000",
+        "afterMean": "620000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "report-own-receipt",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "11614842",
+        "afterTotal": "11614842",
+        "samples": 16,
+        "beforeMean": "725927.625",
+        "afterMean": "725927.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8640000",
+        "afterTotal": "8640000",
+        "samples": 16,
+        "beforeMean": "540000",
+        "afterMean": "540000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-pending-page-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16880800",
+        "afterTotal": "16880800",
+        "samples": 16,
+        "beforeMean": "1055050",
+        "afterMean": "1055050",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10320000",
+        "afterTotal": "10320000",
+        "samples": 16,
+        "beforeMean": "645000",
+        "afterMean": "645000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-report-signals-16",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "11767764",
+        "afterTotal": "11767764",
+        "samples": 16,
+        "beforeMean": "735485.25",
+        "afterMean": "735485.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "6400000",
+        "afterTotal": "6400000",
+        "samples": 16,
+        "beforeMean": "400000",
+        "afterMean": "400000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-resolution",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "19264578",
+        "afterTotal": "19264578",
+        "samples": 16,
+        "beforeMean": "1204036.125",
+        "afterMean": "1204036.125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16480000",
+        "afterTotal": "16480000",
+        "samples": 16,
+        "beforeMean": "1030000",
+        "afterMean": "1030000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-resolution-retry",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10020494",
+        "afterTotal": "10020494",
+        "samples": 16,
+        "beforeMean": "626280.875",
+        "afterMean": "626280.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "9840000",
+        "afterTotal": "9840000",
+        "samples": 16,
+        "beforeMean": "615000",
+        "afterMean": "615000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderation-health-refresh",
+      "samples": 16,
+      "physicalCalls": 32,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "17496352",
+        "afterTotal": "17496352",
+        "samples": 16,
+        "beforeMean": "1093522",
+        "afterMean": "1093522",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "11520000",
+        "afterTotal": "11520000",
+        "samples": 16,
+        "beforeMean": "720000",
+        "afterMean": "720000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "moderator-review-workflow",
+      "samples": 16,
+      "physicalCalls": 48,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "45463820",
+        "afterTotal": "45463820",
+        "samples": 16,
+        "beforeMean": "2841488.75",
+        "afterMean": "2841488.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "33760000",
+        "afterTotal": "33760000",
+        "samples": 16,
+        "beforeMean": "2110000",
+        "afterMean": "2110000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "network-following-page-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13353973",
+        "afterTotal": "13353973",
+        "samples": 16,
+        "beforeMean": "834623.3125",
+        "afterMean": "834623.3125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "9760000",
+        "afterTotal": "9760000",
+        "samples": 16,
+        "beforeMean": "610000",
+        "afterMean": "610000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "network-followers-hub-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15911021",
+        "afterTotal": "15911021",
+        "samples": 16,
+        "beforeMean": "994438.8125",
+        "afterMean": "994438.8125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "network-followers-varied-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13756533",
+        "afterTotal": "13756533",
+        "samples": 16,
+        "beforeMean": "859783.3125",
+        "afterMean": "859783.3125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "following-feed-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "19143522",
+        "afterTotal": "19143522",
+        "samples": 16,
+        "beforeMean": "1196470.125",
+        "afterMean": "1196470.125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "14160000",
+        "afterTotal": "14160000",
+        "samples": 16,
+        "beforeMean": "885000",
+        "afterMean": "885000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "people-suggestions-20",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "17108696",
+        "afterTotal": "17108696",
+        "samples": 16,
+        "beforeMean": "1069293.5",
+        "afterMean": "1069293.5",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10400000",
+        "afterTotal": "10400000",
+        "samples": 16,
+        "beforeMean": "650000",
+        "afterMean": "650000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "people-suggestions-bounded-window",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13173956",
+        "afterTotal": "13173956",
+        "samples": 16,
+        "beforeMean": "823372.25",
+        "afterMean": "823372.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "9760000",
+        "afterTotal": "9760000",
+        "samples": 16,
+        "beforeMean": "610000",
+        "afterMean": "610000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "follow-addition",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "25236307",
+        "afterTotal": "25236307",
+        "samples": 16,
+        "beforeMean": "1577269.1875",
+        "afterMean": "1577269.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "24960000",
+        "afterTotal": "24960000",
+        "samples": 16,
+        "beforeMean": "1560000",
+        "afterMean": "1560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "follow-idempotent",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10445498",
+        "afterTotal": "10445498",
+        "samples": 16,
+        "beforeMean": "652843.625",
+        "afterMean": "652843.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "follow-removal",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13661896",
+        "afterTotal": "13661896",
+        "samples": 16,
+        "beforeMean": "853868.5",
+        "afterMean": "853868.5",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "13440000",
+        "afterTotal": "13440000",
+        "samples": 16,
+        "beforeMean": "840000",
+        "afterMean": "840000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "celebrity-follow-removal",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15353051",
+        "afterTotal": "15353051",
+        "samples": 16,
+        "beforeMean": "959565.6875",
+        "afterMean": "959565.6875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "15120000",
+        "afterTotal": "15120000",
+        "samples": 16,
+        "beforeMean": "945000",
+        "afterMean": "945000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "celebrity-follow-insertion",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15434612",
+        "afterTotal": "15434612",
+        "samples": 16,
+        "beforeMean": "964663.25",
+        "afterMean": "964663.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "15200000",
+        "afterTotal": "15200000",
+        "samples": 16,
+        "beforeMean": "950000",
+        "afterMean": "950000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "social-follow-feed-suggestions",
+      "samples": 16,
+      "physicalCalls": 48,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "54850335",
+        "afterTotal": "54850335",
+        "samples": 16,
+        "beforeMean": "3428145.9375",
+        "afterMean": "3428145.9375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "45120000",
+        "afterTotal": "45120000",
+        "samples": 16,
+        "beforeMean": "2820000",
+        "afterMean": "2820000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "tag-list-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12764538",
+        "afterTotal": "12764538",
+        "samples": 16,
+        "beforeMean": "797783.625",
+        "afterMean": "797783.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8400000",
+        "afterTotal": "8400000",
+        "samples": 16,
+        "beforeMean": "525000",
+        "afterMean": "525000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "tag-creation",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "23543136",
+        "afterTotal": "23543136",
+        "samples": 16,
+        "beforeMean": "1471446",
+        "afterMean": "1471446",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "23120000",
+        "afterTotal": "23120000",
+        "samples": 16,
+        "beforeMean": "1445000",
+        "afterMean": "1445000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "tag-metadata-update",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "30975467",
+        "afterTotal": "30975467",
+        "samples": 16,
+        "beforeMean": "1935966.6875",
+        "afterMean": "1935966.6875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "30400000",
+        "afterTotal": "30400000",
+        "samples": 16,
+        "beforeMean": "1900000",
+        "afterMean": "1900000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "topic-tags-4",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "17567975",
+        "afterTotal": "17567975",
+        "samples": 16,
+        "beforeMean": "1097998.4375",
+        "afterMean": "1097998.4375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "14240000",
+        "afterTotal": "14240000",
+        "samples": 16,
+        "beforeMean": "890000",
+        "afterMean": "890000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "tagged-topics-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "27797113",
+        "afterTotal": "27807145",
+        "samples": 16,
+        "beforeMean": "1737319.5625",
+        "afterMean": "1737946.5625",
+        "deltaTotal": "10032",
+        "deltaPercent": 0.036
+      },
+      "heapPageFees": {
+        "beforeTotal": "20720000",
+        "afterTotal": "20720000",
+        "samples": 16,
+        "beforeMean": "1295000",
+        "afterMean": "1295000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "costlier",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "tagged-topics-and-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "17812109",
+        "afterTotal": "17177470",
+        "samples": 16,
+        "beforeMean": "1113256.8125",
+        "afterMean": "1073591.875",
+        "deltaTotal": "-634639",
+        "deltaPercent": -3.5629
+      },
+      "heapPageFees": {
+        "beforeTotal": "12560000",
+        "afterTotal": "12560000",
+        "samples": 16,
+        "beforeMean": "785000",
+        "afterMean": "785000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "cheaper",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "related-topics-10",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "22804174",
+        "afterTotal": "22804174",
+        "samples": 16,
+        "beforeMean": "1425260.875",
+        "afterMean": "1425260.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "15040000",
+        "afterTotal": "15040000",
+        "samples": 16,
+        "beforeMean": "940000",
+        "afterMean": "940000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "topic-tag-replacement",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "21423152",
+        "afterTotal": "21423152",
+        "samples": 16,
+        "beforeMean": "1338947",
+        "afterMean": "1338947",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16160000",
+        "afterTotal": "16160000",
+        "samples": 16,
+        "beforeMean": "1010000",
+        "afterMean": "1010000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "topic-tag-idempotent",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16656676",
+        "afterTotal": "16656676",
+        "samples": 16,
+        "beforeMean": "1041042.25",
+        "afterMean": "1041042.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16160000",
+        "afterTotal": "16160000",
+        "samples": 16,
+        "beforeMean": "1010000",
+        "afterMean": "1010000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "knowledge-assign-browse-related",
+      "samples": 16,
+      "physicalCalls": 48,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "67597244",
+        "afterTotal": "66967205",
+        "samples": 16,
+        "beforeMean": "4224827.75",
+        "afterMean": "4185450.3125",
+        "deltaTotal": "-630039",
+        "deltaPercent": -0.932
+      },
+      "heapPageFees": {
+        "beforeTotal": "50560000",
+        "afterTotal": "50560000",
+        "samples": 16,
+        "beforeMean": "3160000",
+        "afterMean": "3160000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "cheaper",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "post-citations-page",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10767684",
+        "afterTotal": "10767684",
+        "samples": 16,
+        "beforeMean": "672980.25",
+        "afterMean": "672980.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7760000",
+        "afterTotal": "7760000",
+        "samples": 16,
+        "beforeMean": "485000",
+        "afterMean": "485000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "post-backlinks-hub-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "11452939",
+        "afterTotal": "11452939",
+        "samples": 16,
+        "beforeMean": "715808.6875",
+        "afterMean": "715808.6875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "post-backlinks-varied-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10681614",
+        "afterTotal": "10681614",
+        "samples": 16,
+        "beforeMean": "667600.875",
+        "afterMean": "667600.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "direct-replies-page-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10781308",
+        "afterTotal": "10781308",
+        "samples": 16,
+        "beforeMean": "673831.75",
+        "afterMean": "673831.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reply-ancestors-16",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13840093",
+        "afterTotal": "13840093",
+        "samples": 16,
+        "beforeMean": "865005.8125",
+        "afterMean": "865005.8125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "conversation-context-8-64-256",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16436425",
+        "afterTotal": "16436425",
+        "samples": 16,
+        "beforeMean": "1027276.5625",
+        "afterMean": "1027276.5625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "citations-replacement-4",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "20203153",
+        "afterTotal": "20203153",
+        "samples": 16,
+        "beforeMean": "1262697.0625",
+        "afterMean": "1262697.0625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "citations-idempotent",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10613514",
+        "afterTotal": "10613514",
+        "samples": 16,
+        "beforeMean": "663344.625",
+        "afterMean": "663344.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "reply-to-parent",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "94178551",
+        "afterTotal": "94178551",
+        "samples": 16,
+        "beforeMean": "5886159.4375",
+        "afterMean": "5886159.4375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "59840000",
+        "afterTotal": "59840000",
+        "samples": 16,
+        "beforeMean": "3740000",
+        "afterMean": "3740000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "conversation-reply-context-citations",
+      "samples": 16,
+      "physicalCalls": 64,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "136544503",
+        "afterTotal": "136544503",
+        "samples": 16,
+        "beforeMean": "8534031.4375",
+        "afterMean": "8534031.4375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "86960000",
+        "afterTotal": "86960000",
+        "samples": 16,
+        "beforeMean": "5435000",
+        "afterMean": "5435000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notification-status",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10610294",
+        "afterTotal": "10610294",
+        "samples": 16,
+        "beforeMean": "663143.375",
+        "afterMean": "663143.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notification-inbox-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "14628266",
+        "afterTotal": "14628266",
+        "samples": 16,
+        "beforeMean": "914266.625",
+        "afterMean": "914266.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-thread-list-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12126123",
+        "afterTotal": "12126123",
+        "samples": 16,
+        "beforeMean": "757882.6875",
+        "afterMean": "757882.6875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "9120000",
+        "afterTotal": "9120000",
+        "samples": 16,
+        "beforeMean": "570000",
+        "afterMean": "570000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notification-inbox-older-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13569409",
+        "afterTotal": "13569409",
+        "samples": 16,
+        "beforeMean": "848088.0625",
+        "afterMean": "848088.0625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notifications-mark-read",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10351993",
+        "afterTotal": "10351993",
+        "samples": 16,
+        "beforeMean": "646999.5625",
+        "afterMean": "646999.5625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10160000",
+        "afterTotal": "10160000",
+        "samples": 16,
+        "beforeMean": "635000",
+        "afterMean": "635000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notifications-mark-read-idempotent",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "9142964",
+        "afterTotal": "9142964",
+        "samples": 16,
+        "beforeMean": "571435.25",
+        "afterMean": "571435.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-message-send-256",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "46404542",
+        "afterTotal": "46404542",
+        "samples": 16,
+        "beforeMean": "2900283.875",
+        "afterMean": "2900283.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "39120000",
+        "afterTotal": "39120000",
+        "samples": 16,
+        "beforeMean": "2445000",
+        "afterMean": "2445000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-message-send-1024",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "43781859",
+        "afterTotal": "43781859",
+        "samples": 16,
+        "beforeMean": "2736366.1875",
+        "afterMean": "2736366.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "37520000",
+        "afterTotal": "37520000",
+        "samples": 16,
+        "beforeMean": "2345000",
+        "afterMean": "2345000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-message-send-4096",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "48516268",
+        "afterTotal": "48516268",
+        "samples": 16,
+        "beforeMean": "3032266.75",
+        "afterMean": "3032266.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "39920000",
+        "afterTotal": "39920000",
+        "samples": 16,
+        "beforeMean": "2495000",
+        "afterMean": "2495000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-message-exact-retry",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "22560331",
+        "afterTotal": "22560331",
+        "samples": 16,
+        "beforeMean": "1410020.6875",
+        "afterMean": "1410020.6875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "19920000",
+        "afterTotal": "19920000",
+        "samples": 16,
+        "beforeMean": "1245000",
+        "afterMean": "1245000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-thread-20-max-bodies",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "104680188",
+        "afterTotal": "105960188",
+        "samples": 16,
+        "beforeMean": "6542511.75",
+        "afterMean": "6622511.75",
+        "deltaTotal": "1280000",
+        "deltaPercent": 1.2227
+      },
+      "heapPageFees": {
+        "beforeTotal": "25840000",
+        "afterTotal": "27120000",
+        "samples": 16,
+        "beforeMean": "1615000",
+        "afterMean": "1695000",
+        "deltaTotal": "1280000",
+        "deltaPercent": 4.9535
+      },
+      "stablePageFees": null,
+      "disposition": "costlier",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-thread-read-advance",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "15591872",
+        "afterTotal": "15591872",
+        "samples": 16,
+        "beforeMean": "974492",
+        "afterMean": "974492",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "15360000",
+        "afterTotal": "15360000",
+        "samples": 16,
+        "beforeMean": "960000",
+        "afterMean": "960000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "private-inbox-reading-session",
+      "samples": 16,
+      "physicalCalls": 64,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "76934596",
+        "afterTotal": "77094596",
+        "samples": 16,
+        "beforeMean": "4808412.25",
+        "afterMean": "4818412.25",
+        "deltaTotal": "160000",
+        "deltaPercent": 0.2079
+      },
+      "heapPageFees": {
+        "beforeTotal": "53520000",
+        "afterTotal": "53680000",
+        "samples": 16,
+        "beforeMean": "3345000",
+        "afterMean": "3355000",
+        "deltaTotal": "160000",
+        "deltaPercent": 0.2989
+      },
+      "stablePageFees": null,
+      "disposition": "costlier",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "stable-post-body-edit-4096",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "88620025",
+        "afterTotal": "88620025",
+        "samples": 16,
+        "beforeMean": "5538751.5625",
+        "afterMean": "5538751.5625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "51680000",
+        "afterTotal": "51680000",
+        "samples": 16,
+        "beforeMean": "3230000",
+        "afterMean": "3230000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "stable-post-body-read-4096",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "19808716",
+        "afterTotal": "19808716",
+        "samples": 16,
+        "beforeMean": "1238044.75",
+        "afterMean": "1238044.75",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "12880000",
+        "afterTotal": "12880000",
+        "samples": 16,
+        "beforeMean": "805000",
+        "afterMean": "805000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "stable-profile-bio-replace-256",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "38294742",
+        "afterTotal": "38294742",
+        "samples": 16,
+        "beforeMean": "2393421.375",
+        "afterMean": "2393421.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "31920000",
+        "afterTotal": "31920000",
+        "samples": 16,
+        "beforeMean": "1995000",
+        "afterMean": "1995000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "metadata-after-large-text",
+      "samples": 16,
+      "physicalCalls": 32,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "38645600",
+        "afterTotal": "38645600",
+        "samples": 16,
+        "beforeMean": "2415350",
+        "afterMean": "2415350",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "30720000",
+        "afterTotal": "30720000",
+        "samples": 16,
+        "beforeMean": "1920000",
+        "afterMean": "1920000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "create-topic-stable-body-1024",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "82681645",
+        "afterTotal": "82681645",
+        "samples": 16,
+        "beforeMean": "5167602.8125",
+        "afterMean": "5167602.8125",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "55200000",
+        "afterTotal": "55200000",
+        "samples": 16,
+        "beforeMean": "3450000",
+        "afterMean": "3450000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "notification-discussion-message-session",
+      "samples": 16,
+      "physicalCalls": 128,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "287449646",
+        "afterTotal": "287449646",
+        "samples": 16,
+        "beforeMean": "17965602.875",
+        "afterMean": "17965602.875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "210480000",
+        "afterTotal": "210480000",
+        "samples": 16,
+        "beforeMean": "13155000",
+        "afterMean": "13155000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "public-profile-broad",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "20188138",
+        "afterTotal": "20188138",
+        "samples": 16,
+        "beforeMean": "1261758.625",
+        "afterMean": "1261758.625",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "16640000",
+        "afterTotal": "16640000",
+        "samples": 16,
+        "beforeMean": "1040000",
+        "afterMean": "1040000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-posts-broad-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "18452132",
+        "afterTotal": "18452132",
+        "samples": 16,
+        "beforeMean": "1153258.25",
+        "afterMean": "1153258.25",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "14000000",
+        "afterTotal": "14000000",
+        "samples": 16,
+        "beforeMean": "875000",
+        "afterMean": "875000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-topics-broad-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "16924051",
+        "afterTotal": "16924051",
+        "samples": 16,
+        "beforeMean": "1057753.1875",
+        "afterMean": "1057753.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "13840000",
+        "afterTotal": "13840000",
+        "samples": 16,
+        "beforeMean": "865000",
+        "afterMean": "865000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-comments-broad-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "18320855",
+        "afterTotal": "18320855",
+        "samples": 16,
+        "beforeMean": "1145053.4375",
+        "afterMean": "1145053.4375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "14000000",
+        "afterTotal": "14000000",
+        "samples": 16,
+        "beforeMean": "875000",
+        "afterMean": "875000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "category-read-broad",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "10740963",
+        "afterTotal": "10740963",
+        "samples": 16,
+        "beforeMean": "671310.1875",
+        "afterMean": "671310.1875",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "category-directory-50",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12285350",
+        "afterTotal": "12285350",
+        "samples": 16,
+        "beforeMean": "767834.375",
+        "afterMean": "767834.375",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "7680000",
+        "afterTotal": "7680000",
+        "samples": 16,
+        "beforeMean": "480000",
+        "afterMean": "480000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-visible-stats-after-hidden-prefix",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "17382368",
+        "afterTotal": "17382368",
+        "samples": 16,
+        "beforeMean": "1086398",
+        "afterMean": "1086398",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "14080000",
+        "afterTotal": "14080000",
+        "samples": 16,
+        "beforeMean": "880000",
+        "afterMean": "880000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-posts-hidden-prefix-128",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12045040",
+        "afterTotal": "12045040",
+        "samples": 16,
+        "beforeMean": "752815",
+        "afterMean": "752815",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-posts-hidden-prefix-continuation",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13564784",
+        "afterTotal": "13564784",
+        "samples": 16,
+        "beforeMean": "847799",
+        "afterMean": "847799",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-topics-hidden-prefix-128",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12045040",
+        "afterTotal": "12045040",
+        "samples": 16,
+        "beforeMean": "752815",
+        "afterMean": "752815",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-topics-hidden-prefix-continuation",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12059120",
+        "afterTotal": "12059120",
+        "samples": 16,
+        "beforeMean": "753695",
+        "afterMean": "753695",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-comments-hidden-prefix-128",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "12044976",
+        "afterTotal": "12044976",
+        "samples": 16,
+        "beforeMean": "752811",
+        "afterMean": "752811",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "8960000",
+        "afterTotal": "8960000",
+        "samples": 16,
+        "beforeMean": "560000",
+        "afterMean": "560000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "profile-comments-hidden-prefix-continuation",
+      "samples": 16,
+      "physicalCalls": 16,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "13565136",
+        "afterTotal": "13565136",
+        "samples": 16,
+        "beforeMean": "847821",
+        "afterMean": "847821",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "10240000",
+        "afterTotal": "10240000",
+        "samples": 16,
+        "beforeMean": "640000",
+        "afterMean": "640000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "label": "transition-first-post-after-idle-expiry",
+      "samples": 1,
+      "physicalCalls": 1,
+      "businessRepliesEqual": true,
+      "rawRepliesEqual": true,
+      "instructions": {
+        "beforeTotal": "6090922",
+        "afterTotal": "6090922",
+        "samples": 1,
+        "beforeMean": "6090922",
+        "afterMean": "6090922",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "heapPageFees": {
+        "beforeTotal": "4160000",
+        "afterTotal": "4160000",
+        "samples": 1,
+        "beforeMean": "4160000",
+        "afterMean": "4160000",
+        "deltaTotal": "0",
+        "deltaPercent": 0
+      },
+      "stablePageFees": null,
+      "disposition": "tied",
+      "taxonomyWork": {
+        "before": [],
+        "after": []
+      }
+    }
+  ],
+  "population": {
+    "population": {
+      "calls": 19,
+      "beforeInstructions": "373479447",
+      "afterInstructions": "373719447",
+      "deltaInstructions": "240000"
+    },
+    "graphPopulation": {
+      "calls": 12,
+      "beforeInstructions": "37335832",
+      "afterInstructions": "37335832",
+      "deltaInstructions": "0"
+    },
+    "communityPopulation": {
+      "calls": 1,
+      "beforeInstructions": "7486594",
+      "afterInstructions": "7486594",
+      "deltaInstructions": "0"
+    }
+  },
+  "lifecycleRows": 21,
+  "declaredTaxonomyWork": {
+    "before": [],
+    "after": []
+  },
+  "scope": "Same fresh fixture, requests, physical-call denominators, PIN, build class and public contract. Whole-call instructions include all fees; the separate ordinary trace fee column is heap only and stable remains unavailable. No sum of unrelated row means is presented as throughput.",
+  "taxonomyPolicyScope": "Every reply field is exact.",
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/baseline-small-profile-01/results.json",
+      "manifest": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-combined-01/forum-analytics-bench.manifest.json",
+      "filesChecked": 8447
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/app-and-small-root-01/results.json",
+      "manifest": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-app-and-01/forum-analytics-bench.manifest.json",
+      "filesChecked": 8457
+    }
+  ]
+}

@@ -1,0 +1,1196 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/hylix/map.rs b/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
+index fe8253867e322883fbc1d6751d902b362bd1d587..1eb0d5ec9142935f47782e24f8230358207b698f 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
+@@ -3,7 +3,8 @@
+ //! Nodes are ordinary allocations from the shared stable arena, not Store
+ //! objects. The initialized prefix holds a header, contiguous live keys, live
+ //! values, then branch-only child identities. One scoped read obtains a node;
+-//! split/merge paths reuse the already decoded child. Spare allocation bytes
++//! insertion moves packed planes without decoding unchanged owners; removal
++//! and merge paths reuse their decoded child. Spare allocation bytes
+ //! never contain live owners and are neither decoded nor rewritten.
+ use super::{Edit, Read, must};
+ use cdk_rsx_engine_hylix::{
+@@ -251,6 +252,102 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+         Self::write_node(storage, block, node)?;
+         Ok(block)
+     }
++    fn empty_encoded(leaf: bool) -> EncodedNode {
++        let mut node = EncodedNode {
++            bytes: std::vec![0; Self::encoded_size(0, leaf)],
++            count: 0,
++            leaf,
++        };
++        node.bytes[2] = u8::from(leaf);
++        node
++    }
++    fn write_encoded(storage: &mut dyn Storage, block: Block, node: &EncodedNode) -> Result<()> {
++        debug_assert_eq!(node.bytes.len(), Self::encoded_size(node.count, node.leaf));
++        storage.write(block, 0, &node.bytes)
++    }
++    fn allocate_encoded(storage: &mut dyn Storage, node: &EncodedNode) -> Result<Block> {
++        let block = storage.allocate(Self::NODE_SIZE as u64)?;
++        Self::write_encoded(storage, block, node)?;
++        Ok(block)
++    }
++    /// Open one entry and, for branches, its right-child slot. Move the later
++    /// planes first: their count-dependent destinations overlap the old planes.
++    /// Encoded copies transfer existing owners without retain/retire or decoding.
++    fn open_entry(node: &mut EncodedNode, index: usize) {
++        let old = node.count;
++        assert!(old < Self::CAPACITY && index <= old);
++        let count = old + 1;
++        node.bytes.resize(Self::encoded_size(count, node.leaf), 0);
++        if !node.leaf {
++            let from = Self::children_at(old);
++            let to = Self::children_at(count);
++            node.bytes.copy_within(from + (index + 1) * Block::SIZE..from + (old + 1) * Block::SIZE,
++                                   to + (index + 2) * Block::SIZE);
++            node.bytes.copy_within(from..from + (index + 1) * Block::SIZE, to);
++        }
++        let from = Self::value_offset(old, 0);
++        let to = Self::value_offset(count, 0);
++        node.bytes.copy_within(from + index * V::SIZE..from + old * V::SIZE,
++                               to + (index + 1) * V::SIZE);
++        node.bytes.copy_within(from..from + index * V::SIZE, to);
++        node.bytes.copy_within(Self::key_offset(index)..Self::key_offset(old),
++                               Self::key_offset(index + 1));
++        node.count = count;
++        node.bytes[..2].copy_from_slice(&(count as u16).to_le_bytes());
++    }
++    fn encode_entry(node: &mut EncodedNode, index: usize, key: &K, value: &V) {
++        let at = Self::key_offset(index);
++        node.bytes[at..at + K::SIZE].fill(0);
++        key.encode(&mut node.bytes[at..at + K::SIZE]);
++        let at = Self::value_offset(node.count, index);
++        node.bytes[at..at + V::SIZE].fill(0);
++        value.encode(&mut node.bytes[at..at + V::SIZE]);
++    }
++    fn replace_value(storage: &mut dyn Storage, block: Block, at: u64, value: &V) -> Result<()> {
++        storage.edit_bytes(block, at, V::SIZE, &mut |bytes| {
++            bytes.fill(0);
++            value.encode(bytes);
++        })
++    }
++    /// The caller resolved ordering under a read loan and ended that loan.
++    /// Open only the selected nonfull leaf's live prefix; spare capacity stays
++    /// inert. Existing encodings move without decoding or ownership hooks.
++    fn insert_leaf_bytes(storage: &mut dyn Storage, block: Block, old: usize, index: usize, key: &K, value: &V) -> Result<()> {
++        assert!(old < Self::CAPACITY && index <= old);
++        let count = old + 1;
++        storage.edit_bytes(block, 0, Self::encoded_size(count, true), &mut |bytes| {
++            let from = Self::value_offset(old, 0);
++            let to = Self::value_offset(count, 0);
++            bytes.copy_within(from + index * V::SIZE..from + old * V::SIZE,
++                              to + (index + 1) * V::SIZE);
++            bytes.copy_within(from..from + index * V::SIZE, to);
++            bytes.copy_within(Self::key_offset(index)..Self::key_offset(old),
++                              Self::key_offset(index + 1));
++            let at = Self::key_offset(index);
++            bytes[at..at + K::SIZE].fill(0);
++            key.encode(&mut bytes[at..at + K::SIZE]);
++            let at = Self::value_offset(count, index);
++            bytes[at..at + V::SIZE].fill(0);
++            value.encode(&mut bytes[at..at + V::SIZE]);
++            bytes[..2].copy_from_slice(&(count as u16).to_le_bytes());
++        })
++    }
++    /// Keep an initialized prefix of entries after a split. Removed bytes no
++    /// longer represent owners; their exact encodings already moved elsewhere.
++    fn truncate_encoded(node: &mut EncodedNode, count: usize) {
++        assert!(count <= node.count);
++        let from = Self::value_offset(node.count, 0);
++        let to = Self::value_offset(count, 0);
++        node.bytes.copy_within(from..from + count * V::SIZE, to);
++        if !node.leaf {
++            let from = Self::children_at(node.count);
++            let to = Self::children_at(count);
++            node.bytes.copy_within(from..from + (count + 1) * Block::SIZE, to);
++        }
++        node.count = count;
++        node.bytes.truncate(Self::encoded_size(count, node.leaf));
++        node.bytes[..2].copy_from_slice(&(count as u16).to_le_bytes());
++    }
+     fn locate_by(
+         &self,
+         storage: &dyn Storage,
+@@ -365,17 +462,19 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
+     }
+     fn insert_in(&mut self, storage: &mut dyn Storage, key: K, value: V) -> Result<Option<V>> {
+         if self.root.is_null() {
+-            let mut node = Node::leaf();
+-            node.entries.push((key, value));
+-            self.root = Self::allocate_node(storage, &node)?;
++            let mut node = Self::empty_encoded(true);
++            Self::open_entry(&mut node, 0);
++            Self::encode_entry(&mut node, 0, &key, &value);
++            self.root = Self::allocate_encoded(storage, &node)?;
+             self.len = 1;
+             return Ok(None);
+         }
+-        // Reuse the scoped root read for both replacement and structural insert.
+-        // Existing values never decode or rewrite unrelated rows.
++        // Resolve replacement before any split. Preserve its value-only write
++        // and keep just one initialized encoded root for a missing insertion.
+         let compare = |saved: &K| saved.compare(&key, storage);
+-        let mut decoded_root = None;
++        let mut encoded_root = None;
+         let mut existing = None;
++        let mut leaf_insert = None;
+         storage.read_with(self.root, 0, Self::NODE_SIZE, &mut |bytes| {
+             let (count, leaf) = Self::header(bytes)?;
+             existing = match Self::search_in(bytes, count, &compare)? {
+@@ -384,27 +483,37 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
+                     self.root,
+                     Self::value_offset(count, index) as u64,
+                 )),
++                Err(index) if leaf && count < Self::CAPACITY => {
++                    leaf_insert = Some((count, index));
++                    None
++                }
+                 Err(index) => match Self::child_in(bytes, count, leaf, index)? {
+                     Some(child) => Self::locate_from(storage, child, &compare)?,
+                     None => None,
+                 },
+             };
+-            if existing.is_none() {
+-                decoded_root = Some(Self::decode_node(bytes, count, leaf)?);
++            if existing.is_none() && leaf_insert.is_none() {
++                encoded_root = Some(EncodedNode {
++                    bytes: bytes[..Self::encoded_size(count, leaf)].to_vec(), count, leaf,
++                });
+             }
+             Ok(())
+         })?;
+         if let Some((old, block, at)) = existing {
+             key.retire(storage)?;
+-            cdk_rsx_engine_hylix::write_value(storage, block, at, &value)?;
++            Self::replace_value(storage, block, at, &value)?;
+             return Ok(Some(old));
+         }
+-        let root = decoded_root.expect("missing row keeps its decoded root");
+-        let old = if root.entries.len() == Self::CAPACITY {
+-            let mut parent = Node {
+-                entries: std::vec::Vec::new(),
+-                children: std::vec![self.root],
+-            };
++        if let Some((count, index)) = leaf_insert {
++            let len = self.len.checked_add(1).ok_or(Error::Overflow)?;
++            Self::insert_leaf_bytes(storage, self.root, count, index, &key, &value)?;
++            self.len = len;
++            return Ok(None);
++        }
++        let root = encoded_root.expect("missing row keeps its encoded root");
++        let old = if root.count == Self::CAPACITY {
++            let mut parent = Self::empty_encoded(false);
++            self.root.encode(&mut parent.bytes[NODE_HEADER..NODE_HEADER + Block::SIZE]);
+             let new_root = storage.allocate(Self::NODE_SIZE as u64)?;
+             let (left, right) = Self::split_child(storage, new_root, &mut parent, 0, root)?;
+             self.root = new_root;
+@@ -420,82 +529,98 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
+     fn split_child(
+         storage: &mut dyn Storage,
+         parent_block: Block,
+-        parent: &mut Node<K, V>,
++        parent: &mut EncodedNode,
+         index: usize,
+-        mut left: Node<K, V>,
+-    ) -> Result<(Node<K, V>, Node<K, V>)> {
+-        let right_entries = left.entries.split_off(Self::DEGREE);
+-        let middle = left.entries.pop().unwrap();
+-        let right_children = if left.is_leaf() {
+-            std::vec::Vec::new()
+-        } else {
+-            left.children.split_off(Self::DEGREE)
+-        };
+-        let right = Node {
+-            entries: right_entries,
+-            children: right_children,
+-        };
+-        let right_block = Self::allocate_node(storage, &right)?;
+-        Self::write_node(storage, parent.children[index], &left)?;
+-        parent.entries.insert(index, middle);
+-        parent.children.insert(index + 1, right_block);
+-        Self::write_node(storage, parent_block, parent)?;
++        mut left: EncodedNode,
++    ) -> Result<(EncodedNode, EncodedNode)> {
++        let middle = Self::DEGREE - 1;
++        let right_count = left.count - Self::DEGREE;
++        let mut right = Self::empty_encoded(left.leaf);
++        right.bytes.resize(Self::encoded_size(right_count, left.leaf), 0);
++        right.count = right_count;
++        right.bytes[..2].copy_from_slice(&(right_count as u16).to_le_bytes());
++        right.bytes[NODE_HEADER..Self::key_offset(right_count)].copy_from_slice(
++            &left.bytes[Self::key_offset(Self::DEGREE)..Self::key_offset(left.count)]);
++        let from = Self::value_offset(left.count, Self::DEGREE);
++        let to = Self::value_offset(right_count, 0);
++        right.bytes[to..to + right_count * V::SIZE].copy_from_slice(
++            &left.bytes[from..from + right_count * V::SIZE]);
++        if !left.leaf {
++            let from = Self::children_at(left.count) + Self::DEGREE * Block::SIZE;
++            let to = Self::children_at(right_count);
++            right.bytes[to..].copy_from_slice(&left.bytes[from..]);
++        }
++        let left_block = Self::child_at(parent, index)?.expect("split has a left child");
++        let right_block = Self::allocate_encoded(storage, &right)?;
++        Self::open_entry(parent, index);
++        let at = Self::key_offset(index);
++        let from = Self::key_offset(middle);
++        parent.bytes[at..at + K::SIZE].copy_from_slice(&left.bytes[from..from + K::SIZE]);
++        let at = Self::value_offset(parent.count, index);
++        let from = Self::value_offset(left.count, middle);
++        parent.bytes[at..at + V::SIZE].copy_from_slice(&left.bytes[from..from + V::SIZE]);
++        let at = Self::children_at(parent.count) + (index + 1) * Block::SIZE;
++        right_block.encode(&mut parent.bytes[at..at + Block::SIZE]);
++        Self::truncate_encoded(&mut left, middle);
++        Self::write_encoded(storage, left_block, &left)?;
++        Self::write_encoded(storage, parent_block, parent)?;
+         Ok((left, right))
+     }
+     fn insert_after_split(
+         storage: &mut dyn Storage,
+         parent_block: Block,
+-        mut parent: Node<K, V>,
++        parent: EncodedNode,
+         index: usize,
+-        left: Node<K, V>,
+-        right: Node<K, V>,
++        left: EncodedNode,
++        right: EncodedNode,
+         key: K,
+         value: V,
+     ) -> Result<Option<V>> {
+-        match key.compare(&parent.entries[index].0, storage) {
++        match key.compare(&Self::key_at(&parent, index)?, storage) {
+             Ordering::Equal => {
+                 key.retire(storage)?;
+-                let old = core::mem::replace(&mut parent.entries[index].1, value);
+-                Self::write_node(storage, parent_block, &parent)?;
++                let old = Self::value_at(&parent, index)?;
++                let at = Self::value_offset(parent.count, index);
++                Self::replace_value(storage, parent_block, at as u64, &value)?;
+                 Ok(Some(old))
+             }
+             Ordering::Less => {
+-                Self::insert_nonfull(storage, parent.children[index], left, key, value)
++                Self::insert_nonfull(storage, Self::child_at(&parent, index)?.unwrap(), left, key, value)
+             }
+             Ordering::Greater => {
+-                Self::insert_nonfull(storage, parent.children[index + 1], right, key, value)
++                Self::insert_nonfull(storage, Self::child_at(&parent, index + 1)?.unwrap(), right, key, value)
+             }
+         }
+     }
+     fn insert_nonfull(
+         storage: &mut dyn Storage,
+         block: Block,
+-        mut node: Node<K, V>,
++        mut node: EncodedNode,
+         key: K,
+         value: V,
+     ) -> Result<Option<V>> {
+-        match node
+-            .entries
+-            .binary_search_by(|(saved, _)| saved.compare(&key, storage))
+-        {
++        match Self::search(&node, &|saved| saved.compare(&key, storage))? {
+             Ok(index) => {
+                 key.retire(storage)?;
+-                let old = core::mem::replace(&mut node.entries[index].1, value);
+-                Self::write_node(storage, block, &node)?;
++                let old = Self::value_at(&node, index)?;
++                let at = Self::value_offset(node.count, index);
++                Self::replace_value(storage, block, at as u64, &value)?;
+                 Ok(Some(old))
+             }
+-            Err(index) if node.is_leaf() => {
+-                node.entries.insert(index, (key, value));
+-                Self::write_node(storage, block, &node)?;
++            Err(index) if node.leaf => {
++                Self::open_entry(&mut node, index);
++                Self::encode_entry(&mut node, index, &key, &value);
++                Self::write_encoded(storage, block, &node)?;
+                 Ok(None)
+             }
+             Err(index) => {
+-                let child = Self::read_node(storage, node.children[index])?;
+-                if child.entries.len() == Self::CAPACITY {
++                let child_block = Self::child_at(&node, index)?.unwrap();
++                let child = Self::read_encoded(storage, child_block)?;
++                if child.count == Self::CAPACITY {
+                     let (left, right) = Self::split_child(storage, block, &mut node, index, child)?;
+                     Self::insert_after_split(storage, block, node, index, left, right, key, value)
+                 } else {
+-                    Self::insert_nonfull(storage, node.children[index], child, key, value)
++                    Self::insert_nonfull(storage, child_block, child, key, value)
+                 }
+             }
+         }
+diff --git a/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs b/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
+index 9314c15e56cea403b900e26223b861ac389d8a2e..acdfd1a15e8617cb916cc4daf356b58fd68aed2c 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
+@@ -12,6 +12,7 @@ struct Allocations {
+ thread_local! {
+     static ALLOCATIONS: Cell<Option<Allocations>> = const { Cell::new(None) };
+     static DECODES: Cell<usize> = const { Cell::new(0) };
++    static ENCODES: Cell<usize> = const { Cell::new(0) };
+     static RETAINS: Cell<usize> = const { Cell::new(0) };
+     static RETIRES: Cell<usize> = const { Cell::new(0) };
+ }
+@@ -77,6 +78,7 @@ struct LoanedNode {
+     copied_bytes: Cell<usize>,
+     visits: Cell<usize>,
+     written_bytes: usize,
++    edits: usize,
+ }
+ impl LoanedNode {
+     fn new(count: usize, leaf: bool) -> Self {
+@@ -102,6 +104,7 @@ impl LoanedNode {
+             copied_bytes: Cell::new(0),
+             visits: Cell::new(0),
+             written_bytes: 0,
++            edits: 0,
+         }
+     }
+     fn span(&self, address: Block, at: u64, len: usize) -> Result<&[u8]> {
+@@ -157,6 +160,53 @@ impl Storage for LoanedNode {
+         self.written_bytes += bytes.len();
+         Ok(())
+     }
++    fn edit_bytes(&mut self, address: Block, at: u64, len: usize, edit: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        self.span(address, at, len)?;
++        let at = at as usize;
++        edit(&mut self.bytes[at..at + len]);
++        self.written_bytes += len;
++        self.edits += 1;
++        Ok(())
++    }
++}
++
++#[test]
++fn nonfull_root_leaf_insertion_and_replacement_need_no_node_materialization() {
++    type Tree = Map<u64, u64>;
++    for count in 1..Tree::CAPACITY {
++        for index in 0..=count {
++            let mut storage = LoanedNode::new(count, true);
++            let mut expected = Vec::new();
++            for i in 0..count {
++                let key = 2 * i as u64 + 1;
++                key.encode(&mut storage.bytes[Tree::key_offset(i)..Tree::key_offset(i) + 8]);
++                expected.push((key, 1000 + i as u64));
++            }
++            let key = 2 * index as u64;
++            expected.insert(index, (key, 91));
++            let mut map = Tree { root: block(16), len: count as u64, marker: PhantomData };
++            let (result, allocations) = measured(|| map.insert_in(&mut storage, key, 91));
++            assert_eq!(result.unwrap(), None);
++            assert_eq!(allocations.allocations, 0);
++            assert_eq!(allocations.reallocations, 0);
++            assert_eq!(storage.copied_bytes.get(), 0);
++            assert_eq!(storage.visits.get(), 1);
++            assert_eq!(storage.edits, 1);
++            let prefix = Tree::encoded_size(count + 1, true);
++            assert_eq!(storage.written_bytes, prefix);
++            assert!(storage.bytes[prefix..].iter().all(|byte| *byte == 0xa5));
++            assert_eq!(Tree::read_node(&storage, block(16)).unwrap().entries, expected);
++            storage.visits.set(0); storage.written_bytes = 0; storage.edits = 0;
++            let (result, allocations) = measured(|| map.insert_in(&mut storage, key, 73));
++            assert_eq!(result.unwrap(), Some(91));
++            assert_eq!(allocations.allocations, 0);
++            assert_eq!(allocations.reallocations, 0);
++            assert_eq!(storage.copied_bytes.get(), 0);
++            assert_eq!(storage.visits.get(), 1);
++            assert_eq!(storage.edits, 1);
++            assert_eq!(storage.written_bytes, 8);
++        }
++    }
+ }
+ 
+ #[test]
+@@ -247,6 +297,7 @@ struct Observed(u64);
+ impl Codec for Observed {
+     const SIZE: usize = u64::SIZE;
+     fn encode(&self, out: &mut [u8]) {
++        ENCODES.set(ENCODES.get() + 1);
+         self.0.encode(out);
+     }
+     fn decode(bytes: &[u8]) -> Result<Self> {
+@@ -399,3 +450,80 @@ fn structural_reads_release_provider_loans_before_retirement_writes() {
+     })
+     .unwrap();
+ }
++
++#[test]
++fn structural_insertion_moves_values_without_decoding_encoding_or_sharing_them() {
++    use cdk_rsx_engine_hylix::{Arena, using};
++    use cdk_rsx_platform::memory::VecMemory;
++    let mut arena = Arena::format(VecMemory::new(), [0x31; 32]).unwrap();
++    using(&mut arena, || {
++        let mut tree = Map::new();
++        RETAINS.set(0);
++        RETIRES.set(0);
++        // Reverse and interleaved keys exercise both plane shifts and splits
++        // at different branch positions, including a multi-level root split.
++        for key in (0..1024u64).map(|i| (i * 719) % 1024) {
++            DECODES.set(0);
++            ENCODES.set(0);
++            assert!(tree.insert(key, Observed(1000 + key % 31)).is_none());
++            assert_eq!(DECODES.get(), 0, "inserting {key} decoded an unchanged value");
++            assert_eq!(ENCODES.get(), 1, "inserting {key} encoded an unchanged value");
++            assert_eq!((RETAINS.get(), RETIRES.get()), (0, 0));
++        }
++        for (key, value) in tree.iter() {
++            assert_eq!(value.0, 1000 + *key % 31);
++        }
++        DECODES.set(0);
++        ENCODES.set(0);
++        let removed = tree.insert(512, Observed(1017)).unwrap();
++        assert_eq!(removed.0, 1000 + 512 % 31);
++        assert_eq!((DECODES.get(), ENCODES.get()), (1, 1));
++        assert_eq!((RETAINS.get(), RETIRES.get()), (0, 0));
++        with_storage(|storage| removed.retire(storage))?;
++        tree.clear();
++        assert_eq!((RETAINS.get(), RETIRES.get()), (0, 1025));
++        Ok(())
++    }).unwrap();
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++struct Padded(u64);
++impl Codec for Padded {
++    const SIZE: usize = 16;
++    fn encode(&self, out: &mut [u8]) {
++        self.0.encode(&mut out[..8]);
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        if bytes.len() != Self::SIZE || bytes[8..].iter().any(|&byte| byte != 0) {
++            return Err(Error::Corrupt("map codec padding was not initialized"));
++        }
++        Ok(Self(u64::decode(&bytes[..8])?))
++    }
++}
++// SAFETY: the complete record owns only its scalar, including zeroed padding.
++unsafe impl HylixValue for Padded {
++    fn retire(self, _: &mut dyn Storage) -> Result<()> { Ok(()) }
++}
++
++#[test]
++fn inserted_key_and_value_spans_keep_zero_initialized_codec_padding() {
++    use cdk_rsx_engine_hylix::{Arena, using};
++    use cdk_rsx_platform::memory::VecMemory;
++    let mut arena = Arena::format(VecMemory::new(), [0x32; 32]).unwrap();
++    using(&mut arena, || {
++        let mut tree = Map::new();
++        for key in (0..1024u64).map(|i| (i * 719) % 1024) {
++            assert!(tree.insert(Padded(key), Padded(key + 9000)).is_none());
++        }
++        for key in 0..1024 {
++            assert_eq!(tree.get(&Padded(key)).unwrap().0, key + 9000);
++            assert_eq!(tree.insert(Padded(key), Padded(key + 17000)).unwrap().0, key + 9000);
++        }
++        for key in 0..1024 {
++            let (saved, value) = tree.pop_first().unwrap();
++            assert_eq!((saved.0, value.0), (key, key + 17000));
++        }
++        assert!(tree.is_empty());
++        Ok(())
++    }).unwrap();
++}
+diff --git a/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs b/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs
+index f06965efc4310b19f081d3ba3f9fbbd9d76dd1a4..2d9011a680cd11e7ebeb461d251e069bfc118594 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs
+@@ -9,44 +9,6 @@ use core::marker::PhantomData;
+ const WINDOW_BYTES: usize = 4_080;
+ const WINDOW_ITEMS: u64 = 64;
+ 
+-// Encoded ownership moves, including overlapping shifts, never decode, retain
+-// or retire elements. Only initialized source intervals may be passed here.
+-fn copy_bytes_in(
+-    storage: &mut dyn Storage,
+-    source: Block,
+-    source_at: u64,
+-    target: Block,
+-    target_at: u64,
+-    len: u64,
+-) -> Result<()> {
+-    if len == 0 {
+-        return Ok(());
+-    }
+-    let mut bytes = std::vec![0; len.min(WINDOW_BYTES as u64) as usize];
+-    let backward = source == target && target_at > source_at;
+-    let mut remaining = len;
+-    while remaining > 0 {
+-        let count = remaining.min(bytes.len() as u64);
+-        let at = if backward {
+-            remaining - count
+-        } else {
+-            len - remaining
+-        };
+-        storage.read(
+-            source,
+-            source_at.checked_add(at).ok_or(Error::Overflow)?,
+-            &mut bytes[..count as usize],
+-        )?;
+-        storage.write(
+-            target,
+-            target_at.checked_add(at).ok_or(Error::Overflow)?,
+-            &bytes[..count as usize],
+-        )?;
+-        remaining -= count;
+-    }
+-    Ok(())
+-}
+-
+ /// A stable ring buffer. Headers live in the owning fixed record; pushes and
+ /// pops touch one fixed element, and geometric growth transfers encoded bytes.
+ pub struct Queue<T: HylixValue> {
+@@ -189,8 +151,7 @@ impl<T: HylixValue> Queue<T> {
+                 .checked_mul(T::SIZE as u64)
+                 .ok_or(Error::Overflow)?;
+             let first = self.len.min(self.capacity - self.head) * T::SIZE as u64;
+-            copy_bytes_in(
+-                storage,
++            storage.copy_bytes(
+                 self.block,
+                 self.head * T::SIZE as u64,
+                 block,
+@@ -198,7 +159,7 @@ impl<T: HylixValue> Queue<T> {
+                 first,
+             )?;
+             if first < bytes_len {
+-                copy_bytes_in(storage, self.block, 0, block, first, bytes_len - first)?;
++                storage.copy_bytes(self.block, 0, block, first, bytes_len - first)?;
+             }
+         }
+         if !self.block.is_null() {
+@@ -529,17 +490,14 @@ impl<T: HylixValue> Vec<T> {
+             let len = (self.values.len - index as u64)
+                 .checked_mul(T::SIZE as u64)
+                 .ok_or(Error::Overflow)?;
+-            copy_bytes_in(
+-                storage,
++            storage.copy_bytes(
+                 self.values.block,
+                 at,
+                 self.values.block,
+                 at.checked_add(T::SIZE as u64).ok_or(Error::Overflow)?,
+                 len,
+             )?;
+-            let mut bytes = std::vec![0; T::SIZE];
+-            value.encode(&mut bytes);
+-            storage.write(self.values.block, at, &bytes)?;
++            cdk_rsx_engine_hylix::write_value(storage, self.values.block, at, &value)?;
+             self.values.len += 1;
+             Ok(())
+         }));
+@@ -559,8 +517,7 @@ impl<T: HylixValue> Vec<T> {
+             let len = (self.values.len - index as u64 - 1)
+                 .checked_mul(T::SIZE as u64)
+                 .ok_or(Error::Overflow)?;
+-            copy_bytes_in(
+-                storage,
++            storage.copy_bytes(
+                 self.values.block,
+                 at.checked_add(T::SIZE as u64).ok_or(Error::Overflow)?,
+                 self.values.block,
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+index c42ca6fbbb79792f351271b69f593ef860bcbc09..a85806787967b2b81dc87f1c284874917bf6a6fc 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+@@ -65,7 +65,84 @@ pub trait Storage {
+     fn resize(&mut self, block: Block, len: u64) -> Result<Block>;
+     fn len(&self, block: Block) -> Result<u64>;
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()>;
++    /// Enforce writable authority even for an empty write. Observing wrappers
++    /// must preserve this preflight as well as nonempty byte writes.
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()>;
++    /// Mutate one exact initialized payload span in a synchronous callback.
++    /// Validate the complete live-generation range and writable authority first;
++    /// invoke the callback exactly once only after that preflight succeeds.
++    /// The callback is infallible and cannot lend its slice beyond this call.
++    /// It must not access this provider, including through a captured/global
++    /// capability; Store's exclusive `with_storage` loan rejects such reentry.
++    /// Any provider failure after callback entry traps, including a partial
++    /// first write. Native hosts must restore the complete image after a trap.
++    ///
++    /// The default observes this provider's checked read/write methods. Its
++    /// empty-write preflight relies on `write` enforcing writable authority for
++    /// empty spans too, following that method's existing error/abort boundary.
++    /// Arenas can lend resident bytes without a copied buffer.
++    ///
++    /// ```compile_fail
++    /// use cdk_rsx_engine_hylix::{Block,Storage};
++    /// fn escape(storage:&mut dyn Storage,block:Block)->Option<&mut [u8]> {
++    ///     let mut saved=None;
++    ///     storage.edit_bytes(block,0,8,&mut |bytes| {saved=Some(bytes);}).unwrap();
++    ///     saved
++    /// }
++    /// ```
++    fn edit_bytes(
++        &mut self,
++        block: Block,
++        at: u64,
++        len: usize,
++        edit: &mut dyn FnMut(&mut [u8]),
++    ) -> Result<()> {
++        let logical_len = self.len(block)?;
++        if at.checked_add(len as u64).is_none_or(|end| end > logical_len) {
++            return Err(Error::Bounds);
++        }
++        self.write(block, at, &[])?;
++        let mut bytes = vec![0; len];
++        self.read(block, at, &mut bytes)?;
++        edit(&mut bytes);
++        if let Err(error) = self.write(block, at, &bytes) { std::panic::panic_any(error); }
++        Ok(())
++    }
++    /// Transfer initialized encoded bytes, preserving memmove overlap semantics.
++    /// Both complete live-generation ranges are checked before the first write.
++    /// This does not decode values or add/remove owning edges. Callers publish
++    /// the destination and stop interpreting the displaced source as an owner.
++    /// The default uses the provider's checked read/write methods, preserving
++    /// wrapper observation; arenas can avoid repeated header checks per chunk.
++    fn copy_bytes(
++        &mut self,
++        source: Block,
++        source_at: u64,
++        target: Block,
++        target_at: u64,
++        len: u64,
++    ) -> Result<()> {
++        let source_len = self.len(source)?;
++        let target_len = if source == target { source_len } else { self.len(target)? };
++        if source_at.checked_add(len).is_none_or(|end| end > source_len)
++            || target_at.checked_add(len).is_none_or(|end| end > target_len) {
++            return Err(Error::Bounds);
++        }
++        let mut changed = false;
++        crate::working_set::copy_chunks(source_at, target_at, len,
++            source == target && target_at > source_at,
++            |from, to, bytes| {
++                if let Err(error) = self.read(source, from, bytes) {
++                    if changed { std::panic::panic_any(error); }
++                    return Err(error);
++                }
++                // A provider can fail after changing part of its first write.
++                // Such failures must not return into a frame that could commit.
++                if let Err(error) = self.write(target, to, bytes) { std::panic::panic_any(error); }
++                changed = true;
++                Ok(())
++            })
++    }
+     /// Read initialized bytes and synchronously visit them exactly once after
+     /// validation. The slice belongs to this call and cannot escape it.
+     /// Providers may override this to lend their read workspace without copying.
+@@ -393,6 +470,20 @@ impl<M: Memory> Storage for Arena<M> {
+         let offset = self.checked_address(block, at, out.len())?;
+         self.working.read(offset, out)
+     }
++    fn copy_bytes(&mut self, source: Block, source_at: u64, target: Block, target_at: u64, len: u64) -> Result<()> {
++        let len = usize::try_from(len).map_err(|_| Error::Bounds)?;
++        // Do not authorize any target mutation until both entire ranges have
++        // passed their actual generation and logical-length checks.
++        let (from, to) = if source == target && !source.is_null() {
++            let header = self.header(source)?;
++            (Self::payload_address(source, header, source_at, len)?,
++             Self::payload_address(target, header, target_at, len)?)
++        } else {
++            (self.checked_address(source, source_at, len)?,
++             self.checked_address(target, target_at, len)?)
++        };
++        self.working.copy(from, to, len)
++    }
+     fn read_with(&self, block: Block, at: u64, len: usize, visit: &mut dyn FnMut(&[u8]) -> Result<()>) -> Result<()> {
+         if self.working.active() && !block.is_null() {
+             Self::address(block)?;
+@@ -417,4 +508,21 @@ impl<M: Memory> Storage for Arena<M> {
+         self.persist(offset, bytes);
+         Ok(())
+     }
++    fn edit_bytes(&mut self, block: Block, at: u64, len: usize, edit: &mut dyn FnMut(&mut [u8])) -> Result<()> {
++        // The same complete allocation/range proof as mutable Plain, before
++        // WorkingSet marks only this payload span dirty or lends mutable bytes.
++        let offset = self.checked_address(block, at, len)?;
++        let mut entered = false;
++        let result = self.working.edit(offset, len, |bytes| {
++            entered = true;
++            edit(bytes);
++            Ok(())
++        });
++        // A crossing edit can need another segment load after its callback.
++        // Returning that error could publish a preceding partial edit.
++        match result {
++            Err(error) if entered => self.working.abort(error),
++            result => result,
++        }
++    }
+ }
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+index cff27717921760c89a6cfbf8bb737c82d1313921..ea4f2d5cdcee062e279f4b0b89360fb917b7a181 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+@@ -408,6 +408,50 @@ impl<M: Memory> WorkingSet<M> {
+         self.read(offset, &mut bytes)?;
+         f(&bytes)
+     }
++    pub fn copy(&mut self, source: u64, target: u64, len: usize) -> Result<()> {
++        self.bounds(source, len)?;
++        self.bounds(target, len)?;
++        if self.active.get() && !self.writable.get() {
++            return Err(Error::InvalidInput("read-only Hylix working set"));
++        }
++        if len == 0 || source == target { return Ok(()); }
++        let mask = self.config.segment_bytes as u64 - 1;
++        let base = source & !mask;
++        let from = (source - base) as usize;
++        let to = (target & mask) as usize;
++        if self.active.get() && base == target & !mask
++            && len <= self.config.segment_bytes - from
++            && len <= self.config.segment_bytes - to {
++            // One exclusive resident segment supports overlap without scratch.
++            // Mark exactly the target bytes, not the surrounding source span.
++            drop(self.load(base)?);
++            let state = self.state.get_mut();
++            traffic!(state, stats, { stats.dirty_bytes += len as u64; });
++            let segment = state.mark_dirty(base, to, to + len);
++            segment.bytes_mut().copy_within(from..from + len, to);
++            return Ok(());
++        }
++        let mut changed = false;
++        let segment_bytes = self.config.segment_bytes;
++        copy_chunks(source, target, len as u64, target > source && target - source < len as u64,
++            |from, to, bytes| {
++                if let Err(error) = self.read(from, bytes) {
++                    if changed { self.abort(error); }
++                    return Err(error);
++                }
++                // Each destination write stays within one segment. There is
++                // no extra crossing-write workspace or source pin to retain.
++                let mut done = 0;
++                while done < bytes.len() {
++                    let at = to + done as u64;
++                    let count = (bytes.len() - done).min(segment_bytes - (at & mask) as usize);
++                    if let Err(error) = self.write(at, &bytes[done..done + count]) { self.abort(error); }
++                    changed = true;
++                    done += count;
++                }
++                Ok(())
++            })
++    }
+     pub fn write(&mut self, offset: u64, bytes: &[u8]) -> Result<()> {
+         if !self.active.get() {
+             self.bounds(offset, bytes.len())?;
+@@ -462,6 +506,39 @@ impl<M: Memory> WorkingSet<M> {
+     }
+ }
+ 
++/// Bounded reusable workspace for a checked byte transfer. The caller proves
++/// both full ranges first; each chunk is read completely before it is written.
++/// No provider byte pin survives a destination lookup, including a one-slot
++/// cache with an uncached all-pinned fallback.
++pub(crate) fn copy_chunks(
++    source: u64,
++    target: u64,
++    len: u64,
++    backward: bool,
++    mut transfer: impl FnMut(u64, u64, &mut [u8]) -> Result<()>,
++) -> Result<()> {
++    const COPY_BYTES: usize = 4_080;
++    if len == 0 { return Ok(()); }
++    let count = len.min(COPY_BYTES as u64) as usize;
++    let mut workspace = core::mem::MaybeUninit::<[u8; COPY_BYTES]>::uninit();
++    // SAFETY: initialize precisely the bounded prefix before forming its byte
++    // slice. Every later chunk fits that prefix; the uninitialized tail is
++    // never borrowed or read. The workspace cannot escape transfer's callback.
++    let bytes = unsafe {
++        let pointer = workspace.as_mut_ptr().cast::<u8>();
++        pointer.write_bytes(0, count);
++        core::slice::from_raw_parts_mut(pointer, count)
++    };
++    let mut remaining = len;
++    while remaining > 0 {
++        let count = remaining.min(bytes.len() as u64);
++        let at = if backward { remaining - count } else { len - remaining };
++        transfer(source + at, target + at, &mut bytes[..count as usize])?;
++        remaining -= count;
++    }
++    Ok(())
++}
++
+ #[cfg(test)]
+ mod pool_tests {
+     use super::*;
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/tests/copy.rs b/ver1/crates/cdk-rsx-engine-hylix/tests/copy.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..83e33ba585c6ba0af4e0cf97af126722f0590d34
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-hylix/tests/copy.rs
+@@ -0,0 +1,134 @@
++use cdk_rsx_engine_hylix::{Arena, Block, Error, Result, Storage, WorkingSetConfig};
++use cdk_rsx_platform::memory::VecMemory;
++use std::cell::Cell;
++
++const CONTRACT: [u8; 32] = [0x45; 32];
++fn arena() -> Arena<VecMemory> {
++    Arena::format_with_config(VecMemory::new(), CONTRACT, WorkingSetConfig {
++        segment_bytes: 512, max_segments: 1, retain_clean: true,
++    }).unwrap()
++}
++
++struct Observed {
++    arena: Arena<VecMemory>,
++    reads: Cell<usize>,
++    fail_after_write: bool,
++    writes: usize,
++}
++impl Storage for Observed {
++    fn frame_begin(&self, writable: bool) -> Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++    fn allocate(&mut self, len: u64) -> Result<Block> { self.arena.allocate(len) }
++    fn deallocate(&mut self, block: Block) -> Result<()> { self.arena.deallocate(block) }
++    fn resize(&mut self, block: Block, len: u64) -> Result<Block> { self.arena.resize(block, len) }
++    fn len(&self, block: Block) -> Result<u64> { self.arena.len(block) }
++    fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
++        self.reads.set(self.reads.get() + 1);
++        self.arena.read(block, at, out)
++    }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        self.writes += 1;
++        self.arena.write(block, at, bytes)?;
++        if self.fail_after_write { return Err(Error::Corrupt("injected after first copy write")); }
++        Ok(())
++    }
++}
++
++#[test]
++fn encoded_copy_matches_memmove_for_overlap_crossing_and_one_slot_eviction() {
++    for wrapped in [false, true] {
++        let mut provider = Observed { arena: arena(), reads: Cell::new(0), writes: 0, fail_after_write: false };
++        let mut expected: std::vec::Vec<_> = (0..20000).map(|i| (i % 251) as u8).collect();
++        let block = provider.allocate(expected.len() as u64).unwrap();
++        provider.write(block, 0, &expected).unwrap();
++        let storage: &mut dyn Storage = if wrapped { &mut provider } else { &mut provider.arena };
++        storage.frame_begin(true).unwrap();
++        for (from, to, len) in [(1, 2, 93), (2, 1, 93), (0, 1, 16000), (1, 0, 16000),
++                               (111, 8011, 7100), (8011, 111, 7100), (0, 0, 20000)] {
++            expected.copy_within(from..from + len, to);
++            storage.copy_bytes(block, from as u64, block, to as u64, len as u64).unwrap();
++            let mut got = vec![0; expected.len()];
++            storage.read(block, 0, &mut got).unwrap();
++            assert_eq!(got, expected, "wrapped={wrapped}, {from}->{to}, len={len}");
++        }
++        let target = storage.allocate(expected.len() as u64).unwrap();
++        storage.copy_bytes(block, 0, target, 0, expected.len() as u64).unwrap();
++        let mut got = vec![0; expected.len()];
++        storage.read(target, 0, &mut got).unwrap();
++        assert_eq!(got, expected, "cross-allocation transfers preserve exact encoded bytes");
++        storage.deallocate(target).unwrap();
++        storage.frame_finish().unwrap();
++        if wrapped { assert!(provider.reads.get() > 0 && provider.writes > 1); }
++        let reopened = Arena::open_with_config(provider.arena.into_memory(), CONTRACT,
++            WorkingSetConfig { segment_bytes: 512, max_segments: 1, retain_clean: true }).unwrap();
++        let mut got = vec![0; expected.len()];
++        reopened.read(block, 0, &mut got).unwrap();
++        assert_eq!(got, expected, "committed bytes must survive losing every cache entry");
++    }
++}
++
++#[test]
++fn full_bounds_and_both_generations_are_checked_before_any_destination_write() {
++    let mut provider = Observed { arena: arena(), reads: Cell::new(0), writes: 0, fail_after_write: false };
++    let source = provider.allocate(12000).unwrap();
++    let target = provider.allocate(12000).unwrap();
++    provider.write(source, 0, &[7; 12000]).unwrap();
++    provider.write(target, 0, &[19; 12000]).unwrap();
++    let stale = provider.allocate(12000).unwrap();
++    provider.deallocate(stale).unwrap();
++    let reused = provider.allocate(12000).unwrap();
++    assert_eq!(stale.offset(), reused.offset());
++    assert_ne!(stale.generation(), reused.generation());
++    for wrapped in [false, true] {
++        let writes = provider.writes;
++        let storage: &mut dyn Storage = if wrapped { &mut provider } else { &mut provider.arena };
++        storage.frame_begin(true).unwrap();
++        for (from, from_at, to, to_at, len) in [
++            (source, 1, target, 0, 12000), (source, 0, target, 1, 12000),
++            (source, 0, target, u64::MAX, 2), (source, u64::MAX, target, 0, 2),
++            (stale, 0, target, 0, 9000), (source, 0, stale, 0, 9000),
++        ] {
++            assert!(storage.copy_bytes(from, from_at, to, to_at, len).is_err());
++        }
++        let mut got = [0; 12000];
++        storage.read(target, 0, &mut got).unwrap();
++        assert_eq!(got, [19; 12000]);
++        storage.frame_finish().unwrap();
++        assert_eq!(provider.writes, writes, "default providers must not reach even their first write");
++    }
++}
++
++#[test]
++fn read_only_copy_rejects_before_dirtying_and_zero_sized_null_copy_is_valid() {
++    let mut arena = arena();
++    let block = arena.allocate(64).unwrap();
++    arena.write(block, 0, &[17; 64]).unwrap();
++    arena.frame_begin(false).unwrap();
++    assert!(matches!(arena.copy_bytes(block, 0, block, 8, 32), Err(Error::InvalidInput(_))));
++    arena.frame_discard();
++    let mut got = [0; 64];
++    arena.read(block, 0, &mut got).unwrap();
++    assert_eq!(got, [17; 64]);
++    arena.copy_bytes(Block::NULL, 0, Block::NULL, 0, 0).unwrap();
++    assert!(arena.copy_bytes(Block::NULL, 1, Block::NULL, 0, 0).is_err());
++}
++
++#[test]
++fn a_provider_error_after_the_first_copy_write_traps_before_frame_publication() {
++    let mut provider = Observed { arena: arena(), reads: Cell::new(0), writes: 0, fail_after_write: false };
++    let block = provider.allocate(64).unwrap();
++    let original: std::vec::Vec<_> = (0..64u8).collect();
++    provider.write(block, 0, &original).unwrap();
++    provider.frame_begin(true).unwrap();
++    provider.fail_after_write = true;
++    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        provider.copy_bytes(block, 0, block, 16, 8)
++    }));
++    assert!(result.is_err(), "an Err after a write attempt cannot authorize frame commit");
++    assert_eq!(provider.writes, 2, "failure was on the very first copy write");
++    provider.frame_discard();
++    let mut got = [0; 64];
++    provider.read(block, 0, &mut got).unwrap();
++    assert_eq!(got.as_slice(), original);
++}
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/tests/edit.rs b/ver1/crates/cdk-rsx-engine-hylix/tests/edit.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c026fb466a250fa6dba60f473ac9d922b39bd5f
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-hylix/tests/edit.rs
+@@ -0,0 +1,225 @@
++use cdk_rsx_engine_hylix::{Arena, Block, Error, Result, Storage, WorkingSetConfig,
++    using, with_storage, with_storage_read};
++use cdk_rsx_platform::memory::{Memory, VecMemory};
++use std::{cell::{Cell, RefCell}, rc::Rc};
++
++const CONTRACT: [u8; 32] = [87; 32];
++fn config() -> WorkingSetConfig {
++    WorkingSetConfig { segment_bytes: 512, max_segments: 1, retain_clean: false }
++}
++
++#[derive(Default)]
++struct Events {
++    writes: RefCell<Vec<(u64, usize)>>,
++    fail_read: Cell<Option<u64>>,
++}
++struct ObservedMemory { image: VecMemory, events: Rc<Events> }
++// SAFETY: this value exclusively owns its independent VecMemory image. Shared
++// controls can observe traffic or fail a read, never access/mutate the image.
++unsafe impl Memory for ObservedMemory {
++    fn len(&self) -> u64 { self.image.len() }
++    fn grow_to(&mut self, len: u64) -> Result<()> { self.image.grow_to(len) }
++    fn read(&self, at: u64, out: &mut [u8]) -> Result<()> {
++        if self.events.fail_read.get() == Some(at) { return Err(Error::Bounds); }
++        self.image.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> Result<()> {
++        self.events.writes.borrow_mut().push((at, bytes.len()));
++        self.image.write(at, bytes)
++    }
++}
++fn fresh() -> (Arena<ObservedMemory>, Rc<Events>) {
++    let events = Rc::new(Events::default());
++    let memory = ObservedMemory { image: VecMemory::new(), events: events.clone() };
++    (Arena::format_with_config(memory, CONTRACT, config()).unwrap(), events)
++}
++
++#[test]
++fn resident_and_crossing_edits_preserve_exact_bytes_and_reopen() {
++    let (mut arena, events) = fresh();
++    let block = arena.allocate(2_100).unwrap();
++    let mut expected: Vec<u8> = (0..2_100).map(|at| (at % 251) as u8).collect();
++    arena.write(block, 0, &expected).unwrap();
++    for (at, len) in [(0, 0), (1, 1), (7, 33), (479, 65), (501, 1_025), (2_099, 1)] {
++        let calls = Cell::new(0);
++        using(&mut arena, || with_storage(|storage| storage.edit_bytes(block, at, len, &mut |bytes| {
++            calls.set(calls.get() + 1);
++            assert_eq!(bytes, &expected[at as usize..at as usize + len]);
++            for byte in bytes { *byte = byte.wrapping_add(17); }
++        }))).unwrap();
++        assert_eq!(calls.get(), 1);
++        for byte in &mut expected[at as usize..at as usize + len] { *byte = byte.wrapping_add(17); }
++        let mut got = vec![0; expected.len()];
++        arena.read(block, 0, &mut got).unwrap();
++        assert_eq!(got, expected);
++    }
++    let arena = Arena::open_with_config(arena.into_memory(), CONTRACT, config()).unwrap();
++    let mut got = vec![0; expected.len()];
++    arena.read(block, 0, &mut got).unwrap();
++    assert_eq!(got, expected);
++    assert!(!events.writes.borrow().is_empty());
++}
++
++#[test]
++fn resident_edit_dirties_only_its_payload_span_and_rejects_context_reentry() {
++    let (mut arena, events) = fresh();
++    let block = arena.allocate(128).unwrap();
++    arena.write(block, 0, &[7; 128]).unwrap();
++    events.writes.borrow_mut().clear();
++    using(&mut arena, || with_storage(|storage| storage.edit_bytes(block, 37, 19, &mut |bytes| {
++        assert_eq!(with_storage_read(|_| Ok(())), Err(Error::InvalidInput("Hylix context borrowed")));
++        bytes.fill(91);
++    }))).unwrap();
++    assert_eq!(&*events.writes.borrow(), &[(block.offset() + 37, 19)]);
++    using(&mut arena, || with_storage_read(|storage| {
++        storage.read_with(block, 37, 19, &mut |pinned| {
++            let address = pinned.as_ptr();
++            assert_eq!(with_storage(|storage| storage.edit_bytes(block, 37, 19,
++                &mut |_| panic!("pinned read allowed a mutable edit"))),
++                Err(Error::InvalidInput("Hylix context borrowed")));
++            assert_eq!(pinned.as_ptr(), address);
++            assert_eq!(pinned, [91; 19]);
++            Ok(())
++        })
++    })).unwrap();
++    let mut got = [0; 128];
++    arena.read(block, 0, &mut got).unwrap();
++    assert_eq!(&got[..37], &[7; 37]);
++    assert_eq!(&got[37..56], &[91; 19]);
++    assert_eq!(&got[56..], &[7; 72]);
++}
++
++#[test]
++fn range_generation_and_readonly_checks_precede_the_callback_and_dirty_mark() {
++    let (mut arena, events) = fresh();
++    let stale = arena.allocate(64).unwrap();
++    arena.deallocate(stale).unwrap();
++    let live = arena.allocate(64).unwrap();
++    arena.write(live, 0, &[7; 64]).unwrap();
++    events.writes.borrow_mut().clear();
++    arena.frame_begin(true).unwrap();
++    for (block, at, len) in [(stale, 0, 0), (stale, 0, 1), (live, 64, 1),
++        (live, u64::MAX, 1), (Block::NULL, 1, 0)] {
++        assert!(arena.edit_bytes(block, at, len, &mut |_| panic!("invalid edit reached callback")).is_err());
++    }
++    let calls = Cell::new(0);
++    arena.edit_bytes(Block::NULL, 0, 0, &mut |bytes| {
++        assert!(bytes.is_empty()); calls.set(calls.get() + 1);
++    }).unwrap();
++    assert_eq!(calls.get(), 1);
++    arena.frame_finish().unwrap();
++    assert!(events.writes.borrow().is_empty());
++    arena.frame_begin(false).unwrap();
++    for (block, at, len) in [(live, 0, 1), (live, 64, 0), (Block::NULL, 0, 0)] {
++        assert_eq!(arena.edit_bytes(block, at, len, &mut |_| panic!("query edit reached callback")),
++            Err(Error::InvalidInput("read-only Hylix working set")));
++    }
++    arena.frame_discard();
++    assert!(events.writes.borrow().is_empty());
++}
++
++/// Deliberately use the default edit_bytes: observers must see its reads and
++/// writes, including empty-write authorization, rather than bypass this wrapper.
++struct Observed {
++    arena: Arena<VecMemory>,
++    copied: Cell<usize>,
++    writes: Vec<(u64, usize)>,
++    partial_write_error: Rc<Cell<bool>>,
++}
++impl Observed {
++    fn fresh() -> Self {
++        Self { arena: Arena::format(VecMemory::new(), CONTRACT).unwrap(), copied: Cell::new(0),
++            writes: vec![], partial_write_error: Rc::new(Cell::new(false)) }
++    }
++}
++impl Storage for Observed {
++    fn frame_begin(&self, writable: bool) -> Result<()> { self.arena.frame_begin(writable) }
++    fn frame_finish(&mut self) -> Result<()> { self.arena.frame_finish() }
++    fn frame_discard(&self) { self.arena.frame_discard(); }
++    fn allocate(&mut self, len: u64) -> Result<Block> { self.arena.allocate(len) }
++    fn deallocate(&mut self, block: Block) -> Result<()> { self.arena.deallocate(block) }
++    fn resize(&mut self, block: Block, len: u64) -> Result<Block> { self.arena.resize(block, len) }
++    fn len(&self, block: Block) -> Result<u64> { self.arena.len(block) }
++    fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
++        self.copied.set(self.copied.get() + out.len()); self.arena.read(block, at, out)
++    }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        self.writes.push((at, bytes.len()));
++        if self.partial_write_error.get() && !bytes.is_empty() {
++            self.arena.write(block, at, &bytes[..1])?;
++            return Err(Error::Bounds);
++        }
++        self.arena.write(block, at, bytes)
++    }
++}
++
++#[test]
++fn default_edit_preserves_wrapper_observation_and_checks_writable_authority() {
++    let mut observed = Observed::fresh();
++    let block = observed.allocate(64).unwrap();
++    observed.write(block, 0, &[7; 64]).unwrap();
++    observed.writes.clear();
++    using(&mut observed, || with_storage(|storage| storage.edit_bytes(block, 11, 17, &mut |bytes| {
++        assert_eq!(bytes, [7; 17]); bytes.fill(91);
++    }))).unwrap();
++    assert_eq!(observed.copied.get(), 17);
++    assert_eq!(observed.writes, [(11, 0), (11, 17)]);
++    for len in [0, 1] {
++        let mut query = Observed::fresh();
++        let block = query.allocate(64).unwrap();
++        query.frame_begin(false).unwrap();
++        let called = Cell::new(false);
++        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            query.edit_bytes(block, 0, len, &mut |_| called.set(true))
++        }));
++        assert_eq!(result.unwrap_err().downcast_ref::<Error>(),
++            Some(&Error::InvalidInput("read-only Hylix working set")));
++        assert!(!called.get());
++        // The provider's write authorization traps. Do not reuse that native
++        // provider after catching its abort; dropping it requires no recovery.
++    }
++}
++
++#[test]
++fn a_partial_first_default_write_traps_instead_of_returning_an_error() {
++    let mut observed = Observed::fresh();
++    let block = observed.allocate(64).unwrap();
++    observed.write(block, 0, &[7; 64]).unwrap();
++    let fail = observed.partial_write_error.clone();
++    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using(&mut observed, || with_storage(|storage| storage.edit_bytes(block, 0, 64, &mut |bytes| {
++            bytes.fill(91); fail.set(true);
++        }))).unwrap();
++    }));
++    assert_eq!(result.unwrap_err().downcast_ref::<Error>(), Some(&Error::Bounds));
++    // The frame's one resident buffer was discarded before any stable flush.
++    fail.set(false);
++    let mut got = [0; 64]; observed.read(block, 0, &mut got).unwrap();
++    assert_eq!(got, [7; 64]);
++}
++
++#[test]
++fn a_crossing_refill_failure_after_callback_and_a_prior_write_traps() {
++    let (mut arena, events) = fresh();
++    let block = arena.allocate(2_100).unwrap();
++    arena.write(block, 0, &[7; 2_100]).unwrap();
++    let memory = arena.into_memory();
++    let snapshot = memory.image.clone();
++    let mut arena = Arena::open_with_config(memory, CONTRACT, config()).unwrap();
++    events.writes.borrow_mut().clear();
++    let target_second_segment = (block.offset() & !511) + 512;
++    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using(&mut arena, || with_storage(|storage| storage.edit_bytes(block, 0, 1_800, &mut |bytes| {
++            bytes.fill(91); events.fail_read.set(Some(target_second_segment));
++        }))).unwrap();
++    }));
++    assert_eq!(result.unwrap_err().downcast_ref::<Error>(), Some(&Error::Bounds));
++    assert!(!events.writes.borrow().is_empty(), "first dirty segment flushed before the later failing refill");
++    // Native testing explicitly restores the whole provider image. An IC trap
++    // owns rollback in production; catching this failure is not recovery.
++    let _damaged = arena.into_memory();
++    let restored = ObservedMemory { image: snapshot, events: Rc::new(Events::default()) };
++    let arena = Arena::open_with_config(restored, CONTRACT, config()).unwrap();
++    let mut got = [0; 2_100]; arena.read(block, 0, &mut got).unwrap();
++    assert_eq!(got, [7; 2_100]);
++}

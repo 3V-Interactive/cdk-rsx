@@ -1,0 +1,1653 @@
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+@@ -0,0 +1,253 @@
++use super::*;
++use crate::hash_map::HashMap;
++use crate::hashing::StableHash;
++
++/// An unordered, fallible stream of owned entries. Each step releases its Store
++/// borrow; mutation of this map invalidates the cursor. An error or exhaustion
++/// permanently ends the stream. Use Rust's `take` adapter to limit traversal.
++pub struct HashMapCursor<K, V, A: Access> {
++    cursor: crate::hash_map::HashMapCursor<K, V>,
++    scope: CollectionAccess<HashMap<K, V>, A>,
++    done: bool,
++}
++
++/// An unordered key stream that does not request value bytes.
++pub struct HashMapKeys<K, V, A: Access> {
++    cursor: HashMapCursor<K, V, A>,
++}
++
++/// An unordered stream of owned values.
++pub struct HashMapValues<K, V, A: Access> {
++    cursor: HashMapCursor<K, V, A>,
++}
++
++impl<K: StableHash + Eq, V: Codec, A: Access> HashMapCursor<K, V, A> {
++    pub fn try_next(&mut self) -> Result<Option<(K, V)>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self.scope.read(|read| self.cursor.next(read));
++        if !matches!(&result, Ok(Some(_))) {
++            self.done = true;
++        }
++        result
++    }
++
++    pub fn try_next_key(&mut self) -> Result<Option<K>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self.scope.read(|read| self.cursor.next_key(read));
++        if !matches!(&result, Ok(Some(_))) {
++            self.done = true;
++        }
++        result
++    }
++
++    pub fn keys(self) -> HashMapKeys<K, V, A> {
++        HashMapKeys { cursor: self }
++    }
++
++    pub fn values(self) -> HashMapValues<K, V, A> {
++        HashMapValues { cursor: self }
++    }
++}
++
++impl<K: StableHash + Eq, V: Codec, A: Access> Iterator for HashMapCursor<K, V, A> {
++    type Item = Result<(K, V)>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<K: StableHash + Eq, V: Codec, A: Access> FusedIterator for HashMapCursor<K, V, A> {}
++
++impl<K: StableHash + Eq, V: Codec, A: Access> HashMapKeys<K, V, A> {
++    pub fn try_next(&mut self) -> Result<Option<K>> {
++        self.cursor.try_next_key()
++    }
++}
++impl<K: StableHash + Eq, V: Codec, A: Access> Iterator for HashMapKeys<K, V, A> {
++    type Item = Result<K>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<K: StableHash + Eq, V: Codec, A: Access> FusedIterator for HashMapKeys<K, V, A> {}
++
++impl<K: StableHash + Eq, V: Codec, A: Access> HashMapValues<K, V, A> {
++    pub fn try_next(&mut self) -> Result<Option<V>> {
++        self.cursor
++            .try_next()
++            .map(|entry| entry.map(|(_, value)| value))
++    }
++}
++impl<K: StableHash + Eq, V: Codec, A: Access> Iterator for HashMapValues<K, V, A> {
++    type Item = Result<V>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<K: StableHash + Eq, V: Codec, A: Access> FusedIterator for HashMapValues<K, V, A> {}
++
++impl<K: StableHash + Eq, V: Codec, A: Access> Collection<HashMap<K, V>, A> {
++    pub fn get(&self, key: &K) -> Result<Option<V>> {
++        self.scope.read(|read| self.scope.handle().get(read, key))
++    }
++
++    pub fn get_key_value(&self, key: &K) -> Result<Option<(K, V)>> {
++        self.scope
++            .read(|read| self.scope.handle().get_key_value(read, key))
++    }
++
++    pub fn contains_key(&self, key: &K) -> Result<bool> {
++        self.scope
++            .read(|read| self.scope.handle().contains_key(read, key))
++    }
++
++    pub fn len(&self) -> Result<u64> {
++        self.scope.read(|read| self.scope.handle().len(read))
++    }
++
++    pub fn is_empty(&self) -> Result<bool> {
++        self.scope.read(|read| self.scope.handle().is_empty(read))
++    }
++
++    pub fn storage(&self) -> Result<cdk_rsx_store::Storage> {
++        self.scope
++            .read(|read| read.storage(self.scope.handle().id()))
++    }
++
++    /// Iteration order is unspecified. The cursor belongs to this execution
++    /// scope and cannot be kept across calls or an await.
++    pub fn iter(&self) -> Result<HashMapCursor<K, V, A>> {
++        let cursor = self.scope.read(|read| self.scope.handle().cursor(read))?;
++        Ok(HashMapCursor {
++            cursor,
++            scope: self.scope,
++            done: false,
++        })
++    }
++
++    pub fn keys(&self) -> Result<HashMapKeys<K, V, A>> {
++        Ok(self.iter()?.keys())
++    }
++
++    pub fn values(&self) -> Result<HashMapValues<K, V, A>> {
++        Ok(self.iter()?.values())
++    }
++
++    /// Stop at the first match in unspecified order. The callback runs after
++    /// releasing the Store borrow and may call other scoped services.
++    pub fn find(
++        &self,
++        mut predicate: impl FnMut(&K, &V) -> Result<bool>,
++    ) -> Result<Option<(K, V)>> {
++        for entry in self.iter()? {
++            let (key, value) = entry?;
++            if predicate(&key, &value)? {
++                return Ok(Some((key, value)));
++            }
++        }
++        Ok(None)
++    }
++
++    pub fn any(&self, predicate: impl FnMut(&K, &V) -> Result<bool>) -> Result<bool> {
++        Ok(self.find(predicate)?.is_some())
++    }
++
++    pub fn all(&self, mut predicate: impl FnMut(&K, &V) -> Result<bool>) -> Result<bool> {
++        Ok(self
++            .find(|key, value| Ok(!predicate(key, value)?))?
++            .is_none())
++    }
++
++    pub fn for_each(&self, mut visit: impl FnMut(K, V) -> Result<()>) -> Result<()> {
++        self.iter()?.try_for_each(|entry| {
++            let (key, value) = entry?;
++            visit(key, value)
++        })
++    }
++
++    pub fn fold<T>(&self, initial: T, mut fold: impl FnMut(T, K, V) -> Result<T>) -> Result<T> {
++        self.iter()?.try_fold(initial, |acc, entry| {
++            let (key, value) = entry?;
++            fold(acc, key, value)
++        })
++    }
++}
++
++impl<K: StableHash + Eq, V: Codec, A: MutAccess> Collection<HashMap<K, V>, A> {
++    pub fn put(&self, key: K, value: V) -> Result<()> {
++        self.scope
++            .write(|write| self.scope.handle().put(write, key, value))
++    }
++
++    /// Insert or replace, returning the previous value when present.
++    pub fn insert(&self, key: K, value: V) -> Result<Option<V>> {
++        self.scope
++            .write(|write| self.scope.handle().insert(write, key, value))
++    }
++
++    /// Replace only an existing entry and return its previous value.
++    pub fn replace(&self, key: K, value: V) -> Result<Option<V>> {
++        self.scope
++            .write(|write| self.scope.handle().replace(write, key, value))
++    }
++
++    /// Edit an existing value. The callback holds the writer and must not call
++    /// bound services; use a read followed by `put` for service composition.
++    pub fn edit<T>(&self, key: &K, edit: impl FnOnce(&mut V) -> Result<T>) -> Result<Option<T>> {
++        self.scope
++            .write(|write| self.scope.handle().edit(write, key, edit))
++    }
++
++    /// Compute a replacement from the previous value or absence. The callback
++    /// holds the writer and must not reenter a bound service. Reports insertion.
++    pub fn update(&self, key: K, update: impl FnOnce(Option<V>) -> Result<V>) -> Result<bool> {
++        self.scope
++            .write(|write| self.scope.handle().update(write, key, update))
++    }
++
++    pub fn take(&self, key: &K) -> Result<Option<V>> {
++        self.scope
++            .write(|write| self.scope.handle().take(write, key))
++    }
++
++    pub fn remove(&self, key: &K) -> Result<bool> {
++        self.scope
++            .write(|write| self.scope.handle().remove(write, key))
++    }
++
++    /// Insert a stream, counting newly added keys. Advance the input outside
++    /// the writer borrow so adapters may use other scoped collections.
++    pub fn extend(&self, entries: impl IntoIterator<Item = (K, V)>) -> Result<u64> {
++        let mut inserted = 0;
++        for (key, value) in entries {
++            inserted += u64::from(self.insert(key, value)?.is_none());
++        }
++        Ok(inserted)
++    }
++
++    /// An input error traps the execution, including earlier writes. Validate
++    /// ordinary business rejections before starting persistent mutation.
++    pub fn try_extend(&self, entries: impl IntoIterator<Item = Result<(K, V)>>) -> Result<u64> {
++        let mut inserted = 0;
++        for entry in entries {
++            let (key, value) = match entry {
++                Ok(entry) => entry,
++                Err(error) => self
++                    .scope
++                    .write(|write| cdk_rsx_store::StoreWrite::abort(write, error))?,
++            };
++            inserted += u64::from(self.insert(key, value)?.is_none());
++        }
++        Ok(inserted)
++    }
++
++    /// Perform bounded clearing work and return the number of removed entries.
++    /// Repeat until the map is empty; this does not dispose of its attachment.
++    pub fn clear_step(&self, budget: usize) -> Result<u64> {
++        self.scope
++            .write(|write| self.scope.handle().clear_step(write, budget))
++    }
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
+@@ -0,0 +1,144 @@
++use super::*;
++use crate::hash_map::HashSet;
++use crate::hashing::StableHash;
++
++/// An unordered, fallible stream of owned keys. Each step releases its Store
++/// borrow. Set mutation invalidates it; errors and exhaustion permanently fuse
++/// it. Use `take` to bound traversal within the current execution scope.
++pub struct HashSetIter<K, A: Access> {
++    cursor: crate::hash_map::HashSetCursor<K>,
++    scope: CollectionAccess<HashSet<K>, A>,
++    done: bool,
++}
++
++impl<K: StableHash + Eq, A: Access> HashSetIter<K, A> {
++    pub fn try_next(&mut self) -> Result<Option<K>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self.scope.read(|read| self.cursor.next(read));
++        if !matches!(&result, Ok(Some(_))) {
++            self.done = true;
++        }
++        result
++    }
++}
++impl<K: StableHash + Eq, A: Access> Iterator for HashSetIter<K, A> {
++    type Item = Result<K>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<K: StableHash + Eq, A: Access> FusedIterator for HashSetIter<K, A> {}
++
++impl<K: StableHash + Eq, A: Access> Collection<HashSet<K>, A> {
++    pub fn len(&self) -> Result<u64> {
++        self.scope.read(|read| self.scope.handle().len(read))
++    }
++
++    pub fn is_empty(&self) -> Result<bool> {
++        self.scope.read(|read| self.scope.handle().is_empty(read))
++    }
++
++    pub fn contains(&self, key: &K) -> Result<bool> {
++        self.scope
++            .read(|read| self.scope.handle().contains(read, key))
++    }
++
++    /// Return the stored representative of an equal key.
++    pub fn get(&self, key: &K) -> Result<Option<K>> {
++        self.scope.read(|read| self.scope.handle().get(read, key))
++    }
++
++    pub fn storage(&self) -> Result<cdk_rsx_store::Storage> {
++        self.scope
++            .read(|read| read.storage(self.scope.handle().id()))
++    }
++
++    /// Iteration order is unspecified. The cursor belongs to this execution
++    /// scope and cannot be kept across calls or an await.
++    pub fn iter(&self) -> Result<HashSetIter<K, A>> {
++        let cursor = self.scope.read(|read| self.scope.handle().cursor(read))?;
++        Ok(HashSetIter {
++            cursor,
++            scope: self.scope,
++            done: false,
++        })
++    }
++
++    /// The callback runs without a Store borrow and may call other services.
++    pub fn find(&self, mut predicate: impl FnMut(&K) -> Result<bool>) -> Result<Option<K>> {
++        for key in self.iter()? {
++            let key = key?;
++            if predicate(&key)? {
++                return Ok(Some(key));
++            }
++        }
++        Ok(None)
++    }
++
++    pub fn any(&self, predicate: impl FnMut(&K) -> Result<bool>) -> Result<bool> {
++        Ok(self.find(predicate)?.is_some())
++    }
++
++    pub fn all(&self, mut predicate: impl FnMut(&K) -> Result<bool>) -> Result<bool> {
++        Ok(self.find(|key| Ok(!predicate(key)?))?.is_none())
++    }
++
++    pub fn for_each(&self, mut visit: impl FnMut(K) -> Result<()>) -> Result<()> {
++        self.iter()?.try_for_each(|key| visit(key?))
++    }
++
++    pub fn fold<T>(&self, initial: T, mut fold: impl FnMut(T, K) -> Result<T>) -> Result<T> {
++        self.iter()?.try_fold(initial, |acc, key| fold(acc, key?))
++    }
++}
++
++impl<K: StableHash + Eq, A: MutAccess> Collection<HashSet<K>, A> {
++    pub fn insert(&self, key: K) -> Result<bool> {
++        self.scope
++            .write(|write| self.scope.handle().insert(write, key))
++    }
++
++    pub fn remove(&self, key: &K) -> Result<bool> {
++        self.scope
++            .write(|write| self.scope.handle().remove(write, key))
++    }
++
++    pub fn take(&self, key: &K) -> Result<Option<K>> {
++        self.scope
++            .write(|write| self.scope.handle().take(write, key))
++    }
++
++    /// Count newly inserted keys. Advance the input outside the writer borrow.
++    pub fn extend(&self, keys: impl IntoIterator<Item = K>) -> Result<u64> {
++        let mut inserted = 0;
++        for key in keys {
++            inserted += u64::from(self.insert(key)?);
++        }
++        Ok(inserted)
++    }
++
++    /// Advance a fallible input without holding a writer borrow. An input error
++    /// traps the execution, including earlier writes.
++    pub fn try_extend(&self, keys: impl IntoIterator<Item = Result<K>>) -> Result<u64> {
++        let mut inserted = 0;
++        for key in keys {
++            let key = match key {
++                Ok(key) => key,
++                Err(error) => self
++                    .scope
++                    .write(|write| cdk_rsx_store::StoreWrite::abort(write, error))?,
++            };
++            inserted += u64::from(self.insert(key)?);
++        }
++        Ok(inserted)
++    }
++
++    /// Remove at most `budget` keys and return how many were removed. Repeat
++    /// until empty; the set's persistent attachment remains in place.
++    pub fn clear_step(&self, budget: usize) -> Result<u64> {
++        self.scope
++            .write(|write| self.scope.handle().clear_step(write, budget))
++    }
++}
+--- a/ver1/crates/cdk-rsx-collections/src/binding.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding.rs
+@@ -35,29 +35,65 @@
+ pub type AppendLogView<T, A> = Collection<AppendLog<T>, A>;
+ pub type NodeStoreView<T, A> = Collection<NodeStore<T>, A>;
+ pub type RTreeView<A> = Collection<RTree, A>;
++/// A hash map scoped to its caller's access capability.
++/// ```compile_fail
++/// use cdk_rsx_collections::binding::HashMapView;
++/// use cdk_rsx_store::binding::Access;
++/// fn mutate<A: Access>(view: HashMapView<u64, u64, A>) { view.put(1, 2).unwrap(); }
++/// ```
++pub type HashMapView<K, V, A> = Collection<HashMap<K, V>, A>;
++/// ```compile_fail
++/// use cdk_rsx_collections::binding::HashSetView;
++/// use cdk_rsx_store::binding::Access;
++/// fn mutate<A: Access>(view: HashSetView<u64, A>) { view.insert(1).unwrap(); }
++/// ```
++pub type HashSetView<K, A> = Collection<HashSet<K>, A>;
++/// ```compile_fail
++/// use cdk_rsx_collections::binding::RadixMapView;
++/// use cdk_rsx_store::binding::Access;
++/// fn mutate<A: Access>(view: RadixMapView<u64, A>) { view.put(b"key", 2).unwrap(); }
++/// ```
++pub type RadixMapView<V, A, const MAX_KEY: usize = 1024> = Collection<RadixMap<V, MAX_KEY>, A>;
++/// ```compile_fail
++/// use cdk_rsx_collections::binding::BloomFilterView;
++/// use cdk_rsx_store::binding::Access;
++/// fn mutate<A: Access>(view: BloomFilterView<u64, A>) { view.insert(&1).unwrap(); }
++/// ```
++pub type BloomFilterView<K, A> = Collection<BloomFilter<K>, A>;
+ 
+ use crate::{
+     blob::{Blob, BlobBuilder, BlobStats},
++    bloom::BloomFilter,
++    hash_map::{HashMap, HashSet},
++    hashing::StableHash,
+     log::{AppendLog, LogPage, PruneProgress},
+     map::{Map, Set},
+     nodes::{NodeId, NodeStore},
++    radix::RadixMap,
+     sequence::{Deque, HistoryRing},
+     spatial::{RTree, Rect, SearchCursor, SearchPage},
+ };
+ 
+ mod blob;
++mod bloom;
+ mod cell;
++mod hash;
++mod hash_set;
+ mod log;
+ mod map;
+ mod nodes;
++mod radix;
+ mod sequence;
+ mod set;
+ mod spatial;
+ 
+ pub use blob::BlobCursor;
++pub use hash::{HashMapCursor, HashMapKeys, HashMapValues};
++pub use hash_set::HashSetIter;
+ pub use log::AppendLogIter;
+ pub use map::{MapCursor, MapKeys, MapReverseCursor, MapReverseKeys, MapValues};
+ pub use nodes::{NodeIds, NodeIter};
++pub use radix::{RadixIter, RadixKeys, RadixValues};
+ pub use sequence::{DequeIter, HistoryRingIter, SequenceIter};
+ 
+ impl<K: Codec + Ord, V: Codec> Binding for Map<K, V> {
+@@ -236,3 +272,80 @@
+         self
+     }
+ }
++
++impl<K: StableHash + Eq, V: Codec> Binding for HashMap<K, V> {
++    type View<'a, A: Access>
++        = Collection<Self, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        Collection {
++            scope: CollectionAccess::new(*self, access),
++        }
++    }
++}
++impl<K: StableHash + Eq, V: Codec> MemoryField for HashMap<K, V> {
++    type Projection<A: Access> = HashMapView<K, V, A>;
++    fn into_projection<A: Access>(self, access: A) -> Self::Projection<A> {
++        Collection {
++            scope: CollectionAccess::new(self, access),
++        }
++    }
++}
++impl<K: StableHash + Eq> Binding for HashSet<K> {
++    type View<'a, A: Access>
++        = Collection<Self, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        Collection {
++            scope: CollectionAccess::new(*self, access),
++        }
++    }
++}
++impl<K: StableHash + Eq> MemoryField for HashSet<K> {
++    type Projection<A: Access> = HashSetView<K, A>;
++    fn into_projection<A: Access>(self, access: A) -> Self::Projection<A> {
++        Collection {
++            scope: CollectionAccess::new(self, access),
++        }
++    }
++}
++impl<V: Codec, const MAX_KEY: usize> Binding for RadixMap<V, MAX_KEY> {
++    type View<'a, A: Access>
++        = Collection<Self, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        Collection {
++            scope: CollectionAccess::new(*self, access),
++        }
++    }
++}
++impl<V: Codec, const MAX_KEY: usize> MemoryField for RadixMap<V, MAX_KEY> {
++    type Projection<A: Access> = RadixMapView<V, A, MAX_KEY>;
++    fn into_projection<A: Access>(self, access: A) -> Self::Projection<A> {
++        Collection {
++            scope: CollectionAccess::new(self, access),
++        }
++    }
++}
++impl<K: StableHash> Binding for BloomFilter<K> {
++    type View<'a, A: Access>
++        = Collection<Self, A>
++    where
++        Self: 'a;
++    fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
++        Collection {
++            scope: CollectionAccess::new(*self, access),
++        }
++    }
++}
++impl<K: StableHash> MemoryField for BloomFilter<K> {
++    type Projection<A: Access> = BloomFilterView<K, A>;
++    fn into_projection<A: Access>(self, access: A) -> Self::Projection<A> {
++        Collection {
++            scope: CollectionAccess::new(self, access),
++        }
++    }
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/hashing.rs
+@@ -0,0 +1,296 @@
++//! Stable key hashing for persistent hash tables and probabilistic filters.
++//!
++//! Rust's `Hash` byte stream and `DefaultHasher` are not persistent formats.
++//! These contracts identify both the algorithm and the key's hash projection.
++use cdk_rsx_store::codec::{
++    BoundedBytes, BoundedInt, BoundedNat, BoundedString, EncodedBytes, combine_schema,
++};
++use cdk_rsx_store::{Codec, Result};
++
++/// XXH64 over canonical codec bytes, seed zero, format revision one.
++pub const CANONICAL_HASH_SCHEMA: u64 = 0x5858_4836_3443_0001;
++
++/// A deterministic persistent hash projection.
++///
++/// Equal keys must hash equally. The result must remain identical across
++/// restarts, native/Wasm execution and executable upgrades. The hash is not
++/// required to be unique: hash tables compare complete keys after collisions.
++///
++/// The default hashes canonical [`Codec`] bytes with XXH64, seed zero. Opt in
++/// with `impl StableHash for MyKey {}` when equality compares the complete
++/// encoded value. There is deliberately no blanket implementation for every
++/// codec: custom equality may ignore encoded fields.
++///
++/// Override both `stable_hash` and `HASH_SCHEMA` for another projection or
++/// algorithm. Changing either mapping requires rebuilding its stored tables
++/// and filters. The schema is part of their recursive memory contract. This
++/// is a trusted codec-like contract, not a runtime test of every equal pair.
++///
++/// XXH64 is not cryptographic or resistant to deliberate collision attacks.
++/// Supply an appropriate explicit key hash contract when that is required.
++pub trait StableHash: Codec {
++    const HASH_SCHEMA: u64 = combine_schema(CANONICAL_HASH_SCHEMA, Self::SCHEMA);
++
++    fn stable_hash(&self) -> Result<u64> {
++        canonical_hash(self)
++    }
++}
++
++/// Hash the key's canonical codec bytes. Small fixed encodings stay inline.
++pub fn canonical_hash<T: Codec>(value: &T) -> Result<u64> {
++    Ok(hash_bytes(EncodedBytes::from_value(value)?.as_slice()))
++}
++
++/// XXH64 of the supplied bytes with seed zero.
++///
++/// This fixed algorithm is useful for custom key projections. It has no
++/// implicit Rust type tags, native-layout bytes, process seed or random state.
++/// Frame multiple variable fields explicitly, or hash their canonical codec.
++pub fn hash_bytes(bytes: &[u8]) -> u64 {
++    const P1: u64 = 0x9e37_79b1_85eb_ca87;
++    const P2: u64 = 0xc2b2_ae3d_27d4_eb4f;
++    const P3: u64 = 0x1656_67b1_9e37_79f9;
++    const P4: u64 = 0x85eb_ca77_c2b2_ae63;
++    const P5: u64 = 0x27d4_eb2f_1656_67c5;
++    #[inline]
++    fn lane(bytes: &[u8]) -> u64 {
++        u64::from_le_bytes(bytes[..8].try_into().unwrap())
++    }
++    #[inline]
++    fn round(acc: u64, input: u64) -> u64 {
++        acc.wrapping_add(input.wrapping_mul(P2))
++            .rotate_left(31)
++            .wrapping_mul(P1)
++    }
++    #[inline]
++    fn merge(acc: u64, value: u64) -> u64 {
++        (acc ^ round(0, value)).wrapping_mul(P1).wrapping_add(P4)
++    }
++
++    let mut rest = bytes;
++    let mut acc = if rest.len() >= 32 {
++        let mut v1 = P1.wrapping_add(P2);
++        let mut v2 = P2;
++        let mut v3 = 0;
++        let mut v4 = 0u64.wrapping_sub(P1);
++        while rest.len() >= 32 {
++            v1 = round(v1, lane(rest));
++            v2 = round(v2, lane(&rest[8..]));
++            v3 = round(v3, lane(&rest[16..]));
++            v4 = round(v4, lane(&rest[24..]));
++            rest = &rest[32..];
++        }
++        let mut acc = v1
++            .rotate_left(1)
++            .wrapping_add(v2.rotate_left(7))
++            .wrapping_add(v3.rotate_left(12))
++            .wrapping_add(v4.rotate_left(18));
++        acc = merge(acc, v1);
++        acc = merge(acc, v2);
++        acc = merge(acc, v3);
++        merge(acc, v4)
++    } else {
++        P5
++    };
++    acc = acc.wrapping_add(bytes.len() as u64);
++    while rest.len() >= 8 {
++        acc ^= round(0, lane(rest));
++        acc = acc.rotate_left(27).wrapping_mul(P1).wrapping_add(P4);
++        rest = &rest[8..];
++    }
++    if rest.len() >= 4 {
++        acc ^= u64::from(u32::from_le_bytes(rest[..4].try_into().unwrap())).wrapping_mul(P1);
++        acc = acc.rotate_left(23).wrapping_mul(P2).wrapping_add(P3);
++        rest = &rest[4..];
++    }
++    for byte in rest {
++        acc ^= u64::from(*byte).wrapping_mul(P5);
++        acc = acc.rotate_left(11).wrapping_mul(P1);
++    }
++    acc ^= acc >> 33;
++    acc = acc.wrapping_mul(P2);
++    acc ^= acc >> 29;
++    acc = acc.wrapping_mul(P3);
++    acc ^ (acc >> 32)
++}
++
++macro_rules! integer_hash {
++    ($($ty:ty),* $(,)?) => {$(
++        impl StableHash for $ty {
++            fn stable_hash(&self) -> Result<u64> {
++                Ok(hash_bytes(&self.to_le_bytes()))
++            }
++        }
++    )*};
++}
++integer_hash!(u8, u16, u32, u64, u128, i8, i16, i32, i64, i128);
++impl StableHash for bool {
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(hash_bytes(&[u8::from(*self)]))
++    }
++}
++impl StableHash for () {
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(hash_bytes(&[]))
++    }
++}
++impl<const N: usize> StableHash for [u8; N] {
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(hash_bytes(self))
++    }
++}
++impl<const N: usize> StableHash for BoundedBytes<N> {
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(hash_bytes(self.as_slice()))
++    }
++}
++impl<const N: usize> StableHash for BoundedString<N> {
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(hash_bytes(self.as_str().as_bytes()))
++    }
++}
++impl<const N: usize> StableHash for BoundedNat<N> {}
++impl<const N: usize> StableHash for BoundedInt<N> {}
++impl StableHash for cdk_rsx_store::ResourceId {}
++#[cfg(feature = "principal")]
++impl StableHash for cdk_rsx_store::codec::Principal {}
++
++// Composite projections hash their children's hashes, not their complete
++// encodings: a child may intentionally ignore encoded fields in its equality.
++impl<T: StableHash> StableHash for Option<T> {
++    const HASH_SCHEMA: u64 = combine_schema(0x484f_5054_494f_0001, T::HASH_SCHEMA);
++    fn stable_hash(&self) -> Result<u64> {
++        let mut bytes = [0; 9];
++        if let Some(value) = self {
++            bytes[0] = 1;
++            bytes[1..].copy_from_slice(&value.stable_hash()?.to_le_bytes());
++        }
++        Ok(hash_bytes(&bytes))
++    }
++}
++macro_rules! tuple_hash {
++    ($size:literal; $($ty:ident:$index:tt),+) => {
++        impl<$($ty: StableHash),+> StableHash for ($($ty,)+) {
++            const HASH_SCHEMA: u64 = {
++                let mut schema = combine_schema(0x4854_5550_4c45_0001, $size);
++                $(schema = combine_schema(schema, $ty::HASH_SCHEMA);)+
++                schema
++            };
++            fn stable_hash(&self) -> Result<u64> {
++                let mut bytes = [0; $size * 8];
++                $(bytes[$index * 8..($index + 1) * 8]
++                    .copy_from_slice(&self.$index.stable_hash()?.to_le_bytes());)+
++                Ok(hash_bytes(&bytes))
++            }
++        }
++    };
++}
++tuple_hash!(2; A:0, B:1);
++tuple_hash!(3; A:0, B:1, C:2);
++tuple_hash!(4; A:0, B:1, C:2, D:3);
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn frozen_xxh64_vectors() {
++        for (input, expected) in [
++            (b"".as_slice(), 0xef46_db37_51d8_e999),
++            (b"a".as_slice(), 0xd24e_c4f1_a98c_6e5b),
++            (b"abc".as_slice(), 0x44bc_2cf5_ad77_0999),
++            (b"message digest".as_slice(), 0x066e_d728_fcee_b3be),
++            (
++                b"abcdefghijklmnopqrstuvwxyz".as_slice(),
++                0xcfe1_f278_fa89_835c,
++            ),
++        ] {
++            assert_eq!(hash_bytes(input), expected);
++        }
++        // Byte i is (i*37 + length*11) modulo 256. Reference: XXH64 v0.8.3,
++        // independently executed C implementation, seed zero.
++        for (length, expected) in [
++            (31, 0x92dc_e7f3_0470_f96a),
++            (32, 0xfd41_88a0_0606_6755),
++            (33, 0x724a_dba4_483a_02ba),
++            (63, 0xbc90_3313_5ff7_fc80),
++            (64, 0x6379_424a_7174_a62a),
++            (65, 0x3191_94c8_fe30_b46f),
++            (129, 0xbb75_f214_7438_8e6a),
++            (1024, 0xa9f4_58f1_f231_e16c),
++        ] {
++            let bytes: Vec<_> = (0..length).map(|i| (i * 37 + length * 11) as u8).collect();
++            assert_eq!(hash_bytes(&bytes), expected);
++        }
++    }
++
++    #[test]
++    fn builtin_projections_match_canonical_bytes() -> Result<()> {
++        for value in [0u64, 1, 255, u64::MAX] {
++            assert_eq!(value.stable_hash()?, canonical_hash(&value)?);
++        }
++        for value in [i64::MIN, -1, 0, i64::MAX] {
++            assert_eq!(value.stable_hash()?, canonical_hash(&value)?);
++        }
++        let string = BoundedString::<128>::new("letters/\u{1f980}/text")?;
++        assert_eq!(string.stable_hash()?, canonical_hash(&string)?);
++        let bytes = BoundedBytes::<128>::new([0, 1, 2, 255])?;
++        assert_eq!(bytes.stable_hash()?, canonical_hash(&bytes)?);
++        assert_ne!(None::<u64>.stable_hash()?, Some(0u64).stable_hash()?);
++        assert_ne!((1u64, 2u64).stable_hash()?, (2u64, 1u64).stable_hash()?);
++        Ok(())
++    }
++
++    #[test]
++    fn composite_hash_preserves_custom_key_equivalence() -> Result<()> {
++        struct Key {
++            identity: u64,
++            ignored: u64,
++        }
++        impl Codec for Key {
++            const SCHEMA: u64 = 0x484b_4559_5445_5354;
++            const MAX_SIZE: usize = 16;
++            fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++                self.identity.encode(out)?;
++                self.ignored.encode(out)
++            }
++            fn decode(bytes: &[u8]) -> Result<Self> {
++                if bytes.len() != 16 {
++                    return Err(cdk_rsx_store::Error::Codec("key length"));
++                }
++                Ok(Self {
++                    identity: u64::decode(&bytes[..8])?,
++                    ignored: u64::decode(&bytes[8..])?,
++                })
++            }
++        }
++        impl PartialEq for Key {
++            fn eq(&self, other: &Self) -> bool {
++                self.identity == other.identity
++            }
++        }
++        impl Eq for Key {}
++        impl StableHash for Key {
++            const HASH_SCHEMA: u64 = 0x484b_4559_4841_5348;
++            fn stable_hash(&self) -> Result<u64> {
++                self.identity.stable_hash()
++            }
++        }
++        let a = Key {
++            identity: 7,
++            ignored: 10,
++        };
++        let b = Key {
++            identity: 7,
++            ignored: 20,
++        };
++        assert!(a == b);
++        assert_ne!(canonical_hash(&a)?, canonical_hash(&b)?);
++        assert_eq!(a.stable_hash()?, b.stable_hash()?);
++        assert_eq!(
++            (Some(a), 9u64).stable_hash()?,
++            (Some(b), 9u64).stable_hash()?
++        );
++        Ok(())
++    }
++}
+--- a/ver1/crates/cdk-rsx-collections/src/lib.rs
++++ b/ver1/crates/cdk-rsx-collections/src/lib.rs
+@@ -6,19 +6,27 @@
+ 
+ pub mod binding;
+ pub mod blob;
++pub mod bloom;
+ pub mod cell;
++pub mod hash_map;
++pub mod hashing;
+ pub mod log;
+ pub mod map;
+ pub mod nodes;
++pub mod radix;
+ pub mod sequence;
+ pub mod spatial;
+ pub mod upgrade;
+ 
+ pub use blob::{Blob, BlobBuilder};
++pub use bloom::{BloomConfig, BloomFilter, BloomInfo};
+ pub use cell::Cell;
++pub use hash_map::{HashMap, HashSet};
++pub use hashing::StableHash;
+ pub use log::AppendLog;
+ pub use map::{Map, Set};
+ pub use nodes::{NodeId, NodeStore};
++pub use radix::RadixMap;
+ pub use sequence::{Deque, HistoryRing};
+ pub use spatial::{RTree, Rect};
+ pub use upgrade::UpgradeCollections;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/mod.rs
+@@ -0,0 +1,2 @@
++pub mod v1;
++pub use v1 as current;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/v1.rs
+@@ -0,0 +1,28 @@
++use crate::app::note::memory::v1 as note;
++use cdk_rsx_collections::{BloomFilter, HashMap, HashSet, RadixMap};
++use cdk_rsx_store::module::ModuleRef;
++use cdk_rsx_store::{MemoryContract, Persistent, Result, Storage, StoreWrite};
++#[derive(Persistent, MemoryContract)]
++pub struct Memory {
++    pub(in crate::app::catalog) notes: HashMap<u64, note::MemoryHandle>,
++    pub(in crate::app::catalog) paths: RadixMap<note::MemoryHandle, 128>,
++    pub(in crate::app::catalog) pinned: HashSet<u64>,
++    pub(in crate::app::catalog) seen: BloomFilter<u64>,
++}
++#[derive(Clone, Copy, Persistent)]
++#[persistent(transparent)]
++pub struct MemoryHandle {
++    pub(in crate::app::catalog) inner: ModuleRef<Memory>,
++}
++pub fn new(write: &mut impl StoreWrite, storage: Storage) -> Result<MemoryHandle> {
++    Ok(MemoryHandle {
++        inner: ModuleRef::new_in(write, storage, |write| {
++            Ok(Memory {
++                notes: HashMap::new(write)?,
++                paths: RadixMap::new(write)?,
++                pinned: HashSet::new(write)?,
++                seen: BloomFilter::new(write, 1024)?,
++            })
++        })?,
++    })
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/mod.rs
+@@ -0,0 +1,74 @@
++use crate::app::note::{self, Note};
++use cdk_rsx_store::binding::{Access, Memory, MutAccess};
++use cdk_rsx_store::{Bindings, Error, Result, Storage};
++pub mod memory;
++use memory::current as Mem;
++#[derive(Bindings)]
++pub struct Catalog {
++    memory: Memory<Mem::Memory>,
++}
++impl<A: Access> CatalogView<'_, A> {
++    pub fn value(&self, id: u64) -> Result<Option<u64>> {
++        // A Bloom hit is only a hint. The exact map remains authoritative.
++        if !self.memory.seen()?.contains(&id)? {
++            return Ok(None);
++        }
++        self.memory
++            .notes()?
++            .get(&id)?
++            .map(|handle| self.read_note(handle))
++            .transpose()
++    }
++    pub fn path_value(&self, path: &str) -> Result<Option<u64>> {
++        self.memory
++            .paths()?
++            .get(path.as_bytes())?
++            .map(|handle| self.read_note(handle))
++            .transpose()
++    }
++    pub fn is_pinned(&self, id: u64) -> Result<bool> {
++        self.memory.pinned()?.contains(&id)
++    }
++    pub fn read_note(&self, handle: note::memory::current::MemoryHandle) -> Result<u64> {
++        let note = Note::bind(handle);
++        self.memory.service(&note).value()
++    }
++}
++impl<A: MutAccess> CatalogView<'_, A> {
++    pub fn add(&self, id: u64, value: u64) -> Result<note::memory::current::MemoryHandle> {
++        if self.memory.notes()?.contains_key(&id)? {
++            return Err(Error::AlreadyExists);
++        }
++        let handle = self
++            .memory
++            .create(|write| note::memory::current::new(write, Storage::Stable, value))?;
++        self.memory.notes()?.put(id, handle)?;
++        self.memory.pinned()?.insert(id)?;
++        self.memory.seen()?.insert(&id)?;
++        Ok(handle)
++    }
++    pub fn set(&self, id: u64, value: u64) -> Result<()> {
++        let handle = self.memory.notes()?.get(&id)?.ok_or(Error::NotFound)?;
++        let note = Note::bind(handle);
++        self.memory.service(&note).set(value)
++    }
++    pub fn move_to_path(&self, id: u64, path: &str) -> Result<()> {
++        if self.memory.paths()?.contains_key(path.as_bytes())? {
++            return Err(Error::AlreadyExists);
++        }
++        let handle = self.memory.notes()?.take(&id)?.ok_or(Error::NotFound)?;
++        // The same scope keeps a detached child usable until it is attached again.
++        let note = Note::bind(handle);
++        let child = self.memory.service(&note);
++        child.set(child.value()? + 1)?;
++        self.memory.paths()?.put(path.as_bytes(), handle)?;
++        self.memory.pinned()?.remove(&id)?;
++        Ok(())
++    }
++    pub fn unlink_path(&self, path: &str) -> Result<bool> {
++        self.memory.paths()?.remove(path.as_bytes())
++    }
++    pub fn reclaim(&self) -> Result<usize> {
++        self.memory.reclaim(64)
++    }
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/mod.rs
+@@ -0,0 +1,3 @@
++pub mod catalog;
++pub mod note;
++pub mod root;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/mod.rs
+@@ -0,0 +1,2 @@
++pub mod v1;
++pub use v1 as current;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/v1.rs
+@@ -0,0 +1,16 @@
++use cdk_rsx_store::module::ModuleRef;
++use cdk_rsx_store::{MemoryContract, Persistent, Result, Storage, StoreWrite};
++#[derive(Persistent, MemoryContract)]
++pub struct Memory {
++    pub(in crate::app::note) value: u64,
++}
++#[derive(Clone, Copy, Persistent)]
++#[persistent(transparent)]
++pub struct MemoryHandle {
++    pub(in crate::app::note) inner: ModuleRef<Memory>,
++}
++pub fn new(write: &mut impl StoreWrite, storage: Storage, value: u64) -> Result<MemoryHandle> {
++    Ok(MemoryHandle {
++        inner: ModuleRef::new_in(write, storage, |_| Ok(Memory { value }))?,
++    })
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/mod.rs
+@@ -0,0 +1,18 @@
++use cdk_rsx_store::binding::{Access, Memory, MutAccess};
++use cdk_rsx_store::{Bindings, Result};
++pub mod memory;
++use memory::current as Mem;
++#[derive(Bindings)]
++pub struct Note {
++    memory: Memory<Mem::Memory>,
++}
++impl<A: Access> NoteView<'_, A> {
++    pub fn value(&self) -> Result<u64> {
++        self.memory.value()
++    }
++}
++impl<A: MutAccess> NoteView<'_, A> {
++    pub fn set(&self, value: u64) -> Result<()> {
++        self.memory.set_value(value)
++    }
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/mod.rs
+@@ -0,0 +1,2 @@
++pub mod v1;
++pub use v1 as current;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/v1.rs
+@@ -0,0 +1,12 @@
++use crate::app::catalog::memory::v1 as catalog;
++use cdk_rsx_store::{MemoryContract, Persistent, Result, Storage, StoreWrite};
++#[derive(Persistent, MemoryContract)]
++pub struct Memory {
++    pub(in crate::app::root) catalog: catalog::MemoryHandle,
++}
++cdk_rsx_store::actor_memory!(Memory);
++pub fn new(write: &mut impl StoreWrite, storage: Storage) -> Result<Memory> {
++    Ok(Memory {
++        catalog: catalog::new(write, storage)?,
++    })
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/mod.rs
+@@ -0,0 +1,25 @@
++use crate::app::catalog::Catalog;
++use cdk_rsx_store::binding::Actor;
++use cdk_rsx_store::module::{Module, initialize_actor};
++use cdk_rsx_store::{Bindings, Memory as Backend, Result, Storage, Store};
++pub mod memory;
++use memory::current as Mem;
++#[derive(Bindings)]
++pub struct Root {
++    pub catalog: Catalog,
++}
++fn bind(_: Module<Mem::Memory>, saved: &Mem::Memory) -> Result<Root> {
++    Ok(Root {
++        catalog: Catalog::bind(saved.catalog),
++    })
++}
++pub fn create<M: Backend>(
++    store: &mut Store<M>,
++    storage: Storage,
++) -> Result<Actor<Mem::Memory, Root>> {
++    let root = initialize_actor(store, |write| Mem::new(write, storage))?;
++    Actor::bind(store, root, bind)
++}
++pub fn open<M: Backend>(store: &Store<M>) -> Result<Actor<Mem::Memory, Root>> {
++    Actor::bind(store, Module::open(store)?, bind)
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collections_composition.rs
+@@ -0,0 +1,50 @@
++//! Native application-composition fixture; deployed counterparts are in bench/.
++#![cfg(feature = "derive")]
++#[path = "new_collections_app/mod.rs"]
++mod app;
++use app::root;
++use cdk_rsx_store::{HybridMemory, Result, Storage, Store, VecMemory};
++#[test]
++fn new_collections_move_opaque_child_and_release_last_attachment() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let actor = root::create(&mut store, storage)?;
++        let note = actor.update(&mut store, |app| app.catalog().add(7, 10))?;
++        actor.update(&mut store, |app| app.catalog().set(7, 20))?;
++        actor.read(&store, |app| {
++            assert_eq!(app.catalog().value(7)?, Some(20));
++            assert_eq!(app.catalog().path_value("notes/seven")?, None);
++            assert!(app.catalog().is_pinned(7)?);
++            assert_eq!(app.catalog().value(999)?, None);
++            Ok(())
++        })?;
++        actor.update(&mut store, |app| {
++            app.catalog().move_to_path(7, "notes/seven")
++        })?;
++        store = Store::open(store.into_memory())?;
++        let actor = root::open(&store)?;
++        actor.read(&store, |app| {
++            assert_eq!(app.catalog().value(7)?, None);
++            assert_eq!(app.catalog().path_value("notes/seven")?, Some(21));
++            assert_eq!(app.catalog().read_note(note)?, 21);
++            assert!(!app.catalog().is_pinned(7)?);
++            Ok(())
++        })?;
++        actor.update(&mut store, |app| {
++            assert!(app.catalog().unlink_path("notes/seven")?);
++            Ok(())
++        })?;
++        for _ in 0..32 {
++            actor.update(&mut store, |app| app.catalog().reclaim())?;
++            if store.stats()?.retired_resources == 0 {
++                break;
++            }
++        }
++        assert!(
++            actor
++                .read(&store, |app| app.catalog().read_note(note))
++                .is_err()
++        );
++    }
++    Ok(())
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs
+@@ -0,0 +1,313 @@
++#![cfg(feature = "derive")]
++
++mod support;
++
++use cdk_rsx_collections::{HashMap, HashSet};
++use cdk_rsx_store::binding::Actor;
++use cdk_rsx_store::module::Module;
++use cdk_rsx_store::{
++    Bindings, Error, HybridMemory, MemoryContract, Persistent, Result, Storage, Store, StoreWrite,
++    VecMemory,
++};
++
++#[derive(Persistent)]
++struct Root {
++    map: HashMap<u64, u64>,
++    other: HashMap<u64, u64>,
++    set: HashSet<u64>,
++    other_set: HashSet<u64>,
++}
++impl MemoryContract for Root {
++    const VERSION: u32 = 1;
++}
++#[derive(Bindings)]
++struct Services {
++    map: HashMap<u64, u64>,
++    other: HashMap<u64, u64>,
++    set: HashSet<u64>,
++    other_set: HashSet<u64>,
++}
++
++type Backing = HybridMemory<VecMemory, VecMemory>;
++fn setup(storage: Storage) -> Result<(Store<Backing>, Actor<Root, Services>)> {
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    let root = Module::create(&mut store, |tx| {
++        tx.with_storage(storage, |tx| {
++            let map = HashMap::new(tx)?;
++            let set = HashSet::new(tx)?;
++            for key in 0..96 {
++                map.put(tx, key, key * 10)?;
++                set.insert(tx, key)?;
++            }
++            Ok(Root {
++                map,
++                other: HashMap::new(tx)?,
++                set,
++                other_set: HashSet::new(tx)?,
++            })
++        })
++    })?;
++    let actor = Actor::bind(&store, root, |_, saved| {
++        Ok(Services {
++            map: saved.map,
++            other: saved.other,
++            set: saved.set,
++            other_set: saved.other_set,
++        })
++    })?;
++    Ok((store, actor))
++}
++
++#[test]
++fn scoped_hash_streams_release_borrows_for_callbacks_and_input_adapters() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.read(&store, |app| {
++            assert_eq!(app.map().storage()?, placement);
++            assert_eq!(app.set().storage()?, placement);
++            let mut entries = app.map().iter()?.collect::<Result<Vec<_>>>()?;
++            entries.sort_unstable();
++            assert_eq!(
++                entries,
++                (0..96).map(|key| (key, key * 10)).collect::<Vec<_>>()
++            );
++            let mut keys = app.map().keys()?.collect::<Result<Vec<_>>>()?;
++            keys.sort_unstable();
++            assert_eq!(keys, (0..96).collect::<Vec<_>>());
++            let mut values = app.map().values()?.collect::<Result<Vec<_>>>()?;
++            values.sort_unstable();
++            assert_eq!(values, (0..96).map(|key| key * 10).collect::<Vec<_>>());
++            let mut set = app.set().iter()?.collect::<Result<Vec<_>>>()?;
++            set.sort_unstable();
++            assert_eq!(set, (0..96).collect::<Vec<_>>());
++            assert_eq!(
++                app.map().iter()?.take(7).collect::<Result<Vec<_>>>()?.len(),
++                7
++            );
++            assert!(app.map().any(|key, _| Ok(*key == 20))?);
++            assert!(app.map().all(|key, value| Ok(*value == key * 10))?);
++            assert!(app.set().any(|key| Ok(*key == 20))?);
++            assert!(app.set().all(|key| Ok(*key < 96))?);
++            Ok(())
++        })?;
++        actor.update(&mut store, |app| {
++            assert_eq!(
++                app.map().find(|key, value| {
++                    app.other().put(*key, *value)?;
++                    Ok(*key == 20)
++                })?,
++                Some((20, 200))
++            );
++            assert_eq!(
++                app.set().find(|key| {
++                    app.other_set().insert(*key)?;
++                    Ok(*key == 20)
++                })?,
++                Some(20)
++            );
++            app.map()
++                .for_each(|key, value| app.other().put(key, value))?;
++            app.set()
++                .for_each(|key| app.other_set().insert(key).map(|_| ()))?;
++            assert_eq!(
++                app.map().fold(0, |sum, key, value| {
++                    app.other().put(key, value)?;
++                    Ok(sum + key)
++                })?,
++                4560
++            );
++            assert_eq!(
++                app.set().fold(0, |sum, key| {
++                    app.other_set().insert(key)?;
++                    Ok(sum + key)
++                })?,
++                4560
++            );
++            assert_eq!(app.other().try_extend(app.map().iter()?)?, 0);
++            assert_eq!(app.other_set().try_extend(app.set().iter()?)?, 0);
++            assert_eq!(
++                app.other().extend((100..104).map(|key| {
++                    let value = app.map().get(&(key - 100)).unwrap().unwrap();
++                    (key, value)
++                }))?,
++                4
++            );
++            assert_eq!(
++                app.other_set().extend((100..104).map(|key| {
++                    assert!(app.set().contains(&(key - 100)).unwrap());
++                    key
++                }))?,
++                4
++            );
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn hash_streams_check_mutations_and_fuse_after_errors_or_exhaustion() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            let mut entries = app.map().iter()?;
++            let first = entries.try_next()?.unwrap();
++            app.other().put(999, 999)?;
++            assert!(entries.try_next_key()?.is_some());
++            app.map().put(first.0, first.1 + 1)?;
++            assert_eq!(entries.next(), Some(Err(Error::StaleCursor)));
++            assert!(entries.next().is_none());
++            assert_eq!(entries.try_next_key()?, None);
++
++            let mut keys = app.map().keys()?;
++            assert!(keys.try_next()?.is_some());
++            app.map().put(999, 999)?;
++            assert_eq!(keys.next(), Some(Err(Error::StaleCursor)));
++            assert!(keys.next().is_none());
++
++            let mut values = app.map().values()?;
++            assert!(values.try_next()?.is_some());
++            app.map().remove(&999)?;
++            assert_eq!(values.next(), Some(Err(Error::StaleCursor)));
++            assert!(values.next().is_none());
++
++            let mut set = app.set().iter()?;
++            let key = set.try_next()?.unwrap();
++            app.other_set().insert(999)?;
++            assert!(set.try_next()?.is_some());
++            app.set().remove(&key)?;
++            assert_eq!(set.next(), Some(Err(Error::StaleCursor)));
++            assert!(set.next().is_none());
++
++            assert_eq!(
++                app.map().find(|key, value| {
++                    app.map().put(*key, value + 1)?;
++                    Ok(false)
++                }),
++                Err(Error::StaleCursor)
++            );
++            assert_eq!(
++                app.set().find(|key| {
++                    app.set().remove(key)?;
++                    Ok(false)
++                }),
++                Err(Error::StaleCursor)
++            );
++
++            let mut ended = app.map().iter()?;
++            while ended.try_next()?.is_some() {}
++            app.map().put(1000, 1000)?;
++            assert_eq!(ended.try_next()?, None);
++            let mut ended = app.set().iter()?;
++            while ended.try_next()?.is_some() {}
++            app.set().insert(1000)?;
++            assert_eq!(ended.try_next()?, None);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn scoped_hash_mutations_report_results_and_clear_in_bounded_steps() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            let map = app.map();
++            assert_eq!(map.insert(3, 31)?, Some(30));
++            assert_eq!(map.insert(100, 1000)?, None);
++            assert_eq!(map.replace(3, 32)?, Some(31));
++            assert_eq!(map.replace(999, 1)?, None);
++            assert!(!map.contains_key(&999)?);
++            assert_eq!(
++                map.edit(&3, |value| {
++                    *value += 1;
++                    Ok(*value)
++                })?,
++                Some(33)
++            );
++            assert_eq!(map.edit(&999, |_| Ok(()))?, None);
++            assert!(!map.update(3, |old| Ok(old.unwrap() + 1))?);
++            assert!(map.update(999, |old| {
++                assert!(old.is_none());
++                Ok(7)
++            })?);
++            assert_eq!(map.get_key_value(&3)?, Some((3, 34)));
++            assert_eq!(map.take(&3)?, Some(34));
++            assert_eq!(map.take(&3)?, None);
++            assert!(map.remove(&999)?);
++            assert!(!map.remove(&999)?);
++            assert_eq!(map.clear_step(0)?, 0);
++            let before = map.len()?;
++            let mut removed = 0;
++            while !map.is_empty()? {
++                let count = map.clear_step(7)?;
++                assert!((1..=7).contains(&count));
++                removed += count;
++            }
++            assert_eq!(removed, before);
++
++            let set = app.set();
++            assert!(!set.insert(3)?);
++            assert!(set.insert(100)?);
++            assert_eq!(set.get(&3)?, Some(3));
++            assert_eq!(set.take(&3)?, Some(3));
++            assert_eq!(set.take(&3)?, None);
++            assert!(set.remove(&100)?);
++            assert!(!set.remove(&100)?);
++            assert_eq!(set.clear_step(0)?, 0);
++            let before = set.len()?;
++            let mut removed = 0;
++            while !set.is_empty()? {
++                let count = set.clear_step(7)?;
++                assert!((1..=7).contains(&count));
++                removed += count;
++            }
++            assert_eq!(removed, before);
++            Ok(())
++        })?;
++        actor.read(&store, |app| {
++            assert!(app.map().is_empty()?);
++            assert!(app.set().is_empty()?);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn fallible_hash_extension_uses_the_host_trap_boundary() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        let rejection = Error::InvalidInput("input rejected");
++        assert_eq!(
++            support::call(&mut store, |store| {
++                actor.update(store, |app| {
++                    app.other()
++                        .try_extend([Ok((100, 1000)), Err(rejection.clone())])?;
++                    Ok(())
++                })
++            }),
++            Err(rejection.clone())
++        );
++        actor.read(&store, |app| {
++            assert!(app.other().is_empty()?);
++            Ok(())
++        })?;
++        assert_eq!(
++            support::call(&mut store, |store| {
++                actor.update(store, |app| {
++                    app.other_set()
++                        .try_extend([Ok(100), Err(rejection.clone())])?;
++                    Ok(())
++                })
++            }),
++            Err(rejection)
++        );
++        actor.read(&store, |app| {
++            assert!(app.other_set().is_empty()?);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -21,11 +21,24 @@
+ const S_FREE: u64 = 24;
+ const S_PREV: u64 = 48;
+ const S_NEXT: u64 = 56;
++/// Alignment of payload addresses returned by [`StoreWrite::alloc_private`].
++/// This is an address-layout guarantee, not independent access authority.
++pub const PRIVATE_SLOT_ALIGNMENT: u64 = 8;
++const _: () = {
++    assert!(PRIVATE_SLOT_ALIGNMENT.is_power_of_two());
++    assert!(ALLOCATION_ALIGNMENT.is_multiple_of(PRIVATE_SLOT_ALIGNMENT));
++    assert!(BLOCK_HEADER.is_multiple_of(PRIVATE_SLOT_ALIGNMENT));
++    assert!(SLAB_META.is_multiple_of(PRIVATE_SLOT_ALIGNMENT));
++    assert!(64u64.is_multiple_of(PRIVATE_SLOT_ALIGNMENT));
++};
+ /// Largest fixed structural slot supported by the shared private pool.
+ pub const MAX_PRIVATE_SLOT: u64 = SLAB_BYTES - BLOCK_HEADER - SLAB_META;
+ 
+ fn stride(len: u64) -> Result<u64> {
+-    let stride = len.checked_add(7).ok_or(Error::Capacity)? & !7;
++    let stride = len
++        .checked_add(PRIVATE_SLOT_ALIGNMENT - 1)
++        .ok_or(Error::Capacity)?
++        & !(PRIVATE_SLOT_ALIGNMENT - 1);
+     let stride = stride.max(64);
+     if stride > MAX_PRIVATE_SLOT {
+         return Err(Error::Capacity);
+@@ -87,7 +100,7 @@
+         if let Some(block) = self.private_pools.get(&(resource, slot_stride)) {
+             return Ok(*block);
+         }
+-        for _ in 0..=(MAX_PRIVATE_SLOT / 8) {
++        for _ in 0..=(MAX_PRIVATE_SLOT / PRIVATE_SLOT_ALIGNMENT) {
+             let Some(block) = current else { break };
+             let b = self.store.block(resource, block)?;
+             if b.flags != POOL_CONTROL || b.len != CONTROL_BYTES {
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -13,8 +13,8 @@
+ use directory::{OWNER_KINDS, OWNER_RETIRED};
+ pub use placement::{AllocationGroup, AllocationRole};
+ use placement::{GROUP_CONTROL, H_GROUP_RESERVED, H_GROUPS};
+-pub use pool::MAX_PRIVATE_SLOT;
+ use pool::{H_POOL_RESERVED, H_PRIVATE_BYTES, H_PRIVATE_SLOTS, POOL_CONTROL, POOL_SLAB};
++pub use pool::{MAX_PRIVATE_SLOT, PRIVATE_SLOT_ALIGNMENT};
+ use std::cell::RefCell;
+ use std::collections::{BTreeMap, BTreeSet, VecDeque};
+ 
+@@ -475,7 +475,8 @@
+         meta: Option<ResourceMeta>,
+     ) -> Result<()>;
+     /// Allocate a reusable fixed-size collection-private slot. Returns its
+-    /// actual payload address. The complete aligned slot is zeroed before the
++    /// actual payload address, a multiple of [`PRIVATE_SLOT_ALIGNMENT`].
++    /// The complete aligned slot is zeroed before the
+     /// supplied prefix is installed. Slots have no public generational identity.
+     /// Sizes up to `storage::MAX_PRIVATE_SLOT` are supported; larger variable
+     /// payloads use checked ordinary allocations.
+--- a/ver1/docs/collections.md
++++ b/ver1/docs/collections.md
+@@ -65,6 +65,9 @@
+ | Structure | Application operations | Source |
+ | --- | --- | --- |
+ | [Map / Set](map.md) | Lookup, ordered endpoints, forward/reverse ranges and pages, key/value streams, conditional mutation, bounded clear/retain, construction/copy; Set algebra | [Map](../crates/cdk-rsx-collections/src/binding/map.rs), [Set](../crates/cdk-rsx-collections/src/binding/set.rs) |
++| [HashMap / HashSet](hash-and-prefix.md) | Exact hash lookup, mutation, unordered streams and bounded clearing | [Hash map](../crates/cdk-rsx-collections/src/binding/hash.rs), [Hash set](../crates/cdk-rsx-collections/src/binding/hash_set.rs) |
++| [RadixMap](hash-and-prefix.md) | Byte-ordered lookup, ranges, prefix and longest-prefix search, streams and bounded clearing | [Radix view](../crates/cdk-rsx-collections/src/binding/radix.rs) |
++| [BloomFilter](hash-and-prefix.md) | Approximate membership, insertion batches, configuration and logical clear | [Bloom view](../crates/cdk-rsx-collections/src/binding/bloom.rs) |
+ | [Cell](cell.md) | Get, set, replace returning old value, callback edit | [Cell view](../crates/cdk-rsx-collections/src/binding/cell.rs) |
+ | [Deque / Queue](sequences.md) | Both endpoints, indexed get, pages/streams, bounded prefix truncation | [Sequence views](../crates/cdk-rsx-collections/src/binding/sequence.rs) |
+ | [HistoryRing](sequences.md) | Capacity, absolute sequence lookup, append/evict, pages/streams | [Sequence views](../crates/cdk-rsx-collections/src/binding/sequence.rs) |
+--- /dev/null
++++ b/ver1/docs/hash-and-prefix.md
+@@ -0,0 +1,117 @@
++# Hash tables, byte prefixes and approximate membership
++
++These collections use the same Store resource and scoped field interfaces as
++Map and the other collections. They need no new root hooks, runtime registry or
++storage slots. Choose retained or stable placement in the owning module's
++constructor. Its business methods use generated fields without passing Store.
++
++| Collection | Key contract | Useful operations |
++| --- | --- | --- |
++| `HashMap<K, V>` | `K: StableHash + Eq`; bounded codecs | Exact lookup, insert/replace/edit, removal, unordered streams, bounded clearing |
++| `HashSet<K>` | Same hash/equality contract | Exact membership, insertion/removal, stored-key lookup, unordered streams, bounded clearing |
++| `RadixMap<V, MAX_KEY>` | Byte strings of at most `MAX_KEY` bytes | Exact lookup, byte-ordered ranges, prefix search, longest stored prefix, ordered streams, bounded clearing |
++| `BloomFilter<K>` | `K: StableHash` | Approximate membership, insertion, input batches, configuration/statistics, logical clearing |
++
++The existing `Map<K, V>` remains the ordered B+ tree for arbitrary `Ord` keys.
++Hash maps do not provide key-ordered ranges. Radix order is unsigned byte order,
++including empty keys and binary zero bytes. Use `text.as_bytes()` for UTF-8
++paths. Big-endian fixed-width unsigned integers preserve numeric order as byte
++keys; little-endian codec bytes generally do not.
++
++## Declare memory and use it
++
++```rust,ignore
++// catalog/memory/v1.rs
++#[derive(Persistent, MemoryContract)]
++pub struct Memory {
++    pub(in crate::catalog) records: HashMap<u64, Record>,
++    pub(in crate::catalog) names: RadixMap<u64, 128>,
++    pub(in crate::catalog) pinned: HashSet<u64>,
++    pub(in crate::catalog) seen: BloomFilter<u64>,
++}
++```
++
++Construct empty fields with `HashMap::new(write)?`, `RadixMap::new(write)?`,
++`HashSet::new(write)?`, and `BloomFilter::new(write, expected_items)?` inside the
++module's existing `ModuleRef::new_in` constructor. Parent memory stores only
++the module's opaque `MemoryHandle`.
++
++```rust,ignore
++impl<A: MutAccess> CatalogView<'_, A> {
++    pub fn add(&self, id: u64, name: &str, record: Record) -> Result<()> {
++        self.memory.records()?.put(id, record)?;
++        self.memory.names()?.put(name.as_bytes(), id)?;
++        self.memory.pinned()?.insert(id)?;
++        self.memory.seen()?.insert(&id)?;
++        Ok(())
++    }
++}
++```
++
++Views remain small scoped capabilities. Iteration owns its traversal state only
++when requested. Iterators return owned `Result` items, release Store borrows
++between steps and work with ordinary Rust adapters. Mutating a traversed
++collection invalidates its update-scope iterator. Mutation callbacks such as
++`edit` hold the writer; compute from their supplied value instead of calling
++another bound service from inside that callback.
++
++Values may be opaque child-module handles. Moving a child from one collection
++to another uses `take` and `put` inside one root scope. Its service remains
++usable while temporarily detached; local variables do not keep it alive after
++the scope ends. The complete [native composition fixture](../crates/cdk-rsx-collections/tests/new_collections_app/)
++has a declarative root, a Catalog using all four collections and a private Note
++module. The [test](../crates/cdk-rsx-collections/tests/new_collections_composition.rs)
++moves a Note from HashMap into RadixMap, reopens the Store and verifies retirement
++after its final persistent attachment is removed.
++
++## Stable hashing is part of persisted data
++
++`StableHash` supplies a deterministic hash and a `HASH_SCHEMA`. Built-in integer,
++byte-array, bounded-string and bounded-byte keys use fixed XXH64 with seed zero;
++their hash consumes canonical bytes without a temporary allocation. The complete
++collection contract includes both the key codec and hash mapping. Changing that
++mapping requires rebuilding the collection; changing executable code alone must
++not silently redirect saved keys into different buckets.
++
++For a derived key whose equality compares its complete encoded value:
++
++```rust,ignore
++#[derive(Persistent, PartialEq, Eq)]
++struct AccountKey { owner: [u8; 32], subaccount: u64 }
++impl cdk_rsx_collections::StableHash for AccountKey {}
++```
++
++The default implementation hashes canonical codec bytes. If equality ignores
++some fields, supply a matching projection and its own `HASH_SCHEMA`. Equal keys
++must hash equally. `Option` and tuple implementations compose child hashes, so
++a custom child's equality projection remains intact. Hash collisions do not
++alias keys: HashMap still compares complete keys with `Eq`. XXH64 is not a
++cryptographic or collision-attack-resistant hash. Its fixed algorithm is distinct
++from Rust's implementation-dependent `Hash` byte stream or `DefaultHasher`.
++
++## Bloom membership is a hint
++
++`contains` returning false means the key has not been inserted since the most
++recent clear. A true result may be a false positive; use an exact map or set when
++membership changes application behavior. `insert` reports whether it changed any
++bits, not whether the key was new. Repeated insertion is idempotent, and individual
++keys cannot be removed.
++
++The constructor records the expected capacity, rounded block count and seed.
++The requested bits per item determine that block count; the default requests
++twelve bits per expected item. That is a sizing choice, not a
++guaranteed false-positive rate: distribution and occupancy matter, and inserting
++beyond the expected capacity increases false positives. There is no exact item
++count because keys are not retained. The filter cannot be resized or rehashed
++without the source keys.
++
++`clear` advances a logical epoch. It resets membership while keeping its backing
++pages for reuse; its speed must not be described as reclaiming all allocated
++memory. Detaching the complete filter retires its resource through ordinary Store
++reclamation. HashMap/HashSet `clear_step(budget)` and RadixMap `clear(budget)`
++instead remove bounded numbers of entries and release their stored references.
++
++The benchmark catalog measures the public methods in actual wasm64 canisters,
++including committed large-map point operations, traversal and Bloom occupancy
++controls. Compare complete canister-body costs and retained/stable memory figures;
++algorithm names or native CPU timings alone do not establish IC performance.

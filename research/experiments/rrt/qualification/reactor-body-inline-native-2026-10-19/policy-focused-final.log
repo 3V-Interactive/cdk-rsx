@@ -1,0 +1,12 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s
+     Running tests/byte_slot_policy.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/880edd1615e58639/out/byte_slot_policy-880edd1615e58639)
+
+running 4 tests
+test configured_text_keeps_declared_bounds_and_utf8_admission ... ok
+test policy_preserves_default_abi_and_changes_only_its_own_contract ... ok
+test changed_policy_is_rejected_before_opening_the_saved_root ... ok
+test configured_boundary_keeps_large_payloads_and_reclaims_the_last_alias ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

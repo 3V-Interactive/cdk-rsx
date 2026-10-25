@@ -1,0 +1,11 @@
+[workspace]
+members = ["ver1/crates/*", "bench/node-store", "bench/deque", "bench/protocol", "runner"]
+resolver = "3"
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,44 @@
+{
+  "area": "paper-review",
+  "format": "rust-page-control-area-v1",
+  "files": [
+    {
+      "name": "paper-review/receipt.json",
+      "sha256": "ed4c573fa442b799e2ea9352260673f89c7590b72a6aa77090095ce3b4f9aaa0",
+      "bytes": 5562,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/paper-review/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "ed4c573fa442b799e2ea9352260673f89c7590b72a6aa77090095ce3b4f9aaa0",
+      "sourceBytes": 5562,
+      "chunks": [
+        "ed4c573fa442b799e2ea9352260673f89c7590b72a6aa77090095ce3b4f9aaa0"
+      ]
+    },
+    {
+      "name": "paper-review/review.md",
+      "sha256": "0df82eaa090e139c341d188cbb07970a7a52cbe0f7918624da23f7f71c99c679",
+      "bytes": 7390,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/paper-review/review.md",
+      "encoding": "exact",
+      "sourceSha256": "0df82eaa090e139c341d188cbb07970a7a52cbe0f7918624da23f7f71c99c679",
+      "sourceBytes": 7390,
+      "chunks": [
+        "0df82eaa090e139c341d188cbb07970a7a52cbe0f7918624da23f7f71c99c679"
+      ]
+    }
+  ],
+  "hashOnly": [],
+  "traces": [],
+  "limitations": [
+    "Only retained packet members are portable evidence; hash-only objects are not retained bytes.",
+    "Trace JSON is retained as exact decoded bytes. Original trace gzip wrappers are hash-only; their hashes/sizes were checked against receipts at publication.",
+    "Compiler/server binaries, target directories, caches, full SDK trees and full debug/stdlib archives are excluded. Exact identities remain in receipts/manifests.",
+    "Successful selected endpoint series, diagnostic profiles, expected invalid-input rejections, superseded support runs and rejected cache/trap exposures have distinct statuses.",
+    "Offline checks establish internal integrity and recorded provenance, not an independent rebuild or a rerun, nor complete source equivalence of the PocketIC binary."
+  ],
+  "counts": {},
+  "chunks": {
+    "0df82eaa090e139c341d188cbb07970a7a52cbe0f7918624da23f7f71c99c679": 7390,
+    "ed4c573fa442b799e2ea9352260673f89c7590b72a6aa77090095ce3b4f9aaa0": 5562
+  }
+}

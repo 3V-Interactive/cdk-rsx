@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized] target(s) in 0.04s
+   Doc-tests cdk_rsx_collections
+
+running 3 tests
+test crates/cdk-rsx-collections/src/retained/map.rs - retained::map::Map<K,V>::with_reader (line 954) - compile fail ... ok
+test crates/cdk-rsx-collections/src/retained/hash_map.rs - retained::hash_map::HashMap<K,V>::with_reader (line 112) - compile fail ... ok
+test crates/cdk-rsx-collections/src/retained/vec.rs - retained::vec::Vec<T>::with_reader (line 101) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s

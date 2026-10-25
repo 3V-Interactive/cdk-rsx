@@ -1,0 +1,51 @@
+{
+  "schema": "cdk-rsx.final-test-only-source-delta.v1",
+  "recorded_at": "2026-10-17T15:38:54.841917+00:00",
+  "original_report_sha256": "21304b9cc4aac8dc2ba1f0f2b6c05d6a9c281d38f9213747378da8452fefd147",
+  "original_source_manifest": "source-before-build.sha256",
+  "original_source_manifest_sha256": "be980a370d80260185246ea65620c84c8049518c18683b3054052b634a23054f",
+  "original_success_receipts_preserved": true,
+  "source_files_checked": 380,
+  "added_inputs": [],
+  "removed_inputs": [],
+  "final_source_manifest": "source-after-final-test-adjustments.sha256",
+  "final_source_manifest_sha256": "721d328719e8d4283a2b3a3d171432222d288cf1d356b99871d7e263a5fb67e5",
+  "final_source_archive": "source-after-final-test-adjustments.tar.gz",
+  "final_source_archive_sha256": "bdb71be216c49b304264255f19891f55f50b0391efd0276d51a9385c0a43e0a9",
+  "final_source_archive_bytes": 740791,
+  "archive_contents_verified": true,
+  "changes": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/contracts.rs",
+      "measured_sha256": "2b720de67a1bdc647eac8cb6c7628190287cff3c561a08683e342f35901f98dd",
+      "final_sha256": "23d44ece57025e1adbaa1946b873ec698db26a0e68590df0fdeff6eee7e35b2a",
+      "classification": "Native collection regression expectations and explicit collision wrapper; no library items."
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+      "measured_sha256": "dbbaf89aa7d6b9047b4aea02926512248dc95e4f592e533f156dd0f4675d7bd3",
+      "final_sha256": "78f6989345609f2ba7a84b574dc35b8b7a50d59893f6f2c979a2d9b0a83b9d2c",
+      "classification": "Only the final #[cfg(test)] mod tests changes; all bytes before that module are identical to measured sources."
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/recursive_contract.rs",
+      "measured_sha256": "e32ca34d1bcd9f4b39977a966c6a7a860642ab6030b2d121db258298045a3362",
+      "final_sha256": "adf7596b62419dad7fa64763a9c3960237c61fa776b0f9504de90fc03535d266",
+      "classification": "Only adds the derive-feature crate gate to a native integration test."
+    },
+    {
+      "path": "ver1/tools/check-codec-contracts.py",
+      "measured_sha256": "9f8ba8d310d041730fb88c0f57a1bc771bf8971af9d7d0e672af81dad5de37c1",
+      "final_sha256": "00e8e089fe8a0dcae61381b6620e2fef8ccf8b36a3dd08994305179815dbcf5b",
+      "classification": "Static compile-probe expected diagnostic and synthetic recursion limit changes; not invoked by Wasm building or the actual runtime runner."
+    }
+  ],
+  "derive_non_test_prefix_byte_identical": true,
+  "derive_non_test_prefix_bytes": 19224,
+  "derive_non_test_prefix_sha256": "e9e6298211f721a5ad1d89c20675fcfa4686ebd7956bb945279000f9b1340dab",
+  "other_manifested_files_byte_identical": true,
+  "production_rust_items_application_builder_and_harness_unchanged": true,
+  "other_native_only_fix_outside_manifest": "ver1/tests/codecs.rs golden wire header correction; this file is absent from the artifact-source inventory.",
+  "rerun_performed": false,
+  "interpretation": "The original successful actual-Wasm qualification and its original before/after source receipts remain unchanged. Final edits alter native tests or static compile probes only. One SDK source file changed exclusively inside its cfg(test) module; all production Rust items, application sources, build tooling used to create these Wasms and runtime harness sources are unchanged. No new actual-Wasm run is claimed."
+}

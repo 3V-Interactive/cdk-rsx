@@ -1,0 +1,20 @@
+commit d47b0ed6ec77aaeb04417a779d9860a6d5cd290a
+Author:     Anvil <4953655+furs@users.noreply.github.com>
+AuthorDate: Thu Oct 22 00:01:15 2026 +0000
+Commit:     Anvil <4953655+furs@users.noreply.github.com>
+CommitDate: Thu Oct 22 00:01:15 2026 +0000
+
+    Inline typed argument decoding with endpoint limits
+
+diff --git a/ver1/crates/cdk-rsx/src/wasm.rs b/ver1/crates/cdk-rsx/src/wasm.rs
+index adaaaa9f..9a347aa5 100644
+--- a/ver1/crates/cdk-rsx/src/wasm.rs
++++ b/ver1/crates/cdk-rsx/src/wasm.rs
+@@ -14,6 +14,7 @@ pub fn argument_bytes_with_limit(max: usize) -> Vec<u8> {
+ pub fn argument<T: serde::de::DeserializeOwned>() -> T {
+     argument_with_limits(crate::wire::DEFAULT_LIMITS)
+ }
++#[inline(always)]
+ pub fn argument_with_limits<T: serde::de::DeserializeOwned>(limits: crate::wire::Limits) -> T {
+     let len = cdk_rsx_sys::msg_arg_data_size();
+     if len > limits.bytes {

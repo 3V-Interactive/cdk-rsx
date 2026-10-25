@@ -1,0 +1,81 @@
+{
+  "status": "PASS_ALL_SEVEN_LIVE_CAPTURE_SOURCE_GUARDS",
+  "candidate": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "recorded_unix": 1792679337.547091,
+  "runs": [
+    {
+      "name": "writes",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-writes-receipt.json",
+        "bytes": 1090,
+        "sha256": "5a3e700936e23487a23e960bfef6fe8a73d8f29a16cff37e2d9c70615f9f4ebc"
+      }
+    },
+    {
+      "name": "slot",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-slot-receipt.json",
+        "bytes": 1149,
+        "sha256": "17bc6dd87985a8181211317707148f002a8d9bd5e1c727d78e4d2d7b23ed27d9"
+      }
+    },
+    {
+      "name": "core",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-core-receipt.json",
+        "bytes": 1077,
+        "sha256": "4abe4975ff1fa473cad77ee02f2f6ff2a005563b7190b8852729299fa60dd9b7"
+      }
+    },
+    {
+      "name": "sketches",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-sketches-receipt.json",
+        "bytes": 1086,
+        "sha256": "812ac407a1e8727a084ada0e434fb79b80d28a83bbc0354822275b3c3d28240c"
+      }
+    },
+    {
+      "name": "operations",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-operations-receipt.json",
+        "bytes": 953,
+        "sha256": "d3c2947d35abe7682dfa264991705eca7db4588d44bdf72d4c7d5c501966102e"
+      }
+    },
+    {
+      "name": "batches",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-batches-receipt.json",
+        "bytes": 947,
+        "sha256": "db2c98d9d2e926f568ed1a56fe0ac8bcdbe2ce8941d0baafc1450f2c8dac9f1c"
+      }
+    },
+    {
+      "name": "papers",
+      "exitCode": 0,
+      "receipt": {
+        "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/minima-papers-receipt.json",
+        "bytes": 1220,
+        "sha256": "02a94272eda472adb5ba9e9c86a0370e84202d7b18e2cfdd685f30c6c76ff1bb"
+      }
+    }
+  ],
+  "freeze": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/freeze.json",
+    "bytes": 319497,
+    "sha256": "150a75044a2b3f0ddb4867fee8b07c81cecea734ab4c984bf33e1579a924d293"
+  },
+  "refreeze": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/full590-refreeze.json",
+    "bytes": 1183,
+    "sha256": "a723b7aac24f9e063a9acf1164f30ebd3ff73ba6f791eb7d7c11a2580fefd671"
+  },
+  "scope": "All original primary calls/oracles/KEEP stages and reviewed component-only diagnostic parser. No data-derived gate reclassification or universal no-op subtraction."
+}

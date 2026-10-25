@@ -1,0 +1,76 @@
+{
+  "ic_commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+  "checked_at": "2026-10-17",
+  "stable_limits": "8GiB distinct accessed pages and 8GiB distinct dirty pages per upgrade; 4KiB OS pages; writes also count access",
+  "default_rate_gate": "Positive install_code_debit rejects installation when canister execution rate limiting is Enabled",
+  "files": [
+    {
+      "path": "rs/config/src/embedders.rs",
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/embedders.rs",
+      "sha256": "6934d663261e600c5b89ca0533f0feb922c8a4cd1be79ce55a34ad9e15e63de9",
+      "reviewed_term_line_numbers": {
+        "STABLE_MEMORY_DIRTY_PAGE_LIMIT_UPGRADE": [
+          94,
+          274
+        ],
+        "STABLE_MEMORY_ACCESSED_PAGE_LIMIT_UPGRADE": [
+          105,
+          279
+        ]
+      }
+    },
+    {
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "sha256": "fd9ef8b528bcb304effb73ac125bd8151fa4ec5fcb4c8878e4cc5a731dc23813",
+      "reviewed_term_line_numbers": {
+        "accessed_pages": [
+          61,
+          377,
+          478,
+          486,
+          654,
+          753,
+          761,
+          881,
+          954,
+          962,
+          1109,
+          1183,
+          1191
+        ],
+        "dirty_pages": [
+          60,
+          900,
+          943,
+          951,
+          1128,
+          1172,
+          1180
+        ],
+        "stable_read": [
+          78,
+          465,
+          739
+        ],
+        "stable_write": [
+          78
+        ]
+      }
+    },
+    {
+      "path": "rs/execution_environment/src/execution/install_code.rs",
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/execution/install_code.rs",
+      "sha256": "3b2d025dafa1b229973f70df3c6f18de54cb904ec00c97ddae470637c814b550",
+      "reviewed_term_line_numbers": {
+        "install_code_debit": [
+          522,
+          572,
+          928
+        ],
+        "CanisterInstallCodeRateLimited": [],
+        "canister_execution_rate_limiting": []
+      }
+    }
+  ]
+}

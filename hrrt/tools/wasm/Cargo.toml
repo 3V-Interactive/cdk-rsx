@@ -1,0 +1,13 @@
+[package]
+name = "hrrt-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+[workspace]
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+cdk-rsx-wasm = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-wasm" }
+wasm-encoder = "=0.262.0"
+wasmparser = "=0.262.0"

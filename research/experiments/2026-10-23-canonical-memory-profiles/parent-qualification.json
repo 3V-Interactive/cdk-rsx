@@ -1,0 +1,236 @@
+{
+  "status": "PASS",
+  "role": "Parent-owned focused native/Wire/application validation; this lane verified exact receipt paths and hashes, without rerunning unchanged app tests.",
+  "sdk_tests": {
+    "passed_total": 125,
+    "log": "logs/showtime-sdk32-native-tests-attempt3.log",
+    "earlier_attempts": [
+      "logs/showtime-sdk32-native-tests.log",
+      "logs/showtime-sdk32-native-tests-attempt2.log"
+    ],
+    "repaired_issues": [
+      "page-profile import checker missing explicit MemoryProfile argument",
+      "memory32 negative fixture replacement did not match a double-space source string"
+    ]
+  },
+  "wire_authoring": {
+    "positive": 1,
+    "intended_negative_E0277_only": 4,
+    "log": "logs/showtime-sdk32-wire-authoring.log"
+  },
+  "application_native": {
+    "passed_total": 97,
+    "log": "logs/showtime-g5-app-native-tests-attempt2.log"
+  },
+  "application_builds": [
+    {
+      "width": 32,
+      "manifest": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.manifest.json",
+      "manifest_sha256": "83740f924bea2cb0b8de41d342a00faa2797667e23cc85c8d9fb9daae7b7569b",
+      "wasm_sha256": "7932aa8730e0a2269aea266317098362193f715c2d80f7bdfdf7bfc53fc0b63a",
+      "source_files": 2528,
+      "source_unchanged_during_build": true,
+      "target": "wasm32-unknown-unknown",
+      "native_descriptor_source": "root::wire_interface() from the application's native rlib",
+      "outputs": [
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.wasm",
+          "bytes": 3260023,
+          "sha256": "7932aa8730e0a2269aea266317098362193f715c2d80f7bdfdf7bfc53fc0b63a"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.raw.wasm",
+          "bytes": 3176604,
+          "sha256": "ff0eb1ba4a896a7120c37f29d76197b2b1a22d4313e42b93ae09deb3e4e1b60f"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.wire.json",
+          "bytes": 81669,
+          "sha256": "8901d7820efa6f8c16065e6aa4e9aa4d9d300c8c7b85658235cda3c23d6b21fb"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.wire.runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.wire.runtime.ts",
+          "bytes": 15550,
+          "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.memory.json",
+          "bytes": 1334,
+          "sha256": "458bb021c6d091aef30fc79c3c0f6b7c8a87bf31e3dbd11d51d764c2fe6e25ba"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.source-before.json",
+          "bytes": 566562,
+          "sha256": "0949475661347e7dce65d9b69abeb2b76752e22ef0400f0a61aa531f064a8b7f"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.source-archive.json.gz",
+          "bytes": 66279323,
+          "sha256": "a0a1279b99b80a2f714ca0939f188993c2928efe3cc4f4f580cc22f81f011e95"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.build.json",
+          "bytes": 1776,
+          "sha256": "2314084bf0641eaddf38ea2ff4d19cff1ebf8548adfe447969fbf502070f7110"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk32-public-view-20261023/showtime.SHA256SUMS",
+          "bytes": 1323,
+          "sha256": "4aa455ab6e43a2e84d283cac554af386f29b8ce3748bec7db7e2fee31f64aa1a"
+        }
+      ]
+    },
+    {
+      "width": 64,
+      "manifest": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.manifest.json",
+      "manifest_sha256": "a991115e153bd8bde56616fe6d05f35dfe39a5cfef36a56b7fe28fa7d5dca378",
+      "wasm_sha256": "00fcfa8cecf4ef8dd85373ebadd865d065819049eeebbe77fbba35013fd25b9d",
+      "source_files": 2528,
+      "source_unchanged_during_build": true,
+      "target": "wasm64-unknown-unknown",
+      "native_descriptor_source": "root::wire_interface() from the application's native rlib",
+      "outputs": [
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.wasm",
+          "bytes": 3508499,
+          "sha256": "00fcfa8cecf4ef8dd85373ebadd865d065819049eeebbe77fbba35013fd25b9d"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.raw.wasm",
+          "bytes": 3425086,
+          "sha256": "cd40622fc2d0fb7434ae45086a6189e4c7a44759f5677ebb808197f0cd879788"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.wire.json",
+          "bytes": 81669,
+          "sha256": "8901d7820efa6f8c16065e6aa4e9aa4d9d300c8c7b85658235cda3c23d6b21fb"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.wire.runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.wire.runtime.ts",
+          "bytes": 15550,
+          "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.memory.json",
+          "bytes": 1332,
+          "sha256": "0ebd7d25c46137a63563f1c4f34f3d204ad63f7e477d1e6023ebe87330f1094c"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.source-before.json",
+          "bytes": 566562,
+          "sha256": "0949475661347e7dce65d9b69abeb2b76752e22ef0400f0a61aa531f064a8b7f"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.source-archive.json.gz",
+          "bytes": 66279323,
+          "sha256": "a0a1279b99b80a2f714ca0939f188993c2928efe3cc4f4f580cc22f81f011e95"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.build.json",
+          "bytes": 1776,
+          "sha256": "b22d29ecf727438f8159ab94f4dc67b51d875b5765bf52ba38953cef5779d7d2"
+        },
+        {
+          "path": "/srv/shared/code/showtime/experiments/app/results/cdk64-public-view-20261023/showtime.SHA256SUMS",
+          "bytes": 1323,
+          "sha256": "11b317b8748c2e0f247f4bd8e7d9f8b222c645c4105a8f27954555322dddef81"
+        }
+      ]
+    }
+  ],
+  "application_receipts": [
+    {
+      "path": "/srv/shared/code/showtime/experiments/app/results/public-view-ic32-20261023/summary.json",
+      "sha256": "14e9c40f21c813c5fc7164d725cc3329cc99c8d05e509fbf7065d7d60f935731",
+      "status": "passed",
+      "checks": 6,
+      "scope": "Fresh owned seven-canister no-history IC integration. Signed partial fill/cancel/noncrossing orders and201 batched maker fills; canonical bounded query consistency and read-only behavior. This is not a production query authentication, live mesh, throughput, latency or KEEP qualification."
+    },
+    {
+      "path": "/srv/shared/code/showtime/experiments/app/results/encrypted-cdk32-public-view-20261023/summary.json",
+      "sha256": "ce61eacc36fc5e3381931fc4f9f0059c5abb0ce6ff04477d1176f7ca3968d1e5",
+      "status": "passed",
+      "checks": 11,
+      "scope": "Actual controlled PocketIC seven-application-canister deployment plus one test-only inspection-bypass forwarder; explicit opt-in HPKE profile and no-history configuration. Browser signing and encryption modules feed canonical generated SDK Wire bytes. This is integration correctness evidence, not a production confidentiality audit or capacity claim."
+    },
+    {
+      "path": "/srv/shared/code/showtime/experiments/app/results/controlled-cdk32-public-view-20261023/summary.json",
+      "sha256": "ed6e39cdb4570f7bc0c62f02396b90b1ecd173eef7b12dea27024b69395c01be",
+      "status": "passed",
+      "checks": 14,
+      "scope": "Actual pinned PocketIC seven-application-canister network plus one test-only intercanister forwarder. State-only removes transaction payload history, not durable domain state or Rechain Prepare/Commit. Public principal allowlisting is an operator policy, not proof of unique humans. Certificates were observed and tip tags checked, not independently BLS-verified by this harness. No production latency/throughput claim."
+    },
+    {
+      "path": "/srv/shared/code/showtime/experiments/app/results/controlled-cdk64-public-view-20261023/summary.json",
+      "sha256": "7499d50c1dfc58d73509f5ee635b47032415c2eed9248b022b6d0a0347155239",
+      "status": "passed",
+      "checks": 14,
+      "scope": "Actual pinned PocketIC seven-application-canister network plus one test-only intercanister forwarder. State-only removes transaction payload history, not durable domain state or Rechain Prepare/Commit. Public principal allowlisting is an operator policy, not proof of unique humans. Certificates were observed and tip tags checked, not independently BLS-verified by this harness. No production latency/throughput claim."
+    }
+  ],
+  "byte_parity": {
+    "wire_json": "8901d7820efa6f8c16065e6aa4e9aa4d9d300c8c7b85658235cda3c23d6b21fb",
+    "runtime_mjs": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712",
+    "runtime_ts": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+  },
+  "logs": [
+    {
+      "origin": "/tmp/showtime-sdk32-native-tests.log",
+      "copy": "logs/showtime-sdk32-native-tests.log",
+      "bytes": 5337,
+      "sha256": "b88a455e971ba015466dda4ec48d1f770b6db2d14f1e4a5b1b1b6a322447df08"
+    },
+    {
+      "origin": "/tmp/showtime-sdk32-native-tests-attempt2.log",
+      "copy": "logs/showtime-sdk32-native-tests-attempt2.log",
+      "bytes": 8707,
+      "sha256": "e12f684456bfff94b5f23617d12ba9fb7f3a681eec0cf0f1161b95a2b478cba5"
+    },
+    {
+      "origin": "/tmp/showtime-sdk32-native-tests-attempt3.log",
+      "copy": "logs/showtime-sdk32-native-tests-attempt3.log",
+      "bytes": 15431,
+      "sha256": "4c0bdae16d5b2cb3b223e7eeb43fc660a0d10d89454d69e8da703287041b70e9"
+    },
+    {
+      "origin": "/tmp/showtime-sdk32-wire-authoring.log",
+      "copy": "logs/showtime-sdk32-wire-authoring.log",
+      "bytes": 382,
+      "sha256": "ce1282b5e26378f0b70d32169eb262a1d028a82ccaa0f1526e6e26270814e4b0"
+    },
+    {
+      "origin": "/tmp/showtime-g5-app-native-tests-attempt2.log",
+      "copy": "logs/showtime-g5-app-native-tests-attempt2.log",
+      "bytes": 38492,
+      "sha256": "05c4f9755d5bfc070156d9af1fb4377b0ece7dd49ba2e85b593f8c1661d5cd25"
+    },
+    {
+      "origin": "/tmp/showtime-cdk32-public-view-build.log",
+      "copy": "logs/showtime-cdk32-public-view-build.log",
+      "bytes": 52762,
+      "sha256": "1a60829d72238695bdd5271d7a25385ae3b5541f597109e5ae496e8b293db6d8"
+    },
+    {
+      "origin": "/tmp/showtime-cdk64-public-view-build.log",
+      "copy": "logs/showtime-cdk64-public-view-build.log",
+      "bytes": 44790,
+      "sha256": "64c75699c6b4a567c7ebcb3f5ad7ec65368d290a7a298204edcc47d6c79a45a3"
+    },
+    {
+      "origin": "/tmp/showtime-controlled-cdk64-public-view.log",
+      "copy": "logs/showtime-controlled-cdk64-public-view.log",
+      "bytes": 1555,
+      "sha256": "4272b7bd7205a679c5a24e63d5540f016557379e431b7a68941e023e0e848e9d"
+    }
+  ]
+}

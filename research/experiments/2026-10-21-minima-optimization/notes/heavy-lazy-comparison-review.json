@@ -1,0 +1,104 @@
+{
+  "status": "PASS_FROZEN_ARTIFACT_AND_SAVED_FULL_AUDITOR_REVIEW",
+  "scope": "Artifact and launch inputs independently checked in heavy-lazy-artifact-audit.json. Full raw auditor source inspected (exact work/drain, exact module, drop/detail/hash/prefix/unique-row/page totals); saved successful reports and result hashes verified. No second raw recapture or build. These are lazy-only controls, not final inline-codec/placement qualification.",
+  "engines": {
+    "nyxus": {
+      "qualified_control_instructions": 95877333318,
+      "lazy_instructions": 95966847966,
+      "delta": 89514648,
+      "percent": 0.09336372310555507,
+      "control_page": 51660160000,
+      "lazy_page": 51648960000,
+      "page_delta": -11200000,
+      "remainder_delta": 100714648,
+      "control_latency_p50_p95_max": [
+        4800,
+        11400,
+        18600
+      ],
+      "lazy_latency": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "control_stable": 0,
+      "lazy_capacity": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "checked_trace_rows_by_frozen_auditor": 44272,
+      "audit_sha256": "7be14463a44537fc4bd3fb34a4273bcca970f2ba37df53c186061a7a7474243e",
+      "result_sha256": "bf4d3bebb2bb518fbe1bda401cf56fecf5e5424708268b84f4799a86c48d5a2c",
+      "auditor_source_sha256": "21cecea72264137a4d09a0e0b91ce0d46f59259867070766cf7bf3b1ddd65123",
+      "qualified_control_audit_sha256": "aea69c9495434d6a28697e0a980dbef46d088f6bc381fa6505572be4ec6c355e",
+      "qualified_control_wasm_sha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1"
+    },
+    "hylix": {
+      "qualified_control_instructions": 379336556097,
+      "lazy_instructions": 382083278828,
+      "delta": 2746722731,
+      "percent": 0.724085956613596,
+      "control_page": 56373840000,
+      "lazy_page": 56592800000,
+      "page_delta": 218960000,
+      "remainder_delta": 2527762731,
+      "control_latency_p50_p95_max": [
+        20400,
+        28200,
+        31200
+      ],
+      "lazy_latency": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 21000,
+        "p95": 29400,
+        "maximum": 31200
+      },
+      "control_stable": 282853376,
+      "lazy_capacity": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 277348352
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "checked_trace_rows_by_frozen_auditor": 43638,
+      "audit_sha256": "b576cb521ac4b729454c7e51be5634f172da8d4e408aeaa79b119872ddae4603",
+      "result_sha256": "82191830c521b0564e5588694b9672005342fd44abf0fe2c24c689ac91cd97b7",
+      "auditor_source_sha256": "21cecea72264137a4d09a0e0b91ce0d46f59259867070766cf7bf3b1ddd65123",
+      "qualified_control_audit_sha256": "fa6aab4b25ec84503caf07de222e372ca272eeada6d847a6365df1346133f246",
+      "qualified_control_wasm_sha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8"
+    }
+  }
+}

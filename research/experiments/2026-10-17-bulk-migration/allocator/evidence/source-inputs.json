@@ -1,0 +1,22 @@
+{
+  "baseline_git": "1eadee26811bbee62521ae24abee52154adda695",
+  "candidate_git": "2de2dea16735e58bab11b83f5da28dfdb8bbb27f",
+  "manifest_inputs": 239,
+  "manifests": {
+    "source-baseline.sha256": "209074692722e4123d7202ffd0141c0d20d695d71098a5f90529d571a2927db0",
+    "source-candidate.sha256": "dcb507836269bab9c0d20e39fe402cc8c2785a28363b533b7c22c3eb4389c182"
+  },
+  "candidate_worktree_matches_commit": true,
+  "native_probe": {
+    "fixture": "ver1/crates/cdk-rsx-store/tests/group_allocation.rs",
+    "fixture_sha256": "0b40f7a75b84aaa40b26f211e11a7a94502c32b37db115ce6436f966c14a6099",
+    "baseline_placement_sha256": "aa127fc3e2f5b1fef74bc29dadc3aa350046446c4f0ebaf897ed186cf72e3862",
+    "candidate_placement_sha256": "81a361af6a13c1f263cf8ffdfb28cc97ed0c3fba69ab8fc05fe4777ea033f3fd",
+    "baseline_reconstruction": "Use candidate placement.rs and replace the span from the Return-at-most doc comment through just before release_group_allocation with the corresponding baseline Git span. Only cfg(test) unit-test additions remain outside that span; integration fixture source is identical."
+  },
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3",
+  "commands": [
+    "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-store --lib storage:: -- --nocapture",
+    "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-store --test group_allocation --test placement --test storage_access --test storage_invariants --test read_admission --test reclamation -- --nocapture"
+  ]
+}

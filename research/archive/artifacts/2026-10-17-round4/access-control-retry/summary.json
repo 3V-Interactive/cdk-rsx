@@ -1,0 +1,882 @@
+{
+  "status": "complete",
+  "observations": 120,
+  "matched_rows": 20,
+  "control_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "execution_sha256": "6bb9444244619e8fb0438bd47079d8966b624c166be71efcaa1f494ea17f4437",
+  "selected_sources_sha256": "309448038773756f5995fb4565ca431d46bc99dbcdc22807e60516c5a41e1468",
+  "control_sources_sha256": "fa206edb86137b44430acc547158cf27bbe9ae62892875484f9dddf5432fedc7",
+  "interval": "counter0 around one root::read in an actual query; separate one-scalar, one-handle and two-pass multi-field cases",
+  "repetitions": "three consecutive queries per fresh scenario canister, not independent installs",
+  "memory": "committed physical capacity, not cache allocation traffic or intra-call peak",
+  "rows": [
+    {
+      "placement": "retained",
+      "scenario": "cold_queries",
+      "control": {
+        "query_body_instructions": [
+          102140,
+          102140,
+          102140
+        ],
+        "median": 102140,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          107569,
+          107569,
+          107569
+        ],
+        "median": 107569,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "instruction_change_percent": 5.315253573526535
+    },
+    {
+      "placement": "retained",
+      "scenario": "warm_binding",
+      "control": {
+        "query_body_instructions": [
+          101879,
+          101879,
+          101879
+        ],
+        "median": 101879,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          100866,
+          100866,
+          100866
+        ],
+        "median": 100866,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "instruction_change_percent": -0.9943167875617109
+    },
+    {
+      "placement": "retained",
+      "scenario": "scalar_replacement",
+      "control": {
+        "query_body_instructions": [
+          102101,
+          102101,
+          102101
+        ],
+        "median": 102101,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          44,
+          101,
+          102,
+          103,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          106952,
+          106952,
+          106952
+        ],
+        "median": 106952,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          44,
+          101,
+          102,
+          103,
+          44
+        ]
+      },
+      "instruction_change_percent": 4.751177755359892
+    },
+    {
+      "placement": "retained",
+      "scenario": "handle_replacement",
+      "control": {
+        "query_body_instructions": [
+          101845,
+          101845,
+          101845
+        ],
+        "median": 101845,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          204,
+          11,
+          22,
+          33,
+          204
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          105684,
+          105684,
+          105684
+        ],
+        "median": 105684,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          204,
+          11,
+          22,
+          33,
+          204
+        ]
+      },
+      "instruction_change_percent": 3.7694535814227548
+    },
+    {
+      "placement": "retained",
+      "scenario": "cell_mutation",
+      "control": {
+        "query_body_instructions": [
+          102101,
+          102101,
+          102101
+        ],
+        "median": 102101,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          404,
+          11,
+          22,
+          33,
+          404
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          100807,
+          100807,
+          100807
+        ],
+        "median": 100807,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          404,
+          11,
+          22,
+          33,
+          404
+        ]
+      },
+      "instruction_change_percent": -1.2673725036973171
+    },
+    {
+      "placement": "retained",
+      "scenario": "dynamic_child",
+      "control": {
+        "query_body_instructions": [
+          112967,
+          112967,
+          112967
+        ],
+        "median": 112967,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          104,
+          101,
+          102,
+          103,
+          104
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          118053,
+          118053,
+          118053
+        ],
+        "median": 118053,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          104,
+          101,
+          102,
+          103,
+          104
+        ]
+      },
+      "instruction_change_percent": 4.502199757451297
+    },
+    {
+      "placement": "retained",
+      "scenario": "cold_scalar",
+      "control": {
+        "query_body_instructions": [
+          89561,
+          89561,
+          89561
+        ],
+        "median": 89561,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          90979,
+          90979,
+          90979
+        ],
+        "median": 90979,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11
+        ]
+      },
+      "instruction_change_percent": 1.5832784359263607
+    },
+    {
+      "placement": "retained",
+      "scenario": "cold_handle",
+      "control": {
+        "query_body_instructions": [
+          89816,
+          89816,
+          89816
+        ],
+        "median": 89816,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          91315,
+          91315,
+          91315
+        ],
+        "median": 91315,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "instruction_change_percent": 1.6689676672307918
+    },
+    {
+      "placement": "retained",
+      "scenario": "dynamic_scalar",
+      "control": {
+        "query_body_instructions": [
+          96920,
+          96920,
+          96920
+        ],
+        "median": 96920,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          99912,
+          99912,
+          99912
+        ],
+        "median": 99912,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101
+        ]
+      },
+      "instruction_change_percent": 3.087082129591412
+    },
+    {
+      "placement": "retained",
+      "scenario": "dynamic_handle",
+      "control": {
+        "query_body_instructions": [
+          97214,
+          97214,
+          97214
+        ],
+        "median": 97214,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          100286,
+          100286,
+          100286
+        ],
+        "median": 100286,
+        "committed_capacities": {
+          "stable_bytes": 65536,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "instruction_change_percent": 3.16003867755672
+    },
+    {
+      "placement": "stable",
+      "scenario": "cold_queries",
+      "control": {
+        "query_body_instructions": [
+          184251,
+          184251,
+          184251
+        ],
+        "median": 184251,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          188921,
+          188921,
+          188921
+        ],
+        "median": 188921,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "instruction_change_percent": 2.5345859723963526
+    },
+    {
+      "placement": "stable",
+      "scenario": "warm_binding",
+      "control": {
+        "query_body_instructions": [
+          183464,
+          183464,
+          183464
+        ],
+        "median": 183464,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          181990,
+          181990,
+          181990
+        ],
+        "median": 181990,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          44,
+          11,
+          22,
+          33,
+          44
+        ]
+      },
+      "instruction_change_percent": -0.8034273753979027
+    },
+    {
+      "placement": "stable",
+      "scenario": "scalar_replacement",
+      "control": {
+        "query_body_instructions": [
+          184162,
+          184162,
+          184162
+        ],
+        "median": 184162,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          44,
+          101,
+          102,
+          103,
+          44
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          188379,
+          188379,
+          188379
+        ],
+        "median": 188379,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          44,
+          101,
+          102,
+          103,
+          44
+        ]
+      },
+      "instruction_change_percent": 2.2898317785428057
+    },
+    {
+      "placement": "stable",
+      "scenario": "handle_replacement",
+      "control": {
+        "query_body_instructions": [
+          183653,
+          183653,
+          183653
+        ],
+        "median": 183653,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          204,
+          11,
+          22,
+          33,
+          204
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          186858,
+          186858,
+          186858
+        ],
+        "median": 186858,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          204,
+          11,
+          22,
+          33,
+          204
+        ]
+      },
+      "instruction_change_percent": 1.7451389304830256
+    },
+    {
+      "placement": "stable",
+      "scenario": "cell_mutation",
+      "control": {
+        "query_body_instructions": [
+          184162,
+          184162,
+          184162
+        ],
+        "median": 184162,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          404,
+          11,
+          22,
+          33,
+          404
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          181841,
+          181841,
+          181841
+        ],
+        "median": 181841,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11,
+          22,
+          33,
+          404,
+          11,
+          22,
+          33,
+          404
+        ]
+      },
+      "instruction_change_percent": -1.2603034285031622
+    },
+    {
+      "placement": "stable",
+      "scenario": "dynamic_child",
+      "control": {
+        "query_body_instructions": [
+          194801,
+          194801,
+          194801
+        ],
+        "median": 194801,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          104,
+          101,
+          102,
+          103,
+          104
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          199011,
+          199011,
+          199011
+        ],
+        "median": 199011,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101,
+          102,
+          103,
+          104,
+          101,
+          102,
+          103,
+          104
+        ]
+      },
+      "instruction_change_percent": 2.1611798707398933
+    },
+    {
+      "placement": "stable",
+      "scenario": "cold_scalar",
+      "control": {
+        "query_body_instructions": [
+          90270,
+          90270,
+          90270
+        ],
+        "median": 90270,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          91688,
+          91688,
+          91688
+        ],
+        "median": 91688,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          11
+        ]
+      },
+      "instruction_change_percent": 1.5708430264761208
+    },
+    {
+      "placement": "stable",
+      "scenario": "cold_handle",
+      "control": {
+        "query_body_instructions": [
+          90874,
+          90874,
+          90874
+        ],
+        "median": 90874,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          92220,
+          92220,
+          92220
+        ],
+        "median": 92220,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "instruction_change_percent": 1.4811717322886553
+    },
+    {
+      "placement": "stable",
+      "scenario": "dynamic_scalar",
+      "control": {
+        "query_body_instructions": [
+          177730,
+          177730,
+          177730
+        ],
+        "median": 177730,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          180338,
+          180338,
+          180338
+        ],
+        "median": 180338,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          101
+        ]
+      },
+      "instruction_change_percent": 1.4673943622348418
+    },
+    {
+      "placement": "stable",
+      "scenario": "dynamic_handle",
+      "control": {
+        "query_body_instructions": [
+          178072,
+          178072,
+          178072
+        ],
+        "median": 178072,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "selected": {
+        "query_body_instructions": [
+          180760,
+          180760,
+          180760
+        ],
+        "median": 180760,
+        "committed_capacities": {
+          "stable_bytes": 1376256,
+          "wasm_bytes": 18153472
+        },
+        "verified_values": [
+          1
+        ]
+      },
+      "instruction_change_percent": 1.5095017745631045
+    }
+  ]
+}

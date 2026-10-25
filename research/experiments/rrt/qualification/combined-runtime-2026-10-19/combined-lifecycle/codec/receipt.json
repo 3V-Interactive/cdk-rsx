@@ -1,0 +1,57 @@
+{
+  "source": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "runtime_source": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "owner_frozen_inputs": 1261,
+  "owner_frozen_unchanged": true,
+  "commands": [
+    [
+      "python3",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission/ver1/canisters/async-probe/Cargo.toml",
+      "--out-dir",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps",
+      "--name",
+      "async-probe-v1",
+      "--locked",
+      "--offline"
+    ],
+    [
+      "python3",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission/ver1/canisters/async-probe/Cargo.toml",
+      "--out-dir",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps",
+      "--name",
+      "async-probe-v2",
+      "--locked",
+      "--offline",
+      "--features",
+      "revision-two"
+    ],
+    [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission/ver1/tests/apps/Cargo.toml",
+      "--release",
+      "--locked",
+      "--offline",
+      "--bin",
+      "cdk-rsx-app-tests"
+    ],
+    [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/codec-runner",
+      "--source-root",
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission",
+      "--codec-only"
+    ]
+  ],
+  "seconds": 41.24702704499941,
+  "source_unchanged": true,
+  "inputs": 537,
+  "runner_sha256": "bc72dc8ee3e4e7e8e17e6a263eca2e26282113c9d04abe233386cc3ee999bf43",
+  "report_sha256": "06e3c1775f6e3ba364e081c721c1aa28eb310c31dfd037e8672ac054275aa85d",
+  "scope": "Existing codec-only real IC fixture: generated argument survives await, concurrent pressure/query/traps, general fallback, realloc/drop, changed-binary KEEP and post-KEEP call; explicit runtime source root. No full app/lifecycle matrix."
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "built": false,
+  "verified": "Six-width, one/32-replacement timing source inspection and pinned rustfmt only; compilation and actual IC execution delegated.",
+  "files": {
+    "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+    "README.md": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
+    "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+    "src/lib.rs": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
+    "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+    "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/probe/memory/v1.rs": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471",
+    "src/probe/mod.rs": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
+    "src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+    "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+    "src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e"
+  }
+}

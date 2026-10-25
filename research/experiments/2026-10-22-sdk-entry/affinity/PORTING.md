@@ -1,0 +1,15 @@
+# Source-specific integration boundaries
+
+Candidate `af832c1108c03397ff9bda5b473e02d89cd59dd6` is based directly on census/header `c865965a5a028c2f96784f5da9d60b70188fcf50`. `candidate.patch` is the complete frozen source delta. Do not transplant600ae or d724 experiment commits: they retain alternate modes and older header context. The candidate intentionally contains no affinity Cargo features, alternate policies or compatibility adapters.
+
+The product delta is one fixed optional-placement policy. Platform `allocation.rs` defines `WritePriority(u8)` and a synchronous closure API. Default128 never changes ordinary Global routing. Nyxus explicitly reads priority; small slabs retain immutable origin among three cohorts, with hot page bins separate from shared mixed/read-mostly bins. Direct runs remain unbanded and headerless. Free and resize use actual allocation metadata/Layout, independent of ambient priority; Global resize bypasses priority conversion entirely.
+
+Keep the current `runtime_heap()` hot lazy storage and live-block census. Only the old unused codec-selection byte becomes the numeric priority byte: GlobalHeap1296B, RuntimeHeap1312B, initialized Storage1320B inside the existing1344B gap. No hot-partition/profile budget change belongs in this delta. The always-available public SDK/platform API replaces the removed platform codec-selection module; the existing SDK private passthrough wrapper is not a revived alternate allocation mode.
+
+Nyxus `physical_types()` must expose actual `HintedHeap<3,2>`, Slab and PageHeader. Preserve the native ABI test1976B and nested1848B/128B tables, and source-policy hashing of allocation.rs/transient.rs mapping semantics. Never substitute GlobalHeap<2,1> as the retained certificate root. The unchanged Store catalog/admission chain rejects incompatible saved images; there is no adapter.
+
+The standalone allocator-affinity fixture and its native tests are part of this commit; experiment tables, screenshots, prior branches and performance evidence remain outside product. Current product documentation changes are confined to kernel/runtime-memory and Platform/Nyxus READMEs. Parent maintains Main initpath and dated research after actual selection.
+
+Hylix shared-buffer-lane work is independent. This candidate always uses Global lane0 and does not allocate from a lane1 API. A future explicit transient lane must preserve resize origin itself, retain runtime/Store page ownership separation and earn its own actual Hylix/Nyxus qualification. Do not combine independent perf receipts as though they measured a combined binary.
+
+Before integration, inspect FIXTURE.md, ABI-OBSERVATION.md and both Heavy16 comparisons. The hint fixture demonstrates equal work and read ties/update wins on one exact candidate artifact; it does not establish no-hint workload protection. The longer ABI host gate retains a post-rejection install-rate-limit failure even though early rejection/old-state retention are separately established. No Main source was changed by this agent.

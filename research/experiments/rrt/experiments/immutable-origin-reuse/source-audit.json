@@ -1,0 +1,41 @@
+{
+  "scope": "Source-only review, no implementation/build/test/performance claim",
+  "base": "ec03e77154f4c923fb7222f928fea4fdf9b9f5ea",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/codec.rs": "e80a93142e69d041d5f6f79e63305986b0c31d7d8093634efb1f3968419db4c0",
+    "ver1/crates/cdk-rsx-store/src/codec/bounded.rs": "d66390488386a2cd561b07e5b2f37bef42bffe6074ecb56348a31911417317a6",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76",
+    "ver1/crates/cdk-rsx-store/src/retained/value.rs": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "6e3c5ea21f0813c9328794c7a37cc4826105c6f90de7682cb8443f9b4397a015",
+    "ver1/crates/cdk-rsx-store/src/storage/control.rs": "8032df12ca61457713040409d9af9b7bc07243a17a4f87c5a010325d1d0e327f",
+    "ver1/crates/cdk-rsx-store/src/memory.rs": "e098673ab9270fcc70be08d6a15eaf0c27c4b93dcdb6fbf25a426807d9c4237e",
+    "ver1/crates/cdk-rsx-store/src/identity.rs": "33cffe215fcb01dc729af0de94d766baa48585858eab136469312ee38dac6a70",
+    "ver1/crates/cdk-rsx-store/src/module/migration.rs": "135a607a997d2cb637b3f1ffb40b47f11e1c4eb7c011d725b3272c502994eba4",
+    "ver1/crates/cdk-rsx-store/tests/support/mod.rs": "4e3941b5f7ffa01e90674bf2fb7ff079664bb3228bc766bff05c5b3ac47c2ee8",
+    "ver1/crates/cdk-rsx/src/wasm.rs": "810d13b9b88028001b99a95db86d8deba0af40b0909b89747dfd9e19e909a8d9",
+    "ver1/crates/cdk-rsx/src/lease.rs": "ed9e53c11da75e73910716f6f3945eb702e523471d6afa36d586bd0c3e725c37",
+    "rrt/examples/chat/src/workflows/send/memory/v1.rs": "eabc59d1687a2c761ed04a40af5efeb7cf1336a909d2e89280b0ebc4ee481ea4",
+    "rrt/examples/chat/src/workflows/send/operations.rs": "0a85ece6e6216c574a4cba8b8fccfa0821057c566271f0bb9ec759bbe44e4ca9",
+    "rrt/examples/chat/src/workflows/send/rules.rs": "b2b703f024053dbacb650dde810976f2952b27562ace0ea9c95094ed29903ba9",
+    "rrt/bench/fourcans/src/workflows/parallel/operations.rs": "53300300b229f97da7894a24968f20a19548954ee1fe3f1524405c477bc15d8c",
+    "rrt/bench/fourcans/src/workflows/parallel/rules.rs": "1190494607b5e2aaff25d3f7ea1aae5b9c9b626a349035beed4594a087c36c9d",
+    "rrt/bench/fourcans/src/workflows/fanout/operations.rs": "7febfc547e7d163e82ccbea4904a351d60c89fe98d41bd28bc8c3c0322a16a92",
+    "rrt/research/immutable-payload-materialization-2026-10-19.md": "49d49d5cfc0003d4e66e0f5ffa844512f4ad11ccf88b474d4f7409b0bb40765a",
+    "rrt/research/fresh-local-native-proof-2026-10-19.md": "d0582a3ced79cf32837c287eed01ed362890547db89d1369f59395fba181f85c"
+  },
+  "facts": {
+    "bytes_text_immutable_public_access": true,
+    "BoundedVec_has_mutators": [
+      "push",
+      "pop",
+      "as_mut_slice"
+    ],
+    "Native_lift_still_materializes": true,
+    "native_restore_opens_Store_again": true,
+    "existing_stable_open_stamp_found": false,
+    "Four_normal_topics_empty": true,
+    "fanout_branches_blocks_empty": true
+  },
+  "decision": "Propose bytes/text-only origin trial with authoritative owned Vec/String, per-open stamp and ordinary fallback. No generic vector purity or shared-buffer redesign."
+}

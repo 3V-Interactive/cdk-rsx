@@ -1,0 +1,9 @@
+__pycache__/
+evidence/**/ic.json
+evidence/**/ic.log
+evidence/**/paired-view.json
+evidence/**/partial-pairs.json
+evidence/**/samples.csv
+evidence/**/*.log
+evidence/**/comparison/summary.json
+evidence/**/partial-comparison/summary.json

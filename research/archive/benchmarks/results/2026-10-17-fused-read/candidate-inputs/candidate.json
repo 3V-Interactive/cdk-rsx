@@ -1,0 +1,16 @@
+{
+  "name": "fused-read",
+  "composition": "standalone",
+  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "baseline_api": "bench/results/2026-10-16-234007/merged/api.json",
+  "source_build_manifest": "bench/results/2026-10-17-fused-read/source-before-build.json",
+  "source_build_sha256": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780",
+  "inputs": {
+    "research/artifacts/2026-10-17-performance-candidates/fused-read/candidate.patch": "6c5239372b11239e22f3af642d8bbe3b7977eb6bfd52794344f301ff518ff7a0",
+    "research/artifacts/2026-10-17-performance-candidates/fused-read/tests.patch": "aaf555ae15b9548ed4d4723d2eb09b33ada0ca28e933047aaeee3ee9b2d11e6d",
+    "research/artifacts/2026-10-17-performance-candidates/fused-read/native-store.log": "27cffd2caea4bf927e7671dbf02d386cfed22eb45148ae05240c3c28d1260ef3"
+  },
+  "native_passes": 19,
+  "scope": "Shared checked bounded allocation reads combine header and payload; cached lookup duplication removed. No format, geometry, Map or SDK changes.",
+  "discovery": "Three callback result-type annotations added before successful native run; original rejected tests and compile log retained"
+}

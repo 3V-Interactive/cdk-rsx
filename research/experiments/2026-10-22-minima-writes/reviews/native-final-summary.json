@@ -1,0 +1,35 @@
+{
+  "status": "PASS_NATIVE_UNION_WITH_EXACT_SOURCE_RECEIPTS",
+  "selectedCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "finalLibraryScreen": {
+    "receipt": "playground/minima-writes-20261022/results/sketches/no-growth/native-receipt.json",
+    "commit": "b2dfba13d86e0889a017fad1cd065191ef552e4f",
+    "passed": 386,
+    "ignored": 1,
+    "engineAndCollectionsTreesMatchSelectedMain": true
+  },
+  "unchangedFixtureTests": {
+    "coreAndPapers": {
+      "passed": 11,
+      "sourceCommit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "log": "playground/minima-writes-20261022/results/final-native.log",
+      "scope": "Core1, papers5 and papers-IO5; fixture source unchanged in v3. These native runs precede the engine fast path; fresh final v3 IC suites qualify rebuilt artifacts separately."
+    },
+    "finalV3Writes": {
+      "passed": 3,
+      "sourceCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+      "log": {
+        "path": "playground/minima-writes-20261022/results/final-v3-write-native.log",
+        "bytes": 5416,
+        "sha256": "7fe21b5b6ed4b1d1849fcd8cee58c4527c05094c9400711d18cb2941d0b9ee81"
+      },
+      "scope": "Three write fixture native tests rerun after the v3 engine change."
+    }
+  },
+  "union": {
+    "passed": 400,
+    "ignored": 1
+  },
+  "preservedFailure": "Initial full native command exited101 at write fixture compile after396 tests passed; no claim that this command succeeded.",
+  "scope": "Union of distinct logged native tests, with final engine/collections tested at exact selected source trees. No new tests run by this reviewer."
+}

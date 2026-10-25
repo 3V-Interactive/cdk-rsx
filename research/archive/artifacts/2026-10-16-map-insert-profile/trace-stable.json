@@ -1,0 +1,127 @@
+{
+  "baseline_verified_entries": 100000,
+  "empty_memory": {
+    "stable_capacity_bytes": 1114112,
+    "state": {
+      "counters": [
+        [
+          "store_exposed_bytes",
+          2191360
+        ],
+        [
+          "allocated_block_bytes",
+          19712
+        ],
+        [
+          "allocated_blocks",
+          14
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          4
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "retained_exposed_bytes",
+          1077248
+        ],
+        [
+          "stable_capacity_bytes",
+          1114112
+        ]
+      ],
+      "entries": 0,
+      "placement": "Stable"
+    },
+    "wasm_capacity_bytes": 17891328
+  },
+  "mode": "trace",
+  "placement": "stable",
+  "populated_unix_ms": 1792189190114,
+  "population_memory": {
+    "stable_capacity_bytes": 7471104,
+    "state": {
+      "counters": [
+        [
+          "store_exposed_bytes",
+          8548352
+        ],
+        [
+          "allocated_block_bytes",
+          6890496
+        ],
+        [
+          "allocated_blocks",
+          9176
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          4
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          6946816
+        ],
+        [
+          "retained_exposed_bytes",
+          1077248
+        ],
+        [
+          "stable_capacity_bytes",
+          7471104
+        ]
+      ],
+      "entries": 100000,
+      "placement": "Stable"
+    },
+    "wasm_capacity_bytes": 17891328
+  },
+  "provenance": {
+    "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "pocketic_version": "pocket-ic-server 16.0.0",
+    "population_trace_sha256": "b5fa5ae861c0552b31204964d18271a3919b4e488e3fea17156a2a6eb7cf4297",
+    "runner_sha256": "d3a9d8867d5094aa3c3e0e3487e320de0df07c70ab02a57279461fdb636576c6",
+    "wasm_bytes": 1014444,
+    "wasm_sha256": "88e649aa5026a9a6dddec11e85910d5746cf57f3e962e9b6725fde9a1675d22d"
+  },
+  "samples": [],
+  "size": 100000,
+  "started_unix_ms": 1792189184516,
+  "status": "running",
+  "trials": 1
+}

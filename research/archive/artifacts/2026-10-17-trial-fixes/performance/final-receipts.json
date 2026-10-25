@@ -1,0 +1,2136 @@
+{
+  "checked_unix_ns": 1792264394079320677,
+  "sdk_source_id": "93e8e12466f1ec91d4397434691ce5668051f4033f50984914ea0bc6c4f158ac",
+  "frozen_current_files_verified": 403,
+  "runs": {
+    "baseline": {
+      "path": "bench/results/2026-10-17-185445",
+      "phases": {
+        "started": "2026-10-17T18:54:45Z",
+        "built": "2026-10-17T18:58:54Z",
+        "measured": "2026-10-17T19:02:03Z",
+        "reported": "2026-10-17T19:03:50Z"
+      },
+      "build_seconds": 249.0,
+      "measurement_seconds": 179.112,
+      "execution_sha256": "49c7bdc4b6fe26fc5ec7423ba3b1c495c2f2acdc03060b806c4266fb2bbc7873",
+      "drivers": [
+        {
+          "id": "map-retained-100000",
+          "pid": 3004473,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-100000",
+          "pid": 3004474,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-100000",
+          "pid": 3004476,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-100000",
+          "pid": 3004478,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-100000",
+          "pid": 3004483,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-100000",
+          "pid": 3004482,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-100000",
+          "pid": 3004484,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-100000",
+          "pid": 3004487,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-100000",
+          "pid": 3004493,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-100000",
+          "pid": 3004494,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-100000",
+          "pid": 3004551,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-100000",
+          "pid": 3004523,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-100000",
+          "pid": 3004601,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-100000",
+          "pid": 3004625,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-100000",
+          "pid": 3004585,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-100000",
+          "pid": 3004643,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-100000",
+          "pid": 3007101,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-100000",
+          "pid": 3007102,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-100000",
+          "pid": 3007660,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-100000",
+          "pid": 3007661,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-100000",
+          "pid": 3008156,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-100000",
+          "pid": 3008209,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-100000",
+          "pid": 3008472,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-100000",
+          "pid": 3008492,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100000",
+          "pid": 3008578,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100000",
+          "pid": 3008591,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-retained-10000",
+          "pid": 3008684,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-10000",
+          "pid": 3009093,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-10000",
+          "pid": 3009559,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-10000",
+          "pid": 3009671,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-10000",
+          "pid": 3010117,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-10000",
+          "pid": 3010170,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-10000",
+          "pid": 3010472,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-10000",
+          "pid": 3010617,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-10000",
+          "pid": 3011001,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-10000",
+          "pid": 3011054,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-10000",
+          "pid": 3011317,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-10000",
+          "pid": 3011370,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-10000",
+          "pid": 3011485,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-10000",
+          "pid": 3011654,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-10000",
+          "pid": 3012119,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-10000",
+          "pid": 3012345,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-10000",
+          "pid": 3012419,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-10000",
+          "pid": 3012545,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-10000",
+          "pid": 3012752,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-10000",
+          "pid": 3012878,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-10000",
+          "pid": 3013053,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-10000",
+          "pid": 3013211,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-10000",
+          "pid": 3013264,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-10000",
+          "pid": 3013716,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-10000",
+          "pid": 3013769,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-10000",
+          "pid": 3014066,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-retained-100",
+          "pid": 3014224,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-100",
+          "pid": 3014345,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-100",
+          "pid": 3014676,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-100",
+          "pid": 3014852,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-100",
+          "pid": 3015047,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-100",
+          "pid": 3015257,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-100",
+          "pid": 3015534,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-100",
+          "pid": 3015709,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-100",
+          "pid": 3015908,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-100",
+          "pid": 3015961,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-100",
+          "pid": 3016275,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-100",
+          "pid": 3016328,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-100",
+          "pid": 3016593,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-100",
+          "pid": 3016851,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-100",
+          "pid": 3016925,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-100",
+          "pid": 3017252,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-100",
+          "pid": 3017412,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-100",
+          "pid": 3017687,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-100",
+          "pid": 3017757,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-100",
+          "pid": 3017900,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-100",
+          "pid": 3018075,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-100",
+          "pid": 3018233,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-100",
+          "pid": 3018290,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-100",
+          "pid": 3018570,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100",
+          "pid": 3018724,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100",
+          "pid": 3018899,
+          "reaped": true,
+          "proc_present": false
+        }
+      ],
+      "servers": [
+        {
+          "id": "map-retained-100000",
+          "pid": 3004661,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-100000",
+          "pid": 3004664,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-100000",
+          "pid": 3004679,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-100000",
+          "pid": 3004847,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-100000",
+          "pid": 3004845,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-100000",
+          "pid": 3004840,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-100000",
+          "pid": 3004977,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-100000",
+          "pid": 3005086,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-100000",
+          "pid": 3005084,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-100000",
+          "pid": 3005051,
+          "start": "36345364",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-100000",
+          "pid": 3005230,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-100000",
+          "pid": 3005098,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-100000",
+          "pid": 3005249,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-100000",
+          "pid": 3005250,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-100000",
+          "pid": 3005252,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-100000",
+          "pid": 3005256,
+          "start": "36345365",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-100000",
+          "pid": 3007157,
+          "start": "36346217",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-100000",
+          "pid": 3007189,
+          "start": "36346218",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-100000",
+          "pid": 3007730,
+          "start": "36346914",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-100000",
+          "pid": 3007733,
+          "start": "36346914",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-100000",
+          "pid": 3008192,
+          "start": "36348183",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-100000",
+          "pid": 3008245,
+          "start": "36348187",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-100000",
+          "pid": 3008509,
+          "start": "36348296",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-100000",
+          "pid": 3008561,
+          "start": "36348297",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100000",
+          "pid": 3008615,
+          "start": "36348308",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100000",
+          "pid": 3008667,
+          "start": "36348309",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-retained-10000",
+          "pid": 3008721,
+          "start": "36348346",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-10000",
+          "pid": 3009129,
+          "start": "36348385",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-10000",
+          "pid": 3009595,
+          "start": "36349403",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-10000",
+          "pid": 3009721,
+          "start": "36349466",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-10000",
+          "pid": 3010153,
+          "start": "36350895",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-10000",
+          "pid": 3010206,
+          "start": "36350920",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-10000",
+          "pid": 3010508,
+          "start": "36351261",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-10000",
+          "pid": 3010668,
+          "start": "36351322",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-10000",
+          "pid": 3011037,
+          "start": "36351976",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-10000",
+          "pid": 3011090,
+          "start": "36352011",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-10000",
+          "pid": 3011353,
+          "start": "36352140",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-10000",
+          "pid": 3011406,
+          "start": "36352154",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-10000",
+          "pid": 3011532,
+          "start": "36352202",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-10000",
+          "pid": 3011722,
+          "start": "36352236",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-10000",
+          "pid": 3012155,
+          "start": "36352761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-10000",
+          "pid": 3012381,
+          "start": "36352915",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-10000",
+          "pid": 3012455,
+          "start": "36352948",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-10000",
+          "pid": 3012581,
+          "start": "36352992",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-10000",
+          "pid": 3012788,
+          "start": "36353043",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-10000",
+          "pid": 3012914,
+          "start": "36353076",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-10000",
+          "pid": 3013089,
+          "start": "36353121",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-10000",
+          "pid": 3013247,
+          "start": "36353143",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-10000",
+          "pid": 3013300,
+          "start": "36353159",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-10000",
+          "pid": 3013752,
+          "start": "36353286",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-10000",
+          "pid": 3013805,
+          "start": "36353324",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-10000",
+          "pid": 3014102,
+          "start": "36353463",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-retained-100",
+          "pid": 3014260,
+          "start": "36353584",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-100",
+          "pid": 3014381,
+          "start": "36353634",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-100",
+          "pid": 3014712,
+          "start": "36353752",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-100",
+          "pid": 3014888,
+          "start": "36353852",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-100",
+          "pid": 3015083,
+          "start": "36354023",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-100",
+          "pid": 3015293,
+          "start": "36354153",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-100",
+          "pid": 3015570,
+          "start": "36354386",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-100",
+          "pid": 3015745,
+          "start": "36354506",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-100",
+          "pid": 3015944,
+          "start": "36354686",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-100",
+          "pid": 3015997,
+          "start": "36354708",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-100",
+          "pid": 3016311,
+          "start": "36354818",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-100",
+          "pid": 3016364,
+          "start": "36354839",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-100",
+          "pid": 3016629,
+          "start": "36354923",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-100",
+          "pid": 3016887,
+          "start": "36355054",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-100",
+          "pid": 3016961,
+          "start": "36355117",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-100",
+          "pid": 3017288,
+          "start": "36355238",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-100",
+          "pid": 3017448,
+          "start": "36355314",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-100",
+          "pid": 3017723,
+          "start": "36355403",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-100",
+          "pid": 3017793,
+          "start": "36355427",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-100",
+          "pid": 3017936,
+          "start": "36355476",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-100",
+          "pid": 3018111,
+          "start": "36355498",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-100",
+          "pid": 3018269,
+          "start": "36355543",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-100",
+          "pid": 3018326,
+          "start": "36355557",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-100",
+          "pid": 3018660,
+          "start": "36355619",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100",
+          "pid": 3018760,
+          "start": "36355640",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100",
+          "pid": 3018935,
+          "start": "36355684",
+          "current_start": null,
+          "same_identity_present": false
+        }
+      ],
+      "remaining_owned_processes": [],
+      "temporary_directories_removed": true,
+      "source_manifest_sha256": "69f6c7ab693f1ac5159b5bd369da3f48ec3cd5185762ac1de759d309b5bd9e1b",
+      "source_archive_sha256": "47d72ba02b99f008998e58d3ccad21603d965c4921c54b7c92df28c46c87e489",
+      "compiler_input_audit_sha256": "a85f48c63daf27fccfae22aab96c652f10b5219d5041832c71a425b0fbf4b7f4",
+      "build_log_sha256": "1c7dbb0e5a2f15c44ce35ce01b47154cc8220beea5b3125d69e33b50c548edbe"
+    },
+    "candidate": {
+      "path": "bench/results/2026-10-17-190539",
+      "phases": {
+        "started": "2026-10-17T19:05:39Z",
+        "built": "2026-10-17T19:09:32Z",
+        "measured": "2026-10-17T19:12:37Z",
+        "reported": "2026-10-17T19:13:09Z"
+      },
+      "build_seconds": 233.0,
+      "measurement_seconds": 179.215,
+      "execution_sha256": "a8a64863583930e1a2501d2fbe4a0baf6407d49a0f8842da8b1a77287cd2a1bd",
+      "drivers": [
+        {
+          "id": "map-retained-100000",
+          "pid": 3026489,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-100000",
+          "pid": 3026491,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-100000",
+          "pid": 3026494,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-100000",
+          "pid": 3026493,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-100000",
+          "pid": 3026497,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-100000",
+          "pid": 3026499,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-100000",
+          "pid": 3026500,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-100000",
+          "pid": 3026507,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-100000",
+          "pid": 3026504,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-100000",
+          "pid": 3026518,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-100000",
+          "pid": 3026587,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-100000",
+          "pid": 3026542,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-100000",
+          "pid": 3026641,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-100000",
+          "pid": 3026644,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-100000",
+          "pid": 3026665,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-100000",
+          "pid": 3026657,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-100000",
+          "pid": 3029244,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-100000",
+          "pid": 3029245,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-100000",
+          "pid": 3029824,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-100000",
+          "pid": 3029825,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-100000",
+          "pid": 3030394,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-100000",
+          "pid": 3030552,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-100000",
+          "pid": 3030605,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-100000",
+          "pid": 3030869,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100000",
+          "pid": 3030949,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100000",
+          "pid": 3031002,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-retained-10000",
+          "pid": 3031374,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-10000",
+          "pid": 3031427,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-10000",
+          "pid": 3031880,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-10000",
+          "pid": 3031933,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-10000",
+          "pid": 3032494,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-10000",
+          "pid": 3032495,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-10000",
+          "pid": 3032878,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-10000",
+          "pid": 3032931,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-10000",
+          "pid": 3033364,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-10000",
+          "pid": 3033365,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-10000",
+          "pid": 3033680,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-10000",
+          "pid": 3033838,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-10000",
+          "pid": 3033891,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-10000",
+          "pid": 3033944,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-10000",
+          "pid": 3034508,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-10000",
+          "pid": 3034734,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-10000",
+          "pid": 3034909,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-10000",
+          "pid": 3034910,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-10000",
+          "pid": 3035242,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-10000",
+          "pid": 3035244,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-10000",
+          "pid": 3035365,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-10000",
+          "pid": 3035418,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-10000",
+          "pid": 3035933,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-10000",
+          "pid": 3036020,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-10000",
+          "pid": 3036251,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-10000",
+          "pid": 3036252,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-retained-100",
+          "pid": 3036674,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "map-stable-100",
+          "pid": 3036761,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-retained-100",
+          "pid": 3036762,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "set-stable-100",
+          "pid": 3036991,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-retained-100",
+          "pid": 3037462,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "deque-stable-100",
+          "pid": 3037515,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-retained-100",
+          "pid": 3038023,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "history-ring-stable-100",
+          "pid": 3038076,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-retained-100",
+          "pid": 3038409,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "append-log-stable-100",
+          "pid": 3038479,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-retained-100",
+          "pid": 3038727,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "node-store-stable-100",
+          "pid": 3038728,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-retained-100",
+          "pid": 3039092,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "rtree-stable-100",
+          "pid": 3039145,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-retained-100",
+          "pid": 3039527,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "cell-stable-100",
+          "pid": 3039597,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-retained-100",
+          "pid": 3039650,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "blob-stable-100",
+          "pid": 3039720,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-retained-100",
+          "pid": 3040397,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "radix-map-stable-100",
+          "pid": 3040450,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-retained-100",
+          "pid": 3040503,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-map-stable-100",
+          "pid": 3040556,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-retained-100",
+          "pid": 3040682,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "hash-set-stable-100",
+          "pid": 3040735,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100",
+          "pid": 3041039,
+          "reaped": true,
+          "proc_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100",
+          "pid": 3041041,
+          "reaped": true,
+          "proc_present": false
+        }
+      ],
+      "servers": [
+        {
+          "id": "map-retained-100000",
+          "pid": 3026669,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-100000",
+          "pid": 3026732,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-100000",
+          "pid": 3026771,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-100000",
+          "pid": 3026768,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-100000",
+          "pid": 3026826,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-100000",
+          "pid": 3026886,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-100000",
+          "pid": 3026895,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-100000",
+          "pid": 3027040,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-100000",
+          "pid": 3026992,
+          "start": "36408760",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-100000",
+          "pid": 3027131,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-100000",
+          "pid": 3027242,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-100000",
+          "pid": 3027139,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-100000",
+          "pid": 3027256,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-100000",
+          "pid": 3027264,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-100000",
+          "pid": 3027275,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-100000",
+          "pid": 3027270,
+          "start": "36408761",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-100000",
+          "pid": 3029299,
+          "start": "36409622",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-100000",
+          "pid": 3029333,
+          "start": "36409623",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-100000",
+          "pid": 3029880,
+          "start": "36410317",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-100000",
+          "pid": 3029909,
+          "start": "36410317",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-100000",
+          "pid": 3030430,
+          "start": "36411471",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-100000",
+          "pid": 3030588,
+          "start": "36411566",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-100000",
+          "pid": 3030641,
+          "start": "36411585",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-100000",
+          "pid": 3030905,
+          "start": "36411692",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100000",
+          "pid": 3030985,
+          "start": "36411704",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100000",
+          "pid": 3031038,
+          "start": "36411707",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-retained-10000",
+          "pid": 3031410,
+          "start": "36411793",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-10000",
+          "pid": 3031463,
+          "start": "36411812",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-10000",
+          "pid": 3031916,
+          "start": "36412842",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-10000",
+          "pid": 3031969,
+          "start": "36412881",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-10000",
+          "pid": 3032551,
+          "start": "36414332",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-10000",
+          "pid": 3032574,
+          "start": "36414332",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-10000",
+          "pid": 3032914,
+          "start": "36414749",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-10000",
+          "pid": 3032967,
+          "start": "36414768",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-10000",
+          "pid": 3033437,
+          "start": "36415451",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-10000",
+          "pid": 3033436,
+          "start": "36415450",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-10000",
+          "pid": 3033716,
+          "start": "36415582",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-10000",
+          "pid": 3033874,
+          "start": "36415668",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-10000",
+          "pid": 3033927,
+          "start": "36415671",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-10000",
+          "pid": 3033980,
+          "start": "36415673",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-10000",
+          "pid": 3034544,
+          "start": "36416196",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-10000",
+          "pid": 3034770,
+          "start": "36416357",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-10000",
+          "pid": 3034947,
+          "start": "36416449",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-10000",
+          "pid": 3034998,
+          "start": "36416450",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-10000",
+          "pid": 3035280,
+          "start": "36416537",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-10000",
+          "pid": 3035331,
+          "start": "36416537",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-10000",
+          "pid": 3035401,
+          "start": "36416559",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-10000",
+          "pid": 3035454,
+          "start": "36416582",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-10000",
+          "pid": 3035969,
+          "start": "36416680",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-10000",
+          "pid": 3036056,
+          "start": "36416727",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-10000",
+          "pid": 3036305,
+          "start": "36416798",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-10000",
+          "pid": 3036340,
+          "start": "36416798",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-retained-100",
+          "pid": 3036710,
+          "start": "36417084",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "map-stable-100",
+          "pid": 3036816,
+          "start": "36417116",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-retained-100",
+          "pid": 3036867,
+          "start": "36417116",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "set-stable-100",
+          "pid": 3037027,
+          "start": "36417149",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-retained-100",
+          "pid": 3037498,
+          "start": "36417502",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "deque-stable-100",
+          "pid": 3037551,
+          "start": "36417512",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-retained-100",
+          "pid": 3038059,
+          "start": "36417916",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "history-ring-stable-100",
+          "pid": 3038112,
+          "start": "36417946",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-retained-100",
+          "pid": 3038445,
+          "start": "36418187",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "append-log-stable-100",
+          "pid": 3038515,
+          "start": "36418206",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-retained-100",
+          "pid": 3038786,
+          "start": "36418281",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "node-store-stable-100",
+          "pid": 3038806,
+          "start": "36418282",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-retained-100",
+          "pid": 3039128,
+          "start": "36418405",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "rtree-stable-100",
+          "pid": 3039181,
+          "start": "36418413",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-retained-100",
+          "pid": 3039563,
+          "start": "36418648",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "cell-stable-100",
+          "pid": 3039633,
+          "start": "36418670",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-retained-100",
+          "pid": 3039686,
+          "start": "36418674",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "blob-stable-100",
+          "pid": 3039756,
+          "start": "36418691",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-retained-100",
+          "pid": 3040433,
+          "start": "36418967",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "radix-map-stable-100",
+          "pid": 3040486,
+          "start": "36419013",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-retained-100",
+          "pid": 3040539,
+          "start": "36419015",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-map-stable-100",
+          "pid": 3040592,
+          "start": "36419017",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-retained-100",
+          "pid": 3040718,
+          "start": "36419037",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "hash-set-stable-100",
+          "pid": 3040771,
+          "start": "36419044",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-retained-100",
+          "pid": 3041076,
+          "start": "36419086",
+          "current_start": null,
+          "same_identity_present": false
+        },
+        {
+          "id": "bloom-filter-stable-100",
+          "pid": 3041128,
+          "start": "36419087",
+          "current_start": null,
+          "same_identity_present": false
+        }
+      ],
+      "remaining_owned_processes": [],
+      "temporary_directories_removed": true,
+      "source_manifest_sha256": "b7ecf672353096f43f4530daf905f84f30cf36870be4cac92bf99aa32e24130f",
+      "source_archive_sha256": "a7d00e6b8725abab881dfce9c0e3ff842d7c6bdd6d5e898c3b29cede930b6b80",
+      "compiler_input_audit_sha256": "ae4998460f2b1eca892c4008c11ae8dca5d9ffaabfea89b5b57747fb7a4773b9",
+      "build_log_sha256": "3985fdf8a88fefdaf6f6e7b736fbbd66a8db9d23e1acfb2aee97aa95026b7be2"
+    }
+  },
+  "candidate_source_inputs_verified": 433,
+  "candidate_preparation_manifests": {
+    "append-log-retained.inspect.json": "c39459d6ef74cd4f83a2dafe0b7c8dc688bd90e32e9006acbef4818bd37ea4ae",
+    "append-log-retained.memory.json": "b3581bfcb002c960c40bfc73d7b168a3075e0e917a4738a15a9a68c01945fbcf",
+    "append-log-stable.inspect.json": "ea489c4d398178ffde4c489ab721311dcf25df37d87fd40c1224081bfc52a1ec",
+    "append-log-stable.memory.json": "b3581bfcb002c960c40bfc73d7b168a3075e0e917a4738a15a9a68c01945fbcf",
+    "blob-retained.inspect.json": "d1562c70f419152321153d0f8c9bde49f6265ee558282f825983b1b546570651",
+    "blob-retained.memory.json": "519527ae703649619df4d97c05d089a761d4884ac4d0cb7a9961c78229003ee6",
+    "blob-stable.inspect.json": "bb5df7cc7aa94b83f66d45e8c60e7c1ea18bdbaa89d8a913d86eeb77ede1fbc1",
+    "blob-stable.memory.json": "519527ae703649619df4d97c05d089a761d4884ac4d0cb7a9961c78229003ee6",
+    "bloom-filter-retained.inspect.json": "5a2b83351ddbf7da9cbd5d9c17dc9bbe0a8ac2d3d5174b44b6a1241f380532e7",
+    "bloom-filter-retained.memory.json": "66e287eb02bc3dd6c2f5f610dfc654892021bf377980fc142cef4350e2e999d5",
+    "bloom-filter-stable.inspect.json": "40501e2327182e4516ae2ead9bc8f28bf4af1969bf4532612a6faa5e9fe7ea9b",
+    "bloom-filter-stable.memory.json": "66e287eb02bc3dd6c2f5f610dfc654892021bf377980fc142cef4350e2e999d5",
+    "cell-retained.inspect.json": "0e7d7427246d7d3ae2fb87f7451f379c8efa4ada41d58c135c590e2cc7c84751",
+    "cell-retained.memory.json": "1f286d83753d617dfe01258a99b767ca5490a5048218955625c22b470d6c20da",
+    "cell-stable.inspect.json": "e8ebb870e83a7ce683718b41ad4060daee6d34641e3ba653dd3b2dc23b6e42a3",
+    "cell-stable.memory.json": "1f286d83753d617dfe01258a99b767ca5490a5048218955625c22b470d6c20da",
+    "deque-retained.inspect.json": "1a2bbd409c66faa6c185d88a4f2f3441c5e481493c6a69b76c9f5740f1ed10d7",
+    "deque-retained.memory.json": "b3581bfcb002c960c40bfc73d7b168a3075e0e917a4738a15a9a68c01945fbcf",
+    "deque-stable.inspect.json": "c26c214a7f17fb8b5d7202dcdf6b08c6e3fcc8b23252a0f99329ce1b84c2d220",
+    "deque-stable.memory.json": "b3581bfcb002c960c40bfc73d7b168a3075e0e917a4738a15a9a68c01945fbcf",
+    "hash-map-retained.inspect.json": "7af9059f11b7559f23476eba35bafc44ec4e636bdad7dfc5cdab088550954122",
+    "hash-map-retained.memory.json": "ebdf9d47c69eb9441688553c21692e032cba2b8935079ec12ebe052bc8310f57",
+    "hash-map-stable.inspect.json": "7ac418e8d4e75aaf76790fe72474ad87debacc431dcdc5a05375d3ea67359950",
+    "hash-map-stable.memory.json": "ebdf9d47c69eb9441688553c21692e032cba2b8935079ec12ebe052bc8310f57",
+    "hash-set-retained.inspect.json": "8c50a0ce772f9b48323f17fba986fa48c2e5ef21917a1bf18db0c9c147484358",
+    "hash-set-retained.memory.json": "c3ff239573a7aaeaf2985164fe44a35dbc3271cba215243f5b7e4ef5d0242f90",
+    "hash-set-stable.inspect.json": "5875369f51208c603c1435269b3bf6fd24e70644d74af2b812addbb30d6a8927",
+    "hash-set-stable.memory.json": "c3ff239573a7aaeaf2985164fe44a35dbc3271cba215243f5b7e4ef5d0242f90",
+    "history-ring-retained.inspect.json": "2588619c1c0dceb6d5a1bf142986e4ffd8c9d64c82d8cde321e36bc60176442b",
+    "history-ring-retained.memory.json": "d9293e2af3647c2d7f478ae3162ed2880b3ebd4ebfcee1e1ffe64bab57ad8f9d",
+    "history-ring-stable.inspect.json": "30d58bbdb9e2b7c9b6aefdbdb36c00fac01ef611d92635e4493739d7c6e94e9f",
+    "history-ring-stable.memory.json": "d9293e2af3647c2d7f478ae3162ed2880b3ebd4ebfcee1e1ffe64bab57ad8f9d",
+    "map-retained.inspect.json": "870bb8bf681e8428f8504a89c8fb6b8538ae61c3a7998d6f4744d2a4553a1712",
+    "map-retained.memory.json": "d8ff44a32d8ad83508ecc34bdf4774c97deb2f7c06f1efa65ba80a13d44c30c9",
+    "map-stable.inspect.json": "7beb2ee3059edb69890a0e83f9169f9a721eb9937fdddd6d64a842d51becd750",
+    "map-stable.memory.json": "d8ff44a32d8ad83508ecc34bdf4774c97deb2f7c06f1efa65ba80a13d44c30c9",
+    "node-store-retained.inspect.json": "4f7fd06f760a24ab68193d5a19ae8ea86900751c8683a512931cecc7b36fae35",
+    "node-store-retained.memory.json": "aca048ae4e984c8c7d150807c8cb6e706736b8fd7fa933604f57c576722c20b0",
+    "node-store-stable.inspect.json": "e70268a17a25841073ef2731aed0e36e71264c7e290c97c0b8b90481d7678e06",
+    "node-store-stable.memory.json": "aca048ae4e984c8c7d150807c8cb6e706736b8fd7fa933604f57c576722c20b0",
+    "radix-map-retained.inspect.json": "21c98e18f4af433cf4645ddd1db136989b4aa1bc97b3f2a54b2648def03f0d20",
+    "radix-map-retained.memory.json": "535cfe86893adefe538f69cb331f26daf15436a8c03cdd767e365685b3125868",
+    "radix-map-stable.inspect.json": "bb1a8fd1d6170f94871775c4620c9bfa744e1f084cca5d6c9b51960e7894261f",
+    "radix-map-stable.memory.json": "535cfe86893adefe538f69cb331f26daf15436a8c03cdd767e365685b3125868",
+    "rtree-retained.inspect.json": "190957298f1c9c52de4ff3d2d73757a051d3528effc52b34f672394f55f543e7",
+    "rtree-retained.memory.json": "21c16784d29aabe5ff492547ce3f0091c4d31e1405941172cc2f5d3fff008168",
+    "rtree-stable.inspect.json": "d993796fde8c8d33bb53da97c753027ca3786e2be68fb122fb4eb9c3c38fbc34",
+    "rtree-stable.memory.json": "21c16784d29aabe5ff492547ce3f0091c4d31e1405941172cc2f5d3fff008168",
+    "set-retained.inspect.json": "1f4f4b6c53da7716b76890973d777b2b4dc9f604796a704623937952ab96b97a",
+    "set-retained.memory.json": "af54818cf19e8087a2d8d80db71baba9999f89a3ce31195174327b2f368f823e",
+    "set-stable.inspect.json": "5090512a03e1bc571a6dd2b52dc8cdc1226a046c5e0e36cb7d0b8cc8cc051f4d",
+    "set-stable.memory.json": "af54818cf19e8087a2d8d80db71baba9999f89a3ce31195174327b2f368f823e"
+  },
+  "host_timing_scope": "Warm-cache host timings include orchestration and shared-machine activity; not matched compile-cost or IC latency claims.",
+  "recompilation_evidence": "Candidate build.log explicitly records Store and SDK compilation after overlay copyfile+utime(now)."
+}

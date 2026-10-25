@@ -1,0 +1,65 @@
+{
+  "local_links": 43,
+  "link_issues": [],
+  "builder_sha256_recorded": "f0b911293415bc8697f08662d1f9a35a0100190d5e1b6b5c63c38163319d3fdb",
+  "builder_sha256_current": "f0b911293415bc8697f08662d1f9a35a0100190d5e1b6b5c63c38163319d3fdb",
+  "raw_same_api_prepared_sha256": {
+    "v1": "376455a040e97d19500d8091198abda42dfe5e3360e7eb3c1c6ed282febcac0d",
+    "v2": "376455a040e97d19500d8091198abda42dfe5e3360e7eb3c1c6ed282febcac0d"
+  },
+  "artifact_dir_inodes": {
+    "reported": "/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/libtrial_builder_native_race_probe.rlib",
+    "artifact_dir_file": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-investigation/builder/evidence/native/artifact-dir/libtrial_builder_native_race_probe.rlib",
+    "reported_stat": {
+      "device": 66308,
+      "inode": 90094180,
+      "links": 3
+    },
+    "artifact_dir_stat": {
+      "device": 66308,
+      "inode": 90094180,
+      "links": 3
+    },
+    "samefile": true
+  },
+  "report_sha256": "ca066d2d53d48992e4a1fe03f1e24bbe338f84710ba8b5a204b02c53077be58f",
+  "final_receipt_inspection": [
+    {
+      "marker": "evidence/interleavings-vytqw06u/failed-overlap/out/shared.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": [
+        "shared.did"
+      ]
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/raw-extra-method/out/v2.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/raw-same-api/out/v1.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/raw-same-api/out/v2.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/serial-extra-method/out/v1.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/serial-extra-method/out/v2.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    },
+    {
+      "marker": "evidence/interleavings-vytqw06u/shared-output/out/shared.SHA256SUMS",
+      "artifacts": 6,
+      "mismatch": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "source_snapshot_sha256": "6cd5cfaf333d619dc86ce2604af134dc6c82c5a26f8b59518515e09719179438",
+  "source_unchanged_during_build": true,
+  "source_files": 335,
+  "changed_files": [],
+  "compiled_source": "091ba5f91d7824a5f648ca3a90c566b716c2a291",
+  "wasm_sha256": "2c5590f63ad077c2f596e25924aabdef99f4d875db7cc6ac3fcab924ffe7052b",
+  "wall_seconds": 23.9149699890404,
+  "returncode": 0,
+  "finished_at": "2026-10-19T01:26:57.855794+00:00"
+}

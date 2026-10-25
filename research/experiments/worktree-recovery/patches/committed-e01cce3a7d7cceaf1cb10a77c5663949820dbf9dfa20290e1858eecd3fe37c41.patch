@@ -1,0 +1,751 @@
+diff --git a/rrt/tools/profile-stable-turns.mjs b/rrt/tools/profile-stable-turns.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cdacd02bfe48d4a7d1652b8bf7730b1f3ed269e7
+--- /dev/null
++++ b/rrt/tools/profile-stable-turns.mjs
+@@ -0,0 +1,97 @@
++// Diagnostic controller-turn attribution over the existing typed 64-workflow screen.
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {readFile, writeFile} from 'node:fs/promises';
++import {resolve} from 'node:path';
++import {pathToFileURL} from 'node:url';
++
++const [sourceArg, artifactArg, outputArg, controlArg] = process.argv.slice(2);
++assert.ok(sourceArg && artifactArg && outputArg && controlArg,
++  'Usage: profile-stable-turns.mjs SOURCE ARTIFACT OUTPUT_JSON CONTROL_JSON');
++const source = resolve(sourceArg), artifact = resolve(artifactArg), output = resolve(outputArg);
++const loadModule = path => import(pathToFileURL(`${source}/${path}`));
++const digest = bytes => createHash('sha256').update(bytes).digest('hex');
++const hostPaths = [import.meta.filename, `${source}/rrt/bench/fourcans-rsx/bench/support.mjs`,
++  `${source}/rrt/bench/fourcans-rsx/bench/load.mjs`, `${source}/rrt/bench/chat-rsx/bench/session.mjs`];
++const before = Object.fromEntries(await Promise.all(hostPaths.map(async path => [path, digest(await readFile(path))])));
++process.env.TAKT_BUILD_DIR = artifact;
++const {verifyBuild} = await loadModule('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const verified = await verifyBuild(`${artifact}/manifest.json`);
++const {manifest} = verified;
++assert.deepEqual(manifest.features, ['instruction-profile']);
++const {createSession} = await loadModule('rrt/bench/chat-rsx/bench/session.mjs');
++const {group, heavyKinds, drained, canisterLogs, json} = await loadModule('rrt/bench/fourcans-rsx/bench/support.mjs');
++const {load, expectedWork} = await loadModule('rrt/bench/fourcans-rsx/bench/load.mjs');
++const control = JSON.parse(await readFile(resolve(controlArg), 'utf8'));
++const session = await createSession({binary: manifest.server.path, subnets: 1});
++try {
++  console.log(JSON.stringify({owned_instance: session.pic.client.instancePath}));
++  const cells = await group(session.pic, {canisters: 4, batchItems: 1024,
++    budget: 500000000n, concurrency: 4096, callbacks: 40});
++  const run = await load(session.pic, cells, {ingressPerRound: 60, arrivalRounds: 1,
++    roundMillis: 600, maxRounds: 200, selectedKinds: heavyKinds});
++  assert.equal(run.receipts.length, 60);
++  assert.ok(run.receipts.every(receipt => receipt.reply?.tag === 'ok'));
++  assert.ok(run.rows.every(drained));
++  const expected = expectedWork(run.receipts, cells.length);
++  assert.deepEqual(JSON.parse(JSON.stringify(expected, json)), control.expected);
++  assert.equal(expected.cells.reduce((sum, cell) => sum + cell.workflows, 0n), 64n);
++  for (const [i, row] of run.rows.entries()) {
++    assert.equal(row.workflow.admitted, expected.cells[i].workflows);
++    assert.equal(row.workflow.succeeded, expected.cells[i].workflows);
++    assert.equal(row.workflow.completed, expected.cells[i].steps);
++    assert.equal(row.workflow.entered, expected.cells[i].steps);
++    assert.equal(row.workflow.failed, 0n);
++    assert.equal(row.workflow.failedExecutions, 0n);
++    assert.equal(row.retryBytesMatch, true);
++    assert.deepEqual(JSON.parse(JSON.stringify(row.counts, json)), control.rows[i].counts);
++  }
++  const profiles = await Promise.all(cells.map(cell => cell.actor.instruction_profile()));
++  const logs = await Promise.all(cells.map(cell => canisterLogs(session.pic, cell)));
++  const turns = [], totals = {}, costs = {};
++  const add = (target, key, n) => { target[key] = (target[key] ?? 0n) + n; };
++  for (const [cell, profile] of profiles.entries()) {
++    const stable = profile.stable;
++    assert.equal(stable.dropped, 0);
++    assert.equal(stable.captured, stable.seen);
++    assert.equal(BigInt(stable.seen), run.rows[cell].scheduler.turns);
++    assert.equal(stable.turns.length, stable.captured);
++    for (const [ordinal, turn] of stable.turns.entries()) {
++      assert.equal(turn.turn, ordinal);
++      assert.equal(turn.costs.reduce((sum, [, cost]) => sum + cost.exclusive, 0n), turn.instructions);
++      assert.equal(turn.transitions % 2n, 0n);
++      add(totals, 'instructions', turn.instructions);
++      add(totals, 'transitions', turn.transitions);
++      for (const [i, value] of turn.values.entries()) add(totals, stable.value_labels[i], value);
++      for (const [kind, cost] of turn.costs) {
++        const key = kind.tag;
++        const sum = costs[key] ??= {count: 0n, bytes: 0n, nonempty: 0n, inclusive: 0n, exclusive: 0n, maximum: 0n};
++        for (const name of ['count', 'bytes', 'nonempty', 'inclusive', 'exclusive']) sum[name] += cost[name];
++        sum.maximum = sum.maximum > cost.maximum ? sum.maximum : cost.maximum;
++      }
++      turns.push({cell, ...turn});
++    }
++  }
++  assert.equal(Object.values(costs).reduce((sum, cost) => sum + cost.exclusive, 0n), totals.instructions);
++  const trafficMatchesControl = Object.fromEntries(Object.entries(control.totals)
++    .filter(([name]) => name !== 'instructions').map(([name, value]) => [name, totals[name] === BigInt(value)]));
++  const rawApiDebit = 20n * (costs.RawRead.nonempty + costs.RawWrite.nonempty)
++    + totals.api_read_bytes + totals.api_write_bytes;
++  const after = Object.fromEntries(await Promise.all(hostPaths.map(async path => [path, digest(await readFile(path))])));
++  assert.deepEqual(after, before, 'host source changed during the screen');
++  const afterBuild = await verifyBuild(`${artifact}/manifest.json`);
++  assert.equal(afterBuild.manifest.wasmSha256, manifest.wasmSha256);
++  const result = {source: {paths: before, unchanged: true}, wasm: manifest.wasmSha256,
++    filesChecked: verified.filesChecked, rounds: run.rounds, expected, turns, totals, costs,
++    rawApiDebit, providerProfilerCounter0Calls: totals.transitions + 2n * BigInt(turns.length),
++    trafficMatchesControl, controlWasm: control.wasm, controlRounds: control.rounds,
++    controlTurns: control.turns.length, profiles, logs, rows: run.rows,
++    caveats: ['Exclusive categories partition only instrumented controller turns, including observer work.',
++      'Inclusive method and existing Reactor phase timings overlap; never add them to exclusive totals.',
++      'Raw spans include platform wrapper, stable API/copy and memory tracking; raw20+n is only one component.',
++      'Final snapshot publication and compact logging follow the final turn clock.',
++      'Counter0 calls and bookkeeping perturb this diagnostic; no assumed per-call correction is subtracted.']};
++  await writeFile(output, JSON.stringify(result, json, 2) + '\n');
++  console.log(JSON.stringify({wasm: result.wasm, rounds: result.rounds, turns: turns.length,
++    totals, costs, rawApiDebit, trafficMatchesControl}, json));
++} finally { await session.shutdown(); }
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+index ed875f06c3b0df35dba878f1505b7ae88613e1b8..7ee11d002c8c9b8a5dabcf503f629746c049aff6 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+@@ -27,6 +27,8 @@ const fn carrier_policy(wire_policy: [u8; 32]) -> [u8; 32] {
+ /// A decoded snapshot has no additional owning edges. Callers must keep it
+ /// transient, transfer an existing edge, or explicitly share each new edge.
+ pub unsafe fn snapshot<T: Codec>(value: &T) -> T {
++    #[cfg(feature = "stable-profile")]
++    let _profile = profile::region(profile::Kind::Snapshot);
+     checked(T::decode(&cdk_rsx_stable::encode(value)))
+ }
+ 
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+index 31c59496eb9837a58c9536d1f887aeb56431f5ba..6f38b5f253833a97c932860107d33464c8a1031e 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+@@ -1,28 +1,207 @@
+-//! Diagnostic provider counters. They observe only an active controller turn;
+-//! no decoded data or provider metadata is retained between operations.
++//! Diagnostic Counter0 attribution inside bounded controller turns only.
++//! Exclusive categories partition the observed turn, including observer work.
++//! Per-method inclusive spans overlap and must never be added to that partition.
+ use cdk_rsx_platform::memory::Memory;
+ use cdk_rsx_stable::{Block, Result, Storage};
+ use std::cell::{Cell, RefCell};
+ 
++const LIMIT: usize = 16;
++const KINDS: usize = 19;
++const LEGACY_LABELS: [&str; 15] = [
++    "storage_reads",
++    "storage_read_bytes",
++    "storage_writes",
++    "storage_write_bytes",
++    "api_reads",
++    "api_read_bytes",
++    "api_writes",
++    "api_write_bytes",
++    "allocations",
++    "allocated_bytes",
++    "frees",
++    "resizes",
++    "lengths",
++    "growths",
++    "grown_pages",
++];
++
++#[derive(
++    Clone,
++    Copy,
++    Debug,
++    Default,
++    PartialEq,
++    Eq,
++    cdk_rsx::WireType,
++    serde::Deserialize,
++    serde::Serialize,
++)]
++#[repr(usize)]
++pub enum Kind {
++    #[default]
++    OutsideProvider,
++    StorageRead,
++    StorageReadWith,
++    StorageWrite,
++    Allocate,
++    Free,
++    Resize,
++    Length,
++    Visitor,
++    RawRead,
++    RawWrite,
++    RawGrow,
++    ExecutionLoad,
++    NodeLoad,
++    ExecutionSave,
++    NodeSave,
++    Snapshot,
++    OwnershipChanged,
++    RuntimeRecord,
++}
++const ALL: [Kind; KINDS] = [
++    Kind::OutsideProvider,
++    Kind::StorageRead,
++    Kind::StorageReadWith,
++    Kind::StorageWrite,
++    Kind::Allocate,
++    Kind::Free,
++    Kind::Resize,
++    Kind::Length,
++    Kind::Visitor,
++    Kind::RawRead,
++    Kind::RawWrite,
++    Kind::RawGrow,
++    Kind::ExecutionLoad,
++    Kind::NodeLoad,
++    Kind::ExecutionSave,
++    Kind::NodeSave,
++    Kind::Snapshot,
++    Kind::OwnershipChanged,
++    Kind::RuntimeRecord,
++];
++
++#[derive(Clone, Copy, Debug, Default, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
++pub struct Cost {
++    pub count: u64,
++    pub bytes: u64,
++    pub nonempty: u64,
++    pub inclusive: u64,
++    pub maximum: u64,
++    pub exclusive: u64,
++}
+ #[derive(Default)]
+ struct Counts {
++    turn: usize,
+     start: u64,
++    last: u64,
++    current: Kind,
++    transitions: u64,
+     values: [u64; 15],
++    costs: [Cost; KINDS],
++}
++#[derive(Clone, Copy)]
++struct Finished {
++    instructions: u64,
++    transitions: u64,
++    values: [u64; 15],
++    costs: [Cost; KINDS],
++}
++#[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
++pub struct TurnSnapshot {
++    pub turn: u32,
++    pub instructions: u64,
++    pub transitions: u64,
++    pub values: Vec<u64>,
++    pub costs: Vec<(Kind, Cost)>,
++}
++#[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
++pub struct Snapshot {
++    pub seen: u32,
++    pub captured: u32,
++    pub dropped: u32,
++    pub limit: u32,
++    pub value_labels: Vec<String>,
++    pub turns: Vec<TurnSnapshot>,
+ }
+ thread_local! {
+-    static COUNTS:RefCell<Option<Counts>>=const {RefCell::new(None)};
+-    static TURNS:Cell<u32>=const {Cell::new(0)};
++    static COUNTS: RefCell<Option<Counts>> = const { RefCell::new(None) };
++    static TURNS: Cell<u32> = const { Cell::new(0) };
++    // Fixed diagnostic-only transient records; no authoritative application data.
++    static FINISHED: RefCell<[Option<Finished>; LIMIT]> = const { RefCell::new([None; LIMIT]) };
++    #[cfg(test)]
++    static TEST_CLOCK: Cell<u64> = const { Cell::new(0) };
+ }
+ fn clock() -> u64 {
+-    #[cfg(target_family = "wasm")]
++    #[cfg(test)]
++    {
++        TEST_CLOCK.get()
++    }
++    #[cfg(all(not(test), target_family = "wasm"))]
+     {
+         cdk_rsx::api::performance_counter(0)
+     }
+-    #[cfg(not(target_family = "wasm"))]
++    #[cfg(all(not(test), not(target_family = "wasm")))]
+     {
+         0
+     }
+ }
++
++/// Restore the previous category on every return/error/unwind. No TLS borrow is
++/// held while provider, codec, visitor or application code executes.
++pub struct Region {
++    saved: Option<(Kind, Kind, u64)>,
++}
++#[inline]
++pub fn region(kind: Kind) -> Region {
++    enter(kind, 0)
++}
++#[inline]
++fn enter(kind: Kind, bytes: u64) -> Region {
++    COUNTS.with_borrow_mut(|slot| {
++        let Some(counts) = slot else {
++            return Region { saved: None };
++        };
++        let now = clock();
++        let previous = counts.current;
++        counts.costs[previous as usize].exclusive += now - counts.last;
++        counts.current = kind;
++        counts.last = now;
++        counts.transitions += 1;
++        let cost = &mut counts.costs[kind as usize];
++        cost.count += 1;
++        cost.bytes += bytes;
++        cost.nonempty += u64::from(bytes != 0);
++        Region {
++            saved: Some((previous, kind, now)),
++        }
++    })
++}
++impl Drop for Region {
++    #[inline]
++    fn drop(&mut self) {
++        let Some((previous, kind, start)) = self.saved else {
++            return;
++        };
++        COUNTS.with_borrow_mut(|slot| {
++            let counts = slot.as_mut().expect("profile region outlived its turn");
++            let now = clock();
++            assert_eq!(
++                counts.current, kind,
++                "profile regions must close in nesting order"
++            );
++            let elapsed = now - start;
++            let cost = &mut counts.costs[kind as usize];
++            cost.exclusive += now - counts.last;
++            cost.inclusive += elapsed;
++            cost.maximum = cost.maximum.max(elapsed);
++            counts.current = previous;
++            counts.last = now;
++            counts.transitions += 1;
++        });
++    }
++}
++
+ pub struct Turn;
+ impl Drop for Turn {
+     fn drop(&mut self) {
+@@ -30,12 +209,12 @@ impl Drop for Turn {
+     }
+ }
+ #[inline]
+-fn count(index: usize, bytes: usize) {
++fn count(index: usize, bytes: u64) {
+     COUNTS.with_borrow_mut(|slot| {
+         if let Some(counts) = slot {
+             counts.values[index] += 1;
+             if bytes != 0 {
+-                counts.values[index + 1] += bytes as u64;
++                counts.values[index + 1] += bytes;
+             }
+         }
+     });
+@@ -43,14 +222,14 @@ fn count(index: usize, bytes: usize) {
+ pub fn begin() -> Turn {
+     COUNTS.with_borrow_mut(|slot| {
+         assert!(slot.is_none());
+-        let turn = TURNS.with(|turns| {
+-            let n = turns.get();
+-            turns.set(n.saturating_add(1));
+-            n
+-        });
+-        if turn < 16 {
++        let turn = TURNS.get();
++        TURNS.set(turn.saturating_add(1));
++        if (turn as usize) < LIMIT {
++            let start = clock();
+             *slot = Some(Counts {
+-                start: clock(),
++                turn: turn as usize,
++                start,
++                last: start,
+                 ..Counts::default()
+             });
+         }
+@@ -58,37 +237,63 @@ pub fn begin() -> Turn {
+     Turn
+ }
+ fn finish() {
+-    let Some(counts) = COUNTS.with_borrow_mut(Option::take) else {
++    let Some(mut counts) = COUNTS.with_borrow_mut(Option::take) else {
+         return;
+     };
+     if std::thread::panicking() {
+         return;
+     }
+-    let instructions = clock() - counts.start;
++    let end = clock();
++    assert_eq!(counts.current, Kind::OutsideProvider);
++    counts.costs[Kind::OutsideProvider as usize].exclusive += end - counts.last;
++    let instructions = end - counts.start;
++    assert_eq!(
++        counts.costs.iter().map(|cost| cost.exclusive).sum::<u64>(),
++        instructions
++    );
++    FINISHED.with_borrow_mut(|rows| {
++        rows[counts.turn] = Some(Finished {
++            instructions,
++            transitions: counts.transitions,
++            values: counts.values,
++            costs: counts.costs,
++        });
++    });
++    // Formatting, snapshot publication and logging follow the final clock.
++    #[cfg(target_family = "wasm")]
+     cdk_rsx::api::debug_print(format!(
+-        "stable-turn instructions={} storage_reads={} storage_read_bytes={} storage_writes={} storage_write_bytes={} api_reads={} api_read_bytes={} api_writes={} api_write_bytes={} allocations={} allocated_bytes={} frees={} resizes={} lengths={} growths={} grown_pages={}",
+-        instructions,
+-        counts.values[0],
+-        counts.values[1],
+-        counts.values[2],
+-        counts.values[3],
+-        counts.values[4],
+-        counts.values[5],
+-        counts.values[6],
+-        counts.values[7],
+-        counts.values[8],
+-        counts.values[9],
+-        counts.values[10],
+-        counts.values[11],
+-        counts.values[12],
+-        counts.values[13],
+-        counts.values[14]
++        "stable-turn turn={} instructions={} transitions={}",
++        counts.turn, instructions, counts.transitions,
+     ));
+ }
++pub fn snapshot() -> Snapshot {
++    let seen = TURNS.get();
++    let turns = FINISHED.with_borrow(|rows| {
++        rows.iter()
++            .enumerate()
++            .filter_map(|(turn, row)| {
++                row.map(|row| TurnSnapshot {
++                    turn: turn as u32,
++                    instructions: row.instructions,
++                    transitions: row.transitions,
++                    values: row.values.to_vec(),
++                    costs: ALL.into_iter().zip(row.costs).collect(),
++                })
++            })
++            .collect::<Vec<_>>()
++    });
++    Snapshot {
++        seen,
++        captured: turns.len() as u32,
++        dropped: seen.saturating_sub(turns.len() as u32),
++        limit: LIMIT as u32,
++        value_labels: LEGACY_LABELS.into_iter().map(str::to_owned).collect(),
++        turns,
++    }
++}
+ 
+ pub struct CountedMemory<M>(pub M);
+-// SAFETY: this wrapper forwards the exclusive byte capability and adds only
+-// counters; it has no way to mutate backing bytes through an external alias.
++// SAFETY: forwards the exclusive byte capability; counters cannot mutate it.
+ unsafe impl<M: Memory> Memory for CountedMemory<M> {
+     fn abort(&self, error: cdk_rsx_platform::memory::MemoryError) -> ! {
+         self.0.abort(error)
+@@ -97,41 +302,47 @@ unsafe impl<M: Memory> Memory for CountedMemory<M> {
+         self.0.len()
+     }
+     fn grow_to(&mut self, len: u64) -> Result<()> {
+-        count(
+-            13,
+-            len.saturating_sub(self.0.len()).div_ceil(65536) as usize,
+-        );
++        let additional = len.saturating_sub(self.0.len());
++        let _region = enter(Kind::RawGrow, additional);
++        count(13, additional.div_ceil(65_536));
+         self.0.grow_to(len)
+     }
+     fn read(&self, at: u64, out: &mut [u8]) -> Result<()> {
+-        count(4, out.len());
++        let _region = enter(Kind::RawRead, out.len() as u64);
++        count(4, out.len() as u64);
+         self.0.read(at, out)
+     }
+     fn write(&mut self, at: u64, bytes: &[u8]) -> Result<()> {
+-        count(6, bytes.len());
++        let _region = enter(Kind::RawWrite, bytes.len() as u64);
++        count(6, bytes.len() as u64);
+         self.0.write(at, bytes)
+     }
+ }
+ pub struct CountedStorage<S>(pub S);
+ impl<S: Storage> Storage for CountedStorage<S> {
+     fn allocate(&mut self, len: u64) -> Result<Block> {
+-        count(8, len as usize);
++        let _region = enter(Kind::Allocate, len);
++        count(8, len);
+         self.0.allocate(len)
+     }
+     fn deallocate(&mut self, block: Block) -> Result<()> {
++        let _region = region(Kind::Free);
+         count(10, 0);
+         self.0.deallocate(block)
+     }
+     fn resize(&mut self, block: Block, len: u64) -> Result<Block> {
++        let _region = enter(Kind::Resize, len);
+         count(11, 0);
+         self.0.resize(block, len)
+     }
+     fn len(&self, block: Block) -> Result<u64> {
++        let _region = region(Kind::Length);
+         count(12, 0);
+         self.0.len(block)
+     }
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
+-        count(0, out.len());
++        let _region = enter(Kind::StorageRead, out.len() as u64);
++        count(0, out.len() as u64);
+         self.0.read(block, at, out)
+     }
+     fn read_with(
+@@ -141,11 +352,19 @@ impl<S: Storage> Storage for CountedStorage<S> {
+         len: usize,
+         visit: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        count(0, len);
+-        self.0.read_with(block, at, len, visit)
++        let _region = enter(Kind::StorageReadWith, len as u64);
++        count(0, len as u64);
++        self.0.read_with(block, at, len, &mut |bytes| {
++            let _visitor = enter(Kind::Visitor, bytes.len() as u64);
++            visit(bytes)
++        })
+     }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+-        count(2, bytes.len());
++        let _region = enter(Kind::StorageWrite, bytes.len() as u64);
++        count(2, bytes.len() as u64);
+         self.0.write(block, at, bytes)
+     }
+ }
++
++#[cfg(test)]
++mod tests;
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile/tests.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f824e466721d194d60d56ddcebafe4c24cd5885
+--- /dev/null
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile/tests.rs
+@@ -0,0 +1,128 @@
++use super::*;
++
++fn reset() {
++    COUNTS.with_borrow_mut(|slot| *slot = None);
++    TURNS.set(0);
++    FINISHED.with_borrow_mut(|rows| *rows = [None; LIMIT]);
++    TEST_CLOCK.set(0);
++}
++fn advance(n: u64) {
++    TEST_CLOCK.set(TEST_CLOCK.get() + n);
++}
++fn cost(turn: &TurnSnapshot, kind: Kind) -> Cost {
++    turn.costs.iter().find(|row| row.0 == kind).unwrap().1
++}
++
++#[test]
++fn nested_visitor_provider_and_raw_spans_partition_without_double_counting() {
++    reset();
++    let turn = begin();
++    advance(5);
++    let outer = region(Kind::StorageReadWith);
++    advance(7);
++    let visitor = region(Kind::Visitor);
++    advance(11);
++    let nested = region(Kind::StorageRead);
++    advance(13);
++    let raw = region(Kind::RawRead);
++    advance(17);
++    drop(raw);
++    advance(19);
++    drop(nested);
++    advance(23);
++    drop(visitor);
++    advance(29);
++    drop(outer);
++    advance(31);
++    drop(turn);
++    let snapshot = snapshot();
++    assert_eq!(
++        (snapshot.seen, snapshot.captured, snapshot.dropped),
++        (1, 1, 0)
++    );
++    let turn = &snapshot.turns[0];
++    assert_eq!(turn.instructions, 155);
++    assert_eq!(turn.transitions, 8);
++    assert_eq!(cost(turn, Kind::OutsideProvider).exclusive, 36);
++    assert_eq!(cost(turn, Kind::StorageReadWith).exclusive, 36);
++    assert_eq!(cost(turn, Kind::Visitor).exclusive, 34);
++    assert_eq!(cost(turn, Kind::StorageRead).exclusive, 32);
++    assert_eq!(cost(turn, Kind::RawRead).exclusive, 17);
++    assert_eq!(cost(turn, Kind::StorageReadWith).inclusive, 119);
++    assert_eq!(cost(turn, Kind::Visitor).inclusive, 83);
++    assert_eq!(cost(turn, Kind::StorageRead).inclusive, 49);
++    assert!(turn.costs.iter().map(|row| row.1.inclusive).sum::<u64>() > turn.instructions);
++    assert_eq!(
++        turn.costs.iter().map(|row| row.1.exclusive).sum::<u64>(),
++        turn.instructions
++    );
++}
++
++#[test]
++fn region_restores_after_error_or_caught_unwind_and_capture_limit_is_explicit() {
++    reset();
++    let turn = begin();
++    let result = std::panic::catch_unwind(|| {
++        let _region = region(Kind::NodeSave);
++        advance(7);
++        panic!("diagnostic observer unwind");
++    });
++    assert!(result.is_err());
++    advance(11);
++    drop(turn);
++    assert_eq!(
++        cost(&snapshot().turns[0], Kind::OutsideProvider).exclusive,
++        11
++    );
++    assert_eq!(cost(&snapshot().turns[0], Kind::NodeSave).exclusive, 7);
++    for _ in 1..LIMIT + 3 {
++        let _turn = begin();
++        let _region = region(Kind::RawWrite);
++        advance(3);
++    }
++    let snapshot = snapshot();
++    assert_eq!(snapshot.seen as usize, LIMIT + 3);
++    assert_eq!(snapshot.captured as usize, LIMIT);
++    assert_eq!(snapshot.dropped, 3);
++    assert!(
++        snapshot
++            .turns
++            .iter()
++            .enumerate()
++            .all(|(i, turn)| turn.turn as usize == i)
++    );
++}
++
++#[test]
++fn actual_scoped_provider_reentry_and_callback_errors_preserve_values_and_counts() {
++    use cdk_rsx_platform::memory::VecMemory;
++    use cdk_rsx_stable::{Arena, Error};
++    reset();
++    let mut storage =
++        CountedStorage(Arena::format(CountedMemory(VecMemory::new()), [17; 32]).unwrap());
++    let block = storage.allocate(8).unwrap();
++    storage.write(block, 0, b"preserve").unwrap();
++    let turn = begin();
++    let result = storage.read_with(block, 0, 4, &mut |bytes| {
++        assert_eq!(bytes, b"pres");
++        let mut tail = [0; 4];
++        storage.read(block, 4, &mut tail)?;
++        assert_eq!(&tail, b"erve");
++        advance(13);
++        Err(Error::Bounds)
++    });
++    assert_eq!(result, Err(Error::Bounds));
++    storage.write(block, 0, b"P").unwrap();
++    drop(turn);
++    let snapshot = snapshot();
++    let turn = &snapshot.turns[0];
++    assert_eq!(cost(turn, Kind::StorageReadWith).count, 1);
++    assert_eq!(cost(turn, Kind::StorageRead).count, 1);
++    assert_eq!(cost(turn, Kind::Visitor).count, 1);
++    assert_eq!(cost(turn, Kind::StorageWrite).count, 1);
++    assert_eq!(cost(turn, Kind::RawRead).count, 3);
++    assert_eq!(cost(turn, Kind::RawWrite).count, 1);
++    assert_eq!(turn.values[0..4], [2, 8, 1, 1]);
++    assert_eq!(turn.instructions, 13);
++    assert_eq!(cost(turn, Kind::Visitor).exclusive, 13);
++}
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/profile.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/profile.rs
+index 2d4c6fa153b045d1237729180b1459a0ceef5086..1d25acb5d92185cb23e467eddbfff0f9917ce1ee 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/profile.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/profile.rs
+@@ -72,6 +72,8 @@ pub struct Snapshot {
+     pub enabled: bool,
+     pub operations: Vec<(Operation, Boundary)>,
+     pub phases: Vec<(Phase, Counter)>,
++    #[cfg(feature = "instruction-profile")]
++    pub stable: cdk_rsx_common::stable::profile::Snapshot,
+ }
+ 
+ #[cfg(feature = "instruction-profile")]
+@@ -206,6 +208,7 @@ pub fn snapshot() -> Snapshot {
+     {
+         enabled::COUNTERS.with_borrow(|(ops, phases)| Snapshot {
+             enabled: true,
++            stable: cdk_rsx_common::stable::profile::snapshot(),
+             operations: Operation::ALL
+                 .into_iter()
+                 .map(|v| (v, ops[v as usize]))
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs b/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
+index dcd8e58e410d69c336cd28081d45fc7ff6a98696..fa28bac228e6e6cee95e95b4f16bb9e642f41538 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
+@@ -190,9 +190,13 @@ impl<
+         Ok(self.state.read()?)
+     }
+     fn execution(&self, id: u64) -> Result<Option<Execution<D, E>>> {
++        #[cfg(feature = "instruction-profile")]
++        let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::ExecutionLoad);
+         Ok(self.read_state()?.executions.get(&id).cloned())
+     }
+     fn node_entry(&self, e: &Execution<D, E>, id: u32) -> Result<Option<Node<D, E>>> {
++        #[cfg(feature = "instruction-profile")]
++        let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::NodeLoad);
+         Ok(e.nodes.read(self.access)?.get(&id).cloned())
+     }
+     /// Copy only an operation's callback inputs, never a complete saved row.
+@@ -561,12 +565,16 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         Ok(self.state.write()?)
+     }
+     fn save_execution(&self, e: Execution<D, E>) -> Result<()> {
++        #[cfg(feature = "instruction-profile")]
++        let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::ExecutionSave);
+         let snapshot=unsafe {cdk_rsx_common::stable::snapshot(&e)};
+         if let Some(old)=self.write_state()?.executions.insert(e.id, e) { old.retire_changed(&snapshot); }
+ 
+         Ok(())
+     }
+     fn save_node(&self, e: &Execution<D, E>, n: Node<D, E>) -> Result<()> {
++        #[cfg(feature = "instruction-profile")]
++        let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::NodeSave);
+         let snapshot=unsafe {cdk_rsx_common::stable::snapshot(&n)};
+         if let Some(old)=e.nodes.write(self.state.scope())?.insert(n) { old.retire_changed(&snapshot); }
+ 
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+index 9e2fd115888629e85452bd0475efa105d2fe80c7..b5295152548664ac4ebbe983f6d728a87cae6217 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+@@ -465,6 +465,8 @@ pub(crate) fn share_failure<E:PayloadContract>(failure:&Failure<Payload<E>>)->Fa
+ }
+ 
+ fn retire_changed<T:StableValue>(old:T,current:&T) {
++    #[cfg(feature = "instruction-profile")]
++    let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::OwnershipChanged);
+     if cdk_rsx_stable::encode(&old)!=cdk_rsx_stable::encode(current) {
+         cdk_rsx_common::stable::retire(old);
+     }
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/runtime.rs b/rrts/crates/cdk-rsx-rrts-takt/src/runtime.rs
+index 5cccbcc2d8fedac86bb9ca6ffbcd56f63aa6bc57..a85f35204986bda8e707a43b36de9db898eee13f 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/runtime.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/runtime.rs
+@@ -185,6 +185,8 @@ impl RuntimeView<'_, Scope<'_>> {
+         Ok(())
+     }
+     pub(crate) fn record(&self, event: EventKind) -> Result<()> {
++        #[cfg(feature = "instruction-profile")]
++        let _profile = cdk_rsx_common::stable::profile::region(cdk_rsx_common::stable::profile::Kind::RuntimeRecord);
+         let mut state = match event {
+             EventKind::Entered
+             | EventKind::Completed

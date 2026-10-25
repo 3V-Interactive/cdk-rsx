@@ -1,0 +1,127 @@
+--- a/research/experiments/2026-10-17-round8/growth-qualification/README.md
++++ b/research/experiments/2026-10-17-round8/growth-qualification/README.md
+@@ -27,7 +27,7 @@
+ | Directed split | Separate populations 100/10k/100k; 32 reserved-prefix keys prepared outside timing; inserting group 33 forces the selected 32-leaf split, three trials |
+ | Interleaved | Eight maps populated round-robin to 100k total (12,500 each); population cost and memory; per-map point and get32 queries across maps |
+ | Beyond estimate | Ordinary growth from 100k through 100001 to 101024; exact readback |
+-| Lifecycle | Policy change without allocation, late setter trap/retry, KEEP, clear/refill with the saved estimate; actual grouped refill plus directed split under late trap/retry/KEEP |
++| Lifecycle | Policy change without allocation, late setter trap/retry, KEEP, clear/refill with the saved estimate; actual embedded refill plus directed split under late trap/retry/KEEP |
+ | Optional large stage | After its separate grant, ordinary 1m population, memory and selected point probes; no directed 1m or expanded operation matrix |
+ 
+ The core point/split matrix has 324 observations: three configurations × two
+@@ -46,11 +46,11 @@
+ on N, so comparisons match the same N. For refill rollback, a successful bounded
+ insertion of ranks 32..4095 first verifies actual reserve growth, then the host
+ restores the prior snapshot and repeats the same request through a late-trap
+-endpoint before retrying. These checks use public collection operations. In this group-backed candidate,
+-pool reserve counts materialized slabs, while group reserve includes grouped
+-slabs and spare fragments. These counters overlap and are never added. An
+-observed group-reserve increase proves a fresh hinted extent was allocated;
+-merely materializing a slab from an existing group is insufficient.
++endpoint before retrying. These checks use public collection operations. In this embedded candidate,
++pool reserve counts materialized slabs and spare fragments exactly once; public
++group reserve stays zero. At 100k actual entries, all hinted Hash allocations
++request 64 KiB extents. A positive pool-reserve delta divisible by 64 KiB proves
++a fresh hinted extent was allocated; consuming existing fragments is insufficient.
+ 
+ Readback is bounded to 512 values per query, and population batches to 4096 entries.
+ Clears and physical reclamation are bounded. Retained rollback compares logical
+--- a/research/experiments/2026-10-17-round8/growth-qualification/runner/src/scenarios.rs
++++ b/research/experiments/2026-10-17-round8/growth-qualification/runner/src/scenarios.rs
+@@ -52,17 +52,25 @@
+ // This proof is specific to the selected allocation policy. Keep pool and group
+ // accounting independent; changing policy requires reviewing this assertion.
+ fn refill_proof(before: &State, grown: &State, hinted: bool) -> Value {
++    let delta = grown
++        .stats
++        .pool_reserved_bytes
++        .checked_sub(before.stats.pool_reserved_bytes)
++        .unwrap();
+     assert!(
+-        grown.stats.pool_reserved_bytes > before.stats.pool_reserved_bytes,
+-        "directed growth did not refill the pool"
++        delta > 0,
++        "directed growth did not reserve a fresh pool extent"
+     );
++    assert_eq!(before.stats.group_reserved_bytes, 0);
++    assert_eq!(grown.stats.group_reserved_bytes, 0);
+     if hinted {
+-        assert!(
+-            grown.stats.group_reserved_bytes > before.stats.group_reserved_bytes,
+-            "hinted directed growth did not reserve another allocation group"
+-        );
+-    }
+-    json!({"pool_reserved_growth_asserted":true,"group_reserved_growth_asserted":hinted})
++        // At committed 100k occupancy every Hash private allocation requests
++        // SixteenSlabs. Consuming an existing fragment adds no reserve bytes.
++        assert_eq!(delta % 65_536, 0, "fresh hinted extents must be 64 KiB");
++    }
++    json!({"accounting":"embedded","pool_reserved_growth_asserted":true,
++        "group_reserved_zero_asserted":true,"fresh_pool_reserved_bytes":delta,
++        "hinted_extent_bytes":if hinted {Some(65_536u64)} else {None}})
+ }
+ 
+ fn growth_lifecycle(case: &Case, cid: Principal, entries: u64, seeded: &[u8]) -> Value {
+--- a/research/experiments/2026-10-17-round8/growth-qualification/summarize.py
++++ b/research/experiments/2026-10-17-round8/growth-qualification/summarize.py
+@@ -125,7 +125,9 @@
+                     "get32_median_instructions": statistics.median(sample["instructions"] for sample in inter["batch_samples"])})
+                 growth = report["directed"]["growth_rollback_keep"]
+                 assert growth["refill_proof"]["pool_reserved_growth_asserted"] is True
+-                assert growth["refill_proof"]["group_reserved_growth_asserted"] == (config != "none")
++                assert growth["refill_proof"]["accounting"] == "embedded"
++                assert growth["refill_proof"]["group_reserved_zero_asserted"] is True
++                assert growth["refill_proof"]["hinted_extent_bytes"] == (None if config == "none" else 65_536)
+                 assert report["ordinary"]["lifecycle"]["setter_changes_no_allocation"] is True
+                 lifecycle.append({"placement": placement, "config": config,
+                     "ordinary": report["ordinary"]["lifecycle"], "directed": growth,
+@@ -145,7 +147,7 @@
+         "reports": receipts, "timed_observations": expected_count * 6,
+         "interleaved_observations": 0 if stage == "large" else 66,
+         "same_artifacts_across_runtime_configs": True, "empty_sparse_allocation_equal": True,
+-        "accounting": "group-backed candidate: pool and group reserves can overlap; never add or subtract them globally",
++        "accounting": "embedded candidate: pool reserve includes materialized slabs and spare fragments exactly once; group reserve remains zero",
+         "timings": timing_rows, "population": population_rows, "memory": memory_rows,
+         "interleaved": interleaved_rows, "lifecycle": lifecycle}
+     publish(OUT / f"{stage}-summary.json", summary)
+@@ -157,7 +159,7 @@
+         lines.append(row(f"{item['placement']} / {item['entries']:,} / {item['operation']}",
+             [*(f"{item['median_instructions'][config]:,.0f}" for config in CONFIGS),
+              *(f"{item['change_percent'][config]:+.2f}%" for config in CONFIGS[1:])]))
+-    lines += ["", "Memory is committed state for all ten attached maps, including inactive empty siblings. Pool and group reserve columns can overlap in this candidate; they are not added. Wasm/stable capacities are IC backing capacities, not peak execution memory.", "",
++    lines += ["", "Memory is committed state for all ten attached maps, including inactive empty siblings. Pool reserve includes materialized slabs and spare fragments exactly once; group reserve is zero. Wasm/stable capacities are IC backing capacities, not peak execution memory.", "",
+         "| Placement / scenario / entries / hint | Allocated bytes | Pool reserve | Group reserve | Wasm capacity | Stable capacity |",
+         "|---|---:|---:|---:|---:|---:|"]
+     for item in memory_rows:
+@@ -172,8 +174,10 @@
+                   "| Placement / hint | Population instructions | get32 instructions |", "|---|---:|---:|"]
+         for item in interleaved_rows:
+             lines.append(row(f"{item['placement']} / {item['config']}", [f"{item['population_instructions']:,}", f"{item['get32_median_instructions']:,.0f}"]))
+-    lines += ["", f"Verified {expected_count * 6} core timing observations" + (" and 66 interleaved observations." if stage == "core" else "."),
+-              "Empty, one-entry and 100-entry allocations/capacities match across estimates. Lifecycle receipts distinguish exact stable-image rollback from retained logical values, counters and capacities. KEEP reopens the same compiled contract; it is not a typed conversion or historical-format migration.", ""]
++    lines += ["", f"Verified {expected_count * 6} {'core' if stage == 'core' else 'large-map'} timing observations" + (" and 66 interleaved observations." if stage == "core" else "."),
++              "Empty, one-entry and 100-entry allocations/capacities match across estimates.",
++              ("Lifecycle receipts distinguish exact stable-image rollback from retained logical values, counters and capacities. KEEP reopens the same compiled contract; it is not a typed conversion or historical-format migration." if stage == "core" else
++               "This separate large-map stage measures population, committed memory, hit/miss queries and one new insertion. Lifecycle and interleaved evidence belongs to the core stage."), ""]
+     publish(OUT / f"{stage}-summary.md", "\n".join(lines))
+ 
+ 
+--- a/research/experiments/2026-10-17-round8/growth-qualification/source-ready.json
++++ b/research/experiments/2026-10-17-round8/growth-qualification/source-ready.json
+@@ -1,5 +1,5 @@
+ {
+-  "README.md": "405c8936168a5b3584b46712996cd3d682226cd5fffa5056061635b06a0cf0e3",
++  "README.md": "7cf82f070982118c72a49075d856896b0d13df4ed5d1a733e84262e7bf672fa7",
+   "archive-sources.py": "085bbbb5f891e7222de2e069a1ef0e23d304cc5098c7a7fd71a0d98d69344886",
+   "build.sh": "d3401268afc5358f0d46ca987a86f56a556bc69dcff6ffd57360f87d629ea159",
+   "canister/Cargo.lock": "874665f30cdc7aa04c08d827e7363c0aa8902692a0b79b48efab1380d48eb2b3",
+@@ -19,7 +19,7 @@
+   "runner/Cargo.lock": "74426102a33ff6a08adc4898d5bbab4a45defa5fa0f0e5f60c56f57cc34b2e9d",
+   "runner/Cargo.toml": "b970c8c0eb68125915526101930ebc66661929852a2f7ec9d82f9e9531f21a47",
+   "runner/src/main.rs": "20a40b8c82433aa592c949fa9e1e1ca1fb832acf4453f277b5111dc6f18638ea",
+-  "runner/src/scenarios.rs": "2de804fdbd2f0312442ee3b08ab9ef5e60a66a3aeae22e85a28f96110d07b8e4",
+-  "summarize.py": "5d5d7d6a5aa8f7c6b5c58d203bda7cd0b84c54feedc4c680977d69c631711972",
++  "runner/src/scenarios.rs": "5e5d0222eb6a6e53069b175f000c0ea069ccab009bb237da7133d03a146916e7",
++  "summarize.py": "e44cfde6ceff0e7f3955a38a304f6b1be0df2cdb500c6c2bb91a27a9db3b889b",
+   "tooling-parent.json": "89d77fdd0b98fd06e0721b7f761925ff3c133592e11f48de6478264494db98b2"
+ }

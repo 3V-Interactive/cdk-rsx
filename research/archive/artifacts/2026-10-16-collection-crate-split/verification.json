@@ -1,0 +1,39 @@
+{
+  "status": "pass",
+  "primary_source_inputs": 379,
+  "primary_source_sha256": "edf328eb101397e8d695c07e9429c3ca34d3c54e1fb1f0821bc0e649f8f6d0b4",
+  "baseline_commit": "dac7bd2e38f08d824362a590ad24fd38bdd62c9d",
+  "baseline_source_inputs": 359,
+  "baseline_exact_committed_source": true,
+  "fresh_standard_wasms": 18,
+  "fresh_mixed_wasms": 2,
+  "candidate_artifact_reuse": false,
+  "primary_source_archive_verified": true,
+  "all_inputs_rechecked": true,
+  "candid_unchanged": true,
+  "mixed_application_source_unchanged": true,
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "cohorts": {
+    "collections": {
+      "path": "research/artifacts/2026-10-16-collection-crate-split/collections.json",
+      "sha256": "ff23530344df05629f26864f99a19616632a5fca795c7e42923ebd346721b041",
+      "observations": 846,
+      "runner_sha256": "231c28de1264a97f94c2645232900d11f215f5cc0323f73524be1df427b6c950"
+    },
+    "map100k": {
+      "path": "research/artifacts/2026-10-16-collection-crate-split/map-search/results.json",
+      "sha256": "fd00f5feb79a4c89847679bf5bab6b66704e441a53e0ef332f0dd5feb85561f2",
+      "observations": 552,
+      "runner_sha256": "e388b351aee96ef294918aa7c7a1bbc4af2c202858673148c144b262c5e8729e"
+    },
+    "mixed": {
+      "path": "research/artifacts/2026-10-16-collection-crate-split/mixed-record/results.json",
+      "sha256": "e57f267cd3fb679858b02dc82def49287bd40e5a52b754733fca7fd424c11e89",
+      "observations": 36,
+      "runner_sha256": "a798489735e83b0a04c960d253743583a9444c37e4e39ef290d41e03ad54d7b5"
+    }
+  },
+  "compiled_dependency_audit_sha256": "088e36b82b2c700922ad2f48d6d39943128f46ad2aabf2fa0124b20fb7b48843",
+  "harness_parity_sha256": "993fd4f904a525f8f13f7c6f1b61196491b1ca29816b98e522a8b03161d13f2f",
+  "verifier_sha256": "a2c3d088bc906a7301f631216f304f149ac9400298012839d0e0d697348895f1"
+}

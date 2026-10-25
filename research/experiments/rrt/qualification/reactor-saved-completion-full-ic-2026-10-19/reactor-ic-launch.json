@@ -1,0 +1,37 @@
+{
+  "command": [
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-host-runners/rrt-reactor-ic",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-reactor-lifecycle/v1/rrt-reactor-probe.wasm",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-reactor-lifecycle/v2/rrt-reactor-probe.wasm",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-reactor-lifecycle/ic/results.json"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion",
+  "started_at": "2026-10-19T04:15:27.882167+00:00",
+  "runner": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-host-runners/rrt-reactor-ic",
+    "bytes": 31659048,
+    "sha256": "7bf96fd73613867964e458ffdd4df8542835a2715d6f401bad1bc2c371ccae13"
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "artifacts": [
+    {
+      "fixture": "v1",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-reactor-lifecycle/v1/rrt-reactor-probe.wasm",
+      "bytes": 2257245,
+      "sha256": "48765b356eff60b7981333529f019a8abaee040c73ff200d7520e4f8b037cc83"
+    },
+    {
+      "fixture": "v2",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-reactor-lifecycle/v2/rrt-reactor-probe.wasm",
+      "bytes": 2257245,
+      "sha256": "690f73ab4e36a385f909ce0891f5b15c0b55b976c9226389e4cfe718c8439d94"
+    }
+  ],
+  "source_guarded": 500,
+  "runtime": "1ee070bf",
+  "fixture": "9c3661ce"
+}

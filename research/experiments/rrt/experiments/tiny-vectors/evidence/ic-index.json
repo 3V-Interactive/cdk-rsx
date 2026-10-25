@@ -1,0 +1,742 @@
+{
+  "failures/sdk-preflight.log": {
+    "bytes": 505,
+    "sha256": "b77903ecd643103df1289c51a884d4191754d737a2a0f0b1fe964591693a84a8"
+  },
+  "fixture/Cargo.toml": {
+    "bytes": 359,
+    "sha256": "df50f8aef2ec23a7af607ac0e6be3e9716be3a611b5c8bffc25724a0b14021f2"
+  },
+  "fixture/native-tests.patch": {
+    "bytes": 13424,
+    "sha256": "1658337aafae666bc8b72b6326def9c9559e390a8f6555d3482aa359160859d1"
+  },
+  "fixture/src/lib.rs": {
+    "bytes": 1264,
+    "sha256": "0b7a3771406d0281d4214e3d3c0537a61cdd5528bcdf69ac0de3bb586d64cb40"
+  },
+  "fixture/src/root/memory/mod.rs": {
+    "bytes": 35,
+    "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+  },
+  "fixture/src/root/memory/v1.rs": {
+    "bytes": 385,
+    "sha256": "63b584a647acbe655714f1dfd54913b7649492ec6d233606903bf2cb8af13b32"
+  },
+  "fixture/src/root/mod.rs": {
+    "bytes": 471,
+    "sha256": "041c14ca0fd5ee8418db7bce51bff37a2b0c813435e3e6afe20ae8878bedec99"
+  },
+  "fixture/src/vectors/memory/mod.rs": {
+    "bytes": 35,
+    "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+  },
+  "fixture/src/vectors/memory/v1.rs": {
+    "bytes": 976,
+    "sha256": "47da713e7a5d4ae40efa0d53fd5bfdc87ad092a9bafef2a8486b03f164b97d7b"
+  },
+  "fixture/src/vectors/mod.rs": {
+    "bytes": 1735,
+    "sha256": "29fc66d5c174d4b84e20aa5f611e3019448f197131ef9519ea11b0349083e0c1"
+  },
+  "fixture/workspace.patch": {
+    "bytes": 652,
+    "sha256": "38fad0133a12550d630740aaaf8d9181228d418b8f3baba4ec354ce1aa0715b1"
+  },
+  "reviews/tiny-vectors-chat-independent-review.json": {
+    "bytes": 10849,
+    "sha256": "26e78532bd8faaf20e4bd8661f50aa3aafc695443693101f28a1b99b901fc0e8"
+  },
+  "reviews/tiny-vectors-full16-independent-review.json": {
+    "bytes": 1811,
+    "sha256": "f09281521806f48d6d976d2b14c8fd1a8a97f30a8e7b6c236255d90bad04977d"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.SHA256SUMS": {
+    "bytes": 509,
+    "sha256": "a1b04e49f8173f9ac8fc1d78bd8a1b15c1e08df88c85d85a09ca3ef785ffcac8"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.build.json": {
+    "bytes": 2665,
+    "sha256": "38328bbd61a44d0a8c375ad4aa273d40086bb49c8ef119685c2dedc1eb938609"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.did": {
+    "bytes": 910,
+    "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.inspect.json": {
+    "bytes": 58,
+    "sha256": "497ddb3608c4fd8b001c4d3d026efd39384768993884f9b5bfce728ed30d93bc"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.memory.json": {
+    "bytes": 626,
+    "sha256": "6466c317ca05313dd76e15dc7e13304abbaa79f61618ffe8df0f6040b350be3b"
+  },
+  "sdk-canonical/rsx-heap/rsx-heap.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.SHA256SUMS": {
+    "bytes": 533,
+    "sha256": "1826f4bfdde5595b4dafedf0518c8739571c72e8b8c722255cb3b2a1a911ed8f"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.build.json": {
+    "bytes": 2683,
+    "sha256": "98090917615aa676420c687222a24c7daf93c1de9b1eb3a532f6893678b8086f"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.did": {
+    "bytes": 910,
+    "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.inspect.json": {
+    "bytes": 58,
+    "sha256": "8a635c058344be57d15512ad6531f8208f0c9b079194e4826917e2b742f047ff"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.memory.json": {
+    "bytes": 626,
+    "sha256": "24c0852d800170c5fae7b11c33c86ae3c2eccd3702728372db3dd45501c238d4"
+  },
+  "sdk-canonical/rsx-retained/rsx-retained.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.SHA256SUMS": {
+    "bytes": 521,
+    "sha256": "bab31de4ddc98eb51ca717767e7abdec17ef4a1b1217f0d3f71827ba407a4786"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.build.json": {
+    "bytes": 2674,
+    "sha256": "ea10b49d08105a4678b4c5f3e280cebed1b2c750c8a3cbd0c6c59f396c596e71"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.did": {
+    "bytes": 910,
+    "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.inspect.json": {
+    "bytes": 58,
+    "sha256": "b719d04307b120ab5aeea59a15fb88200cae866c464988e6cf8a2ad5736f4757"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.memory.json": {
+    "bytes": 626,
+    "sha256": "d49c9def309157657b0c57da88df2e0adaf93424e6cef0789309c3c86a9b824d"
+  },
+  "sdk-canonical/rsx-stable/rsx-stable.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "sdk-provenance/rsx-heap/native-cargo.json": {
+    "bytes": 260025,
+    "sha256": "81929b66dea52988f12facf1cc57cb70fff1643be7c1f81e865f16c6edc6d3bb"
+  },
+  "sdk-provenance/rsx-heap/wasm-cargo.json": {
+    "bytes": 364955,
+    "sha256": "0b8b2cdd4aa8b50f793ad33d6c79a70803080ba03c2b5d4de8bc1099b4264a09"
+  },
+  "sdk-provenance/rsx-retained/native-cargo.json": {
+    "bytes": 262789,
+    "sha256": "68a0b32aae861f17a16e558c467e1a06abc95ce75729c484a8bce011b8d6e155"
+  },
+  "sdk-provenance/rsx-retained/wasm-cargo.json": {
+    "bytes": 369100,
+    "sha256": "3ad9a4acc2d673c6f2e1f9faab15ae70b5dab801821853f35a9928dfc5aec164"
+  },
+  "sdk-provenance/rsx-stable/native-cargo.json": {
+    "bytes": 262774,
+    "sha256": "e1e04bd942beddb642e6e8710e6bd15b573e93b67992bcbcf8be69c86c7a8899"
+  },
+  "sdk-provenance/rsx-stable/wasm-cargo.json": {
+    "bytes": 369084,
+    "sha256": "2b062a285c8bdd9be3bc589c061db040768ae61009cc425c687569e925aa6a74"
+  },
+  "tiny-vectors-chat-canonical/build.log": {
+    "bytes": 5339,
+    "sha256": "f2bbf688e7dac0e1c72db6fb6026087f18a4208c14a993e59f95e2ad0ec5ecdc"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.SHA256SUMS": {
+    "bytes": 563,
+    "sha256": "e926792c08c239cc14dd13127909dbb73b09d5a23566980f4d75bf62c05c2591"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.build.json": {
+    "bytes": 2443,
+    "sha256": "f95b343abad2849c21fa705839ad43a7a972d843776517b90bb5a3272403d88b"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.did": {
+    "bytes": 6802,
+    "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.inspect.json": {
+    "bytes": 61,
+    "sha256": "c1754ac7133000f6f26634f9bc731937347318a32787aef66cefafa194549b0d"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.memory.json": {
+    "bytes": 626,
+    "sha256": "cb050e4bf28d94e7d9c00007051a5c651c752cd486a786a8895f77a5131f739e"
+  },
+  "tiny-vectors-chat-canonical/canonical/rrt-chat-canister.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "tiny-vectors-chat-canonical/comparison.json": {
+    "bytes": 123624,
+    "sha256": "06d1b6fe339760aae82f283cb8b20f2e2229c93660e3fbdbbe37c456c9d6a1dd"
+  },
+  "tiny-vectors-chat-canonical/frozen-inputs.json": {
+    "bytes": 64959,
+    "sha256": "663683400a8986403256305bdfe1f65931c004fdafa5a4ddd7262c87c5af36d5"
+  },
+  "tiny-vectors-chat-canonical/harness-source-review.json": {
+    "bytes": 5163,
+    "sha256": "7a3b6b34895bfb9226d05bdba3000081350786a884d0da2c85dd3e473f033801"
+  },
+  "tiny-vectors-chat-canonical/launch.json": {
+    "bytes": 1631,
+    "sha256": "5060e9061fdea4bc572414309d037dd5c5bd2d4091d7c5e2ca93a9abda1c5eb5"
+  },
+  "tiny-vectors-chat-canonical/package-receipt.json": {
+    "bytes": 554,
+    "sha256": "c057f0a4ca90b472b9e59d130549485886af97aa42d6acb8311571d966596e7a"
+  },
+  "tiny-vectors-chat-canonical/process-receipt.json": {
+    "bytes": 1789,
+    "sha256": "a4bbe8c93497b32921327a0c613c04a30c7fa999e7d5431c9515e83549824cf6"
+  },
+  "tiny-vectors-chat-canonical/source-build-receipt.json": {
+    "bytes": 280,
+    "sha256": "472fd6cdc0e32ad13f8abeff6cf2c63e6877d0c1e85b23aa6f5945e611836a17"
+  },
+  "tiny-vectors-chat-canonical/source.json": {
+    "bytes": 29746,
+    "sha256": "8000bc719001238f47cbbcea3ec3701a605fed0368db1f6b94628305d9351d6b"
+  },
+  "tiny-vectors-chat-canonical/stages/events.jsonl": {
+    "bytes": 2106,
+    "sha256": "ff1f6536263b1559ceab94d5ef1f5927abad82f10897df71abd2b3caf1971c94"
+  },
+  "tiny-vectors-chat-canonical/stages/native-cargo.json": {
+    "bytes": 490969,
+    "sha256": "c7ed4b165fd53dccc1ed69cc5c63789824360facb27b0d1091a7a521a95666c9"
+  },
+  "tiny-vectors-chat-canonical/stages/native-success.did": {
+    "bytes": 6802,
+    "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+  },
+  "tiny-vectors-chat-canonical/stages/wasm-cargo.json": {
+    "bytes": 635021,
+    "sha256": "c36821878d7af688763881b26af39c3dc03746dfce1458347050012b5b32b9b1"
+  },
+  "tiny-vectors-chat-correctness/correctness-2026-10-19T04-30-50-395Z.json": {
+    "bytes": 2661,
+    "sha256": "ee9e9837ef50d35de612c402fb85843439f8d9e6c00e79ad2dae38db9e958e4e"
+  },
+  "tiny-vectors-chat-correctness/launch.json": {
+    "bytes": 884,
+    "sha256": "ff880106d4d4294f32c2305d5b0a68ba9affa006e4058a91bcbea320b114b2bd"
+  },
+  "tiny-vectors-chat-correctness/process-receipt.json": {
+    "bytes": 1014,
+    "sha256": "cad4581739895d0dec52897d621a494cd6b73a9c290193f5008b1fbb9767e460"
+  },
+  "tiny-vectors-chat-correctness/run.log": {
+    "bytes": 2832,
+    "sha256": "e4805388c1bda26e5a932fe8d994e14337b58a92102964df3b60b50bd94a4388"
+  },
+  "tiny-vectors-chat-observer-100k-250/2026-10-19T04-30-50-909Z-100000users-0population.json": {
+    "bytes": 282673,
+    "sha256": "8878d9610f51e6071bcc72479a83645f32a2d5c0f7e0cbd71696af9f24bf634a"
+  },
+  "tiny-vectors-chat-observer-100k-250/2026-10-19T04-30-50-909Z-100000users-250rate-333ms.json": {
+    "bytes": 7186454,
+    "sha256": "c2fe69450595111600c479250aea1c17668a852662513fa4e81219919c6ed8dd"
+  },
+  "tiny-vectors-chat-observer-100k-250/2026-10-19T04-30-50-909Z-harness.json": {
+    "bytes": 87925,
+    "sha256": "f2b7f0f250c268f4e92dc583359ae52abe1603d5714b76160e3abb3b205da0f8"
+  },
+  "tiny-vectors-chat-observer-100k-250/2026-10-19T04-30-50-909Z-summary.json": {
+    "bytes": 1081338,
+    "sha256": "1479b095013615cf7240631b66a40d01fbe10b49d1e92d60146e8a6dc681a60a"
+  },
+  "tiny-vectors-chat-observer-100k-250/launch.json": {
+    "bytes": 1337,
+    "sha256": "d41de95b108db1fa2761f31462eab327b38f556409ca5733e4c4e88f35e0bb0e"
+  },
+  "tiny-vectors-chat-observer-100k-250/process-receipt.json": {
+    "bytes": 1468,
+    "sha256": "6a01b877534af2088528efc5fa20ea344d04db0f8b9a3866f688f001f7781e7b"
+  },
+  "tiny-vectors-chat-observer-100k-250/run.log": {
+    "bytes": 6999,
+    "sha256": "89be5adc5860c570c3089886f3aa1b7bd2e807c063cc52088ffbcccd73070945"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/2026-10-19T04-30-50-910Z-100000users-0population.json": {
+    "bytes": 251300,
+    "sha256": "f3be970ae9e127b111e9f8269c75d977b6b87662bf661589a0e062f7affa599f"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/2026-10-19T04-30-50-910Z-100000users-250rate-333ms.json": {
+    "bytes": 6495540,
+    "sha256": "fc17e3cc7482cd2c82a4c275d17e3bda2be00f54a9aba89d37bd2398e3b507c5"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/2026-10-19T04-30-50-910Z-harness.json": {
+    "bytes": 81425,
+    "sha256": "f998c78dc6a7935feea95f37e1d3be391f00219f79310e5bfa0cb40628791b83"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/2026-10-19T04-30-50-910Z-summary.json": {
+    "bytes": 347843,
+    "sha256": "8887b6babcddd23129fc6060e604aaa63787a0855b40c753d4738dba99d2b8c5"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/launch.json": {
+    "bytes": 1305,
+    "sha256": "c69d15f97b8607035f028a451c23c4024ad0ed0270ea75a22c4b13bd6698ca81"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/process-receipt.json": {
+    "bytes": 1436,
+    "sha256": "ba626a2a32cf7023570bdd0496db2f284d4e0d8f6d5eb863dd0389726e69b049"
+  },
+  "tiny-vectors-chat-ordinary-100k-250/run.log": {
+    "bytes": 6989,
+    "sha256": "bb853383a7d56c660315cff64d34e4251a4568ab01d03d1ccef6027de0938d1f"
+  },
+  "tiny-vectors-chat-outer/chat.did": {
+    "bytes": 6862,
+    "sha256": "fc694743e6d9fdaa281d5e7d2ef6ddaecae94f9d5d1e41f3696f3405e813f9cd"
+  },
+  "tiny-vectors-chat-outer/chat.idl.mjs": {
+    "bytes": 10533,
+    "sha256": "f00247d06041198a5a8c248e41a0087df330aae1f2205ed1fe92e72c870c9075"
+  },
+  "tiny-vectors-chat-outer/check-candid.txt": {
+    "bytes": 117,
+    "sha256": "a7a1daea6ec5534ed61506aca2f24ca5e5b8037ddeb106c320297e7d3d91181c"
+  },
+  "tiny-vectors-chat-outer/instrument.log": {
+    "bytes": 2136,
+    "sha256": "d33553e9a845703c9d0ff339de610c3aa4a538126b810037c41235fabcd6e3c6"
+  },
+  "tiny-vectors-chat-outer/manifest.json": {
+    "bytes": 19954,
+    "sha256": "d5bb2ed2a1fbd7b5d5b82b2aec47c374b2cd2f8b1e5db53478514c2c4d444a43"
+  },
+  "tiny-vectors-chat-outer/observer-receipt.json": {
+    "bytes": 15519,
+    "sha256": "86059bfca371786ff37122c4db9c1db9a6b5f9698a9c00eb1812e7d50a5f8108"
+  },
+  "tiny-vectors-chat/chat.did": {
+    "bytes": 6802,
+    "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+  },
+  "tiny-vectors-chat/chat.idl.mjs": {
+    "bytes": 10414,
+    "sha256": "60b1133b673d21ffe20580d5cc26409a2f6b5620345d3b6740f593adff968d5c"
+  },
+  "tiny-vectors-chat/manifest.json": {
+    "bytes": 6891,
+    "sha256": "f5fcf3dbdb0cb9f00998e40e4642ca4ce2a92943d7fad394539e16007c831683"
+  },
+  "tiny-vectors-fourcans-canonical/build.log": {
+    "bytes": 10746,
+    "sha256": "22720e47a010c10d79fe539c08200f7ffe8eba8640a64be4ddb8748a1621e74b"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS": {
+    "bytes": 587,
+    "sha256": "53619c2ca2fd2219c2067fc244afa82061a1e73404a5c8340c861e6410b65356"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.build.json": {
+    "bytes": 2464,
+    "sha256": "3e4e31e2c3f45a030edbe7815d0b3af12960a738930aea18f31a312133cf0bd3"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.did": {
+    "bytes": 14927,
+    "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json": {
+    "bytes": 61,
+    "sha256": "04671786bf9898773f11cd8cc0a4f68d2ee41d44e41778af77037078e3ab4fb2"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json": {
+    "bytes": 626,
+    "sha256": "e713fb5582ca026cb7a16c9aaecc3dc1554706dfa89396757e2acf66a47faa24"
+  },
+  "tiny-vectors-fourcans-canonical/canonical/rrt-fourcans-canister.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "tiny-vectors-fourcans-canonical/comparison.json": {
+    "bytes": 4788,
+    "sha256": "bd18aa6a06cdee893a9f54b70094cad704719e76391446f2acde24dbc32e97e8"
+  },
+  "tiny-vectors-fourcans-canonical/frozen-inputs.json": {
+    "bytes": 70963,
+    "sha256": "e9dabff0041a04acc7e36e9292824d9f7b66025dee6a95eea8740c67b4e89bff"
+  },
+  "tiny-vectors-fourcans-canonical/full16-comparison.json": {
+    "bytes": 2927,
+    "sha256": "94f5c42d0eea9914d88cd3856fe8a232e273f5bc89212a33a68810c0b4854405"
+  },
+  "tiny-vectors-fourcans-canonical/full8-comparison.json": {
+    "bytes": 7281,
+    "sha256": "ffa264e961c78d2a117621065ad00e21efb2399609dbcb82c6236ca28b904454"
+  },
+  "tiny-vectors-fourcans-canonical/harness-source-review.json": {
+    "bytes": 4601,
+    "sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0"
+  },
+  "tiny-vectors-fourcans-canonical/launch.json": {
+    "bytes": 1652,
+    "sha256": "943027f4e6841a459adeb87458227bf030895b5c2bf988b0eeff7523cfc7eb94"
+  },
+  "tiny-vectors-fourcans-canonical/package-receipt.json": {
+    "bytes": 578,
+    "sha256": "5bf1c535a39cb84c668e5dad74c13f944b240097c3f16f6d50ef84ba8bd907c3"
+  },
+  "tiny-vectors-fourcans-canonical/process-receipt.json": {
+    "bytes": 1810,
+    "sha256": "5f6404c8fb3560b9174f9cc45c5c446dd49dc10a8e2613e8e5d9774f930ed44a"
+  },
+  "tiny-vectors-fourcans-canonical/source-build-receipt.json": {
+    "bytes": 409,
+    "sha256": "4a20e783d7733f5ab57f414226c1d79a968379cafba0d58551fe2573d796e81a"
+  },
+  "tiny-vectors-fourcans-canonical/source.json": {
+    "bytes": 32574,
+    "sha256": "472781d61b4a936eba155f661b0b8d957f084498fae55b090fe7e8cb0ad20e92"
+  },
+  "tiny-vectors-fourcans-canonical/stages/events.jsonl": {
+    "bytes": 2116,
+    "sha256": "09f16797785094baa43e5d6466018d5fa7bfd00d6c68935609bd6abd16e16322"
+  },
+  "tiny-vectors-fourcans-canonical/stages/native-cargo.json": {
+    "bytes": 488307,
+    "sha256": "68eea439863712641a34167fdd6dacc55be668b9ad028c1116106a92c2c7a5b0"
+  },
+  "tiny-vectors-fourcans-canonical/stages/native-success.did": {
+    "bytes": 14927,
+    "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+  },
+  "tiny-vectors-fourcans-canonical/stages/wasm-cargo.json": {
+    "bytes": 630937,
+    "sha256": "1dfc26e9ed93afc4f6d8afceef3a7660ac22a1dd2ffa20cc0cf3ace4b4769df5"
+  },
+  "tiny-vectors-fourcans-outer/check-candid.txt": {
+    "bytes": 129,
+    "sha256": "c675cd0bb5b71ab6a96a0af458c7a390c3989a17645844e0267e003466ce7527"
+  },
+  "tiny-vectors-fourcans-outer/inspect.json": {
+    "bytes": 61,
+    "sha256": "f57f44dadb35d1ea65c8124a72abbc26dae89f50420c24e04c6f4878ca358929"
+  },
+  "tiny-vectors-fourcans-outer/instrument.log": {
+    "bytes": 2138,
+    "sha256": "e109d2831a34e1b662374b62502cfac6ab56b0215987555c8e2ec9d18a1c3679"
+  },
+  "tiny-vectors-fourcans-outer/manifest.json": {
+    "bytes": 28624,
+    "sha256": "99e1fbc3602d3f3f91e2c93e69f44c2182d4a07e44695ef5098ea721134da63e"
+  },
+  "tiny-vectors-fourcans-outer/observer-receipt.json": {
+    "bytes": 23980,
+    "sha256": "909e8a1afaa6d1cef22828f08c382d0d17db497578c7a482bafddfb2add0dd97"
+  },
+  "tiny-vectors-fourcans-outer/reactor_cell.did": {
+    "bytes": 14987,
+    "sha256": "fda91c51eba753b707a8a7264f201b6a854acbdecd1c1cc1e27dfbc6b333f30d"
+  },
+  "tiny-vectors-fourcans-outer/reactor_cell.idl.mjs": {
+    "bytes": 22505,
+    "sha256": "2063296d1bc1d1fbb775834076478dfec86a836e5292741e3f1f1e4d64f3909d"
+  },
+  "tiny-vectors-fourcans/manifest.json": {
+    "bytes": 7185,
+    "sha256": "87a586dd2d3a910b1fd3d4081229a4c0b5434c9b5600661402497b5a68c670b3"
+  },
+  "tiny-vectors-fourcans/reactor_cell.did": {
+    "bytes": 14927,
+    "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+  },
+  "tiny-vectors-fourcans/reactor_cell.idl.mjs": {
+    "bytes": 22386,
+    "sha256": "0fdf69c69e9427e3a979e006e59d9f44f20701b289f304a45e3876cd0f55618e"
+  },
+  "tiny-vectors-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-32445061.json": {
+    "bytes": 416291,
+    "sha256": "1e24672935d5c2451a41b6b4679d7fb21e01d7e845dee40a85ce96e7f953c097"
+  },
+  "tiny-vectors-full-observer-8/launch.json": {
+    "bytes": 745,
+    "sha256": "8dee898d8d0a8d3dc0d3bf590c4006f28bb358baccfd651f265883398f868500"
+  },
+  "tiny-vectors-full-observer-8/process-receipt.json": {
+    "bytes": 826,
+    "sha256": "44dac0a5ee6aa44175bced4aef498f50599f9e364ff9b094a3e28a29e277cf22"
+  },
+  "tiny-vectors-full-observer-8/run.log": {
+    "bytes": 7964,
+    "sha256": "3b0e67a5e8eed0a7bf034947f0762c64c4d19eb9ccbcc5dabb81f11417ba8b21"
+  },
+  "tiny-vectors-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5b48c30b.json": {
+    "bytes": 289960,
+    "sha256": "0582bd530f91d9bd148d6f91633693b00043721a7e0e999db54e8b5a64ff7f63"
+  },
+  "tiny-vectors-full-ordinary-16/launch.json": {
+    "bytes": 740,
+    "sha256": "8175e7a2028328a5b00a43495750409cabe14f83f4eb4b8cea71d2b7402b6723"
+  },
+  "tiny-vectors-full-ordinary-16/process-receipt.json": {
+    "bytes": 820,
+    "sha256": "89bbeb3f23a388b4ce0f691e462fa0b99aa654fbbb712bf2b3260a2e393e3e10"
+  },
+  "tiny-vectors-full-ordinary-16/run.log": {
+    "bytes": 7871,
+    "sha256": "195391f8b564d0c48f332d001a86930923bd0508e792e9561bc1423cd38d9ac9"
+  },
+  "tiny-vectors-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5b48c30b.json": {
+    "bytes": 270309,
+    "sha256": "89d2afbce6c6d55836c9d914bbd630343eb3458e474564dc08d578f5d41fc8b0"
+  },
+  "tiny-vectors-full-ordinary-8/launch.json": {
+    "bytes": 738,
+    "sha256": "c4a671f9f34ef7881f07900707be60c0b349a5612d01c6e5110a1520707eea05"
+  },
+  "tiny-vectors-full-ordinary-8/process-receipt.json": {
+    "bytes": 819,
+    "sha256": "333e44992e3ea55e96aa831bb528253f427d65908c4e824b67da412a064a7b7a"
+  },
+  "tiny-vectors-full-ordinary-8/run.log": {
+    "bytes": 7965,
+    "sha256": "9c9f06d882723ca217b780c9d034f37a387b641f025ecf5f194c4c8ec050c801"
+  },
+  "tiny-vectors-lifecycle/abi1-source.json": {
+    "bytes": 40399,
+    "sha256": "0bea26e89f5f9de6e2d62b630c1b29271462e5caffc01bf038897a5e0c8d40ee"
+  },
+  "tiny-vectors-lifecycle/abi1.log": {
+    "bytes": 4743,
+    "sha256": "90b12a197edf55b51a956ff32e1403e9de1821138cd802b327b5783e0bbc54a6"
+  },
+  "tiny-vectors-lifecycle/abi1/bindings.mjs": {
+    "bytes": 696,
+    "sha256": "337f4a01a04229aa2d7a27d0b972cfbe8b7b7166ab123d49cdd8b58219d18c60"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.SHA256SUMS": {
+    "bytes": 587,
+    "sha256": "7a3e3dc46c1c4c3842c675c097b2a32e1a1e32f7fa5487cb28f776a52e2ed2ef"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.build.json": {
+    "bytes": 1433,
+    "sha256": "9dc090b791395c2385511c27f5c93c82eb5553633d0f573e5531fa5c3dc06540"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.did": {
+    "bytes": 316,
+    "sha256": "d5c34f7479c9d7558f930a7e6af0aee82908d357cb5accca88a1c2bf47f67118"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.inspect.json": {
+    "bytes": 58,
+    "sha256": "7b35f30e70131fdaaebc3a60100fbe538d483a65f256c3bb8b0527945d005b7b"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "df739bb8f24bea8baa3bb5b39e2215a148b860b0b92386d9df8abe38fa1aa234"
+  },
+  "tiny-vectors-lifecycle/abi1/tiny-vector-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "tiny-vectors-lifecycle/abi2-source.json": {
+    "bytes": 40399,
+    "sha256": "01e6268f90b1f408fc76692242a6943c86e464a4332b845900a15399d917169a"
+  },
+  "tiny-vectors-lifecycle/abi2.log": {
+    "bytes": 5250,
+    "sha256": "8b021e94d578c0e3b7ed896dc7ec374d747b8ce7655f2307aaa28bc4ec155527"
+  },
+  "tiny-vectors-lifecycle/abi2/bindings.mjs": {
+    "bytes": 696,
+    "sha256": "337f4a01a04229aa2d7a27d0b972cfbe8b7b7166ab123d49cdd8b58219d18c60"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.SHA256SUMS": {
+    "bytes": 587,
+    "sha256": "3c0cad25cb92aa53e062497f17843df2868348b3123ffd9ef78d04c4ddf4997d"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.build.json": {
+    "bytes": 1435,
+    "sha256": "2b3d4a15f8cf5edf3c3c25dd6ff8528391933b925a4c6600c7112d5da34d12aa"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.did": {
+    "bytes": 316,
+    "sha256": "d5c34f7479c9d7558f930a7e6af0aee82908d357cb5accca88a1c2bf47f67118"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.inspect.json": {
+    "bytes": 58,
+    "sha256": "22aca43c3f4cc87e6ea0b5a230ac3a67f992c9c06e102dd234c458f631bf28e4"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "df739bb8f24bea8baa3bb5b39e2215a148b860b0b92386d9df8abe38fa1aa234"
+  },
+  "tiny-vectors-lifecycle/abi2/tiny-vector-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "tiny-vectors-lifecycle/build-receipt.json": {
+    "bytes": 3633,
+    "sha256": "2bb062ac102c039bb0e668989557ef66510568c9c5175563ba3d5987b6ae8fb6"
+  },
+  "tiny-vectors-lifecycle/replacement-source.json": {
+    "bytes": 40399,
+    "sha256": "01e6268f90b1f408fc76692242a6943c86e464a4332b845900a15399d917169a"
+  },
+  "tiny-vectors-lifecycle/replacement.log": {
+    "bytes": 4353,
+    "sha256": "5fdc85085802a4b62ed7751000d9f286290592b35df62b70cbe22811a211cc88"
+  },
+  "tiny-vectors-lifecycle/replacement/bindings.mjs": {
+    "bytes": 696,
+    "sha256": "337f4a01a04229aa2d7a27d0b972cfbe8b7b7166ab123d49cdd8b58219d18c60"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.SHA256SUMS": {
+    "bytes": 587,
+    "sha256": "cf77a6ce03a7d4fe76cc4a3df05d7e5c358716d8785e415d5c8064f13a31564b"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.build.json": {
+    "bytes": 1509,
+    "sha256": "0b204978b676b681437bb3cc4377de9ea67ff74376aa2dfda80307bab7bf099b"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.did": {
+    "bytes": 316,
+    "sha256": "d5c34f7479c9d7558f930a7e6af0aee82908d357cb5accca88a1c2bf47f67118"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.inspect.json": {
+    "bytes": 58,
+    "sha256": "22aca43c3f4cc87e6ea0b5a230ac3a67f992c9c06e102dd234c458f631bf28e4"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "df739bb8f24bea8baa3bb5b39e2215a148b860b0b92386d9df8abe38fa1aa234"
+  },
+  "tiny-vectors-lifecycle/replacement/tiny-vector-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "tiny-vectors-lifecycle/result-initial-churn-assumption.json": {
+    "bytes": 13833,
+    "sha256": "f7cf16db2bdbc9c65bf5426104784adc4a81a224bc384045e8a1de9e23dc2c56"
+  },
+  "tiny-vectors-lifecycle/result.json": {
+    "bytes": 14307,
+    "sha256": "4b30b5e9b8e6d495431e9b478db81a66be594f75e3914ad0f33eff4e4ef0f1fb"
+  },
+  "tiny-vectors-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-32445061.json": {
+    "bytes": 264159,
+    "sha256": "3fe0ff09bbf8ae0dceb6f980bd05ddd5658c8b9bb48b1f3fcf3b92911379f4a7"
+  },
+  "tiny-vectors-short-observer/launch.json": {
+    "bytes": 692,
+    "sha256": "8c26e9a81325f6486add46046742e7b00fc3de33f1d29a52f636b40302c50b6f"
+  },
+  "tiny-vectors-short-observer/process-receipt.json": {
+    "bytes": 773,
+    "sha256": "a6099ec068aa805070a6b5e4d02bfb7a954679b96e4b03477cef766c53e259e5"
+  },
+  "tiny-vectors-short-observer/run.log": {
+    "bytes": 1739,
+    "sha256": "36daf8b7d56c12baafe87742c70f99ce1af1cb17a74d929a5d899ab4836e4a75"
+  },
+  "tiny-vectors-short-observer/screen-receipt.json": {
+    "bytes": 3993,
+    "sha256": "5e84a3f2a47ae18c476fc1e4f2299cbbdcfea4d128503c45c0ab48fe025e83ba"
+  },
+  "tiny-vectors-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5b48c30b.json": {
+    "bytes": 121757,
+    "sha256": "1d64197edcda5e13fd9f12254dd4ec806aaf01ef82e503604a520e3ca32bbd10"
+  },
+  "tiny-vectors-short-ordinary/launch.json": {
+    "bytes": 754,
+    "sha256": "2b6701993efdc752e2eb6d5d8a019af237e418d9d902268c03cdf79c9681f55a"
+  },
+  "tiny-vectors-short-ordinary/process-receipt.json": {
+    "bytes": 834,
+    "sha256": "e14c5f90b233558b63a54f7c768b52d9251e61e51fed40af21b16a65d54b6a4d"
+  },
+  "tiny-vectors-short-ordinary/run.log": {
+    "bytes": 980,
+    "sha256": "e855eefaf70cad02ed3c12894571c49162f394d5fa6039863d767c899df3fe04"
+  },
+  "tools/audit-chat.py": {
+    "bytes": 5446,
+    "sha256": "f1768da66061331877fe5809c1d355656bf37281c14dc6f994975d5f8993af12"
+  },
+  "tools/audit-full-eight.py": {
+    "bytes": 6169,
+    "sha256": "379656a6eb47eefc53c2d9f96e9434f7c96fab87d6dd692bcc7c78da5ad2d350"
+  },
+  "tools/audit-short.py": {
+    "bytes": 5498,
+    "sha256": "cc10793f587e3d65ed30b75ff2146f36586383ce2ceca952a13a610ae64e7cde"
+  },
+  "tools/audit-sixteen.py": {
+    "bytes": 2376,
+    "sha256": "e84b44d468826eb1548a3f2c6bd8dd0ea2606322b1806545c94f56b755cf10af"
+  },
+  "tools/build-canonical.py": {
+    "bytes": 3248,
+    "sha256": "44397b985c65795810b723e469b70f8212b4458c6df35b40413437efdedb7f32"
+  },
+  "tools/build-chat-canonical.py": {
+    "bytes": 3235,
+    "sha256": "ba334436d11ec46fecd60069d612d31a488e4019449fa1b76c61743f31c43d0b"
+  },
+  "tools/build-tiny-vector-lifecycle.py": {
+    "bytes": 3631,
+    "sha256": "6e5ea0017141cfd1e8e806a2341d78c87da46cdf2e87c54f879010922ebf904b"
+  },
+  "tools/compare-tiny-vectors-sdk-app.py": {
+    "bytes": 3931,
+    "sha256": "432c509228224413637e34fc4176139f231b5df75a96829867d89bea2b78cc76"
+  },
+  "tools/full-eight.py": {
+    "bytes": 2076,
+    "sha256": "e0a2122ef396344463fa7474add2b0be46b54362f596ef9cb51fdc1e5fb0d72f"
+  },
+  "tools/full-sixteen.py": {
+    "bytes": 2073,
+    "sha256": "ded42c6f95b1ef6d47a25ba5c9c3944066daa01882cf609e2deb4dfe9c268314"
+  },
+  "tools/package-and-screen.py": {
+    "bytes": 6905,
+    "sha256": "7df7e5577368605baaf2c0895c7608d0b980be5efdf11d92320e7b90a6540f0b"
+  },
+  "tools/package-tiny-vector-source-note.py": {
+    "bytes": 3951,
+    "sha256": "785c9a09db621600b2b84542fcf039857a77f096da2f9db2f80534ceb098f848"
+  },
+  "tools/run-chat.py": {
+    "bytes": 6270,
+    "sha256": "ff1f812b9b9a2c9139aa94650c60702c6f6ce414c64da9a5242f1baddd73f2c4"
+  },
+  "tools/run-tiny-vector-lifecycle-initial.mjs": {
+    "bytes": 9775,
+    "sha256": "aa96fcf71bd329ce925f965a27fab2c9c58b716eea4f95b77bd8baf13f1b5f47"
+  },
+  "tools/run-tiny-vector-lifecycle.mjs": {
+    "bytes": 10073,
+    "sha256": "da69b95a3524247139a1659398023d9ecbab19500d88208124f0041e00cefb9b"
+  },
+  "tools/run-tiny-vectors-sdk-app.py": {
+    "bytes": 8466,
+    "sha256": "95b35267faac66f7d17c6daea4e554240892d9130be3ad4e3412fe267335984d"
+  },
+  "tools/tiny-vector-fixture-check-initial.log": {
+    "bytes": 3938,
+    "sha256": "387916230c0c02446e4dad2998724a15674bc4ce2e9cbde49074ef8c2e25c1c3"
+  },
+  "tools/tiny-vector-fixture-check.log": {
+    "bytes": 226,
+    "sha256": "2ed3d3e36b8629c5fcd488b5cf5cc97bf01930177d6fb3771ba6dca4521407c9"
+  },
+  "tools/tiny-vector-lifecycle-run-initial.log": {
+    "bytes": 2636,
+    "sha256": "11847a82e96a24f853f81ab0419006a21ec52c725eb4dcd7cbca923317642ae1"
+  },
+  "tools/tiny-vector-lifecycle-run.log": {
+    "bytes": 1329,
+    "sha256": "4ed28340fd2cc201762e71ef24de4717520c8918b3ce4e89aa43413bbcf66717"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "packetStatus": "EXTRACTED_LOCAL_BASELINE_PROPOSAL",
+  "comparison": "NONE_BASELINE_ONLY",
+  "coordinatorAcceptance": "ACCEPTED_FULL_POPULATED_SCALE_BUSINESS_AND_WHOLE_CALL_LEDGER",
+  "status": "PASS",
+  "businessStatus": "PASS",
+  "wholeCallLedgerStatus": "COMPLETE_WHOLE_CALL_AND_PAGE_LEDGERS",
+  "fixture": "populated-scale",
+  "config": {
+    "users": "300000",
+    "categories": "64",
+    "topics": "100000",
+    "posts": "1000000",
+    "likes": "3000000"
+  },
+  "allRows": 150,
+  "primaryRows": 107,
+  "primarySamples": 1667,
+  "primaryPhysicalCalls": 2147,
+  "lifecycleChecks": 21,
+  "artifact": {
+    "manifestPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-baseline-01/forum-analytics-bench.manifest.json",
+    "manifestSha256": "c77956859c497087cc8de024cbd36e35c2371f56c9a4e64616020ab7dc9d652f",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-baseline-01/forum-analytics-bench.wasm",
+    "wasmSha256": "d2ce4f22b88869fda446776d806afa9a3266c841cb93c9fa3916d29f673737ff",
+    "installationPayloadSha256": "ccfb3823439dc9b34ef467a08e920267fcc0e126e1601aa0dde0c62b2b7f5b8b",
+    "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+    "features": [
+      "rollback-probe"
+    ],
+    "filesChecked": 8447,
+    "sourceFiles": 8430,
+    "archivedCollectionPolicy": "28cd5170d0656eb14e21a9df6087ee6765b6b7c2aaebbb5173e0da8d9758ab1f",
+    "applicationRoot": "/srv/shared/code/icrustmem/playground/forum-community-20261023/integration",
+    "commit": "b5303c66f432c46d5663c012fe69e229f6054085",
+    "sourceVerification": "Every immutable canonical output and archived source matches its original receipt; active host inputs have a separate unchanged run receipt."
+  },
+  "sourceUnchangedDuringBuild": true,
+  "buildProfile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "serverSha256": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+  "serverVersion": "pocket-ic-server 16.1.0",
+  "profileLimits": {
+    "originRanges": 2097152,
+    "retainedTraceMiB": 512
+  },
+  "profileDiagnostics": {
+    "status": "PARTIAL",
+    "measuredRows": [
+      "profile-post-read",
+      "profile-content-audit-32",
+      "profile-public-profile",
+      "profile-related-categories-10",
+      "profile-report-signals-16",
+      "profile-moderation-health",
+      "profile-graph-following-feed",
+      "profile-graph-people-suggestions",
+      "profile-graph-tagged-topics",
+      "profile-graph-related-topics",
+      "profile-graph-conversation-context"
+    ],
+    "partialRows": [
+      "profile-content-audit-32",
+      "profile-related-categories-10",
+      "profile-graph-people-suggestions",
+      "profile-graph-related-topics",
+      "profile-graph-conversation-context"
+    ],
+    "sourceCompleteRows": [
+      "profile-post-read",
+      "profile-content-audit-32",
+      "profile-public-profile",
+      "profile-related-categories-10",
+      "profile-report-signals-16",
+      "profile-moderation-health",
+      "profile-graph-following-feed",
+      "profile-graph-people-suggestions",
+      "profile-graph-tagged-topics",
+      "profile-graph-related-topics",
+      "profile-graph-conversation-context"
+    ],
+    "physicalCompleteRows": [
+      "profile-post-read",
+      "profile-public-profile",
+      "profile-report-signals-16",
+      "profile-moderation-health",
+      "profile-graph-following-feed",
+      "profile-graph-tagged-topics"
+    ],
+    "scope": "Diagnostic attribution status only. Partial stack/source details do not invalidate complete business instruction/page ledgers and do not qualify as complete diagnostic attribution."
+  },
+  "fullStableByteVerification": "NOT_RUN_FULL_STABLE_EXPORT",
+  "keepScope": "Exact bounded owner/text/private snapshot matches; full scale stable-byte export was explicitly not run.",
+  "rollbackScope": "Actual traps plus exact affected-owner/canary observations; no whole-Large stable-byte hash.",
+  "graphEdges": {
+    "follows": "2375264",
+    "tags": "400000",
+    "replyParents": "900000",
+    "citations": "400000"
+  },
+  "messages": {
+    "users": "300000",
+    "threads": "30000",
+    "messages": "120000"
+  },
+  "population": {
+    "public": {
+      "calls": 8801,
+      "instructions": "523959809040",
+      "includedHeapPageFees": "335872320000"
+    },
+    "graphs": {
+      "calls": 5398,
+      "instructions": "87970329506",
+      "includedHeapPageFees": "49957120000"
+    },
+    "messages": {
+      "calls": 938,
+      "instructions": "20860662901",
+      "includedHeapPageFees": "8056720000"
+    }
+  },
+  "measurementLimits": [
+    "No candidate Large result is compared here; Small gains do not establish Large gains.",
+    "Whole-call instructions already include fees; the separate fee column is heap only.",
+    "Stable page fees and unavailable query dirty fields remain null, never zero.",
+    "Diagnostic physical attribution remains PARTIAL and is excluded from primary CSVs.",
+    "Population totals measure every committed import call and are not extrapolated from samples.",
+    "Allocated/accounting memory is neither live payload size nor host RSS.",
+    "No SDK source/archive/patch, Wasm or raw trace payload is copied into this packet."
+  ],
+  "coordinatorAcceptanceReceipt": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/b-large-acceptance-audit.json",
+    "packetCopy": "../acceptance-audit.json",
+    "bytes": 4035,
+    "sha256": "c48f3c1ab58cf39fe92d95a61cb16abdacd69791f800bf5988aebaec97158bc9",
+    "status": "ACCEPTED_B_SMALL_AND_STANDALONE_FULL_SCALE_BASELINE"
+  }
+}

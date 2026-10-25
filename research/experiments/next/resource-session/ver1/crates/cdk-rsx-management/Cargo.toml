@@ -1,0 +1,39 @@
+[package]
+name = "cdk-rsx-management"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+transform-closure = ["dep:cdk-rsx-executor", "dep:slotmap"]
+
+[package.metadata.docs.rs]
+default-target = "wasm64-unknown-unknown"
+
+[dependencies.candid]
+version = "=0.10.38"
+
+[dependencies.cdk-rsx]
+path = "../cdk-rsx"
+
+[dependencies.cdk-rsx-executor]
+optional = true
+path = "../cdk-rsx-executor"
+
+[dependencies.ic-management-canister-types]
+version = "0.11"
+
+[dependencies.serde]
+version = "1"
+
+[dependencies.serde_bytes]
+version = "0.11"
+
+[dependencies.slotmap]
+version = "1"
+optional = true
+
+[dependencies.thiserror]
+version = "2.0"

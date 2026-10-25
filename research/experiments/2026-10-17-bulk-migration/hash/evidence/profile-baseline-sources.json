@@ -1,0 +1,11 @@
+{
+  "sdk": "1eadee26811bbee62521ae24abee52154adda695",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "d56443e7098586b9e403893d3dd481605cf095918d380ddf35e98562d540fe7b",
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs": "76d649dccadeb1f08f42a963e06c68f403f838e135cbf7985f57aa14306419a0",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade.rs": "07d1a91e5e478d7c458f255feaf9e78674a4eefcaa72953c8a54ef9ad7061542",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs": "273d1c193e9d3302ef97a237abdc0cd7291090fdd07793a3e4562418650d6245",
+    "research/experiments/2026-10-17-bulk-migration/hash/profile/src/main.rs": "fa81ec4937075312123a0f796ce4b00d4a5321db7c99f03fd784fb70fde62646",
+    "research/experiments/2026-10-17-bulk-migration/hash/profile/Cargo.lock": "2c6f452601f64c18455849b44fbf3afb268e784b07b216290d2db8b5c7403b05"
+  }
+}

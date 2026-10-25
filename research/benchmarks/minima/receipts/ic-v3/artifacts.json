@@ -1,0 +1,30 @@
+{
+  "normal": {
+    "label": "normal",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/good-v3/minima.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/good-v3/minima.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/good-v3/minima.manifest.json",
+    "manifestSha256": "900272c81af28ebbdaa08e2d9581e48f129e69e28e8f9e3010b025cb9093cb3d",
+    "wasmSha256": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e",
+    "interfaceSha256": "0233c59c4bc97908e935a346120b63237ff96324b7249a70e8aaa3d4afddfb12",
+    "filesChecked": 8260,
+    "commit": "318ec7ded934a70bb6918be756c0a00deb108481",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "reject": {
+    "label": "reject-contract",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/reject-v3/minima.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/reject-v3/minima.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/artifacts/reject-v3/minima.manifest.json",
+    "manifestSha256": "3f619159e20abce4b20a45a2f4b7d01bcdc02623ef13d29c7c26e23ab25b0fe1",
+    "wasmSha256": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523",
+    "interfaceSha256": "0233c59c4bc97908e935a346120b63237ff96324b7249a70e8aaa3d4afddfb12",
+    "filesChecked": 8260,
+    "commit": "318ec7ded934a70bb6918be756c0a00deb108481",
+    "features": [
+      "reject-contract"
+    ],
+    "sourceUnchangedDuringBuild": true
+  }
+}

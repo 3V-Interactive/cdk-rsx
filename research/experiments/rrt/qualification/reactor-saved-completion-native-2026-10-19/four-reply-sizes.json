@@ -1,0 +1,116 @@
+{
+  "kind": "four_reply_sizes",
+  "rows": [
+    {
+      "bytes": 198,
+      "external": true,
+      "name": "four_dispatch_ok_nat0_principal1"
+    },
+    {
+      "bytes": 48,
+      "external": true,
+      "name": "four_observe_nat0_principal1"
+    },
+    {
+      "bytes": 198,
+      "external": true,
+      "name": "four_dispatch_ok_nat127_principal1"
+    },
+    {
+      "bytes": 48,
+      "external": true,
+      "name": "four_observe_nat127_principal1"
+    },
+    {
+      "bytes": 199,
+      "external": true,
+      "name": "four_dispatch_ok_nat128_principal1"
+    },
+    {
+      "bytes": 49,
+      "external": true,
+      "name": "four_observe_nat128_principal1"
+    },
+    {
+      "bytes": 199,
+      "external": true,
+      "name": "four_dispatch_ok_nat3450_principal1"
+    },
+    {
+      "bytes": 49,
+      "external": true,
+      "name": "four_observe_nat3450_principal1"
+    },
+    {
+      "bytes": 207,
+      "external": true,
+      "name": "four_dispatch_ok_nat18446744073709551615_principal1"
+    },
+    {
+      "bytes": 57,
+      "external": true,
+      "name": "four_observe_nat18446744073709551615_principal1"
+    },
+    {
+      "bytes": 199,
+      "external": true,
+      "name": "four_dispatch_unavailable_principal1"
+    },
+    {
+      "bytes": 226,
+      "external": true,
+      "name": "four_dispatch_ok_nat0_principal29"
+    },
+    {
+      "bytes": 76,
+      "external": true,
+      "name": "four_observe_nat0_principal29"
+    },
+    {
+      "bytes": 226,
+      "external": true,
+      "name": "four_dispatch_ok_nat127_principal29"
+    },
+    {
+      "bytes": 76,
+      "external": true,
+      "name": "four_observe_nat127_principal29"
+    },
+    {
+      "bytes": 227,
+      "external": true,
+      "name": "four_dispatch_ok_nat128_principal29"
+    },
+    {
+      "bytes": 77,
+      "external": true,
+      "name": "four_observe_nat128_principal29"
+    },
+    {
+      "bytes": 227,
+      "external": true,
+      "name": "four_dispatch_ok_nat3450_principal29"
+    },
+    {
+      "bytes": 77,
+      "external": true,
+      "name": "four_observe_nat3450_principal29"
+    },
+    {
+      "bytes": 235,
+      "external": true,
+      "name": "four_dispatch_ok_nat18446744073709551615_principal29"
+    },
+    {
+      "bytes": 85,
+      "external": true,
+      "name": "four_observe_nat18446744073709551615_principal29"
+    },
+    {
+      "bytes": 227,
+      "external": true,
+      "name": "four_dispatch_unavailable_principal29"
+    }
+  ],
+  "source": "included unchanged fourcans/src/wire.rs; real endpoint constructors use telemetry=false; values sample the full u64 output range; principal widths 1 and29"
+}

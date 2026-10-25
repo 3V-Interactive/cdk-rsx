@@ -1,0 +1,192 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+index ce7d96c094d080318152df0232ef7f7d7394a2b1..df090cd54c7633c641eed8fe5360ed411b5630d7 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+@@ -305,8 +305,7 @@ impl<
+             .first_key_value()
+             .map(|(k, _)| k.at))
+     }
+-    pub fn has_ready(&self) -> Result<bool> {
+-        let s = self.read_state()?;
++    fn has_ready_in(&self, s: &State<D, E>) -> Result<bool> {
+         Ok(!s.ready.is_empty()
+             || (s.logical_calls < self.settings.max_concurrent
+                 && ((!s.calls.is_empty()
+@@ -314,16 +313,21 @@ impl<
+                     && self.runtime.can_start(true)?)
+                     || (!s.coordinated.is_empty() && self.runtime.can_start(false)?))))
+     }
++    pub fn has_ready(&self) -> Result<bool> {
++        let state = self.read_state()?;
++        self.has_ready_in(&state)
++    }
+     pub fn readiness(&self, now: u64) -> Result<Readiness<WorkPriority>> {
+-        let deadline = self.deadline()?;
++        let state = self.read_state()?;
++        let deadline = state.wakes.first_key_value().map(|(key, _)| key.at);
+         Ok(Readiness {
+-            priority: if self.has_ready()? || deadline.is_some_and(|at| at <= now) {
++            priority: if self.has_ready_in(&state)? || deadline.is_some_and(|at| at <= now) {
+                 Some(WorkPriority::Interactive)
+             } else {
+                 None
+             },
+             deadline,
+-            backlog: u64::from(self.pending()?),
++            backlog: u64::from(state.pending),
+         })
+     }
+     pub fn history_metadata(&self, id: u64) -> Result<HistoryMetadata> {
+@@ -1313,70 +1317,88 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         }
+         Ok(())
+     }
++    fn pop_due(state: &mut State<D, E>, now: u64) -> Option<(WakeKey, Wake)> {
++        match state.wakes.first_key_value() {
++            Some((key, _)) if key.at <= now => state.wakes.pop_first(),
++            _ => None,
++        }
++    }
++    fn run_wake(&self, key: WakeKey, wake: Wake, now: u64) -> Result<()> {
++        match wake {
++            Wake::Expire(id) => self.forget_inner(id)?,
++            Wake::Node(work) => self.wake_node(work, key, now)?,
++        }
++        Ok(())
++    }
+     /// Drain one due deadline before any addressed completion or ready task.
+     pub fn run_due(&self, now: u64) -> Result<bool> {
+         let due = {
+-            let mut s = self.write_state()?;
+-            match s.wakes.first_key_value() {
+-                Some((k, _)) if k.at <= now => s.wakes.pop_first(),
+-                _ => None,
+-            }
++            let mut state = self.write_state()?;
++            Self::pop_due(&mut state, now)
+         };
+         let Some((key, wake)) = due else {
+             return Ok(false);
+         };
+-        match wake {
+-            Wake::Expire(id) => self.forget_inner(id)?,
+-            Wake::Node(work) => self.wake_node(work, key, now)?,
+-        }
++        self.run_wake(key, wake, now)?;
+         Ok(true)
+     }
+     /// One bounded interpreter work item. Native launch tickets must be sent
+     /// after this method returns; no heap borrow survives a handler or await.
+     pub fn run_one<F: Definition<Data = D, Error = E>>(&self, def: &F, now: u64) -> Result<Run> {
+-        if self.run_due(now)? {
+-            return Ok(Run::Progress);
+-        }
+-        let selected = {
+-            let s = self.read_state()?;
+-            let logical = s.logical_calls < self.settings.max_concurrent;
+-            let native = logical
+-                && !s.calls.is_empty()
+-                && s.active_calls < self.settings.max_concurrent.saturating_mul(4).min(64)
+-                && self.runtime.can_start(true)?;
+-            let coordinated =
+-                logical && !s.coordinated.is_empty() && self.runtime.can_start(false)?;
+-            if s.prefer_coordinated && coordinated {
+-                Some(true)
+-            } else if native {
+-                Some(false)
+-            } else if coordinated {
+-                Some(true)
++        // Due selection, lane choice and FIFO front/pop inspect one state
++        // borrow. Release it before running any application definition.
++        enum Turn {
++            Due(WakeKey, Wake),
++            Ready(Work),
++            Call(Work, bool),
++            Idle,
++        }
++        let turn = {
++            let mut state = self.write_state()?;
++            if let Some((key, wake)) = Self::pop_due(&mut state, now) {
++                Turn::Due(key, wake)
+             } else {
+-                None
++                let logical = state.logical_calls < self.settings.max_concurrent;
++                let native = logical
++                    && !state.calls.is_empty()
++                    && state.active_calls < self.settings.max_concurrent.saturating_mul(4).min(64)
++                    && self.runtime.can_start(true)?;
++                let coordinated =
++                    logical && !state.coordinated.is_empty() && self.runtime.can_start(false)?;
++                let selected = if state.prefer_coordinated && coordinated {
++                    Some(true)
++                } else if native {
++                    Some(false)
++                } else if coordinated {
++                    Some(true)
++                } else {
++                    None
++                };
++                if let Some(coordinated) = selected {
++                    let work = if coordinated {
++                        state.coordinated.front().copied()
++                    } else {
++                        state.calls.front().copied()
++                    };
++                    work.map_or(Turn::Idle, |work| Turn::Call(work, coordinated))
++                } else {
++                    state.ready.pop_front().map_or(Turn::Idle, Turn::Ready)
++                }
+             }
+         };
+-        let Some(coordinated) = selected else {
+-            let work = self.write_state()?.ready.pop_front();
+-            if let Some(work) = work {
++        match turn {
++            Turn::Due(key, wake) => {
++                self.run_wake(key, wake, now)?;
++                Ok(Run::Progress)
++            }
++            Turn::Ready(work) => {
+                 let mut out = ReadyQueue::new();
+                 self.process(work, def, now, &mut out)?;
+                 self.flush(&mut out)?;
+-                return Ok(Run::Progress);
+-            }
+-            return Ok(Run::Idle);
+-        };
+-        let work = {
+-            let s = self.read_state()?;
+-            if coordinated {
+-                s.coordinated.front().copied()
+-            } else {
+-                s.calls.front().copied()
++                Ok(Run::Progress)
+             }
+-        };
+-        match work {
+-            Some(work) => self.start_call(work, def, now, Some(coordinated)),
+-            None => Ok(Run::Idle),
++            Turn::Call(work, coordinated) => self.start_call(work, def, now, Some(coordinated)),
++            Turn::Idle => Ok(Run::Idle),
+         }
+     }
+     fn pop_call(&self, queued: Option<bool>) -> Result<()> {
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs
+index 64eb067c337553204e044b9e4edebb4457592667..e1bc64ec35946ccaa7f7d0e42a1424d7966ec599 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs
+@@ -184,7 +184,13 @@ impl RuntimeView<'_, Scope<'_>> {
+         Ok(())
+     }
+     pub(crate) fn record(&self, event: EventKind) -> Result<()> {
+-        let mut state = self.write()?;
++        let mut state = match event {
++            EventKind::Entered
++            | EventKind::Completed
++            | EventKind::Failed
++            | EventKind::AttemptStarted => self.write()?,
++            _ => return Ok(()),
++        };
+         let m = &mut state.metrics;
+         match event {
+             EventKind::Entered => m.entered += 1,

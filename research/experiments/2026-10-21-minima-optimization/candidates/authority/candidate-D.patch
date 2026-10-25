@@ -1,0 +1,159 @@
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+index 325e575c..b64ab5a4 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+@@ -293,6 +293,49 @@ impl Drop for Block {
+     }
+ }
+ 
++/// One-block collections need no separate retained directory allocation. The
++/// remaining blocks keep normal move-only ownership in a scalable vector.
++struct Blocks {
++    first: Option<Block>,
++    rest: RetainedVec<Block>,
++}
++impl Blocks {
++    fn new() -> Self {
++        Self {
++            first: None,
++            rest: RetainedVec::new_in(Nyxus),
++        }
++    }
++    fn len(&self) -> usize {
++        usize::from(self.first.is_some()) + self.rest.len()
++    }
++    fn get(&self, index: usize) -> Option<&Block> {
++        if index == 0 {
++            self.first.as_ref()
++        } else {
++            self.rest.get(index - 1)
++        }
++    }
++    fn push(&mut self, block: Block) {
++        if self.first.is_none() {
++            self.first = Some(block);
++        } else {
++            self.rest.push(block);
++        }
++    }
++    fn truncate(&mut self, len: usize) {
++        if len == 0 {
++            self.first = None;
++            self.rest.clear();
++        } else {
++            self.rest.truncate(len - 1);
++        }
++    }
++    fn clear(&mut self) {
++        self.truncate(0);
++    }
++}
++
+ /// Instrumentable collection byte provider. Custom wrappers forward these
+ /// methods; no instrumentation or automatic cache is in the default hot path.
+ pub trait Storage {
+@@ -316,10 +359,11 @@ pub trait Storage {
+ pub struct Collection {
+     root: Root,
+     id: CollectionId,
+-    blocks: RetainedVec<Block>,
++    blocks: Blocks,
+ }
+-// SAFETY: complete reachability is retained Root and Nyxus Vec<Block>; blocks
+-// contain only retained Root plus inline identity and generation. No payload T.
++// SAFETY: complete reachability is retained Root, one inline owned Block and
++// Nyxus Vec<Block>; blocks contain only retained Root plus inline identity and
++// generation. No payload T.
+ unsafe impl NyxusData for Collection {}
+ impl Collection {
+     pub fn new(storage: &mut dyn Storage) -> Result<Self> {
+@@ -328,7 +372,7 @@ impl Collection {
+         Ok(Self {
+             root,
+             id,
+-            blocks: RetainedVec::new_in(Nyxus),
++            blocks: Blocks::new(),
+         })
+     }
+     pub const fn identity(&self) -> CollectionId {
+@@ -416,7 +460,10 @@ impl Collection {
+             return self.validate(storage);
+         }
+         while !out.is_empty() {
+-            let block = &self.blocks[(at / BLOCK_BYTES) as usize];
++            let block = self
++                .blocks
++                .get((at / BLOCK_BYTES) as usize)
++                .expect("Minima block range");
+             let offset = at % BLOCK_BYTES;
+             let len = out.len().min((BLOCK_BYTES - offset) as usize);
+             storage.read(self.id, block, offset, &mut out[..len])?;
+@@ -431,7 +478,10 @@ impl Collection {
+             return self.validate(storage);
+         }
+         while !bytes.is_empty() {
+-            let block = &self.blocks[(at / BLOCK_BYTES) as usize];
++            let block = self
++                .blocks
++                .get((at / BLOCK_BYTES) as usize)
++                .expect("Minima block range");
+             let offset = at % BLOCK_BYTES;
+             let len = bytes.len().min((BLOCK_BYTES - offset) as usize);
+             storage.write(self.id, block, offset, &bytes[..len])?;
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+index fa6929f6..6f79ed9a 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+@@ -180,3 +180,52 @@ fn many_owner_generations_reuse_and_restore_without_provider_metadata_io() {
+         assert!(arena.validate(id).is_err());
+     }
+ }
++
++#[test]
++fn collection_directory_moves_truncates_and_regrows_across_first_block() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let root = arena.root();
++    let mut collection = Collection::new(&mut arena).unwrap();
++    // Cover the inline block, vector growth, and both sides of every boundary.
++    collection.ensure_nodes(&mut arena, 97).unwrap();
++    assert_eq!(collection.block_count(), 7);
++    for block in 0..7u64 {
++        collection
++            .write_at(&mut arena, block * BLOCK_BYTES, &[block as u8 + 1])
++            .unwrap();
++    }
++    let mut moved = Some(collection);
++    let mut collection = moved.take().unwrap();
++    for block in 0..7u64 {
++        let mut byte = [0];
++        collection
++            .read_at(&arena, block * BLOCK_BYTES, &mut byte)
++            .unwrap();
++        assert_eq!(byte, [block as u8 + 1]);
++    }
++    accesses.borrow_mut().clear();
++    collection.truncate_nodes(&mut arena, 1).unwrap();
++    assert_eq!(root.allocated_blocks(), 1);
++    collection.truncate_nodes(&mut arena, 0).unwrap();
++    assert_eq!(root.allocated_blocks(), 0);
++    assert!(accesses.borrow().is_empty());
++    collection.ensure_nodes(&mut arena, 1).unwrap();
++    assert_eq!(collection.block_count(), 1);
++    let mut byte = [255];
++    collection.read_at(&arena, 0, &mut byte).unwrap();
++    assert_eq!(byte, [0]);
++    collection
++        .write_at(&mut arena, BLOCK_BYTES - 1, &[73])
++        .unwrap();
++    collection.ensure_nodes(&mut arena, 17).unwrap();
++    let mut pair = [0; 2];
++    collection
++        .read_at(&arena, BLOCK_BYTES - 1, &mut pair)
++        .unwrap();
++    assert_eq!(pair, [73, 0]);
++    accesses.borrow_mut().clear();
++    drop(collection);
++    assert!(accesses.borrow().is_empty());
++    assert_eq!(root.allocated_blocks(), 0);
++}

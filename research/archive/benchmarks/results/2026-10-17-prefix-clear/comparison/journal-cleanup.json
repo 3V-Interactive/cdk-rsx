@@ -1,0 +1,25 @@
+{
+  "status": "complete",
+  "execution_sha256": "7b6d24db36f497186de23599ccd1aeb20da72847a7d09a49dd4b076ab45d647c",
+  "removed": [
+    {
+      "path": "workers/worker-0001/api.jsonl",
+      "bytes": 1086469
+    },
+    {
+      "path": "workers/worker-0002/api.jsonl",
+      "bytes": 1092785
+    },
+    {
+      "path": "workers/worker-0003/api.jsonl",
+      "bytes": 5372924
+    },
+    {
+      "path": "workers/worker-0004/api.jsonl",
+      "bytes": 5381762
+    }
+  ],
+  "already_absent": [],
+  "bytes_reclaimed": 12933940,
+  "preserved": "All raw api.json files, receipts and previous candidate evidence"
+}

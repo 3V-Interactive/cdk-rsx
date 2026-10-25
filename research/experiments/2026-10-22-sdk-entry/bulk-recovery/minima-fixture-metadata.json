@@ -1,0 +1,2758 @@
+{
+  "writes": [
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 1,
+      "mode": 0,
+      "label": "fixedvec-push-set-pop-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 1,
+      "mode": 1,
+      "label": "fixedvec-push-set-pop-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 32,
+      "mode": 0,
+      "label": "fixedvec-push-set-pop-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 32,
+      "mode": 1,
+      "label": "fixedvec-push-set-pop-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 256,
+      "mode": 0,
+      "label": "fixedvec-push-set-pop-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 256,
+      "mode": 1,
+      "label": "fixedvec-push-set-pop-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 1024,
+      "mode": 0,
+      "label": "fixedvec-push-set-pop-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FixedVec",
+      "kind": 0,
+      "count": 1024,
+      "mode": 1,
+      "label": "fixedvec-push-set-pop-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 32,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 256,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1024,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 1,
+      "mode": 0,
+      "label": "bitmapset-insert-duplicate-remove-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 1,
+      "mode": 1,
+      "label": "bitmapset-insert-duplicate-remove-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 32,
+      "mode": 0,
+      "label": "bitmapset-insert-duplicate-remove-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 32,
+      "mode": 1,
+      "label": "bitmapset-insert-duplicate-remove-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 256,
+      "mode": 0,
+      "label": "bitmapset-insert-duplicate-remove-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 256,
+      "mode": 1,
+      "label": "bitmapset-insert-duplicate-remove-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 1024,
+      "mode": 0,
+      "label": "bitmapset-insert-duplicate-remove-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BitmapSet",
+      "kind": 2,
+      "count": 1024,
+      "mode": 1,
+      "label": "bitmapset-insert-duplicate-remove-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashMap",
+      "kind": 3,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenhashmap-build-replace-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashMap",
+      "kind": 3,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenhashmap-build-replace-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashMap",
+      "kind": 3,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenhashmap-build-replace-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashMap",
+      "kind": 3,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenhashmap-build-replace-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashSet",
+      "kind": 4,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenhashset-build-replace-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashSet",
+      "kind": 4,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenhashset-build-replace-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashSet",
+      "kind": 4,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenhashset-build-replace-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenHashSet",
+      "kind": 4,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenhashset-build-replace-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenSortedMap",
+      "kind": 5,
+      "count": 1,
+      "mode": 0,
+      "label": "frozensortedmap-build-replace-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenSortedMap",
+      "kind": 5,
+      "count": 32,
+      "mode": 0,
+      "label": "frozensortedmap-build-replace-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenSortedMap",
+      "kind": 5,
+      "count": 256,
+      "mode": 0,
+      "label": "frozensortedmap-build-replace-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenSortedMap",
+      "kind": 5,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozensortedmap-build-replace-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPrefixSums",
+      "kind": 6,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenprefixsums-build-replace-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPrefixSums",
+      "kind": 6,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenprefixsums-build-replace-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPrefixSums",
+      "kind": 6,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenprefixsums-build-replace-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPrefixSums",
+      "kind": 6,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenprefixsums-build-replace-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 1,
+      "mode": 0,
+      "label": "blockedbloomfilter-insert-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 1,
+      "mode": 1,
+      "label": "blockedbloomfilter-from-keys-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 32,
+      "mode": 0,
+      "label": "blockedbloomfilter-insert-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 32,
+      "mode": 1,
+      "label": "blockedbloomfilter-from-keys-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 256,
+      "mode": 0,
+      "label": "blockedbloomfilter-insert-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 256,
+      "mode": 1,
+      "label": "blockedbloomfilter-from-keys-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 1024,
+      "mode": 0,
+      "label": "blockedbloomfilter-insert-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "kind": 7,
+      "count": 1024,
+      "mode": 1,
+      "label": "blockedbloomfilter-from-keys-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 1,
+      "mode": 0,
+      "label": "minimahll-observe-merge-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 1,
+      "mode": 1,
+      "label": "minimahll-observe-merge-clear-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 32,
+      "mode": 0,
+      "label": "minimahll-observe-merge-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 32,
+      "mode": 1,
+      "label": "minimahll-observe-merge-clear-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 256,
+      "mode": 0,
+      "label": "minimahll-observe-merge-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 256,
+      "mode": 1,
+      "label": "minimahll-observe-merge-clear-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 1024,
+      "mode": 0,
+      "label": "minimahll-observe-merge-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MinimaHll",
+      "kind": 8,
+      "count": 1024,
+      "mode": 1,
+      "label": "minimahll-observe-merge-clear-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 1,
+      "mode": 0,
+      "label": "countminsketch-add-merge-1-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 1,
+      "mode": 1,
+      "label": "countminsketch-add-merge-batch-1-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 32,
+      "mode": 0,
+      "label": "countminsketch-add-merge-32-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 32,
+      "mode": 1,
+      "label": "countminsketch-add-merge-batch-32-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 256,
+      "mode": 0,
+      "label": "countminsketch-add-merge-256-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 256,
+      "mode": 1,
+      "label": "countminsketch-add-merge-batch-256-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 1024,
+      "mode": 0,
+      "label": "countminsketch-add-merge-1024-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CountMinSketch",
+      "kind": 9,
+      "count": 1024,
+      "mode": 1,
+      "label": "countminsketch-add-merge-batch-1024-prepare-verify-drop",
+      "workUnits": "merge logical destination pages written",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 1,
+      "mode": 0,
+      "label": "blockedcountingbloom-insert-remove-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 1,
+      "mode": 1,
+      "label": "blockedcountingbloom-insert-remove-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 32,
+      "mode": 0,
+      "label": "blockedcountingbloom-insert-remove-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 32,
+      "mode": 1,
+      "label": "blockedcountingbloom-insert-remove-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 256,
+      "mode": 0,
+      "label": "blockedcountingbloom-insert-remove-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 256,
+      "mode": 1,
+      "label": "blockedcountingbloom-insert-remove-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 1024,
+      "mode": 0,
+      "label": "blockedcountingbloom-insert-remove-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "kind": 10,
+      "count": 1024,
+      "mode": 1,
+      "label": "blockedcountingbloom-insert-remove-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CuckooFilter",
+      "kind": 11,
+      "count": 1,
+      "mode": 0,
+      "label": "cuckoofilter-insert-remove-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CuckooFilter",
+      "kind": 11,
+      "count": 32,
+      "mode": 0,
+      "label": "cuckoofilter-insert-remove-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CuckooFilter",
+      "kind": 11,
+      "count": 256,
+      "mode": 0,
+      "label": "cuckoofilter-insert-remove-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "CuckooFilter",
+      "kind": 11,
+      "count": 1024,
+      "mode": 0,
+      "label": "cuckoofilter-insert-remove-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenBinaryFuse",
+      "kind": 12,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenbinaryfuse-build-replace-1-prepare-verify-drop",
+      "workUnits": "replacement builder attempts",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenBinaryFuse",
+      "kind": 12,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenbinaryfuse-build-replace-32-prepare-verify-drop",
+      "workUnits": "replacement builder attempts",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenBinaryFuse",
+      "kind": 12,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenbinaryfuse-build-replace-256-prepare-verify-drop",
+      "workUnits": "replacement builder attempts",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenBinaryFuse",
+      "kind": 12,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenbinaryfuse-build-replace-1024-prepare-verify-drop",
+      "workUnits": "replacement builder attempts",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenRibbon",
+      "kind": 13,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenribbon-build-replace-1-prepare-verify-drop",
+      "workUnits": "replacement builder reductions",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenRibbon",
+      "kind": 13,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenribbon-build-replace-32-prepare-verify-drop",
+      "workUnits": "replacement builder reductions",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenRibbon",
+      "kind": 13,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenribbon-build-replace-256-prepare-verify-drop",
+      "workUnits": "replacement builder reductions",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenRibbon",
+      "kind": 13,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenribbon-build-replace-1024-prepare-verify-drop",
+      "workUnits": "replacement builder reductions",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "RatelessIBLT",
+      "kind": 14,
+      "count": 1,
+      "mode": 0,
+      "label": "ratelessiblt-import-encode-feed-complete-1-prepare-verify-drop",
+      "workUnits": "encoder/decoder work units (imports excluded)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "RatelessIBLT",
+      "kind": 14,
+      "count": 32,
+      "mode": 0,
+      "label": "ratelessiblt-import-encode-feed-complete-32-prepare-verify-drop",
+      "workUnits": "encoder/decoder work units (imports excluded)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "RatelessIBLT",
+      "kind": 14,
+      "count": 256,
+      "mode": 0,
+      "label": "ratelessiblt-import-encode-feed-complete-256-prepare-verify-drop",
+      "workUnits": "encoder/decoder work units (imports excluded)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "RatelessIBLT",
+      "kind": 14,
+      "count": 1024,
+      "mode": 0,
+      "label": "ratelessiblt-import-encode-feed-complete-1024-prepare-verify-drop",
+      "workUnits": "encoder/decoder work units (imports excluded)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 1,
+      "mode": 0,
+      "label": "mementofilter-insert-remove-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 1,
+      "mode": 1,
+      "label": "mementofilter-insert-remove-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 32,
+      "mode": 0,
+      "label": "mementofilter-insert-remove-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 32,
+      "mode": 1,
+      "label": "mementofilter-insert-remove-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 256,
+      "mode": 0,
+      "label": "mementofilter-insert-remove-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 256,
+      "mode": 1,
+      "label": "mementofilter-insert-remove-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 1024,
+      "mode": 0,
+      "label": "mementofilter-insert-remove-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "MementoFilter",
+      "kind": 15,
+      "count": 1024,
+      "mode": 1,
+      "label": "mementofilter-insert-remove-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 1,
+      "mode": 0,
+      "label": "setsketch-observe-merge-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 1,
+      "mode": 1,
+      "label": "setsketch-observe-merge-clear-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 32,
+      "mode": 0,
+      "label": "setsketch-observe-merge-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 32,
+      "mode": 1,
+      "label": "setsketch-observe-merge-clear-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 256,
+      "mode": 0,
+      "label": "setsketch-observe-merge-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 256,
+      "mode": 1,
+      "label": "setsketch-observe-merge-clear-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 1024,
+      "mode": 0,
+      "label": "setsketch-observe-merge-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SetSketch",
+      "kind": 16,
+      "count": 1024,
+      "mode": 1,
+      "label": "setsketch-observe-merge-clear-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BreadcrumbFilter",
+      "kind": 17,
+      "count": 1,
+      "mode": 0,
+      "label": "breadcrumbfilter-insert-remove-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BreadcrumbFilter",
+      "kind": 17,
+      "count": 32,
+      "mode": 0,
+      "label": "breadcrumbfilter-insert-remove-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BreadcrumbFilter",
+      "kind": 17,
+      "count": 256,
+      "mode": 0,
+      "label": "breadcrumbfilter-insert-remove-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "BreadcrumbFilter",
+      "kind": 17,
+      "count": 1024,
+      "mode": 0,
+      "label": "breadcrumbfilter-insert-remove-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 1,
+      "mode": 0,
+      "label": "qsketch-observe-merge-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 1,
+      "mode": 1,
+      "label": "qsketch-observe-merge-clear-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 32,
+      "mode": 0,
+      "label": "qsketch-observe-merge-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 32,
+      "mode": 1,
+      "label": "qsketch-observe-merge-clear-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 256,
+      "mode": 0,
+      "label": "qsketch-observe-merge-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 256,
+      "mode": 1,
+      "label": "qsketch-observe-merge-clear-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 1024,
+      "mode": 0,
+      "label": "qsketch-observe-merge-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "QSketch",
+      "kind": 18,
+      "count": 1024,
+      "mode": 1,
+      "label": "qsketch-observe-merge-clear-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "OmniSketch",
+      "kind": 19,
+      "count": 1,
+      "mode": 0,
+      "label": "omnisketch-append-merge-disjoint-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "OmniSketch",
+      "kind": 19,
+      "count": 32,
+      "mode": 0,
+      "label": "omnisketch-append-merge-disjoint-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "OmniSketch",
+      "kind": 19,
+      "count": 256,
+      "mode": 0,
+      "label": "omnisketch-append-merge-disjoint-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "OmniSketch",
+      "kind": 19,
+      "count": 1024,
+      "mode": 0,
+      "label": "omnisketch-append-merge-disjoint-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 1,
+      "mode": 0,
+      "label": "ddsketch-add-merge-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 1,
+      "mode": 1,
+      "label": "ddsketch-add-merge-clear-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 32,
+      "mode": 0,
+      "label": "ddsketch-add-merge-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 32,
+      "mode": 1,
+      "label": "ddsketch-add-merge-clear-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 256,
+      "mode": 0,
+      "label": "ddsketch-add-merge-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 256,
+      "mode": 1,
+      "label": "ddsketch-add-merge-clear-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 1024,
+      "mode": 0,
+      "label": "ddsketch-add-merge-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "DDSketch",
+      "kind": 20,
+      "count": 1024,
+      "mode": 1,
+      "label": "ddsketch-add-merge-clear-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 1,
+      "mode": 0,
+      "label": "exaloglog-observe-merge-clear-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 1,
+      "mode": 1,
+      "label": "exaloglog-observe-merge-clear-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 32,
+      "mode": 0,
+      "label": "exaloglog-observe-merge-clear-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 32,
+      "mode": 1,
+      "label": "exaloglog-observe-merge-clear-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 256,
+      "mode": 0,
+      "label": "exaloglog-observe-merge-clear-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 256,
+      "mode": 1,
+      "label": "exaloglog-observe-merge-clear-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 1024,
+      "mode": 0,
+      "label": "exaloglog-observe-merge-clear-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExaLogLog",
+      "kind": 21,
+      "count": 1024,
+      "mode": 1,
+      "label": "exaloglog-observe-merge-clear-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenZor",
+      "kind": 22,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenzor-build-replace-1-prepare-verify-drop",
+      "workUnits": "replacement auxiliary entries",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenZor",
+      "kind": 22,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenzor-build-replace-32-prepare-verify-drop",
+      "workUnits": "replacement auxiliary entries",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenZor",
+      "kind": 22,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenzor-build-replace-256-prepare-verify-drop",
+      "workUnits": "replacement auxiliary entries",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenZor",
+      "kind": 22,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenzor-build-replace-1024-prepare-verify-drop",
+      "workUnits": "replacement auxiliary entries",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 1,
+      "mode": 0,
+      "label": "aerisfilter-insert-remove-refine-1-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 1,
+      "mode": 1,
+      "label": "aerisfilter-insert-remove-refine-batch-1-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 32,
+      "mode": 0,
+      "label": "aerisfilter-insert-remove-refine-32-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 32,
+      "mode": 1,
+      "label": "aerisfilter-insert-remove-refine-batch-32-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 256,
+      "mode": 0,
+      "label": "aerisfilter-insert-remove-refine-256-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 256,
+      "mode": 1,
+      "label": "aerisfilter-insert-remove-refine-batch-256-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 1024,
+      "mode": 0,
+      "label": "aerisfilter-insert-remove-refine-1024-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "AerisFilter",
+      "kind": 23,
+      "count": 1024,
+      "mode": 1,
+      "label": "aerisfilter-insert-remove-refine-batch-1024-prepare-verify-drop",
+      "workUnits": "confirmed refinements",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 1,
+      "mode": 0,
+      "label": "externalgraphsketch-path-ingest-flush-delete-flush-1-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 1,
+      "mode": 1,
+      "label": "externalgraphsketch-star-ingest-flush-delete-flush-1-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 32,
+      "mode": 0,
+      "label": "externalgraphsketch-path-ingest-flush-delete-flush-32-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 32,
+      "mode": 1,
+      "label": "externalgraphsketch-star-ingest-flush-delete-flush-32-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 256,
+      "mode": 0,
+      "label": "externalgraphsketch-path-ingest-flush-delete-flush-256-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 256,
+      "mode": 1,
+      "label": "externalgraphsketch-star-ingest-flush-delete-flush-256-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 1024,
+      "mode": 0,
+      "label": "externalgraphsketch-path-ingest-flush-delete-flush-1024-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "kind": 24,
+      "count": 1024,
+      "mode": 1,
+      "label": "externalgraphsketch-star-ingest-flush-delete-flush-1024-prepare-verify-drop",
+      "workUnits": "ingested endpoints plus flush group visits",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPhobic",
+      "kind": 25,
+      "count": 1,
+      "mode": 0,
+      "label": "frozenphobic-build-replace-1-prepare-verify-drop",
+      "workUnits": "replacement builder key checks",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPhobic",
+      "kind": 25,
+      "count": 32,
+      "mode": 0,
+      "label": "frozenphobic-build-replace-32-prepare-verify-drop",
+      "workUnits": "replacement builder key checks",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPhobic",
+      "kind": 25,
+      "count": 256,
+      "mode": 0,
+      "label": "frozenphobic-build-replace-256-prepare-verify-drop",
+      "workUnits": "replacement builder key checks",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "FrozenPhobic",
+      "kind": 25,
+      "count": 1024,
+      "mode": 0,
+      "label": "frozenphobic-build-replace-1024-prepare-verify-drop",
+      "workUnits": "replacement builder key checks",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    }
+  ],
+  "slot": [
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1,
+      "mode": 1,
+      "label": "slotarena-allocate-set-remove-reuse-batch-1-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 32,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 32,
+      "mode": 1,
+      "label": "slotarena-allocate-set-remove-reuse-batch-32-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 256,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 256,
+      "mode": 1,
+      "label": "slotarena-allocate-set-remove-reuse-batch-256-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1024,
+      "mode": 0,
+      "label": "slotarena-allocate-set-remove-reuse-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    },
+    {
+      "family": "SlotArena",
+      "kind": 1,
+      "count": 1024,
+      "mode": 1,
+      "label": "slotarena-allocate-set-remove-reuse-batch-1024-prepare-verify-drop",
+      "workUnits": "uncollected (zero does not mean no work)",
+      "scope": "Temporary complete write pipeline: construction, input preparation, verification and retirement included. This does not isolate the mutation API."
+    }
+  ],
+  "papers": [
+    {
+      "kind": 0,
+      "mode": 0,
+      "count": 1,
+      "label": "ribbon-query"
+    },
+    {
+      "kind": 0,
+      "mode": 0,
+      "count": 32,
+      "label": "ribbon-query-32"
+    },
+    {
+      "kind": 1,
+      "mode": 0,
+      "count": 1,
+      "label": "rateless-progress-1"
+    },
+    {
+      "kind": 1,
+      "mode": 0,
+      "count": 32,
+      "label": "rateless-progress-32"
+    },
+    {
+      "kind": 2,
+      "mode": 0,
+      "count": 1,
+      "label": "memento-point"
+    },
+    {
+      "kind": 2,
+      "mode": 1,
+      "count": 32,
+      "label": "memento-range-32"
+    },
+    {
+      "kind": 3,
+      "mode": 0,
+      "count": 1,
+      "label": "set-sketch-estimate"
+    },
+    {
+      "kind": 3,
+      "mode": 1,
+      "count": 32,
+      "label": "set-sketch-duplicate-32"
+    },
+    {
+      "kind": 4,
+      "mode": 0,
+      "count": 1,
+      "label": "breadcrumb-point"
+    },
+    {
+      "kind": 4,
+      "mode": 1,
+      "count": 32,
+      "label": "breadcrumb-count-32"
+    },
+    {
+      "kind": 5,
+      "mode": 0,
+      "count": 1,
+      "label": "qsketch-estimate"
+    },
+    {
+      "kind": 5,
+      "mode": 1,
+      "count": 32,
+      "label": "qsketch-duplicate-32"
+    },
+    {
+      "kind": 6,
+      "mode": 0,
+      "count": 1,
+      "label": "omni-sketch-conjunction"
+    },
+    {
+      "kind": 6,
+      "mode": 0,
+      "count": 8,
+      "label": "omni-sketch-conjunction-8"
+    },
+    {
+      "kind": 7,
+      "mode": 0,
+      "count": 1,
+      "label": "ddsketch-query"
+    },
+    {
+      "kind": 7,
+      "mode": 0,
+      "count": 32,
+      "label": "ddsketch-query-32"
+    },
+    {
+      "kind": 8,
+      "mode": 0,
+      "count": 1,
+      "label": "exaloglog-estimate"
+    },
+    {
+      "kind": 8,
+      "mode": 1,
+      "count": 32,
+      "label": "exaloglog-duplicate-32"
+    },
+    {
+      "kind": 9,
+      "mode": 0,
+      "count": 1,
+      "label": "zor-query"
+    },
+    {
+      "kind": 9,
+      "mode": 0,
+      "count": 32,
+      "label": "zor-query-32"
+    },
+    {
+      "kind": 10,
+      "mode": 0,
+      "count": 1,
+      "label": "aeris-point"
+    },
+    {
+      "kind": 10,
+      "mode": 1,
+      "count": 32,
+      "label": "aeris-range-32"
+    },
+    {
+      "kind": 11,
+      "mode": 0,
+      "count": 1,
+      "label": "graph-cutset-cut"
+    },
+    {
+      "kind": 11,
+      "mode": 0,
+      "count": 8,
+      "label": "graph-cutset-cut-8"
+    },
+    {
+      "kind": 12,
+      "mode": 0,
+      "count": 1,
+      "label": "phobic-query"
+    },
+    {
+      "kind": 12,
+      "mode": 0,
+      "count": 32,
+      "label": "phobic-query-32"
+    },
+    {
+      "kind": 3,
+      "mode": 2,
+      "count": 1,
+      "label": "set-sketch-joint"
+    },
+    {
+      "kind": 0,
+      "mode": 0,
+      "count": 8,
+      "label": "ribbon-query-8"
+    },
+    {
+      "kind": 2,
+      "mode": 0,
+      "count": 32,
+      "label": "memento-point-32"
+    },
+    {
+      "kind": 4,
+      "mode": 0,
+      "count": 32,
+      "label": "breadcrumb-point-32"
+    },
+    {
+      "kind": 6,
+      "mode": 0,
+      "count": 32,
+      "label": "omni-sketch-conjunction-32"
+    },
+    {
+      "kind": 11,
+      "mode": 0,
+      "count": 32,
+      "label": "graph-cutset-cut-32"
+    }
+  ],
+  "sketches": [
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 0,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "count-min-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-1-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-1-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-1-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-1-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-1-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-1-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-1-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-1-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-1-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-100-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-100-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-100-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-100-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-100-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-100-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "counting-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "counting-100-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "counting-100-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 1,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "counting-100-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-1-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-1-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-1-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-100-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-100-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "cuckoo-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 2,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "cuckoo-100-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-1-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-1-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-1-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-1-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-1-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-1-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-1-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-1-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-1-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-100-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-100-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-100-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-100-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-100-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-100-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "binary-fuse-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "binary-fuse-100-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "binary-fuse-100-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 3,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "binary-fuse-100-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-1-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-1-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-1-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-1-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-1-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-1-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-1-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-1-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-1-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-100-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-100-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-100-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-100-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-100-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-100-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-128k-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-128k-100-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-128k-100-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 4,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-128k-100-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-1-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-1-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-1-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-1-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-1-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-1-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-1-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-1-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 1,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-1-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-100-0miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-100-0miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 0,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-100-0miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-100-50miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-100-50miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 50,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-100-50miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "bloom-512k-100-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": true,
+      "label": "bloom-512k-100-99miss-scalar-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": false,
+      "label": "bloom-512k-100-99miss-batch-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 6,
+      "count": 100,
+      "miss": 99,
+      "batched": true,
+      "filtered": true,
+      "label": "bloom-512k-100-99miss-batch-plus-exact"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 1,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-1-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 1,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-1-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 1,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-1-99miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 100,
+      "miss": 0,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-100-0miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 100,
+      "miss": 50,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-100-50miss-scalar-only"
+    },
+    {
+      "method": "sketch_lookup",
+      "kind": 5,
+      "count": 100,
+      "miss": 99,
+      "batched": false,
+      "filtered": false,
+      "label": "exact-set-100-99miss-scalar-only"
+    }
+  ]
+}

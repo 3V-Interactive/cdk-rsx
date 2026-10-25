@@ -1,0 +1,6 @@
+{
+  "samples": 120,
+  "differences": [],
+  "runner_sha256": "a204b90fc7a60834347c80238c24f69e7795df7256420d0787583dbe2c92e170",
+  "runner_origin": "../sequence-affinity/collections-runner.bin"
+}

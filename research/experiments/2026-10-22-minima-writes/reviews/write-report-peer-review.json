@@ -1,0 +1,114 @@
+{
+  "status": "PASS_FINAL_V3_REPORT_PEER_REVIEW",
+  "sourceCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "checks": {
+    "writeRows": 156,
+    "businessRepliesPerSide": 4992,
+    "families": 26,
+    "mode1Families": 13,
+    "metricObjectsAndCsvMeansMatchSavedResults": true,
+    "instructions": {
+      "lower": 148,
+      "equal": 0,
+      "higher": 8
+    },
+    "heapPageFees": {
+      "lower": 5,
+      "equal": 150,
+      "higher": 1
+    },
+    "existing426": {
+      "families": 26,
+      "rows": 426,
+      "targetFamilyRows": 383,
+      "controlRows": 43,
+      "savedRepliesCompared": 13600,
+      "primaryPhysicalExecutionsPerSide": 13632,
+      "instructions": {
+        "lower": 37,
+        "equal": 367,
+        "higher": 22
+      },
+      "heapPageFees": {
+        "lower": 0,
+        "equal": 426,
+        "higher": 0
+      },
+      "accessedHeapRegions": {
+        "lower": 0,
+        "equal": 426,
+        "higher": 0
+      },
+      "dirtyHeapRegions": {
+        "lower": 0,
+        "equal": 426,
+        "higher": 0
+      },
+      "bodyCounter0": {
+        "lower": 37,
+        "equal": 366,
+        "higher": 22
+      }
+    },
+    "all43OrdinaryControlsExact": true
+  },
+  "sourceAndScopeReview": "Metadata-global Memento scan, explicit payload integrity boundary, three grouped API scenario/probe-order changes, old partial failures, intermediate f8 results, initial native compile failure,400-test union and positive instruction/page-fee deltas are accurately scoped. Graph alternate mode is labelled star; Aeris discarded versus committed heap changes are distinguished. No throughput, broad variant or Breadcrumb overflow qualification claim.",
+  "publicationLinkState": {
+    "allReportDataAndSourceLinksExist": true,
+    "evidenceReadmeCreatedOnlyAfterStoredByteVerification": [
+      {
+        "path": "research/experiments/2026-10-22-minima-writes/README.md",
+        "target": "evidence/README.md"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "research/benchmarks/minima/writes-2026-10-22.md",
+      "bytes": 6339,
+      "sha256": "413338ba996a61e65b91afe2c5bfb54e6742926478db403fc9292e90e678c23e"
+    },
+    {
+      "path": "research/benchmarks/minima/writes-2026-10-22.json",
+      "bytes": 3125,
+      "sha256": "d3b618e93c54f402d14e4a2b4cdafe3254d7b8e1073112852d7c9f6377ef8b60"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/README.md",
+      "bytes": 8127,
+      "sha256": "3bff084adda7a1868c7ba666f1cb61ece6e51888c5f9a29108bc863a49b0340f"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/render.py",
+      "bytes": 7180,
+      "sha256": "a5ed44cc51da4dabf9c8bda5db3caac4308a5760293f388da2f4240672066a05"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/writes/comparison.json",
+      "bytes": 1133168,
+      "sha256": "c4f22d66767ed2427f5f0d43b75ffa28058f43327b2099d33b60a3d496e743ef"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/writes/functions.csv",
+      "bytes": 42149,
+      "sha256": "9272ba0ba0ed0e2229f029dda2792f5c2ca660917b3db33b47c17ca969a063dd"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/existing426/comparison.json",
+      "bytes": 6197988,
+      "sha256": "0f775e643748b84cd694f8c9a67a7d3ce92202bf5a3c8b708f84a3c8947cc601"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/reviews/final-write-audit.json",
+      "bytes": 6247331,
+      "sha256": "b23b414e41403f1c5def9f5df249d637095eacb68687b99d0e197415e14d33d8"
+    },
+    {
+      "path": "research/experiments/2026-10-22-minima-writes/intermediate/main-v2/index.md",
+      "bytes": 838,
+      "sha256": "993347cf816b0a1149baba28235e5de7f414b51b298a2cd7ba130ae1540842a5"
+    }
+  ],
+  "limitations": "Saved-result/report/source factual review. Independent full156 raw/source ledger audit is separately pinned. Existing426 primary trace audit is separate; bounded profile stack/model attribution is not expanded by this report review.",
+  "navigationFollowup": "The pinned root README already includes the new intermediate index wrapper. The f8 snapshot bytes remain unchanged and explicitly retain their original link context."
+}

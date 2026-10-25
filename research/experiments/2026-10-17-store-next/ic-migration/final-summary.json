@@ -1,0 +1,272 @@
+{
+  "decision": "accepted final streamed-source/ordinary-target-put implementation; experimental sorted builders rejected",
+  "sdk_source_commit": "00fd490426f612f3987d1d3580110691a30a2f5f",
+  "sdk_source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "baseline_commit": "28a1d8dcd7bceddf49a771ad3f322eb59994a35c",
+  "fresh_baseline_artifacts_byte_identical": true,
+  "source_attribution_repair": "BUILD-FRESHNESS.md; authoritative final fixtures freshly compiled and API-checked",
+  "strict_scalar_gate": {
+    "matched_cases": 6,
+    "increases": 0,
+    "decreases": 12,
+    "equal": 30,
+    "runner_binary_sha256_baseline": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a",
+    "runner_binary_sha256_candidate": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a"
+  },
+  "strict_payload_gate": {
+    "matched_cases": 6,
+    "increases": 0,
+    "decreases": 12,
+    "equal": 48,
+    "snapshot_repeats_identical_baseline": true,
+    "snapshot_repeats_identical_candidate": true,
+    "runner_binary_sha256_baseline": "b45098c564d45791b2abcae635f3f80bb31e5e6965d7ec483089eba96eb33c6c",
+    "runner_binary_sha256_candidate": "b45098c564d45791b2abcae635f3f80bb31e5e6965d7ec483089eba96eb33c6c"
+  },
+  "all_payload_operation_memory_samples_equal_baseline": true,
+  "large": [
+    {
+      "placement": "retained",
+      "logical_payload_bytes": 134217728,
+      "changed_bytes": 100663296,
+      "adopted_bytes": 33554432,
+      "full_source_target_and_rollback_byte_oracles_passed": true,
+      "prefix_instructions_baseline": 31312577590,
+      "prefix_instructions_final": 28961808189,
+      "prefix_percent": -7.507428585983744,
+      "charged_cycle_interval_baseline": "37397748610",
+      "charged_cycle_interval_final": "35022891207",
+      "reply_ticks": 15,
+      "pending_queries_all_V1": 14,
+      "queued_update_after_failure": 1,
+      "queued_update_after_success": 2,
+      "store_stats_after": [
+        6,
+        0,
+        8293,
+        541102848,
+        955990528,
+        955990528,
+        65536,
+        512,
+        1,
+        541153280,
+        0,
+        0,
+        0
+      ],
+      "all_13_post_stats_equal_baseline": true,
+      "management_memory_after": {
+        "cycles": "1_099_873_814_702_893",
+        "memory_size": "974_185_908",
+        "module_hash": "df0084d12751446369526edf32d691cc4b808de4f1af06a0ead872d57a4a5d5e",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 270,
+        "wasm_binary_size": "1_288_875",
+        "wasm_memory_size": "972_816_384"
+      }
+    },
+    {
+      "placement": "stable",
+      "logical_payload_bytes": 134217728,
+      "changed_bytes": 100663296,
+      "adopted_bytes": 33554432,
+      "full_source_target_and_rollback_byte_oracles_passed": true,
+      "prefix_instructions_baseline": 32980765410,
+      "prefix_instructions_final": 29814880319,
+      "prefix_percent": -9.59918622761885,
+      "charged_cycle_interval_baseline": "39065957222",
+      "charged_cycle_interval_final": "35875984129",
+      "reply_ticks": 15,
+      "pending_queries_all_V1": 14,
+      "queued_update_after_failure": 1,
+      "queued_update_after_success": 2,
+      "store_stats_after": [
+        6,
+        0,
+        8293,
+        541102848,
+        1327616,
+        1327616,
+        956039168,
+        955990528,
+        1,
+        541153280,
+        0,
+        0,
+        0
+      ],
+      "all_13_post_stats_equal_baseline": true,
+      "management_memory_after": {
+        "cycles": "1_099_871_302_346_654",
+        "memory_size": "975_496_637",
+        "module_hash": "981c0d2821889e2f09528a3962f456d050565549c64466eae8ca709a59f2e442",
+        "reserved_cycles": "0",
+        "stable_memory_size": "956_039_168",
+        "version": 270,
+        "wasm_binary_size": "1_288_884",
+        "wasm_memory_size": "18_153_472"
+      }
+    }
+  ],
+  "fresh_default_stable": {
+    "single_attempt_without_snapshots_or_prior_failure": true,
+    "all_bytes_verified": true,
+    "startup_prefix": 29814880319,
+    "charged_cycle_interval": "35875984129",
+    "reply_ticks": 15,
+    "pending_queries_all_V1": 14,
+    "queued_update_revision": 2
+  },
+  "B1": {
+    "baseline_expected_BudgetExceeded_cases": 4,
+    "final_success_cases": 4,
+    "lengths": [
+      1,
+      40000
+    ],
+    "items_each": 3,
+    "static_source_plus_target_item_charge": 80052,
+    "exact_values_order_and_tag_77_verified": true
+  },
+  "metric_boundaries": {
+    "startup_prefix": "post_upgrade entry through bind after conversion/activation/source cleanup; excludes lifecycle tail, pre_upgrade and compilation",
+    "cycles": "observed charged interval includes queued observer and idle rounds; not an exact instruction count",
+    "backing_extent": "post-run capacity, not measured peak memory",
+    "ticks": "client observations, not DTS slice counts"
+  },
+  "limits": {
+    "production_instruction_profile": true,
+    "controlled_rate_limiting": "Disabled, scheduling exception only; instruction/page budgets unchanged",
+    "fresh_control_rate_limiting": "default",
+    "installation_instruction_allowance": 300000000000,
+    "stable_access_allowance_bytes": 8589934592,
+    "stable_dirty_allowance_bytes": 8589934592,
+    "stable_tracking_page_bytes": 4096,
+    "wasm_growth_page_bytes": 65536,
+    "actual_stable_page_sets_exposed": false,
+    "production_boundary_qualified": false
+  },
+  "server_cleanup": {
+    "owned_pids": [
+      {
+        "result": "baseline-large-results.json",
+        "pid": 3301289,
+        "absent_after_run": true
+      },
+      {
+        "result": "baseline-scalar-results.json",
+        "pid": 3290980,
+        "absent_after_run": true
+      },
+      {
+        "result": "dense8-large-results.json",
+        "pid": 3310272,
+        "absent_after_run": true
+      },
+      {
+        "result": "dense8-scalar-results.json",
+        "pid": 3299942,
+        "absent_after_run": true
+      },
+      {
+        "result": "final-default-control-results.json",
+        "pid": 3426869,
+        "absent_after_run": true
+      },
+      {
+        "result": "final-large-results.json",
+        "pid": 3426508,
+        "absent_after_run": true
+      },
+      {
+        "result": "final-scalar-results.json",
+        "pid": 3424465,
+        "absent_after_run": true
+      },
+      {
+        "result": "headroom8-scalar-results.json",
+        "pid": 3301733,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-baseline-payload-repeat3-results.json",
+        "pid": 3347533,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-baseline-payload-results.json",
+        "pid": 3345725,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-final-payload-repeat3-results.json",
+        "pid": 3425643,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-reserved128-payload-repeat3-results.json",
+        "pid": 3352292,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-stream128-payload-repeat3-results.json",
+        "pid": 3365510,
+        "absent_after_run": true
+      },
+      {
+        "result": "payload-topology128-payload-results.json",
+        "pid": 3346651,
+        "absent_after_run": true
+      },
+      {
+        "result": "stack-baseline-stack-results.json",
+        "pid": 3305011,
+        "absent_after_run": true
+      },
+      {
+        "result": "stack-dense8-stack-results.json",
+        "pid": 3309747,
+        "absent_after_run": true
+      },
+      {
+        "result": "stack-final-stack-results.json",
+        "pid": 3427472,
+        "absent_after_run": true
+      },
+      {
+        "result": "stack-topology128-stack-results.json",
+        "pid": 3336572,
+        "absent_after_run": true
+      },
+      {
+        "result": "stream128-scalar-results.json",
+        "pid": 3368751,
+        "absent_after_run": true
+      },
+      {
+        "result": "topology128-default-control-results.json",
+        "pid": 3333270,
+        "absent_after_run": true
+      },
+      {
+        "result": "topology128-large-results.json",
+        "pid": 3334491,
+        "absent_after_run": true
+      },
+      {
+        "result": "topology128-scalar-results.json",
+        "pid": 3331678,
+        "absent_after_run": true
+      },
+      {
+        "result": "topology8-scalar-results.json",
+        "pid": 3326791,
+        "absent_after_run": true
+      }
+    ],
+    "all_reaped": true,
+    "owned_short_tmp_directories_remaining": 0
+  }
+}

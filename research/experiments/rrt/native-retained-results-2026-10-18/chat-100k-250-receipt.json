@@ -1,0 +1,21 @@
+{
+  "scope": "Exact completed native Chat100k250 result, source/build receipt shared with chat-small; not a saturation benchmark",
+  "files": {
+    "chat-100k-250.json.gz": {
+      "sha256": "00d3e03349b62fa0bd72d7da1adf638496412aca05c9e525899346e162ac9e2a",
+      "bytes": 367233
+    },
+    "chat-100k-250.harness.json.gz": {
+      "sha256": "3f35b2ce94c4b77527a7f5d82ec31d20d9e4ef3236d73b6db1ce52d82d3ba685",
+      "bytes": 24157
+    },
+    "chat-source.json.gz": {
+      "sha256": "907cf6b31567b999e4fc73f2fe0196dcc3f8105489f6ffbf21bc76b15228441f",
+      "bytes": 714909
+    },
+    "chat-source-build-receipt.json": {
+      "sha256": "cb524a00a71a5e95b168ba85250b612ddeff5fb4cdeafc1a122312a754a9d09d",
+      "bytes": 273
+    }
+  }
+}

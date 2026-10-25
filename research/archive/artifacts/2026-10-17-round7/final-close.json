@@ -1,0 +1,58 @@
+{
+  "status": "complete",
+  "recorded_unix_ms": 1792238529146,
+  "measured_qualification_source": {
+    "path": "research/artifacts/2026-10-17-round7/qualification/source.json",
+    "sha256": "c9f0bf372a820eb0a882b5588f9787feeadce1fc5dd048b2ec42690f5f839afb",
+    "inputs": 344
+  },
+  "measured_benchmark_source": {
+    "path": "bench/results/2026-10-17-114639/source-before-build.json",
+    "sha256": "53bb24ee9dac69225cf2af85c95347f1ee5f732c7f122c684d248c7aa55597b9",
+    "inputs": 424
+  },
+  "post_guard_wording": {
+    "path": "research/artifacts/2026-10-17-round7/post-qualification-wording/applied.json",
+    "sha256": "79b7ffa63ec3ede704824966478641bd02af648a4a429d06331acc8136d9e462",
+    "qualification_input_deltas": [
+      "ver1/crates/cdk-rsx-collections/src/sequence.rs"
+    ],
+    "benchmark_input_deltas": [
+      "bench/runner/src/bin/api.rs",
+      "ver1/crates/cdk-rsx-collections/src/sequence.rs"
+    ],
+    "all_other_inputs_exact": true
+  },
+  "runtime_cleanup": {
+    "execution_receipts": 15,
+    "recorded_pids_checked": 544,
+    "remaining_live_recorded_processes": [],
+    "temporary_paths_checked": 272,
+    "remaining_temporary_paths": [],
+    "prefix_cleanup_sha256": "ff1527b9c7752b2027790190892f92bafc447d24e5d1dee72f7f030f816fb1e0"
+  },
+  "duplicate_plaintext_cleanup": {
+    "runs": 11,
+    "files_removed": 246,
+    "bytes_released": 206454803,
+    "authoritative_compressed_inputs_preserved": true
+  },
+  "ignored_log_inventory": {
+    "path": "research/artifacts/2026-10-17-round7/ignored-log-inventory.json",
+    "sha256": "6caa9553c9bb82a1b9501c28c064f5267c4451c3fb49cbd3061e31ec5db28388",
+    "files": 103,
+    "all_hashes_reverified": true
+  },
+  "nonignored_untracked_hygiene": {
+    "files": 1431,
+    "bytes": 246444462,
+    "gzip_files_validated": 257,
+    "unexpected_executables": [],
+    "scope": "Includes preexisting upstream-overview; none removed or changed."
+  },
+  "bench_readme": {
+    "sha256": "c1a581ae2ffa2c4947f59caddd35906a85f6658d9399480f275fd322b50de663",
+    "local_links_checked": 43
+  },
+  "limitations": "Documentation and final report editorial files may still receive authorized acceptance updates. No further source, artifact, runtime or build changes planned. No staging or commit performed."
+}

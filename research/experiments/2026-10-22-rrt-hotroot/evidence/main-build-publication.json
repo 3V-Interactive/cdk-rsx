@@ -1,0 +1,40 @@
+{
+  "main_commit": "f2de1963d4b926b036d0a26f1ec220b3ba9f6919",
+  "prepared_wasm_sha256": "27c8881e9e35acf8c4fc3179573a5558b55e990a0c56c91825de5747d7643b5c",
+  "artifact_directory": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-selected/artifact",
+  "manifest": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-selected/artifact/manifest.json",
+  "manifest_sha256": "43b5b0d58a4e920b43941633bd022c2dac441d403f71767ef8621ff179f75534",
+  "full_source_provenance_copy": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/hylix-rounds/main-selected-canonical-manifest.json.gz",
+  "full_source_provenance_copy_sha256": "5c369023c8b1418440545209c8e844ef31f620a79740224ad8873bd42cc4d1b7",
+  "canonical_build_receipt": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-selected/build-receipt.json",
+  "canonical_build_receipt_sha256": "4531cd694937c7a4fda1f07bb64491adfb451c438301d700f58d7a8c7d2b18b7",
+  "source_unchanged_during_build": true,
+  "public_wire_equal": true,
+  "pocket_ic": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/server/pocket-ic",
+    "bytes": 316803936,
+    "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f"
+  },
+  "preparation_tool_sha256": "9852dfbb0cd8b94134fa32fe6a9696a6d552f126e511dae566b44ee37dfd3cb8",
+  "compiler": "nightly-2026-10-15",
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "debug_artifacts": true,
+  "build_seconds_including_wrapper_publication": 107.37025733408518,
+  "comparison": {
+    "qualified_branch_wasm_sha256": "976803d27a5fbe809e127b3edad5766801aa90567782f905df7c6fc88340aac0",
+    "prepared_wasm_identical": false
+  },
+  "qualification": "Canonical publication passes. Exact Main lifecycle, fresh ingress and complete Heavy16 delegated to minima_payloads; this receipt does not claim those runtime gates.",
+  "settings": "The canonical builder and options are unchanged. Physical Main/worktree root remap prefixes and their builder-generated ordering differ; no builder or flag workaround was used.",
+  "related_receipts": {
+    "scheduler_only_non_equivalence": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-scheduler/non-equivalence.json",
+    "scheduler_only_build": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-scheduler/build-receipt.json",
+    "ownership_review": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/peer-review-minima-hotroot.json"
+  },
+  "resource_handoff": "Both canonical build subprocesses completed with return code0 and released their shared Wasm leases. This lane holds no Heavy lease. Persistent diagnostic PocketIC PID3233/session37658 completed and port46077 is closed; no new PocketIC was started for these builds."
+}

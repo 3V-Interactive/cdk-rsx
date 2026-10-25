@@ -1,0 +1,31 @@
+{
+  "scope": "Final Main versus candidate-e. Existing309 core/sketch functions and13 collection families at population100000; exact selected schemas, counts, starts, data, preparation, assertions and saved business replies. Historical/experimental lane; fixture deltas explicit, no whole-fixture identity or library-only attribution claim. Other13 families, new APIs and paper populations are separate lanes.",
+  "lanes": [
+    {
+      "name": "core",
+      "adapter": "core",
+      "fixtureClass": "expanded-ops-control",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-audit.json"
+      }
+    },
+    {
+      "name": "sketches",
+      "adapter": "sketches",
+      "fixtureClass": "expanded-ops-control",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/sketches-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-audit.json"
+      }
+    }
+  ]
+}

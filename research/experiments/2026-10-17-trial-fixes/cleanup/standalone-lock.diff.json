@@ -1,0 +1,6 @@
+{
+  "source_path": "research/experiments/2026-10-17-trial-fixes/cleanup/standalone-lock.diff",
+  "sha256": "1e8931c89e7fcf19aea4a316bcf6d684800f19633d7a46bab21bf71a8cef91d5",
+  "bytes": 264,
+  "diff": "--- research/experiments/2026-10-17-trial-fixes/cleanup/standalone-app-Cargo.lock.before\n+++ ver1/tests/fixtures/standalone-app/Cargo.lock\n@@ -180,6 +180,7 @@\n dependencies = [\n  \"cdk-rsx-store-derive\",\n  \"getrandom\",\n+ \"ic_principal\",\n  \"sha2-const-stable\",\n ]\n \n"
+}

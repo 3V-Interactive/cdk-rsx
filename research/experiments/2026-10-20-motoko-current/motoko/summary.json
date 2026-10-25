@@ -1,0 +1,82 @@
+{
+  "result": "rrt/tmp/perf-round11/motoko-current/run/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4b161464-pic1fc9e6f5-rounddefault-nddefault.json",
+  "result_sha256": "8809ea58237868525ad298860829606a6c5100abfcdd194b28edb37d4373f80c",
+  "wasm_sha256": "4b1614647edd49be644ec1d927a6f618d62feb0aa1a6a2bf806cb45cdb98c197",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "primary_rounds": 47,
+  "tail_rounds": 0,
+  "complete": {
+    "rounds": 47,
+    "simulatedMillis": 28200,
+    "cyclesCharged": 494844370216,
+    "instructions": 144741895464,
+    "pageAccessInstructions": 73756800000
+  },
+  "native": {
+    "executions": 30387,
+    "instructions": 144741895464,
+    "pageAccessInstructions": 73756800000,
+    "access64": 602906,
+    "dirty64": 319054,
+    "errors": 0
+  },
+  "residual_instructions": 70985095464,
+  "work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": "202800",
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireItems": "360000",
+    "physicalCalls": "2325",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "latency": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 10800,
+    "maximum": 19800
+  },
+  "submission_latency": {
+    "scope": "submission-to-completion for retained roots",
+    "retainedRoots": 18000,
+    "p50": 6000,
+    "p95": 12600,
+    "maximum": 20400
+  },
+  "certifiedThrough": [
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724",
+    "1724"
+  ],
+  "source_guard": {
+    "exitCode": 0,
+    "wall_seconds": 74.6578348929761,
+    "input_count": 2904,
+    "inputs_unchanged": true,
+    "changed": [],
+    "finished_utc": "2026-10-20T02:02:05.290057+00:00",
+    "shared_server": "No server process owned or stopped; session deletes only its created instance"
+  }
+}

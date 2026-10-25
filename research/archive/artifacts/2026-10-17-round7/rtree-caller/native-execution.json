@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/spatial.rs": "fb4efc247b93ffd33ef13edd37324fcdfa7120aae12d32091ab83d5fadcd08c5"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test spatial --test spatial_condense --test spatial_private --test tree_access && cargo test --locked -p cdk-rsx-collections --lib spatial"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792236580662,
+  "exit_code": 0,
+  "finished_unix_ms": 1792236590325,
+  "log_sha256": "9cccfad203ffc5f63b2b0aa39203541fe8188d6de5f68f2317446fa2cdf8196a",
+  "passing_executions": 25
+}

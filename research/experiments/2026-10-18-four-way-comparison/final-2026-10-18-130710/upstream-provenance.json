@@ -1,0 +1,86 @@
+{
+  "origin": "/srv/shared/code/cdk-rs-bench",
+  "origin_git_repository": false,
+  "origin_files": {
+    "README.md": "b288688e6562e193054f5ec6afc732a4bc456436a858a8fa79ff752a8d842d45",
+    "Cargo.toml": "c89e3d9e632718a02636823b16e43e711bf5777040a1eabf38cd4afa6122a9fe",
+    "Cargo.lock": "23645a51e3fe75c22dc2014696de07e43fed55ef61c7d1889a8c86dce2f0dec0",
+    "rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+    "build.sh": "d91d96d0d1d60c09187ec90719757dc7c4bab75872f138f6e1eab91f0dd2d282",
+    "stable-map/Cargo.toml": "de561e4deb37f20058edb701fe8bbf33f5881e006bad1d906942b786247ae19b",
+    "stable-map/src/lib.rs": "306f70fe278b52d8d0f06155a7821a5f5cf53f62ec6a50a8e7893d91a1df3977",
+    "common/endpoints.rs": "257fdc8f64611529590821a960cc66152b1f15af32d4aeb11fb16f62bf76d136"
+  },
+  "all_75_registry_packages_unchanged": true,
+  "target": "wasm32-unknown-unknown",
+  "compiler": "nightly-2026-10-15",
+  "qualified_rsx_reference": "b12e4730118f290c33b96443541601170cf48695",
+  "protocol_sha256": "945e2a33962381782a033566cc803c9f7bdfed476d5ec301b29311e6c29240e4",
+  "packages": {
+    "ic-cdk": {
+      "version": "0.20.3",
+      "registry_checksum": "fc6ad46670baa42b9d802e46cb0741e5da2d747b5b74b9ac8019aec9388b05b2",
+      "source_root": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic-cdk-0.20.3",
+      "sources": {
+        "src/api.rs": "f47e4e68a836d9eef67554e26ea0f90a20036dcb60a8395a78314be187ee6372",
+        "src/call.rs": "7e173dc461062a2cb816d44872f3f15112b68ed2ccce51df5e6a69a58d386ba3",
+        "src/futures/internals.rs": "ad81c6a28d9b6c089a8ef2de961c3e1614b869fc5229e9b2f0b103cdc92cfd6f",
+        "src/futures.rs": "cfc92e11787e6b9f94f737626acf3ba279dcf42c0170494ddefb71776c0f6e6a",
+        "src/lib.rs": "803ce4c732777cd0cca1f29609fffe231aebbb3bbfe6cbc4af3ceb98624ff8b6",
+        "src/macros.rs": "ad90bb4f9768e9aa711010d12e38dc4fca6aba97bb59e82e095954f1bcf6bf04",
+        "src/stable.rs": "97167370b0063a44104706626592f3238b46cb261e67b458a9a1473a5bcf068e",
+        "src/storage.rs": "cfdc02346a4ac38282e1ecd9293c755283990e983d622f84b4150d0c82aa26a8"
+      }
+    },
+    "ic-stable-structures": {
+      "version": "0.7.2",
+      "registry_checksum": "8ee3372ddc0cf2a747fc26ce2d075a240ed6bfab151e63bc70109e8967f7ce6f",
+      "source_root": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic-stable-structures-0.7.2",
+      "sources": {
+        "src/base_vec.rs": "c007f3e1a82dec156ce54ee7879a862094958be076049fcc93330e1c0ab7a7f5",
+        "src/btreemap/allocator.rs": "e8d69b7fb35cbadac2cc5690280fe01716c50e5d6dd891424c7a44ea205ebf08",
+        "src/btreemap/iter.rs": "584087adf7ef472b34f17f1dd2e71f20b3587745f530fc8e0028e41584529b64",
+        "src/btreemap/node/io.rs": "7aa49df5228e8acbe6601cbb4b2ba845d33f2deecb4c45e91a86e3ded44d20c0",
+        "src/btreemap/node/tests.rs": "67ba82b521bedea66e253f5adb1384d941198e15fe261cfa15178c9d064a1862",
+        "src/btreemap/node/v1.rs": "186ba8453878ba0ff2b5468be06c755b561e2e95806f1eb8a86733cccf1a7b57",
+        "src/btreemap/node/v2.rs": "4fe18da78844dcd3a9cd4fbb6a0918b35b28a257ddaf0097aed96e679a832afa",
+        "src/btreemap/node.rs": "7b01ccd362545ecfc810dbfc07ff3263157c0cd68fa80b91b33027dd8b539bc1",
+        "src/btreemap/proptests.rs": "d61d2f52f0b621aca1bdc89e2ae627fe9a028e128224e4dc35d262616fbc369f",
+        "src/btreemap.rs": "6ba3932f9753ecdd5bab85e0d6f2df6c67f291afda3e8467e225437c18d79d82",
+        "src/btreeset/proptests.rs": "f2eafed1099989f5183658e47932a4bbacb378f9844a791e8287749b15a0ed58",
+        "src/btreeset.rs": "d188bf7f67d941462326cf74deed31dd218f8093e2edbf858ee44d43da60646a",
+        "src/cell/tests.rs": "efca96d1668b59d4b17427889b300a7150a915cf11e832443ec506ebeca90393",
+        "src/cell.rs": "563120031a8cd0a3490cedc9a934e065db6ba815d401c2afe1fc70092ec4e508",
+        "src/file_mem.rs": "42bddf71911e96cf99df6f7dd269e4a3553562136e3ce2588f6e64eeaf82ed96",
+        "src/ic0_memory.rs": "97f3079146fccf41538302873eeebe91e1b67dd6f1a74e5a3b968d326439690e",
+        "src/lib.rs": "d6cbef435c86306f895f4c3a1ee1b810d005b2d156fb6d5ebfd7416dbc1f059d",
+        "src/log/tests.rs": "322f94b19c7db5fd665ac4bc45232f852aa9a7d266b4b77d6f17c131632331ec",
+        "src/log.rs": "f949f59b2da5868dd5ff277bd3b7e48ec64b52abff66ac5e2d77f0fc67b97e79",
+        "src/memory_manager.rs": "736e9498c31b70adee2d7f8e0505012fa6d0a20425a6f56639465a39bdfdfffa",
+        "src/min_heap/tests.rs": "d43ebc6a816319729f9dc63bc2fc6cba45b6e371aae3d7dd685198a6ad806d63",
+        "src/min_heap.rs": "aba170775b22528d4f7fb24c5da040e1e6157f7571f3a03555973bc5ffe2b882",
+        "src/reader/tests.rs": "5d4fb57a2e509614ef7252c0ddca4cc88d22229242f1bcb29f5c67fb20486a1b",
+        "src/reader.rs": "993ff364070c67896df26623020a86e8298dcf4864fd498176bb142f531ba942",
+        "src/storable/tests.rs": "f4df08aaf3c8f075c646ebd77ef7c39cc217e7f22c5a949e2ce0acd3efb6b0dd",
+        "src/storable/tuples.rs": "df5dadd1b3883506a19d4a2a8e28fbeabcf0a2f56045681a40da495a7912d395",
+        "src/storable.rs": "9bd3ead18e7549c15f9978e97e1d1b928ecb9ad79028dd7d131ecc476b51d8b6",
+        "src/tests.rs": "5582d6871b1b0c62387f5953a033c5bbb6b683773b6abdd0fe47acd5536fff09",
+        "src/types.rs": "ff74ccabc2c619be90b680847d90ba40e89f786dded28da565630498e9e49440",
+        "src/vec/tests.rs": "8248b888f092dd368e10b4cfb542ab8d3ecaa2bdf013192666442257fbc2ce0a",
+        "src/vec.rs": "2690b57ea99009dc07af8b1f2494c73e873432600a9a618d68c494ba23b552a1",
+        "src/vec_mem.rs": "7e08bb6c57bd748de4df5c645ffbafe3c7230dd349ce00a4896ab4afff967029",
+        "src/writer/tests.rs": "b03f2792fa3c832e3e560f1e031b1c4f6988a13cb435205fd7bb5feb508adfc1",
+        "src/writer.rs": "c921b2744f87256b5df20d4b155b0297e46fec37233452b34d8739b66bd1db14"
+      }
+    },
+    "ic0": {
+      "version": "1.2.0",
+      "registry_checksum": "f05349d5c51ab6cc962c8963f877f826997ee6b737c6be3aafc9779eb8a4dd05",
+      "source_root": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic0-1.2.0",
+      "sources": {
+        "src/lib.rs": "83540065702d4d68681a217eb29c7c3c8312f8570217040dc3a9f022645353ff",
+        "src/sys.rs": "3484f826f43fc15fb5df8c03645a74289ade8842807b05151d5632ba187cb54e"
+      }
+    }
+  }
+}

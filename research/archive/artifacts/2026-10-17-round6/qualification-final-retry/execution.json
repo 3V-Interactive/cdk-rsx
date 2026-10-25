@@ -1,0 +1,66 @@
+{
+  "status": "complete",
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "workers": [
+    {
+      "label": "apps",
+      "status": "complete",
+      "temporary": "/srv/shared/code/icrustmem/bench/tmp/pi2cbr3jo",
+      "started_unix_ms": 1792217714550,
+      "runner_sha256": "7630a4dcf702982970e404fae7ae4f35745e274929c601492eb12afb5d98dcd8",
+      "pid": 2487197,
+      "exit_code": 0,
+      "report_sha256": "d71d2d0ee5da3a8efeaaa2d79be40c8e7e58a4d5355da30edc814fe723720946",
+      "driver_cleanup": {
+        "pid": 2487197,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2487285,
+          "start": "31762428",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "remaining_owned_servers": 0,
+      "temporary_removed": true,
+      "finished_unix_ms": 1792217733000
+    },
+    {
+      "label": "ic",
+      "status": "complete",
+      "temporary": "/srv/shared/code/icrustmem/bench/tmp/p_tr4yp7d",
+      "started_unix_ms": 1792217714550,
+      "runner_sha256": "8e49daa33adeea939f59f8527416683abf101b384a0b6f494e3b757cc4070281",
+      "pid": 2487196,
+      "exit_code": 0,
+      "report_sha256": "1a8fa07b65ae55d3ae4f3e55d8f7d00030ca08f9944a7aba2043d5292d0f3739",
+      "driver_cleanup": {
+        "pid": 2487196,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2487233,
+          "start": "31762428",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "zombie",
+          "stopped": true
+        }
+      ],
+      "remaining_owned_servers": 0,
+      "temporary_removed": true,
+      "finished_unix_ms": 1792217726253
+    }
+  ]
+}

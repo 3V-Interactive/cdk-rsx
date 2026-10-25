@@ -1,0 +1,170 @@
+{
+  "scope": "preparation-onlybuilds; no runtimecost/control/acceptanceclaim; laternine-endpointauthoringandcombined-finalartifactsmeasuredseparately",
+  "builds": {
+    "authoring-baseline-build.json": {
+      "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/ver1",
+      "sdk_git_head": "f7e1dce638c4e69125eeabbeeb17605f93fa88d5",
+      "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/authoring-canister",
+      "sdk_source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "sdk_source_inventory_path": "evidence/sdk-inputs/19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34.sha256",
+      "fixture_inputs": {
+        "Cargo.lock": "e47f8bb0fd6711c39275b6a6506cee25f22d079b5b2841ed1cbf016d05330efe",
+        "Cargo.toml": "a85f013d8839dae60e141c63ef631b681598a14cc721f9ec443d6eaf65ee8d07",
+        "src/catalog/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "src/catalog/memory/v1.rs": "bb2b727dc186211feb99a0cf0aea0ad8513ed28e3cbd360b6fdb27c51b21f793",
+        "src/catalog/mod.rs": "16927b3de9cd05e330930af32a0a32f34e7580dd6a01a29d1faf11457f8d61a6",
+        "src/lib.rs": "7adcc94c266db934209361dbdd264b33854613ff0f7a4b8da28a4ced226e08b0",
+        "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "src/root/memory/v1.rs": "0133d4ad540b531dcb4b6e6116d57ff60f28d5e27f4b44bf5c3ea08705211c2d",
+        "src/root/mod.rs": "73e5e6f9046c4ee1fa1c3afafe12131f24989fb135d851158a9f68339ab77ccc"
+      },
+      "built_versions": [
+        "v1"
+      ],
+      "extra_fixture_features": "",
+      "expected_source_endpoints": {
+        "seed": "update",
+        "construct": "update",
+        "info": "query",
+        "dump": "query",
+        "verify": "query",
+        "read": "query",
+        "edit": "update",
+        "stats": "query"
+      },
+      "fresh_artifact_checks": {
+        "retained-v1": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        },
+        "stable-v1": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        }
+      },
+      "artifacts": {
+        "retained-v1.wasm": "fa98498e4aaa0eb3ddaad48dea1de95623de77929b0d06ac18898298180bf599",
+        "stable-v1.wasm": "67fd407578ffe82879d28b31aa5a3d7650d46b1d40d3930cf3bf982f0ef0a188"
+      }
+    },
+    "authoring-candidate-build.json": {
+      "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/map/ver1",
+      "sdk_git_head": "7bbbb2e3e0f872911d5b3d27fea673d3d76bf794",
+      "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/authoring-canister",
+      "sdk_source_inventory_sha256": "84fd32bf1632eb8c858bff7321346fc0dfa0357da4720755139ee6957b5a5f2f",
+      "sdk_source_inventory_path": "evidence/sdk-inputs/84fd32bf1632eb8c858bff7321346fc0dfa0357da4720755139ee6957b5a5f2f.sha256",
+      "fixture_inputs": {
+        "Cargo.lock": "e47f8bb0fd6711c39275b6a6506cee25f22d079b5b2841ed1cbf016d05330efe",
+        "Cargo.toml": "abfb8d6fd568a5a3503845fc7d74a36107ff947162a90b694096f3aa40442fd8",
+        "src/catalog/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "src/catalog/memory/v1.rs": "bb2b727dc186211feb99a0cf0aea0ad8513ed28e3cbd360b6fdb27c51b21f793",
+        "src/catalog/mod.rs": "16927b3de9cd05e330930af32a0a32f34e7580dd6a01a29d1faf11457f8d61a6",
+        "src/lib.rs": "7adcc94c266db934209361dbdd264b33854613ff0f7a4b8da28a4ced226e08b0",
+        "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "src/root/memory/v1.rs": "0133d4ad540b531dcb4b6e6116d57ff60f28d5e27f4b44bf5c3ea08705211c2d",
+        "src/root/mod.rs": "73e5e6f9046c4ee1fa1c3afafe12131f24989fb135d851158a9f68339ab77ccc"
+      },
+      "built_versions": [
+        "v1"
+      ],
+      "extra_fixture_features": "",
+      "expected_source_endpoints": {
+        "seed": "update",
+        "construct": "update",
+        "info": "query",
+        "dump": "query",
+        "verify": "query",
+        "read": "query",
+        "edit": "update",
+        "stats": "query"
+      },
+      "fresh_artifact_checks": {
+        "retained-v1": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        },
+        "stable-v1": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        }
+      },
+      "artifacts": {
+        "retained-v1.wasm": "b194b03d479b654b5a11162354b86607080bc945ad91acb5550fabf0cb4b8e6e",
+        "stable-v1.wasm": "cbcc7172b0db4b824680cbc5a2b6aea8bcdf236545810351a54288d028064c94"
+      }
+    },
+    "combined-build.json": {
+      "sdk": "/srv/shared/code/icrustmem/ver1",
+      "sdk_git_head": "385b08c270a6a870e92573e5b8c11c253a22c31e",
+      "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/canister",
+      "sdk_source_inventory_sha256": "7fc7077821c265e484d8554807add0742427f464ae0e94b0951b595dd3545cc9",
+      "sdk_source_inventory_path": "evidence/sdk-inputs/7fc7077821c265e484d8554807add0742427f464ae0e94b0951b595dd3545cc9.sha256",
+      "fixture_inputs": {
+        "Cargo.lock": "923a8862a5aef624aa743f7afa9d4409b909e00528f7e3eeb0078834e2b74e6c",
+        "Cargo.toml": "14e3562b53f80aeb0dc9a9cfd09c211843ee993638205b79eab7b0c6da7e0a3b",
+        "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+        "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+        "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+        "src/catalog/mod.rs": "d7d027072a96a6443170d470e0f5012e43da3978974ddc5d05d7f7e2bca7c90e",
+        "src/lib.rs": "c7cc104d2dd72dee63cad44b82146baf6f7f5a0868f58072dbf41e9b428f207f",
+        "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+        "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+        "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+        "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+      },
+      "built_versions": [
+        "v2",
+        "fail"
+      ],
+      "extra_fixture_features": "",
+      "expected_source_endpoints": {
+        "seed": "update",
+        "info": "query",
+        "observe": "update",
+        "verify": "query",
+        "scalar_read": "query",
+        "scalar_scan": "query",
+        "scalar_write": "update",
+        "payload_seed": "update",
+        "payload_verify": "query",
+        "payload_read": "query",
+        "payload_scan": "query",
+        "payload_write": "update",
+        "payload_fill": "update",
+        "stats": "query"
+      },
+      "fresh_artifact_checks": {
+        "retained-v2": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        },
+        "retained-fail": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        },
+        "stable-v2": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        },
+        "stable-fail": {
+          "fresh_root_compilations": 2,
+          "source_endpoint_inventory_matches": true,
+          "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+        }
+      },
+      "artifacts": {
+        "retained-fail.wasm": "abd7f8f081029de35565c716324d892d3eeaa3b2c8e4e767eff69f370f5c1180",
+        "retained-v2.wasm": "f9444b561c87fb6ee0a45364d1b2dd10a23c30c962828b6102fa755bfb26196c",
+        "stable-fail.wasm": "fbe5a0111a4267ba083d968d6a84573fbe0cfc93e700f527556bccd1c5778521",
+        "stable-v2.wasm": "e433aa6ccd0078dd60ee08472506e2044cad57540d6da9f0dcec53446fdb463a"
+      }
+    }
+  }
+}

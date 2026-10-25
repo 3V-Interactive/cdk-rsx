@@ -1,0 +1,83 @@
+{
+  "artifact_sha256": "b7db1f38a254172e4acc8168e6b0a0eb66f32b69d1e938e3ffbe4d7770d93363  target/ic/memory-demo-v1.wasm\nf5846ab7237a5cc15a12f25a1e5d0f9bbe0f273c4b2700def1a9bf32cb710cf1  target/ic/memory-demo-v2.wasm\ne15103c77da6766fa5075c4141dfd04fdf01c76ad7509b26b8f01c43e8116407  target/ic/memory-demo-stable.wasm\n",
+  "comparison_note": "The archived pre-locality wasm64 sample used direct owner transactions and 16-byte public handles. This revision also changes module binding, qualified identities, placement groups and map layout; old/new counters do not isolate an allocator or map optimization.",
+  "configuration": "PocketIC application subnet default; wasm64; same namespaced kernel, automatic module identities and split-index/payload map format, same custom transient allocator; backend changes retained vs public stable64 byte access; benchmark canisters retain default settings and stay small; separate >4GiB qualification canister explicitly sets a 6GiB wasm memory limit",
+  "handle_qualification": {
+    "distinct_retained_stable_namespaces": true,
+    "encoded_resource_id_bytes": 32,
+    "foreign_handle_rejected_both_directions": true,
+    "matching_local_slot_serial_fixture": true,
+    "scope": "canister-local backing namespaces; not globally unique cross-canister identities or authentication tokens"
+  },
+  "journal_limits": {
+    "max_bytes": 4194304,
+    "max_entries": 16384
+  },
+  "memory_profile": {
+    "active_data_segments": 1,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1054272,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep"
+  },
+  "metric": "ic0.performance_counter(0) difference from entrypoint body start through kernel/module reopen and operation loop; Module::update per put (including root validation/encoding), one Module::read for each 1000-read loop; excludes final reply and any post-return accounting; not a cycles or full replicated-cost measurement",
+  "qualification": {
+    "high_address_bytes": 4311810235,
+    "high_address_marker_survived_keep_upgrade": true,
+    "high_address_trap_rollback": true,
+    "high_arena_offset_bytes": 4295032955,
+    "memory_after_growth_bytes": 4311875584,
+    "memory_after_upgrade_bytes": 4312006656,
+    "memory_before_growth_bytes": 17891328,
+    "partial_page_and_new_page_growth_zeroed": true,
+    "pointer_width_bits": 64,
+    "retained_logical_length_bytes": 4295163847,
+    "settings_note": "Separate canister; explicit 6GiB wasm limit, 100T reserved-cycles limit, added 100T cycles; other settings default. High-address probing demonstrates crossing 4GiB, not filling every byte of the 6GiB ceiling.",
+    "wasm_memory_limit_bytes": 6442450944
+  },
+  "repetitions": 1,
+  "rust_toolchain": "rustc 1.93.0-nightly (c90bcb957 2025-11-06)\nbinary: rustc\ncommit-hash: c90bcb9571b7aab0d8beaa2ce8a998ffaf079d38\ncommit-date: 2025-11-06\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.0-nightly\nLLVM version: 21.1.3\n",
+  "samples": [
+    {
+      "operations": 256,
+      "retained_instructions": 33229784,
+      "stable64_instructions": 38916546,
+      "workload": "ordered_insert_empty_map"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 20835017,
+      "stable64_instructions": 20720314,
+      "workload": "bench_read_hot"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 29885346,
+      "stable64_instructions": 29803683,
+      "workload": "bench_read_varied"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 107541074,
+      "stable64_instructions": 128722362,
+      "workload": "bench_update_hot"
+    },
+    {
+      "operations": 1000,
+      "retained_instructions": 111103966,
+      "stable64_instructions": 132285254,
+      "workload": "bench_update_varied"
+    }
+  ],
+  "schema": "icrustmem.ic-instruction-samples.v1",
+  "server": "pocket-ic-server 16.0.0",
+  "workload": "u64 keys/values; empty map initialized during install in an automatically named module; insert keys0..255 with value3*key; hot repeats key199; varied key=(i*73)%256; updates replace with same value; independent module transaction per put; no application cache"
+}

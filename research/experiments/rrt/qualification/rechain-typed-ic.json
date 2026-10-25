@@ -1,0 +1,61 @@
+{
+  "archives": [
+    {
+      "canister": "dmkut-c3777-77776-qaaaq-cai",
+      "installed_transport_sha256": "290bb1cba9b861094fad62178eb240e1e2c4e80e55504442b9012a18be5b1edc",
+      "version_after": 8,
+      "version_before": 7
+    },
+    {
+      "canister": "dfj7p-ut777-77776-qaaba-cai",
+      "installed_transport_sha256": "290bb1cba9b861094fad62178eb240e1e2c4e80e55504442b9012a18be5b1edc",
+      "version_after": 6,
+      "version_before": 5
+    },
+    {
+      "canister": "dciz3-zl777-77776-qaabq-cai",
+      "installed_transport_sha256": "290bb1cba9b861094fad62178eb240e1e2c4e80e55504442b9012a18be5b1edc",
+      "version_after": 4,
+      "version_before": 3
+    }
+  ],
+  "blocks_after_upgrade": 13,
+  "blocks_before_upgrade": 12,
+  "checks": [
+    "business rejection before mutation",
+    "IC trap rollback of history, reducer and certificate",
+    "automatic archive create and install",
+    "partial destination rollover",
+    "hash chain across local and archive ranges",
+    "source-bound reader redirects",
+    "BLS certificate and witness verification",
+    "ledger KEEP and automatic fleet KEEP with version evidence",
+    "reader cursor and projection recovery",
+    "typed complete-batch decoding and exact partial-prefix timestamp",
+    "zero acknowledgement defers without cursor or timestamp advancement",
+    "application error callback opens a fresh Store scope",
+    "async cycle instruction observer",
+    "transient timestamp resets on KEEP and resumes on next accepted action"
+  ],
+  "reader_observations": {
+    "accepted_timestamp": 13,
+    "app_errors": 2,
+    "cycles": 27,
+    "last_cycle_instructions": 1729862,
+    "rechain_errors": 0
+  },
+  "reader_value": 91,
+  "recorded_value": 91,
+  "server": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+  "wasm_bytes": 3604477,
+  "wasm_sha256": "eba3c6fecc297e45b34f321ada4a49bb6c8b20caee40a4796e2eaf7397936152",
+  "source_guard": "rechain-typed-source-guard.json",
+  "representation": "specialized native retained collections, opaque native memory handles, typed Reader over original cursor",
+  "runner_sha256": "9ff675d30ff5a8f76b8a70c7d8aadb0a3764a321a397a797ab8dd0210be8b2b4",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "archive_raw_sha256": "b287434d1874c81b0998c39ee038491c044e62fa5598c63811b1df4be08a76de",
+  "archive_gzip_artifacts": {
+    "290bb1cba9b861094fad62178eb240e1e2c4e80e55504442b9012a18be5b1edc": 412698
+  },
+  "instruction_observer_note": "last_cycle_instructions is the call-context performance counter delta across one async reader poll, including its callbacks; cycles is a poll count, not IC cycle currency."
+}

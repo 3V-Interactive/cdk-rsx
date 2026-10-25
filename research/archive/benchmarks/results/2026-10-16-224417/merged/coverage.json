@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "scope": "complete default suite",
+  "samples": 6012,
+  "cohorts": 54,
+  "required_methods_by_kind": {
+    "append-log": 16,
+    "blob": 11,
+    "cell": 4,
+    "deque": 19,
+    "history-ring": 16,
+    "map": 68,
+    "node-store": 17,
+    "rtree": 6,
+    "set": 43
+  },
+  "input_sha256": "dfaf117e75f13961b611d487c5c5535b07d30f3479d5630d2f185eb39a6b7dae",
+  "inventory_sha256": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+  "checker_sha256": "a53e2fbd7bd09e0a0eecfff9c18b5fc97a199fcd3ca0baf300b6e40e7ed5d5ba",
+  "checked_source_inputs": {
+    "tools/check-api-coverage.py": "a53e2fbd7bd09e0a0eecfff9c18b5fc97a199fcd3ca0baf300b6e40e7ed5d5ba",
+    "api-coverage.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+    "../ver1/crates/cdk-rsx-collections/src/binding.rs": "89d2c2015287bce93122dfedc859cd50cfb4aa4b12f2f026fc9754ac0152740e",
+    "../ver1/crates/cdk-rsx-collections/src/binding/blob.rs": "532ada5aea000c9456575159e997db2f47bc17ad90d96bc4db73d6f7cec15fe6",
+    "../ver1/crates/cdk-rsx-collections/src/binding/cell.rs": "cb38f221d2eb60a168e1a205318cd454b2dd0d29c043fe67c9b49060fd38fbc0",
+    "../ver1/crates/cdk-rsx-collections/src/binding/log.rs": "01f5c89bed4b4afc7423f79e8f50f937d8ec0abbefd7b501c88b01cda2022761",
+    "../ver1/crates/cdk-rsx-collections/src/binding/map.rs": "d1729b7d843631797009c5d10a54d78d85c2f2e02ef1bbb3497b07464bb8fed8",
+    "../ver1/crates/cdk-rsx-collections/src/binding/nodes.rs": "1884d8757b9caa2db2ba9e09058a20964106be35c37c3bb123209da93f911e27",
+    "../ver1/crates/cdk-rsx-collections/src/binding/sequence.rs": "56d20067c981de30bea13f7e5770f76906e78741ecb7c4df791a5885133d46fd",
+    "../ver1/crates/cdk-rsx-collections/src/binding/set.rs": "9854768fc6a23834dd02bac75a62e6f50adc76a3461d5cb27771c6672bbff377",
+    "../ver1/crates/cdk-rsx-collections/src/binding/spatial.rs": "0a57a2ad3d1eff7782cea38bcdd99bed1da262e4750894df19f11570fcd34294"
+  }
+}

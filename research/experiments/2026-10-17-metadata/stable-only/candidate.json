@@ -1,0 +1,13 @@
+{
+  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "status": "stable-only refinement; pending combined final qualification and measurements",
+  "production_changes": false,
+  "files": {
+    "README.md": "785f2ae06ffa70ff3df74384edcef0c1deffaf0e925c0c9e476c7f4d6d40a2ad",
+    "bounded_preflight.rs": "0183df08d387c5b3a5d1f04aafa1dc000332fb2c185428698175bb72b53a9ef6",
+    "delta-from-measured-fusion.patch": "0e0b57c63d5529d95512d2ca08deccc3f36231ffe4c3f5c59ba6551a7ff7527a",
+    "fused-stable-only-tests.patch": "8dd661e0cd95b175d22ab6e3622e8829573c57a02ca42176c4231a471dd9dc31",
+    "fused-stable-only.patch": "7d23d46d6deea679711f04a9c39aa42177493de0ad20ffa0fd441e406e226eed",
+    "storage.rs": "6d1652a9d7d9f3a0e498dbe01843e0a8fb36b0458443d518abb3327b2a623436"
+  }
+}

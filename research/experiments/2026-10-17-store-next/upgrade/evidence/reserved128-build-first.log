@@ -1,0 +1,29 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized] target(s) in 5.76s
+     Running unittests src/lib.rs (ver1/target/codec-contracts/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/66612040f6d99d55/out/cdk_rsx_collections-66612040f6d99d55)
+
+running 5 tests
+test map::sorted_build::tests::empty_session_does_not_allocate_or_publish_a_prefix ... ok
+test map::sorted_build::tests::sorted_builder_preserves_ordinary_fixed_payload_growth_capacity ... FAILED
+test map::sorted_build::tests::sorted_builder_handles_variable_keys_values_and_reference_ledgers ... ok
+test map::sorted_build::tests::sorted_builder_reproduces_ordinary_sorted_put_leaf_and_branch_topology ... ok
+test map::sorted_build::tests::sorted_builder_balances_tail_and_branch_spine_across_reopens_and_mutations ... ok
+
+failures:
+
+---- map::sorted_build::tests::sorted_builder_preserves_ordinary_fixed_payload_growth_capacity stdout ----
+
+thread 'map::sorted_build::tests::sorted_builder_preserves_ordinary_fixed_payload_growth_capacity' (3347263) panicked at crates/cdk-rsx-collections/src/map/sorted_build.rs:678:21:
+assertion `left == right` failed: population 33, Retained
+  left: [(16, 65472), (17, 65472)]
+ right: [(16, 131008), (17, 65472)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    map::sorted_build::tests::sorted_builder_preserves_ordinary_fixed_payload_growth_capacity
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 4.12s
+
+error: test failed, to rerun pass `-p cdk-rsx-collections --lib`

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "format": "minima-write-summary-v1",
+  "source": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+  "beforeArtifact": {
+    "label": "writes-primary",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/baseline/writes/minima-writes-canister.manifest.json",
+    "manifestSha256": "7ac0f7a3c3d422c4e16e9d109d0401b07bff77ec9d1b08037a67ca81802e5357",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/baseline/writes/minima-writes-canister.wasm",
+    "wasmSha256": "1af575bdf0f858f13ed075a111f4ffcf36fab779fc4e1367b3e903eafa346b3f",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/baseline/writes/minima-writes-canister.wire.json",
+    "interfaceSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+    "filesChecked": 8315,
+    "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+    "features": []
+  },
+  "afterArtifact": {
+    "label": "writes-primary",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/final-main-v2/writes/minima-writes-canister.manifest.json",
+    "manifestSha256": "4bc5e115d77a7f0a645ed2b7dcf682051e33f5c60fde299369ff8b4a47e5cc5b",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/final-main-v2/writes/minima-writes-canister.wasm",
+    "wasmSha256": "d5c5d26e8994287f55b4c4ac8ae4f4e68b58d2b287a2549ad5e76863ab38dc41",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/final-main-v2/writes/minima-writes-canister.wire.json",
+    "interfaceSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+    "filesChecked": 8317,
+    "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+    "features": []
+  },
+  "functions": 156,
+  "samplesPerFunction": 32,
+  "instructionChanges": {
+    "lower": 127,
+    "equal": 0,
+    "higher": 29
+  },
+  "comparison": "../../experiments/2026-10-22-minima-writes/writes/comparison.json",
+  "scope": "Exact same inputs and all known business output fields required; unknown fields reject. Logical-call instruction/page counters include every attempt. Committed memory ranges are mandatory; discarded unavailable ranges remain explicit. Work, owner reservations and physical attempt counts can differ. Temporary lifecycle metrics do not isolate one mutation API. Source/build qualification remains in the referenced canonical artifacts."
+}

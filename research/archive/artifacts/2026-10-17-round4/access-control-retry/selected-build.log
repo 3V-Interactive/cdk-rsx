@@ -1,0 +1,83 @@
+     Locking 265 packages to highest Rust 1.99 compatible versions
+      Adding thiserror v2.0.18 (available: v2.0.21)
+      Adding thiserror-impl v2.0.18 (available: v2.0.21)
+     Locking 77 packages to highest Rust 1.99 compatible versions
+    Finished `release` profile [optimized] target(s) in 0.06s
+    Finished `release` profile [optimized] target(s) in 0.11s
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> /srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store/src/storage.rs:27:10
+   |
+27 |         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+27 +         .try_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |
+
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+warning: `cdk-rsx-store` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-store` to apply 1 suggestion)
+   Compiling cdk-rsx-access-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round4/access-qualification/access-canister)
+    Finished `release` profile [optimized] target(s) in 8.96s
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> /srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store/src/storage.rs:27:10
+   |
+27 |         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+27 +         .try_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |
+
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)
+warning: `cdk-rsx-store` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-store` to apply 1 suggestion)
+   Compiling cdk-rsx-access-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round4/access-qualification/access-canister)
+    Finished `release` profile [optimized] target(s) in 9.83s
+validated and prepared /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round4/access-control-retry/wasm/access-retained.wasm (825502 bytes)
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round4/access-control-retry/wasm/access-retained.wasm
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> /srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store/src/storage.rs:27:10
+   |
+27 |         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+27 +         .try_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |
+
+warning: `cdk-rsx-store` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-store` to apply 1 suggestion)
+   Compiling cdk-rsx-access-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round4/access-qualification/access-canister)
+    Finished `release` profile [optimized] target(s) in 4.90s
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> /srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store/src/storage.rs:27:10
+   |
+27 |         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+27 +         .try_update(Ordering::Relaxed, Ordering::Relaxed, |epoch| {
+   |
+
+warning: `cdk-rsx-store` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-store` to apply 1 suggestion)
+   Compiling cdk-rsx-access-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round4/access-qualification/access-canister)
+    Finished `release` profile [optimized] target(s) in 6.35s
+validated and prepared /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round4/access-control-retry/wasm/access-stable.wasm (825520 bytes)
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round4/access-control-retry/wasm/access-stable.wasm
+{"status": "complete", "source_manifest_sha256": "309448038773756f5995fb4565ca431d46bc99dbcdc22807e60516c5a41e1468", "frozen_source_count": 247, "verified_archive_members": 247, "archive_sha256": "16cff3050f1a6ae8c3b15f3581649922d2102689e02a65dcab04d5be12326637", "archive_bytes": 573972, "archival_script_sha256": "d5c15b86fc3bb09edd63395bda76a7db118e95d698f484298ff8678bbe54971b"}

@@ -1,0 +1,34 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/ver1",
+  "sdk_git_head": "00fd490426f612f3987d1d3580110691a30a2f5f",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/evidence/semantic-fixture-source",
+  "sdk_source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "fixture_inputs": {
+    "Cargo.lock": "75c967aecebd05ea2776666c65dc23e2a8561b856c0779eedcf4c54ba8955ed6",
+    "Cargo.toml": "a05b92698c009bb7b22ab205e5f51958a13b3455fb36b83ca15981e8bcbdb105",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "2710c25542ecd21a231378d670703f95f77d9c2721c99544483e878e671cfdc0",
+    "src/lib.rs": "f53cb30a103a3d7ef90021a2d7187f9bc7d36f23c30d32aec4f301ebee2e2bab",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "built_versions": [
+    "v2",
+    "fail"
+  ],
+  "artifacts": {
+    "retained-fail.wasm": "39db3cf752f11df6361246361238090e0fa488cbe961faae2606b0be5ea9e3e3",
+    "retained-v1.wasm": "ded88d0f9a0da4394c6c0fa6c4319cde1c185bf2ddea09dd4e2bc329a055b978",
+    "retained-v2.wasm": "df0084d12751446369526edf32d691cc4b808de4f1af06a0ead872d57a4a5d5e",
+    "stable-fail.wasm": "5ea6f8727338b65f25c3e91c3d4a706643539b4ff9b9a13dad748934ef0a8aba",
+    "stable-v1.wasm": "cc0e75929beb5cd950f449a620653f4480e89cbc998e6982549f1e4ff6a0ecc2",
+    "stable-v2.wasm": "981c0d2821889e2f09528a3962f456d050565549c64466eae8ca709a59f2e442"
+  },
+  "v1_source_mode": "dense8",
+  "v1_sdk_source_inventory_sha256": "48bd9e3b9772bd16e4d4a8cd9e78b9ee1c3547a419644f6b352d9e7a224a9979",
+  "qualification": "final integrated SDK; V1 explicitly reused from frozen prior source"
+}

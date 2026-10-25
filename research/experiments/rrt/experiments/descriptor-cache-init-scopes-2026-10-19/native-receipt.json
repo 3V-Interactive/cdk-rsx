@@ -1,0 +1,48 @@
+{
+  "sourceBefore": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "d42e463858419886ac3ce662fb50567c392766facc55f2eee1287629aca4ee3d",
+    "ver1/crates/cdk-rsx-store/src/module/actor.rs": "f25a1070c41fd680977083adff42b5fd516b42c8ff650f3b90109f0a1376cdf4"
+  },
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-store",
+        "--lib",
+        "descriptor_cache"
+      ],
+      "returncode": 0,
+      "wallSeconds": 37.20514442701824
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--release",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-store",
+        "--test",
+        "write_descriptor_cache"
+      ],
+      "returncode": 0,
+      "wallSeconds": 7.553884283988737
+    }
+  ],
+  "sourceAfter": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "d42e463858419886ac3ce662fb50567c392766facc55f2eee1287629aca4ee3d",
+    "ver1/crates/cdk-rsx-store/src/module/actor.rs": "f25a1070c41fd680977083adff42b5fd516b42c8ff650f3b90109f0a1376cdf4"
+  },
+  "baseRuntime": "d701f20216352c8bab76030c3c1063556f92c598",
+  "status": "Seven native checks passed; IC trial not run, proposal held after source proof that heap initialization drain does not allocate.",
+  "nativeTests": 7,
+  "actualIC": false
+}

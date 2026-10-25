@@ -1,0 +1,16 @@
+[package]
+name = "cdk-rsx-bench-deque"
+version.workspace = true
+edition.workspace = true
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+map-bench-protocol = { path = "../protocol" }
+cdk-rsx = { path = "../../ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../ver1/crates/cdk-rsx-store" }
+
+[features]
+stable = []

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "scope": "Read-only validation of the existing frozen 055802 baseline; no measurement or build.",
+  "baseline_sha256": "c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e",
+  "matched_sha256": "2ad2f6383aed17b57a5909a318d2f976b981a8318c6412cc6714ab17c3acb726",
+  "suite_adapter_sha256": "d8991dd51debf6b6603d53443a8ac95a34f923103dc2dc9a15693d623d176e55",
+  "raw_sha256": "44421cb2cc889148c7a3f945b87dd838d7dff39b0820baa178835a4478918fca",
+  "cases": 2940,
+  "samples": 8820,
+  "trials": 3,
+  "source_inputs": 421,
+  "wasms": 26,
+  "evidence_files": 153,
+  "offline_checks": {
+    "path": "research/artifacts/2026-10-17-round7/reporting-offline-checks.log",
+    "sha256": "9fd75b6b9356b60144d84aac6d96817fc917bb3a8cfe42f5ca266da0df7329e7",
+    "passed": 15
+  }
+}

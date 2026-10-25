@@ -1,0 +1,131 @@
+{
+  "status": "PASS_REAL_API_FULL_JOINT_BITS_AND_PROTOCOL",
+  "pin": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+  "beforeGuest": "d2ce4f22b88869fda446776d806afa9a3266c841cb93c9fa3916d29f673737ff",
+  "afterGuest": "44dbae8576d56dccb23d04321da4d069fba3f5a5dfce0d854b56730f5b84851b",
+  "rows": [
+    {
+      "label": "stable-body-get",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1042663,
+      "afterInstructions": 1042663,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "800000",
+      "afterHeapFees": "800000"
+    },
+    {
+      "label": "public-profile",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1181365,
+      "afterInstructions": 1181365,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "960000",
+      "afterHeapFees": "960000"
+    },
+    {
+      "label": "following-feed",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1035305,
+      "afterInstructions": 1035305,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "800000",
+      "afterHeapFees": "800000"
+    },
+    {
+      "label": "tag-and-browse",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1127500,
+      "afterInstructions": 1127500,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "800000",
+      "afterHeapFees": "800000"
+    },
+    {
+      "label": "real-setsketch-joint-many",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1832707,
+      "afterInstructions": 1649334,
+      "deltaInstructions": -183373,
+      "deltaPercent": -10.005581906982403,
+      "beforeHeapFees": "560000",
+      "afterHeapFees": "560000"
+    },
+    {
+      "label": "private-notification-inbox",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 918520,
+      "afterInstructions": 918520,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "560000",
+      "afterHeapFees": "560000"
+    },
+    {
+      "label": "private-send-4096",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 2501103,
+      "afterInstructions": 2501103,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "1920000",
+      "afterHeapFees": "1920000"
+    },
+    {
+      "label": "private-body-page",
+      "group": "rows",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1152505,
+      "afterInstructions": 1152505,
+      "deltaInstructions": 0,
+      "deltaPercent": 0.0,
+      "beforeHeapFees": "720000",
+      "afterHeapFees": "720000"
+    },
+    {
+      "label": "bits-scalar-1",
+      "group": "scalarBits",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1211319,
+      "afterInstructions": 1200563,
+      "deltaInstructions": -10756,
+      "deltaPercent": -0.8879576725866597,
+      "beforeHeapFees": "560000",
+      "afterHeapFees": "560000"
+    },
+    {
+      "label": "bits-scalar-2",
+      "group": "scalarBits",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1211356,
+      "afterInstructions": 1200600,
+      "deltaInstructions": -10756,
+      "deltaPercent": -0.8879305505565663,
+      "beforeHeapFees": "560000",
+      "afterHeapFees": "560000"
+    },
+    {
+      "label": "bits-many-asymmetric-subset",
+      "group": "batchBits",
+      "exactReplyAndRawJointBits": true,
+      "beforeInstructions": 1834400,
+      "afterInstructions": 1811652,
+      "deltaInstructions": -22748,
+      "deltaPercent": -1.240078499781945,
+      "beforeHeapFees": "560000",
+      "afterHeapFees": "560000"
+    }
+  ],
+  "scope": "Actual M256 scalar with2 partially overlapping observed categories, then joint_many/caller-scratch with5 observed equal/partial/disjoint/subset categories. All5 f64 bits+3 register counts are saved before JSON; all4 peers fit top10. M2053 late-page replay remains native-only.",
+  "coverage": "M256 scalar partially-overlapping bothdirections; M256 joint_many/caller-scratch5categories equal/partial/disjoint/asymmetric subset, all4peeroutputs visible. All5 f64 bitstrings and3registercount fields exact. M2053 late-page replay remains native-only; no exhaustive Wasm geometry claim."
+}

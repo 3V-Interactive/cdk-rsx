@@ -1,0 +1,7 @@
+{
+  "qualification": "Discarded orchestration attempt; ordinary harness was used with observer artifact, so no whole-entry measurement was collected. Not used in any performance comparison. Restart uses the unchanged phase4 observer harness.",
+  "stopped_utc": "2026-10-19T02:11:48.436232+00:00",
+  "owned_node_pid": 1344026,
+  "owned_server_pid": 1344050,
+  "ordinary_load_untouched": true
+}

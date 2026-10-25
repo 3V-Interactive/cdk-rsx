@@ -1,0 +1,27 @@
+[package]
+name = "hrrt-fourcans-canister"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[[bin]]
+name = "wire-interface"
+path = "src/bin/wire.rs"
+[features]
+page-profile = ["cdk-rsx/page-profile", "hrrt-reactor/page-profile"]
+admission-profile = []
+codec-locality = ["cdk-rsx/codec-locality"]
+codec-diagnostics = ["codec-locality", "cdk-rsx/codec-diagnostics"]
+codec-qualification = ["codec-diagnostics"]
+instruction-profile = ["hrrt-reactor/instruction-profile", "hrrt-takt/instruction-profile"]
+[dependencies]
+cdk-rsx.workspace = true
+hrrt-common = { path = "../../crates/hrrt-common" }
+hrrt-reactor = { path = "../../crates/hrrt-reactor" }
+hrrt-rechain = { path = "../../crates/hrrt-rechain" }
+hrrt-takt = { path = "../../crates/hrrt-takt" }
+serde.workspace = true
+[build-dependencies]
+hrrt-takt-generator = { path = "../../crates/hrrt-takt-generator" }

@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "scope": "Primary 37 rows audited by raw trace hashes; saved six old profiles reused despite later historical observer rejection. No old timing rerun.",
+  "pins": [
+    {
+      "path": "playground/minima-all-20261022/results/main/operations-run/results.json",
+      "bytes": 557400,
+      "sha256": "d94c779a65978e72cba84b022cc212e974dc2367de90447e00cf66fc9ac399ff"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/main/operations-run/profiles.json",
+      "bytes": 54116,
+      "sha256": "53598b23a7e7cb621159224a93105ae36f15a00acb855c3222738d6b7fec2a23"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/main/operations-run/host-receipt.json",
+      "bytes": 9159,
+      "sha256": "3fcb30475a89cb9f83fa37fd20ef2297bd7e9a48613b0305a37c3e318f748f86"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/main/operations-run/session/receipt.json",
+      "bytes": 1645,
+      "sha256": "12f651c50488ae5cc4375814c588b0ca16f85cf8ee38dc8a2a78a745927b54e3"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/main/operations-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "a2bc528e6266a76d24970e82337903471ffb98ec91cf89e0094f517d49059ec1"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/ops/control-run-v2/rows.jsonl",
+      "bytes": 286837,
+      "sha256": "29cbd165cbde66ba2731a7f6378db7b186ab3a088b267001ade3409f4facb275"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/ops/control-run-v2/failure.json",
+      "bytes": 561080,
+      "sha256": "8577fb97a8f4adeef605e42731029bbe58eccaaed31e754cb8e8128b18512832"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/ops/control-run-v2/host-receipt.json",
+      "bytes": 9878,
+      "sha256": "6168da291eb6a3039a6ea79a86a351f4cc0e4e4558a218f861c4258eea4ee092"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/ops/control-run-v2/session/receipt.json",
+      "bytes": 1689,
+      "sha256": "3a947698806a67f2997179a0e69564c94a109e74bb4072ba4440093564c64718"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/ops/control-run-v2/session/shutdown.json",
+      "bytes": 259,
+      "sha256": "4f56e3a56f9bcdffcdd0198d089003258f6887b9477278eef1b2d96eec73bb47"
+    },
+    {
+      "path": "playground/minima-all-20261022/results/sketch-filters/compare-operations-main.py",
+      "bytes": 14547,
+      "sha256": "6a2ab40e32bc4c1fb761d6840832aab49db641329ad8eaf28f1058cbf4422cf8"
+    }
+  ]
+}

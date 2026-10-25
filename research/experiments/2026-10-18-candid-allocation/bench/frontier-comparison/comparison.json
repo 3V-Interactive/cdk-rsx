@@ -1,0 +1,3550 @@
+{
+  "status": "passed",
+  "baseline": "tmp/2026-10-18-candid-allocation/baseline",
+  "candidate": "tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier",
+  "same_actions_outcomes_and_state": true,
+  "rows": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 685708.875,
+      "candidate_whole_mean": 685918.21875,
+      "change_percent": 0.030529537772139292,
+      "baseline_cycles_mean": 7935417.75,
+      "candidate_cycles_mean": 7935836.4375,
+      "baseline_whole_totals": [
+        21942684,
+        21942684,
+        21942684
+      ],
+      "candidate_whole_totals": [
+        21949383,
+        21949383,
+        21949383
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 667387.0,
+      "candidate_whole_mean": 655124.0,
+      "change_percent": -1.837464619478657,
+      "baseline_cycles_mean": 7898774.0,
+      "candidate_cycles_mean": 7874248.0,
+      "baseline_whole_totals": [
+        667387,
+        667387,
+        667387
+      ],
+      "candidate_whole_totals": [
+        655124,
+        655124,
+        655124
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 669343.0,
+      "candidate_whole_mean": 650239.0,
+      "change_percent": -2.854142046753305,
+      "baseline_cycles_mean": 7902686.0,
+      "candidate_cycles_mean": 7864478.0,
+      "baseline_whole_totals": [
+        669343,
+        669343,
+        669343
+      ],
+      "candidate_whole_totals": [
+        650239,
+        650239,
+        650239
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 673658.0,
+      "candidate_whole_mean": 653640.0,
+      "change_percent": -2.9715374863803268,
+      "baseline_cycles_mean": 7911316.0,
+      "candidate_cycles_mean": 7871280.0,
+      "baseline_whole_totals": [
+        673658,
+        673658,
+        673658
+      ],
+      "candidate_whole_totals": [
+        653640,
+        653640,
+        653640
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 665632.3333333334,
+      "candidate_whole_mean": 653265.0,
+      "change_percent": -1.857982660097146,
+      "baseline_cycles_mean": 7887931.333333333,
+      "candidate_cycles_mean": 7863196.666666667,
+      "baseline_whole_totals": [
+        1996897,
+        1996897,
+        1996897
+      ],
+      "candidate_whole_totals": [
+        1959795,
+        1959795,
+        1959795
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 661897.0,
+      "candidate_whole_mean": 646577.0,
+      "change_percent": -2.314559516057635,
+      "baseline_cycles_mean": 7885794.0,
+      "candidate_cycles_mean": 7855154.0,
+      "baseline_whole_totals": [
+        661897,
+        661897,
+        661897
+      ],
+      "candidate_whole_totals": [
+        646577,
+        646577,
+        646577
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 662182.71875,
+      "candidate_whole_mean": 798473.1875,
+      "change_percent": 20.5820032584473,
+      "baseline_cycles_mean": 7886365.4375,
+      "candidate_cycles_mean": 8158946.375,
+      "baseline_whole_totals": [
+        21189847,
+        21189847,
+        21189847
+      ],
+      "candidate_whole_totals": [
+        25551142,
+        25551142,
+        25551142
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 661447.0,
+      "candidate_whole_mean": 645327.0,
+      "change_percent": -2.437081126681351,
+      "baseline_cycles_mean": 7884894.0,
+      "candidate_cycles_mean": 7852654.0,
+      "baseline_whole_totals": [
+        661447,
+        661447,
+        661447
+      ],
+      "candidate_whole_totals": [
+        645327,
+        645327,
+        645327
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 666539.4375,
+      "candidate_whole_mean": 654526.15625,
+      "change_percent": -1.8023361520900227,
+      "baseline_cycles_mean": 7877078.875,
+      "candidate_cycles_mean": 7853052.3125,
+      "baseline_whole_totals": [
+        21329262,
+        21329262,
+        21329262
+      ],
+      "candidate_whole_totals": [
+        20944837,
+        20944837,
+        20944837
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 652465.0,
+      "candidate_whole_mean": 641021.0,
+      "change_percent": -1.7539638141509495,
+      "baseline_cycles_mean": 7848930.0,
+      "candidate_cycles_mean": 7826042.0,
+      "baseline_whole_totals": [
+        652465,
+        652465,
+        652465
+      ],
+      "candidate_whole_totals": [
+        641021,
+        641021,
+        641021
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 650569.0,
+      "candidate_whole_mean": 634730.0,
+      "change_percent": -2.4346379861321377,
+      "baseline_cycles_mean": 7845138.0,
+      "candidate_cycles_mean": 7813460.0,
+      "baseline_whole_totals": [
+        650569,
+        650569,
+        650569
+      ],
+      "candidate_whole_totals": [
+        634730,
+        634730,
+        634730
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 653562.0,
+      "candidate_whole_mean": 636809.0,
+      "change_percent": -2.5633375257435365,
+      "baseline_cycles_mean": 7851124.0,
+      "candidate_cycles_mean": 7817618.0,
+      "baseline_whole_totals": [
+        653562,
+        653562,
+        653562
+      ],
+      "candidate_whole_totals": [
+        636809,
+        636809,
+        636809
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2019388.46875,
+      "candidate_whole_mean": 1825197.40625,
+      "change_percent": -9.616330166538201,
+      "baseline_cycles_mean": 10602776.9375,
+      "candidate_cycles_mean": 10214394.8125,
+      "baseline_whole_totals": [
+        64620431,
+        64620431,
+        64620431
+      ],
+      "candidate_whole_totals": [
+        58406317,
+        58406317,
+        58406317
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2035152.0,
+      "candidate_whole_mean": 815623.0,
+      "change_percent": -59.92323914872206,
+      "baseline_cycles_mean": 10634304.0,
+      "candidate_cycles_mean": 8195246.0,
+      "baseline_whole_totals": [
+        2035152,
+        2035152,
+        2035152
+      ],
+      "candidate_whole_totals": [
+        815623,
+        815623,
+        815623
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2110377.0,
+      "candidate_whole_mean": 1451304.0,
+      "change_percent": -31.230107227286872,
+      "baseline_cycles_mean": 10784754.0,
+      "candidate_cycles_mean": 9466608.0,
+      "baseline_whole_totals": [
+        2110377,
+        2110377,
+        2110377
+      ],
+      "candidate_whole_totals": [
+        1451304,
+        1451304,
+        1451304
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2116597.0,
+      "candidate_whole_mean": 1777124.0,
+      "change_percent": -16.038622373555288,
+      "baseline_cycles_mean": 10797194.0,
+      "candidate_cycles_mean": 10118248.0,
+      "baseline_whole_totals": [
+        2116597,
+        2116597,
+        2116597
+      ],
+      "candidate_whole_totals": [
+        1777124,
+        1777124,
+        1777124
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 2058994.3333333333,
+      "candidate_whole_mean": 1428351.3333333333,
+      "change_percent": -30.62869041407431,
+      "baseline_cycles_mean": 10674655.333333334,
+      "candidate_cycles_mean": 9413369.333333334,
+      "baseline_whole_totals": [
+        6176983,
+        6176983,
+        6176983
+      ],
+      "candidate_whole_totals": [
+        4285054,
+        4285054,
+        4285054
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2100189.0,
+      "candidate_whole_mean": 1447664.0,
+      "change_percent": -31.069822763570333,
+      "baseline_cycles_mean": 10762378.0,
+      "candidate_cycles_mean": 9457328.0,
+      "baseline_whole_totals": [
+        2100189,
+        2100189,
+        2100189
+      ],
+      "candidate_whole_totals": [
+        1447664,
+        1447664,
+        1447664
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2033737.65625,
+      "candidate_whole_mean": 1633312.34375,
+      "change_percent": -19.689133024086424,
+      "baseline_cycles_mean": 10629475.3125,
+      "candidate_cycles_mean": 9828624.6875,
+      "baseline_whole_totals": [
+        65079605,
+        65079605,
+        65079605
+      ],
+      "candidate_whole_totals": [
+        52265995,
+        52265995,
+        52265995
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2099735.0,
+      "candidate_whole_mean": 1446414.0,
+      "change_percent": -31.114450156805507,
+      "baseline_cycles_mean": 10761470.0,
+      "candidate_cycles_mean": 9454828.0,
+      "baseline_whole_totals": [
+        2099735,
+        2099735,
+        2099735
+      ],
+      "candidate_whole_totals": [
+        1446414,
+        1446414,
+        1446414
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2006688.1875,
+      "candidate_whole_mean": 1274841.46875,
+      "change_percent": -36.470375582454565,
+      "baseline_cycles_mean": 10557376.375,
+      "candidate_cycles_mean": 9093682.9375,
+      "baseline_whole_totals": [
+        64214022,
+        64214022,
+        64214022
+      ],
+      "candidate_whole_totals": [
+        40794927,
+        40794927,
+        40794927
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1939181.0,
+      "candidate_whole_mean": 801520.0,
+      "change_percent": -58.667086775293285,
+      "baseline_cycles_mean": 10422362.0,
+      "candidate_cycles_mean": 8147040.0,
+      "baseline_whole_totals": [
+        1939181,
+        1939181,
+        1939181
+      ],
+      "candidate_whole_totals": [
+        801520,
+        801520,
+        801520
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2091657.0,
+      "candidate_whole_mean": 956265.0,
+      "change_percent": -54.28194010777101,
+      "baseline_cycles_mean": 10727314.0,
+      "candidate_cycles_mean": 8456530.0,
+      "baseline_whole_totals": [
+        2091657,
+        2091657,
+        2091657
+      ],
+      "candidate_whole_totals": [
+        956265,
+        956265,
+        956265
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2096883.0,
+      "candidate_whole_mean": 1040702.0,
+      "change_percent": -50.36909546216932,
+      "baseline_cycles_mean": 10737766.0,
+      "candidate_cycles_mean": 8625404.0,
+      "baseline_whole_totals": [
+        2096883,
+        2096883,
+        2096883
+      ],
+      "candidate_whole_totals": [
+        1040702,
+        1040702,
+        1040702
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 8877936.125,
+      "candidate_whole_mean": 2707552.90625,
+      "change_percent": -69.50245115387108,
+      "baseline_cycles_mean": 24319872.25,
+      "candidate_cycles_mean": 11979105.8125,
+      "baseline_whole_totals": [
+        284093956,
+        284093956,
+        284093956
+      ],
+      "candidate_whole_totals": [
+        86641693,
+        86641693,
+        86641693
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 7153921.0,
+      "candidate_whole_mean": 1056011.0,
+      "change_percent": -85.2387103519874,
+      "baseline_cycles_mean": 20871842.0,
+      "candidate_cycles_mean": 8676022.0,
+      "baseline_whole_totals": [
+        7153921,
+        7153921,
+        7153921
+      ],
+      "candidate_whole_totals": [
+        1056011,
+        1056011,
+        1056011
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 7467625.0,
+      "candidate_whole_mean": 2253095.0,
+      "change_percent": -69.82849299476072,
+      "baseline_cycles_mean": 21499250.0,
+      "candidate_cycles_mean": 11070190.0,
+      "baseline_whole_totals": [
+        7467625,
+        7467625,
+        7467625
+      ],
+      "candidate_whole_totals": [
+        2253095,
+        2253095,
+        2253095
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 7714726.0,
+      "candidate_whole_mean": 2659397.0,
+      "change_percent": -65.5283026253946,
+      "baseline_cycles_mean": 21993452.0,
+      "candidate_cycles_mean": 11882794.0,
+      "baseline_whole_totals": [
+        7714726,
+        7714726,
+        7714726
+      ],
+      "candidate_whole_totals": [
+        2659397,
+        2659397,
+        2659397
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 7417298.666666667,
+      "candidate_whole_mean": 2203877.6666666665,
+      "change_percent": -70.2873274259416,
+      "baseline_cycles_mean": 21391264.0,
+      "candidate_cycles_mean": 10964422.0,
+      "baseline_whole_totals": [
+        22251896,
+        22251896,
+        22251896
+      ],
+      "candidate_whole_totals": [
+        6611633,
+        6611633,
+        6611633
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 6260087.0,
+      "candidate_whole_mean": 2249465.0,
+      "change_percent": -64.06655370764017,
+      "baseline_cycles_mean": 19082174.0,
+      "candidate_cycles_mean": 11060930.0,
+      "baseline_whole_totals": [
+        6260087,
+        6260087,
+        6260087
+      ],
+      "candidate_whole_totals": [
+        2249465,
+        2249465,
+        2249465
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 7175316.28125,
+      "candidate_whole_mean": 2501891.4375,
+      "change_percent": -65.13196994482661,
+      "baseline_cycles_mean": 20912632.5625,
+      "candidate_cycles_mean": 11565782.875,
+      "baseline_whole_totals": [
+        229610121,
+        229610121,
+        229610121
+      ],
+      "candidate_whole_totals": [
+        80060526,
+        80060526,
+        80060526
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 6259637.0,
+      "candidate_whole_mean": 2248215.0,
+      "change_percent": -64.08393969171055,
+      "baseline_cycles_mean": 19081274.0,
+      "candidate_cycles_mean": 11058430.0,
+      "baseline_whole_totals": [
+        6259637,
+        6259637,
+        6259637
+      ],
+      "candidate_whole_totals": [
+        2248215,
+        2248215,
+        2248215
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 8679062.90625,
+      "candidate_whole_mean": 1848731.65625,
+      "change_percent": -78.6989485360374,
+      "baseline_cycles_mean": 23902125.8125,
+      "candidate_cycles_mean": 10241463.3125,
+      "baseline_whole_totals": [
+        277730013,
+        277730013,
+        277730013
+      ],
+      "candidate_whole_totals": [
+        59159413,
+        59159413,
+        59159413
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 7136758.0,
+      "candidate_whole_mean": 1041908.0,
+      "change_percent": -85.40082205393543,
+      "baseline_cycles_mean": 20817516.0,
+      "candidate_cycles_mean": 8627816.0,
+      "baseline_whole_totals": [
+        7136758,
+        7136758,
+        7136758
+      ],
+      "candidate_whole_totals": [
+        1041908,
+        1041908,
+        1041908
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 6969259.0,
+      "candidate_whole_mean": 1516961.0,
+      "change_percent": -78.23353960586054,
+      "baseline_cycles_mean": 20482518.0,
+      "candidate_cycles_mean": 9577922.0,
+      "baseline_whole_totals": [
+        6969259,
+        6969259,
+        6969259
+      ],
+      "candidate_whole_totals": [
+        1516961,
+        1516961,
+        1516961
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 6974370.0,
+      "candidate_whole_mean": 1681273.0,
+      "change_percent": -75.89355024181395,
+      "baseline_cycles_mean": 20492740.0,
+      "candidate_cycles_mean": 9906546.0,
+      "baseline_whole_totals": [
+        6974370,
+        6974370,
+        6974370
+      ],
+      "candidate_whole_totals": [
+        1681273,
+        1681273,
+        1681273
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1685126.15625,
+      "candidate_whole_mean": 1656486.40625,
+      "change_percent": -1.6995611808515054,
+      "baseline_cycles_mean": 9934252.3125,
+      "candidate_cycles_mean": 9876972.8125,
+      "baseline_whole_totals": [
+        53924037,
+        53924037,
+        53924037
+      ],
+      "candidate_whole_totals": [
+        53007565,
+        53007565,
+        53007565
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 854235.0,
+      "candidate_whole_mean": 829386.0,
+      "change_percent": -2.90891850603171,
+      "baseline_cycles_mean": 8272470.0,
+      "candidate_cycles_mean": 8222772.0,
+      "baseline_whole_totals": [
+        854235,
+        854235,
+        854235
+      ],
+      "candidate_whole_totals": [
+        829386,
+        829386,
+        829386
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1189337.0,
+      "candidate_whole_mean": 1165868.0,
+      "change_percent": -1.9732842751886137,
+      "baseline_cycles_mean": 8942674.0,
+      "candidate_cycles_mean": 8895736.0,
+      "baseline_whole_totals": [
+        1189337,
+        1189337,
+        1189337
+      ],
+      "candidate_whole_totals": [
+        1165868,
+        1165868,
+        1165868
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1558245.0,
+      "candidate_whole_mean": 1531643.0,
+      "change_percent": -1.707176984363823,
+      "baseline_cycles_mean": 9680490.0,
+      "candidate_cycles_mean": 9627286.0,
+      "baseline_whole_totals": [
+        1558245,
+        1558245,
+        1558245
+      ],
+      "candidate_whole_totals": [
+        1531643,
+        1531643,
+        1531643
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1316361.3333333333,
+      "candidate_whole_mean": 1293501.0,
+      "change_percent": -1.7366305705323049,
+      "baseline_cycles_mean": 9189389.333333334,
+      "candidate_cycles_mean": 9143668.666666666,
+      "baseline_whole_totals": [
+        3949084,
+        3949084,
+        3949084
+      ],
+      "candidate_whole_totals": [
+        3880503,
+        3880503,
+        3880503
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1098874.0,
+      "candidate_whole_mean": 1081924.0,
+      "change_percent": -1.5424880377550076,
+      "baseline_cycles_mean": 8759748.0,
+      "candidate_cycles_mean": 8725848.0,
+      "baseline_whole_totals": [
+        1098874,
+        1098874,
+        1098874
+      ],
+      "candidate_whole_totals": [
+        1081924,
+        1081924,
+        1081924
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1096771.5,
+      "candidate_whole_mean": 1249173.90625,
+      "change_percent": 13.895547636859629,
+      "baseline_cycles_mean": 8755543.0,
+      "candidate_cycles_mean": 9060347.8125,
+      "baseline_whole_totals": [
+        35096688,
+        35096688,
+        35096688
+      ],
+      "candidate_whole_totals": [
+        39973565,
+        39973565,
+        39973565
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1098410.0,
+      "candidate_whole_mean": 1080660.0,
+      "change_percent": -1.6159721779663294,
+      "baseline_cycles_mean": 8758820.0,
+      "candidate_cycles_mean": 8723320.0,
+      "baseline_whole_totals": [
+        1098410,
+        1098410,
+        1098410
+      ],
+      "candidate_whole_totals": [
+        1080660,
+        1080660,
+        1080660
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1394714.75,
+      "candidate_whole_mean": 1370240.21875,
+      "change_percent": -1.7548055077212021,
+      "baseline_cycles_mean": 9333429.5,
+      "candidate_cycles_mean": 9284480.4375,
+      "baseline_whole_totals": [
+        44630872,
+        44630872,
+        44630872
+      ],
+      "candidate_whole_totals": [
+        43847687,
+        43847687,
+        43847687
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 837008.0,
+      "candidate_whole_mean": 815278.0,
+      "change_percent": -2.596152008105057,
+      "baseline_cycles_mean": 8218016.0,
+      "candidate_cycles_mean": 8174556.0,
+      "baseline_whole_totals": [
+        837008,
+        837008,
+        837008
+      ],
+      "candidate_whole_totals": [
+        815278,
+        815278,
+        815278
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 999298.0,
+      "candidate_whole_mean": 979237.0,
+      "change_percent": -2.0075092715086007,
+      "baseline_cycles_mean": 8542596.0,
+      "candidate_cycles_mean": 8502474.0,
+      "baseline_whole_totals": [
+        999298,
+        999298,
+        999298
+      ],
+      "candidate_whole_totals": [
+        979237,
+        979237,
+        979237
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1267499.0,
+      "candidate_whole_mean": 1245473.0,
+      "change_percent": -1.7377528502981021,
+      "baseline_cycles_mean": 9078998.0,
+      "candidate_cycles_mean": 9034946.0,
+      "baseline_whole_totals": [
+        1267499,
+        1267499,
+        1267499
+      ],
+      "candidate_whole_totals": [
+        1245473,
+        1245473,
+        1245473
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2175910.25,
+      "candidate_whole_mean": 2620668.21875,
+      "change_percent": 20.44008794710168,
+      "baseline_cycles_mean": 10915820.5,
+      "candidate_cycles_mean": 11805336.4375,
+      "baseline_whole_totals": [
+        69629128,
+        69629128,
+        69629128
+      ],
+      "candidate_whole_totals": [
+        83861383,
+        83861383,
+        83861383
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1013873.0,
+      "candidate_whole_mean": 1150088.0,
+      "change_percent": 13.435114654399506,
+      "baseline_cycles_mean": 8591746.0,
+      "candidate_cycles_mean": 8864176.0,
+      "baseline_whole_totals": [
+        1013873,
+        1013873,
+        1013873
+      ],
+      "candidate_whole_totals": [
+        1150088,
+        1150088,
+        1150088
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1672318.0,
+      "candidate_whole_mean": 1967997.0,
+      "change_percent": 17.680787984103507,
+      "baseline_cycles_mean": 9908636.0,
+      "candidate_cycles_mean": 10499994.0,
+      "baseline_whole_totals": [
+        1672318,
+        1672318,
+        1672318
+      ],
+      "candidate_whole_totals": [
+        1967997,
+        1967997,
+        1967997
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2206001.0,
+      "candidate_whole_mean": 2497422.0,
+      "change_percent": 13.210374791307888,
+      "baseline_cycles_mean": 10976002.0,
+      "candidate_cycles_mean": 11558844.0,
+      "baseline_whole_totals": [
+        2206001,
+        2206001,
+        2206001
+      ],
+      "candidate_whole_totals": [
+        2497422,
+        2497422,
+        2497422
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1826354.6666666667,
+      "candidate_whole_mean": 2177433.6666666665,
+      "change_percent": 19.22293661837129,
+      "baseline_cycles_mean": 10209376.0,
+      "candidate_cycles_mean": 10911534.0,
+      "baseline_whole_totals": [
+        5479064,
+        5479064,
+        5479064
+      ],
+      "candidate_whole_totals": [
+        6532301,
+        6532301,
+        6532301
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1582240.0,
+      "candidate_whole_mean": 1884049.0,
+      "change_percent": 19.074792698958444,
+      "baseline_cycles_mean": 9726480.0,
+      "candidate_cycles_mean": 10330098.0,
+      "baseline_whole_totals": [
+        1582240,
+        1582240,
+        1582240
+      ],
+      "candidate_whole_totals": [
+        1884049,
+        1884049,
+        1884049
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1508034.15625,
+      "candidate_whole_mean": 1986517.125,
+      "change_percent": 31.72892117641648,
+      "baseline_cycles_mean": 9578068.3125,
+      "candidate_cycles_mean": 10535034.25,
+      "baseline_whole_totals": [
+        48257093,
+        48257093,
+        48257093
+      ],
+      "candidate_whole_totals": [
+        63568548,
+        63568548,
+        63568548
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1581776.0,
+      "candidate_whole_mean": 1882785.0,
+      "change_percent": 19.029812059356054,
+      "baseline_cycles_mean": 9725552.0,
+      "candidate_cycles_mean": 10327570.0,
+      "baseline_whole_totals": [
+        1581776,
+        1581776,
+        1581776
+      ],
+      "candidate_whole_totals": [
+        1882785,
+        1882785,
+        1882785
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1688242.1875,
+      "candidate_whole_mean": 2136886.4375,
+      "change_percent": 26.57463800643236,
+      "baseline_cycles_mean": 9920484.375,
+      "candidate_cycles_mean": 10817772.875,
+      "baseline_whole_totals": [
+        54023750,
+        54023750,
+        54023750
+      ],
+      "candidate_whole_totals": [
+        68380366,
+        68380366,
+        68380366
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 996731.0,
+      "candidate_whole_mean": 1135980.0,
+      "change_percent": 13.970569792652189,
+      "baseline_cycles_mean": 8537462.0,
+      "candidate_cycles_mean": 8815960.0,
+      "baseline_whole_totals": [
+        996731,
+        996731,
+        996731
+      ],
+      "candidate_whole_totals": [
+        1135980,
+        1135980,
+        1135980
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1321184.0,
+      "candidate_whole_mean": 1620788.0,
+      "change_percent": 22.67693220626348,
+      "baseline_cycles_mean": 9186368.0,
+      "candidate_cycles_mean": 9785576.0,
+      "baseline_whole_totals": [
+        1321184,
+        1321184,
+        1321184
+      ],
+      "candidate_whole_totals": [
+        1620788,
+        1620788,
+        1620788
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1673087.0,
+      "candidate_whole_mean": 1969376.0,
+      "change_percent": 17.70912092437513,
+      "baseline_cycles_mean": 9890174.0,
+      "candidate_cycles_mean": 10482752.0,
+      "baseline_whole_totals": [
+        1673087,
+        1673087,
+        1673087
+      ],
+      "candidate_whole_totals": [
+        1969376,
+        1969376,
+        1969376
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2408153.34375,
+      "candidate_whole_mean": 2859639.03125,
+      "change_percent": 18.748211722968698,
+      "baseline_cycles_mean": 11380306.6875,
+      "candidate_cycles_mean": 12283278.0625,
+      "baseline_whole_totals": [
+        77060907,
+        77060907,
+        77060907
+      ],
+      "candidate_whole_totals": [
+        91508449,
+        91508449,
+        91508449
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1015285.0,
+      "candidate_whole_mean": 1230299.0,
+      "change_percent": 21.17769887273031,
+      "baseline_cycles_mean": 8594570.0,
+      "candidate_cycles_mean": 9024598.0,
+      "baseline_whole_totals": [
+        1015285,
+        1015285,
+        1015285
+      ],
+      "candidate_whole_totals": [
+        1230299,
+        1230299,
+        1230299
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1672608.0,
+      "candidate_whole_mean": 2128805.0,
+      "change_percent": 27.27459153609213,
+      "baseline_cycles_mean": 9909216.0,
+      "candidate_cycles_mean": 10821610.0,
+      "baseline_whole_totals": [
+        1672608,
+        1672608,
+        1672608
+      ],
+      "candidate_whole_totals": [
+        2128805,
+        2128805,
+        2128805
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2463140.0,
+      "candidate_whole_mean": 2915854.0,
+      "change_percent": 18.379548056545715,
+      "baseline_cycles_mean": 11490280.0,
+      "candidate_cycles_mean": 12395708.0,
+      "baseline_whole_totals": [
+        2463140,
+        2463140,
+        2463140
+      ],
+      "candidate_whole_totals": [
+        2915854,
+        2915854,
+        2915854
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 2024057.3333333333,
+      "candidate_whole_mean": 2453847.3333333335,
+      "change_percent": 21.23408230201649,
+      "baseline_cycles_mean": 10604781.333333334,
+      "candidate_cycles_mean": 11464361.333333334,
+      "baseline_whole_totals": [
+        6072172,
+        6072172,
+        6072172
+      ],
+      "candidate_whole_totals": [
+        7361542,
+        7361542,
+        7361542
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1583903.0,
+      "candidate_whole_mean": 2044857.0,
+      "change_percent": 29.102413468501553,
+      "baseline_cycles_mean": 9729806.0,
+      "candidate_cycles_mean": 10651714.0,
+      "baseline_whole_totals": [
+        1583903,
+        1583903,
+        1583903
+      ],
+      "candidate_whole_totals": [
+        2044857,
+        2044857,
+        2044857
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1678105.78125,
+      "candidate_whole_mean": 2310167.03125,
+      "change_percent": 37.66516134216435,
+      "baseline_cycles_mean": 9918211.5625,
+      "candidate_cycles_mean": 11182334.0625,
+      "baseline_whole_totals": [
+        53699385,
+        53699385,
+        53699385
+      ],
+      "candidate_whole_totals": [
+        73925345,
+        73925345,
+        73925345
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1582592.0,
+      "candidate_whole_mean": 2043593.0,
+      "change_percent": 29.129491366062755,
+      "baseline_cycles_mean": 9727184.0,
+      "candidate_cycles_mean": 10649186.0,
+      "baseline_whole_totals": [
+        1582592,
+        1582592,
+        1582592
+      ],
+      "candidate_whole_totals": [
+        2043593,
+        2043593,
+        2043593
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1821762.96875,
+      "candidate_whole_mean": 2196888.3125,
+      "change_percent": 20.591336534159097,
+      "baseline_cycles_mean": 10187525.9375,
+      "candidate_cycles_mean": 10937776.625,
+      "baseline_whole_totals": [
+        58296415,
+        58296415,
+        58296415
+      ],
+      "candidate_whole_totals": [
+        70300426,
+        70300426,
+        70300426
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 998430.0,
+      "candidate_whole_mean": 1216191.0,
+      "change_percent": 21.810342237312575,
+      "baseline_cycles_mean": 8540860.0,
+      "candidate_cycles_mean": 8976382.0,
+      "baseline_whole_totals": [
+        998430,
+        998430,
+        998430
+      ],
+      "candidate_whole_totals": [
+        1216191,
+        1216191,
+        1216191
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1401824.0,
+      "candidate_whole_mean": 1781504.0,
+      "change_percent": 27.08471248887163,
+      "baseline_cycles_mean": 9347648.0,
+      "candidate_cycles_mean": 10107008.0,
+      "baseline_whole_totals": [
+        1401824,
+        1401824,
+        1401824
+      ],
+      "candidate_whole_totals": [
+        1781504,
+        1781504,
+        1781504
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2003230.0,
+      "candidate_whole_mean": 2379538.0,
+      "change_percent": 18.785062124668663,
+      "baseline_cycles_mean": 10550460.0,
+      "candidate_cycles_mean": 11303076.0,
+      "baseline_whole_totals": [
+        2003230,
+        2003230,
+        2003230
+      ],
+      "candidate_whole_totals": [
+        2379538,
+        2379538,
+        2379538
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1159685.0625,
+      "candidate_whole_mean": 1147702.84375,
+      "change_percent": -1.033230412071462,
+      "baseline_cycles_mean": 8883370.125,
+      "candidate_cycles_mean": 8859405.6875,
+      "baseline_whole_totals": [
+        37109922,
+        37109922,
+        37109922
+      ],
+      "candidate_whole_totals": [
+        36726491,
+        36726491,
+        36726491
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 850204.0,
+      "candidate_whole_mean": 837258.0,
+      "change_percent": -1.5226933771189,
+      "baseline_cycles_mean": 8264408.0,
+      "candidate_cycles_mean": 8238516.0,
+      "baseline_whole_totals": [
+        850204,
+        850204,
+        850204
+      ],
+      "candidate_whole_totals": [
+        837258,
+        837258,
+        837258
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 894625.0,
+      "candidate_whole_mean": 875116.0,
+      "change_percent": -2.1806902333379896,
+      "baseline_cycles_mean": 8353250.0,
+      "candidate_cycles_mean": 8314232.0,
+      "baseline_whole_totals": [
+        894625,
+        894625,
+        894625
+      ],
+      "candidate_whole_totals": [
+        875116,
+        875116,
+        875116
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1141440.0,
+      "candidate_whole_mean": 1118926.0,
+      "change_percent": -1.972420801794228,
+      "baseline_cycles_mean": 8846880.0,
+      "candidate_cycles_mean": 8801852.0,
+      "baseline_whole_totals": [
+        1141440,
+        1141440,
+        1141440
+      ],
+      "candidate_whole_totals": [
+        1118926,
+        1118926,
+        1118926
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1004194.3333333334,
+      "candidate_whole_mean": 992528.6666666666,
+      "change_percent": -1.161694134236313,
+      "baseline_cycles_mean": 8565055.333333334,
+      "candidate_cycles_mean": 8541724.0,
+      "baseline_whole_totals": [
+        3012583,
+        3012583,
+        3012583
+      ],
+      "candidate_whole_totals": [
+        2977586,
+        2977586,
+        2977586
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 808789.0,
+      "candidate_whole_mean": 792228.0,
+      "change_percent": -2.0476292333352686,
+      "baseline_cycles_mean": 8179578.0,
+      "candidate_cycles_mean": 8146456.0,
+      "baseline_whole_totals": [
+        808789,
+        808789,
+        808789
+      ],
+      "candidate_whole_totals": [
+        792228,
+        792228,
+        792228
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 809486.59375,
+      "candidate_whole_mean": 966911.71875,
+      "change_percent": 19.44752713824669,
+      "baseline_cycles_mean": 8180973.1875,
+      "candidate_cycles_mean": 8495823.4375,
+      "baseline_whole_totals": [
+        25903571,
+        25903571,
+        25903571
+      ],
+      "candidate_whole_totals": [
+        30941175,
+        30941175,
+        30941175
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 807721.0,
+      "candidate_whole_mean": 790360.0,
+      "change_percent": -2.149380788663413,
+      "baseline_cycles_mean": 8177442.0,
+      "candidate_cycles_mean": 8142720.0,
+      "baseline_whole_totals": [
+        807721,
+        807721,
+        807721
+      ],
+      "candidate_whole_totals": [
+        790360,
+        790360,
+        790360
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1084125.75,
+      "candidate_whole_mean": 1073832.3125,
+      "change_percent": -0.9494689615111573,
+      "baseline_cycles_mean": 8712251.5,
+      "candidate_cycles_mean": 8691664.625,
+      "baseline_whole_totals": [
+        34692024,
+        34692024,
+        34692024
+      ],
+      "candidate_whole_totals": [
+        34362634,
+        34362634,
+        34362634
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 835288.0,
+      "candidate_whole_mean": 823150.0,
+      "change_percent": -1.4531514878700524,
+      "baseline_cycles_mean": 8214576.0,
+      "candidate_cycles_mean": 8190300.0,
+      "baseline_whole_totals": [
+        835288,
+        835288,
+        835288
+      ],
+      "candidate_whole_totals": [
+        823150,
+        823150,
+        823150
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 853432.0,
+      "candidate_whole_mean": 837796.0,
+      "change_percent": -1.832131909747936,
+      "baseline_cycles_mean": 8250864.0,
+      "candidate_cycles_mean": 8219592.0,
+      "baseline_whole_totals": [
+        853432,
+        853432,
+        853432
+      ],
+      "candidate_whole_totals": [
+        837796,
+        837796,
+        837796
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1060962.0,
+      "candidate_whole_mean": 1044969.0,
+      "change_percent": -1.507405543271112,
+      "baseline_cycles_mean": 8665924.0,
+      "candidate_cycles_mean": 8633938.0,
+      "baseline_whole_totals": [
+        1060962,
+        1060962,
+        1060962
+      ],
+      "candidate_whole_totals": [
+        1044969,
+        1044969,
+        1044969
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2557590.59375,
+      "candidate_whole_mean": 2545076.625,
+      "change_percent": -0.4892874090396071,
+      "baseline_cycles_mean": 11679181.1875,
+      "candidate_cycles_mean": 11654153.25,
+      "baseline_whole_totals": [
+        81842899,
+        81842899,
+        81842899
+      ],
+      "candidate_whole_totals": [
+        81442452,
+        81442452,
+        81442452
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 773892.0,
+      "candidate_whole_mean": 759177.0,
+      "change_percent": -1.9014281062473826,
+      "baseline_cycles_mean": 8111784.0,
+      "candidate_cycles_mean": 8082354.0,
+      "baseline_whole_totals": [
+        773892,
+        773892,
+        773892
+      ],
+      "candidate_whole_totals": [
+        759177,
+        759177,
+        759177
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 995009.0,
+      "candidate_whole_mean": 975629.0,
+      "change_percent": -1.9477210758897634,
+      "baseline_cycles_mean": 8554018.0,
+      "candidate_cycles_mean": 8515258.0,
+      "baseline_whole_totals": [
+        995009,
+        995009,
+        995009
+      ],
+      "candidate_whole_totals": [
+        975629,
+        975629,
+        975629
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2710201.0,
+      "candidate_whole_mean": 2689298.0,
+      "change_percent": -0.7712712082978301,
+      "baseline_cycles_mean": 11984402.0,
+      "candidate_cycles_mean": 11942596.0,
+      "baseline_whole_totals": [
+        2710201,
+        2710201,
+        2710201
+      ],
+      "candidate_whole_totals": [
+        2689298,
+        2689298,
+        2689298
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1812594.3333333333,
+      "candidate_whole_mean": 1799345.6666666667,
+      "change_percent": -0.7309228779449173,
+      "baseline_cycles_mean": 10181855.333333334,
+      "candidate_cycles_mean": 10155358.0,
+      "baseline_whole_totals": [
+        5437783,
+        5437783,
+        5437783
+      ],
+      "candidate_whole_totals": [
+        5398037,
+        5398037,
+        5398037
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 909574.0,
+      "candidate_whole_mean": 892757.0,
+      "change_percent": -1.8488875011818728,
+      "baseline_cycles_mean": 8381148.0,
+      "candidate_cycles_mean": 8347514.0,
+      "baseline_whole_totals": [
+        909574,
+        909574,
+        909574
+      ],
+      "candidate_whole_totals": [
+        892757,
+        892757,
+        892757
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 880474.59375,
+      "candidate_whole_mean": 1059854.90625,
+      "change_percent": 20.373138960887815,
+      "baseline_cycles_mean": 8322949.1875,
+      "candidate_cycles_mean": 8681709.8125,
+      "baseline_whole_totals": [
+        28175187,
+        28175187,
+        28175187
+      ],
+      "candidate_whole_totals": [
+        33915357,
+        33915357,
+        33915357
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 908506.0,
+      "candidate_whole_mean": 890889.0,
+      "change_percent": -1.9391176282820388,
+      "baseline_cycles_mean": 8379012.0,
+      "candidate_cycles_mean": 8343778.0,
+      "baseline_whole_totals": [
+        908506,
+        908506,
+        908506
+      ],
+      "candidate_whole_totals": [
+        890889,
+        890889,
+        890889
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1891881.4375,
+      "candidate_whole_mean": 1880485.15625,
+      "change_percent": -0.6023781947487872,
+      "baseline_cycles_mean": 10327762.875,
+      "candidate_cycles_mean": 10304970.3125,
+      "baseline_whole_totals": [
+        60540206,
+        60540206,
+        60540206
+      ],
+      "candidate_whole_totals": [
+        60175525,
+        60175525,
+        60175525
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 758583.0,
+      "candidate_whole_mean": 745069.0,
+      "change_percent": -1.7814794162273606,
+      "baseline_cycles_mean": 8061166.0,
+      "candidate_cycles_mean": 8034138.0,
+      "baseline_whole_totals": [
+        758583,
+        758583,
+        758583
+      ],
+      "candidate_whole_totals": [
+        745069,
+        745069,
+        745069
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 944556.0,
+      "candidate_whole_mean": 928874.0,
+      "change_percent": -1.6602509538873322,
+      "baseline_cycles_mean": 8433112.0,
+      "candidate_cycles_mean": 8401748.0,
+      "baseline_whole_totals": [
+        944556,
+        944556,
+        944556
+      ],
+      "candidate_whole_totals": [
+        928874,
+        928874,
+        928874
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1811712.0,
+      "candidate_whole_mean": 1794514.0,
+      "change_percent": -0.9492678748057037,
+      "baseline_cycles_mean": 10167424.0,
+      "candidate_cycles_mean": 10133028.0,
+      "baseline_whole_totals": [
+        1811712,
+        1811712,
+        1811712
+      ],
+      "candidate_whole_totals": [
+        1794514,
+        1794514,
+        1794514
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 3148890.15625,
+      "candidate_whole_mean": 3136390.4375,
+      "change_percent": -0.3969563284127342,
+      "baseline_cycles_mean": 12861780.3125,
+      "candidate_cycles_mean": 12836780.875,
+      "baseline_whole_totals": [
+        100764485,
+        100764485,
+        100764485
+      ],
+      "candidate_whole_totals": [
+        100364494,
+        100364494,
+        100364494
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 778352.0,
+      "candidate_whole_mean": 763637.0,
+      "change_percent": -1.8905328180566117,
+      "baseline_cycles_mean": 8120704.0,
+      "candidate_cycles_mean": 8091274.0,
+      "baseline_whole_totals": [
+        778352,
+        778352,
+        778352
+      ],
+      "candidate_whole_totals": [
+        763637,
+        763637,
+        763637
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1000021.0,
+      "candidate_whole_mean": 980641.0,
+      "change_percent": -1.9379593028546416,
+      "baseline_cycles_mean": 8564042.0,
+      "candidate_cycles_mean": 8525282.0,
+      "baseline_whole_totals": [
+        1000021,
+        1000021,
+        1000021
+      ],
+      "candidate_whole_totals": [
+        980641,
+        980641,
+        980641
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2961007.0,
+      "candidate_whole_mean": 2940104.0,
+      "change_percent": -0.7059422689645767,
+      "baseline_cycles_mean": 12486014.0,
+      "candidate_cycles_mean": 12444208.0,
+      "baseline_whole_totals": [
+        2961007,
+        2961007,
+        2961007
+      ],
+      "candidate_whole_totals": [
+        2940104,
+        2940104,
+        2940104
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1927804.0,
+      "candidate_whole_mean": 1914632.3333333333,
+      "change_percent": -0.6832471904128612,
+      "baseline_cycles_mean": 10412274.666666666,
+      "candidate_cycles_mean": 10385931.333333334,
+      "baseline_whole_totals": [
+        5783412,
+        5783412,
+        5783412
+      ],
+      "candidate_whole_totals": [
+        5743897,
+        5743897,
+        5743897
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 914590.0,
+      "candidate_whole_mean": 897773.0,
+      "change_percent": -1.8387474168753193,
+      "baseline_cycles_mean": 8391180.0,
+      "candidate_cycles_mean": 8357546.0,
+      "baseline_whole_totals": [
+        914590,
+        914590,
+        914590
+      ],
+      "candidate_whole_totals": [
+        897773,
+        897773,
+        897773
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 833152.28125,
+      "candidate_whole_mean": 1012532.59375,
+      "change_percent": 21.530315230112684,
+      "baseline_cycles_mean": 8228304.5625,
+      "candidate_cycles_mean": 8587065.1875,
+      "baseline_whole_totals": [
+        26660873,
+        26660873,
+        26660873
+      ],
+      "candidate_whole_totals": [
+        32401043,
+        32401043,
+        32401043
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 913522.0,
+      "candidate_whole_mean": 895905.0,
+      "change_percent": -1.928470250305958,
+      "baseline_cycles_mean": 8389044.0,
+      "candidate_cycles_mean": 8353810.0,
+      "baseline_whole_totals": [
+        913522,
+        913522,
+        913522
+      ],
+      "candidate_whole_totals": [
+        895905,
+        895905,
+        895905
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2189849.40625,
+      "candidate_whole_mean": 2178453.125,
+      "change_percent": -0.5204139251527629,
+      "baseline_cycles_mean": 10923698.8125,
+      "candidate_cycles_mean": 10900906.25,
+      "baseline_whole_totals": [
+        70075181,
+        70075181,
+        70075181
+      ],
+      "candidate_whole_totals": [
+        69710500,
+        69710500,
+        69710500
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 763043.0,
+      "candidate_whole_mean": 749529.0,
+      "change_percent": -1.7710666371357875,
+      "baseline_cycles_mean": 8070086.0,
+      "candidate_cycles_mean": 8043058.0,
+      "baseline_whole_totals": [
+        763043,
+        763043,
+        763043
+      ],
+      "candidate_whole_totals": [
+        749529,
+        749529,
+        749529
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 949304.0,
+      "candidate_whole_mean": 933622.0,
+      "change_percent": -1.651947110725327,
+      "baseline_cycles_mean": 8442608.0,
+      "candidate_cycles_mean": 8411244.0,
+      "baseline_whole_totals": [
+        949304,
+        949304,
+        949304
+      ],
+      "candidate_whole_totals": [
+        933622,
+        933622,
+        933622
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1901519.0,
+      "candidate_whole_mean": 1884552.0,
+      "change_percent": -0.8922866403123009,
+      "baseline_cycles_mean": 10347038.0,
+      "candidate_cycles_mean": 10313104.0,
+      "baseline_whole_totals": [
+        1901519,
+        1901519,
+        1901519
+      ],
+      "candidate_whole_totals": [
+        1884552,
+        1884552,
+        1884552
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1350503.40625,
+      "candidate_whole_mean": 1350503.40625,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7914503.40625,
+      "candidate_cycles_mean": 7914503.40625,
+      "baseline_whole_totals": [
+        43216109,
+        43216109,
+        43216109
+      ],
+      "candidate_whole_totals": [
+        43216109,
+        43216109,
+        43216109
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 722182.0,
+      "candidate_whole_mean": 722182.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7286182.0,
+      "candidate_cycles_mean": 7286182.0,
+      "baseline_whole_totals": [
+        722182,
+        722182,
+        722182
+      ],
+      "candidate_whole_totals": [
+        722182,
+        722182,
+        722182
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 934267.0,
+      "candidate_whole_mean": 934267.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7498267.0,
+      "candidate_cycles_mean": 7498267.0,
+      "baseline_whole_totals": [
+        934267,
+        934267,
+        934267
+      ],
+      "candidate_whole_totals": [
+        934267,
+        934267,
+        934267
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1321920.0,
+      "candidate_whole_mean": 1321920.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7885920.0,
+      "candidate_cycles_mean": 7885920.0,
+      "baseline_whole_totals": [
+        1321920,
+        1321920,
+        1321920
+      ],
+      "candidate_whole_totals": [
+        1321920,
+        1321920,
+        1321920
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1122048.0,
+      "candidate_whole_mean": 1122048.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7678714.666666667,
+      "candidate_cycles_mean": 7678714.666666667,
+      "baseline_whole_totals": [
+        3366144,
+        3366144,
+        3366144
+      ],
+      "candidate_whole_totals": [
+        3366144,
+        3366144,
+        3366144
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 931553.0,
+      "candidate_whole_mean": 931553.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7493553.0,
+      "candidate_cycles_mean": 7493553.0,
+      "baseline_whole_totals": [
+        931553,
+        931553,
+        931553
+      ],
+      "candidate_whole_totals": [
+        931553,
+        931553,
+        931553
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 935565.125,
+      "candidate_whole_mean": 935565.125,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7497565.125,
+      "candidate_cycles_mean": 7497565.125,
+      "baseline_whole_totals": [
+        29938084,
+        29938084,
+        29938084
+      ],
+      "candidate_whole_totals": [
+        29938084,
+        29938084,
+        29938084
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 930438.0,
+      "candidate_whole_mean": 930438.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7492438.0,
+      "candidate_cycles_mean": 7492438.0,
+      "baseline_whole_totals": [
+        930438,
+        930438,
+        930438
+      ],
+      "candidate_whole_totals": [
+        930438,
+        930438,
+        930438
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1088405.53125,
+      "candidate_whole_mean": 1088405.53125,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7632405.53125,
+      "candidate_cycles_mean": 7632405.53125,
+      "baseline_whole_totals": [
+        34828977,
+        34828977,
+        34828977
+      ],
+      "candidate_whole_totals": [
+        34828977,
+        34828977,
+        34828977
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 712097.0,
+      "candidate_whole_mean": 712097.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7256097.0,
+      "candidate_cycles_mean": 7256097.0,
+      "baseline_whole_totals": [
+        712097,
+        712097,
+        712097
+      ],
+      "candidate_whole_totals": [
+        712097,
+        712097,
+        712097
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 815653.0,
+      "candidate_whole_mean": 815653.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7359653.0,
+      "candidate_cycles_mean": 7359653.0,
+      "baseline_whole_totals": [
+        815653,
+        815653,
+        815653
+      ],
+      "candidate_whole_totals": [
+        815653,
+        815653,
+        815653
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1067839.0,
+      "candidate_whole_mean": 1067839.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7611839.0,
+      "candidate_cycles_mean": 7611839.0,
+      "baseline_whole_totals": [
+        1067839,
+        1067839,
+        1067839
+      ],
+      "candidate_whole_totals": [
+        1067839,
+        1067839,
+        1067839
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2166111.34375,
+      "candidate_whole_mean": 2166111.34375,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8730111.34375,
+      "candidate_cycles_mean": 8730111.34375,
+      "baseline_whole_totals": [
+        69315563,
+        69315563,
+        69315563
+      ],
+      "candidate_whole_totals": [
+        69315563,
+        69315563,
+        69315563
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 737012.0,
+      "candidate_whole_mean": 737012.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7301012.0,
+      "candidate_cycles_mean": 7301012.0,
+      "baseline_whole_totals": [
+        737012,
+        737012,
+        737012
+      ],
+      "candidate_whole_totals": [
+        737012,
+        737012,
+        737012
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1650599.0,
+      "candidate_whole_mean": 1650599.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8214599.0,
+      "candidate_cycles_mean": 8214599.0,
+      "baseline_whole_totals": [
+        1650599,
+        1650599,
+        1650599
+      ],
+      "candidate_whole_totals": [
+        1650599,
+        1650599,
+        1650599
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2240143.0,
+      "candidate_whole_mean": 2240143.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8804143.0,
+      "candidate_cycles_mean": 8804143.0,
+      "baseline_whole_totals": [
+        2240143,
+        2240143,
+        2240143
+      ],
+      "candidate_whole_totals": [
+        2240143,
+        2240143,
+        2240143
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 1816749.0,
+      "candidate_whole_mean": 1816749.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8373415.666666667,
+      "candidate_cycles_mean": 8373415.666666667,
+      "baseline_whole_totals": [
+        5450247,
+        5450247,
+        5450247
+      ],
+      "candidate_whole_totals": [
+        5450247,
+        5450247,
+        5450247
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1650305.0,
+      "candidate_whole_mean": 1650305.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8212305.0,
+      "candidate_cycles_mean": 8212305.0,
+      "baseline_whole_totals": [
+        1650305,
+        1650305,
+        1650305
+      ],
+      "candidate_whole_totals": [
+        1650305,
+        1650305,
+        1650305
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1561772.9375,
+      "candidate_whole_mean": 1561772.9375,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8123772.9375,
+      "candidate_cycles_mean": 8123772.9375,
+      "baseline_whole_totals": [
+        49976734,
+        49976734,
+        49976734
+      ],
+      "candidate_whole_totals": [
+        49976734,
+        49976734,
+        49976734
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1647896.0,
+      "candidate_whole_mean": 1647896.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8209896.0,
+      "candidate_cycles_mean": 8209896.0,
+      "baseline_whole_totals": [
+        1647896,
+        1647896,
+        1647896
+      ],
+      "candidate_whole_totals": [
+        1647896,
+        1647896,
+        1647896
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 1540213.8125,
+      "candidate_whole_mean": 1540213.8125,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8084213.8125,
+      "candidate_cycles_mean": 8084213.8125,
+      "baseline_whole_totals": [
+        49286842,
+        49286842,
+        49286842
+      ],
+      "candidate_whole_totals": [
+        49286842,
+        49286842,
+        49286842
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 725197.0,
+      "candidate_whole_mean": 725197.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7269197.0,
+      "candidate_cycles_mean": 7269197.0,
+      "baseline_whole_totals": [
+        725197,
+        725197,
+        725197
+      ],
+      "candidate_whole_totals": [
+        725197,
+        725197,
+        725197
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1181410.0,
+      "candidate_whole_mean": 1181410.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7725410.0,
+      "candidate_cycles_mean": 7725410.0,
+      "baseline_whole_totals": [
+        1181410,
+        1181410,
+        1181410
+      ],
+      "candidate_whole_totals": [
+        1181410,
+        1181410,
+        1181410
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1601935.0,
+      "candidate_whole_mean": 1601935.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8145935.0,
+      "candidate_cycles_mean": 8145935.0,
+      "baseline_whole_totals": [
+        1601935,
+        1601935,
+        1601935
+      ],
+      "candidate_whole_totals": [
+        1601935,
+        1601935,
+        1601935
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 3652282.625,
+      "candidate_whole_mean": 3652282.625,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 10216282.625,
+      "candidate_cycles_mean": 10216282.625,
+      "baseline_whole_totals": [
+        116873044,
+        116873044,
+        116873044
+      ],
+      "candidate_whole_totals": [
+        116873044,
+        116873044,
+        116873044
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 985872.0,
+      "candidate_whole_mean": 985872.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7549872.0,
+      "candidate_cycles_mean": 7549872.0,
+      "baseline_whole_totals": [
+        985872,
+        985872,
+        985872
+      ],
+      "candidate_whole_totals": [
+        985872,
+        985872,
+        985872
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2470839.0,
+      "candidate_whole_mean": 2470839.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9034839.0,
+      "candidate_cycles_mean": 9034839.0,
+      "baseline_whole_totals": [
+        2470839,
+        2470839,
+        2470839
+      ],
+      "candidate_whole_totals": [
+        2470839,
+        2470839,
+        2470839
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 3272807.0,
+      "candidate_whole_mean": 3272807.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9836807.0,
+      "candidate_cycles_mean": 9836807.0,
+      "baseline_whole_totals": [
+        3272807,
+        3272807,
+        3272807
+      ],
+      "candidate_whole_totals": [
+        3272807,
+        3272807,
+        3272807
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "trials": 3,
+      "calls": 9,
+      "baseline_whole_mean": 2664927.0,
+      "candidate_whole_mean": 2664927.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9221593.666666666,
+      "candidate_cycles_mean": 9221593.666666666,
+      "baseline_whole_totals": [
+        7994781,
+        7994781,
+        7994781
+      ],
+      "candidate_whole_totals": [
+        7994781,
+        7994781,
+        7994781
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2470556.0,
+      "candidate_whole_mean": 2470556.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9032556.0,
+      "candidate_cycles_mean": 9032556.0,
+      "baseline_whole_totals": [
+        2470556,
+        2470556,
+        2470556
+      ],
+      "candidate_whole_totals": [
+        2470556,
+        2470556,
+        2470556
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2699909.5,
+      "candidate_whole_mean": 2699909.5,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9261909.5,
+      "candidate_cycles_mean": 9261909.5,
+      "baseline_whole_totals": [
+        86397104,
+        86397104,
+        86397104
+      ],
+      "candidate_whole_totals": [
+        86397104,
+        86397104,
+        86397104
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2468136.0,
+      "candidate_whole_mean": 2468136.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9030136.0,
+      "candidate_cycles_mean": 9030136.0,
+      "baseline_whole_totals": [
+        2468136,
+        2468136,
+        2468136
+      ],
+      "candidate_whole_totals": [
+        2468136,
+        2468136,
+        2468136
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "trials": 3,
+      "calls": 96,
+      "baseline_whole_mean": 2487449.03125,
+      "candidate_whole_mean": 2487449.03125,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9031449.03125,
+      "candidate_cycles_mean": 9031449.03125,
+      "baseline_whole_totals": [
+        79598369,
+        79598369,
+        79598369
+      ],
+      "candidate_whole_totals": [
+        79598369,
+        79598369,
+        79598369
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 974806.0,
+      "candidate_whole_mean": 974806.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 7518806.0,
+      "candidate_cycles_mean": 7518806.0,
+      "baseline_whole_totals": [
+        974806,
+        974806,
+        974806
+      ],
+      "candidate_whole_totals": [
+        974806,
+        974806,
+        974806
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 1675466.0,
+      "candidate_whole_mean": 1675466.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8219466.0,
+      "candidate_cycles_mean": 8219466.0,
+      "baseline_whole_totals": [
+        1675466,
+        1675466,
+        1675466
+      ],
+      "candidate_whole_totals": [
+        1675466,
+        1675466,
+        1675466
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "trials": 3,
+      "calls": 3,
+      "baseline_whole_mean": 2221927.0,
+      "candidate_whole_mean": 2221927.0,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8765927.0,
+      "candidate_cycles_mean": 8765927.0,
+      "baseline_whole_totals": [
+        2221927,
+        2221927,
+        2221927
+      ],
+      "candidate_whole_totals": [
+        2221927,
+        2221927,
+        2221927
+      ]
+    }
+  ],
+  "memory_and_population": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "population_counts": [
+        100,
+        100,
+        10
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "26839514",
+        "wall_seconds": 0.020204143
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "26779206",
+        "wall_seconds": 0.022892814
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 10000,
+      "population_counts": [
+        10000,
+        10000,
+        1000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "586917728",
+        "wall_seconds": 0.15861316
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "584198544",
+        "wall_seconds": 0.167768735
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7361089916",
+        "wall_seconds": 2.632425766
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "8097914510",
+        "wall_seconds": 3.00736776
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "population_counts": [
+        100,
+        100,
+        10
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "31589518",
+        "wall_seconds": 0.027274921
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "31534618",
+        "wall_seconds": 0.019826571
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 10000,
+      "population_counts": [
+        10000,
+        10000,
+        1000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 19202048,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 19202048,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "609055766",
+        "wall_seconds": 0.191277129
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "615057022",
+        "wall_seconds": 0.171216899
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 26542080,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 26542080,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7444154130",
+        "wall_seconds": 2.652922884
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7551464032",
+        "wall_seconds": 2.526978361
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "population_counts": [
+        100,
+        100,
+        10
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 1376256
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 1376256
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "39304204",
+        "wall_seconds": 0.029001783
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "38925166",
+        "wall_seconds": 0.020920402
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 10000,
+      "population_counts": [
+        10000,
+        10000,
+        1000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 2424832
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 2424832
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "1730163844",
+        "wall_seconds": 0.257962254
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "1703920616",
+        "wall_seconds": 0.255450507
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 16056320
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 16056320
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "21031403508",
+        "wall_seconds": 4.24873585
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "20776807512",
+        "wall_seconds": 4.228572225
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "population_counts": [
+        100,
+        100,
+        10
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "31510752",
+        "wall_seconds": 0.023594397
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 3,
+        "observed_cycle_debit": "31510752",
+        "wall_seconds": 0.023157494
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 10000,
+      "population_counts": [
+        10000,
+        10000,
+        1000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "1513684341",
+        "wall_seconds": 0.401946225
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 21,
+        "observed_cycle_debit": "1513684341",
+        "wall_seconds": 0.399269904
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "17383137317",
+        "wall_seconds": 5.264823707
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "17383137317",
+        "wall_seconds": 5.196005292
+      }
+    }
+  ]
+}

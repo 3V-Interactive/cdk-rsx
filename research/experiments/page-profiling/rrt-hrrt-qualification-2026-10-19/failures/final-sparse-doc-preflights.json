@@ -1,0 +1,17 @@
+{
+  "source": "da571347bfbe8a8ba549edd74e3218c1e7de775f",
+  "attempts": [
+    {
+      "path": "canonical-preflight-01",
+      "phase": "before Cargo",
+      "result": "failed missing sparse doc"
+    },
+    {
+      "path": "canonical-preflight-02",
+      "phase": "before Cargo",
+      "result": "failed missing sparse doc after unsupported sparse-add option"
+    }
+  ],
+  "correction": "git sparse-checkout add exact tracked doc to existing non-cone patterns; all diff paths now materialized",
+  "runtime_source_changed": false
+}

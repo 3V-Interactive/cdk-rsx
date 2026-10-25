@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx/scripts/heavy-screen.py",
+    "--build-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-fourcans-outer",
+    "--results-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-short-observer"
+  ],
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-fourcans-outer",
+  "qualification": "explicit provisional screen",
+  "started_at": "2026-10-19T00:43:57.866541+00:00",
+  "wall_seconds": 16.732577031012625,
+  "returncode": 0
+}

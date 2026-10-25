@@ -1,0 +1,380 @@
+{
+  "source_head": "e3e0f24e2f01f6b0239591fc093d134037c5d9ff",
+  "files": [
+    {
+      "path": "test/adaptive_cert.spec.ts",
+      "sha256": "e0524bd5bca44b61429344f958cc2aa96e2c994ba75e9cfb14c8793614a846e2",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/adaptive_cert.test.mo",
+      "sha256": "efd11a46332cccf2caaddb940d260a7719eea23411e98498a6fed749aa2dcd60",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/archive_recovery_fuzz.spec.ts",
+      "sha256": "cbc6bdf8bb2c5ab9d76c79432139011546155f286079ad3815d5a8f3bde3c5bc",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/archive_reply.test.mo",
+      "sha256": "e9fc2d52d2423ac3144fce6427867538dd9dbcbc00002192d34773721e95cf2c",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/archive_storage.spec.ts",
+      "sha256": "7514021f3aa6f48128472b79f5a3b467a7cbc3373f06ddcfb05b789b3481d054",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/archive_storage.test.mo",
+      "sha256": "9b5b2375fe440bff8381a05b1165391d891a27a6284e5cafbf7bb3e49dab777f",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/archive_upgrade.test.mo",
+      "sha256": "d97345a5afba450ce4576f58f406b6d81f53fc4f73d0370580e6e43382f70028",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/arena_fuzz.spec.ts",
+      "sha256": "b42f8b4aa554e898b344e2d70c366d56c655970cf3089990f9792e3ebeaddb6b",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/arena_fuzz.test.mo",
+      "sha256": "df7b8596c12e952c2ad02c79062ef00fe81110093b368474baf8586df5ff81a9",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/basic.spec.ts",
+      "sha256": "98af5454d19c6ba7bd6248f9b7df3c4a4722f0fd9adc5d87f0437f8be9dc228e",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/basic.test.mo",
+      "sha256": "dde9bd3e33350c6508802f8b83e457cd7d20657fa2e3c373a1c5516fd8cd8aa5",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/basic_example.spec.ts",
+      "sha256": "90eb85c29d82c93a5531fb7c9ddf6b314e93a23942227b6ad9ef03fec26cb4e6",
+      "coverage": "Source basic application native behavior test and guarded native-retained PocketIC suite pass: rejection/ownership/DCID/canonical/KEEP/large Nat/deferred certificate/idle scheduler. Evidence qualification/rechain-native-examples-ic.json."
+    },
+    {
+      "path": "test/blocks.spec.ts",
+      "sha256": "7fba383aeb8b88ffbe4f5c1b4a6cf82e5619e9cf0c1d5086c3556735de5a1559",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/blocks.test.mo",
+      "sha256": "2cbfbd3634839ffb1e9aa1e24c92ec7e381441ce13c625e2d5451903202d1566",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/cert.spec.ts",
+      "sha256": "a9c7d1dac0fb37b9dcf1fd224773934155855d3aa9b1cd21fd88beeb729f7293",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/cert.test.mo",
+      "sha256": "30ee8a79055b3b518c09e9bd12b6d5dc7bd55807b2b4a5abb852d763f1845ace",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/certification.benchmark.ts",
+      "sha256": "7d6836c4c5c3dd73720873fd599eb72cee03e1b630610c0866dcac9746dc55f1",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/collections.spec.ts",
+      "sha256": "855fc1c18c25d5867687574c708c0772f295c29bf9ed2fbba118cdafd56e4e10",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/collections.test.mo",
+      "sha256": "23c9d61f640d033a05385ab63eb2ad73b947c4a6a7e2ea8b1dcf9c671f489ad7",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/creation_thunk.spec.ts",
+      "sha256": "f7592aab2c560f53aa02b3f2a644423893716bc1062a1adb7b8116072d1e8f91",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/creation_thunk.test.mo",
+      "sha256": "9333c998aca1328a59f0cd93c0be8a6aeaa2f4196c60620cefa9483eaa23e3b1",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/delta.spec.ts",
+      "sha256": "1c1c0c5353af39c57c7005a51d0ba45a872bc3076c99882675b509fc48a1fc03",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/delta.test.mo",
+      "sha256": "898cfc6a050cfbea8671ef29a9e674328469a522ce10785ab7bcca4a50e4a0f9",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/dispatch_bench.benchmark.ts",
+      "sha256": "91343b29052b5215d17f2a443d145d85477344c6cb27379a1ab2ac6f59c71282",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/dispatch_bench.test.mo",
+      "sha256": "7543e71ab156c1369ae4ae52cfa78105f0c48a186ce583d10600005246013c3e",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/example_reducers.spec.ts",
+      "sha256": "d41cdd277cab348836ec03f33da813dbcbe19df84a9e6e513a4f3d9ab1b45096",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/example_reducers.test.mo",
+      "sha256": "eff37ff1705033cf8337bb26b58a4496bf3b7fdafe9303e033f519c1ee5d35c2",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/idempotency.spec.ts",
+      "sha256": "185c8dae3ae7ba5b2b1b9e08d8c5246de0e73300e105d5f8c1cf1f15188bdb94",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/idempotency.test.mo",
+      "sha256": "fd62abb45bccfe1cdc7db14aeb2cf9f05c6191befa23205f1ffee6ceab383b40",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/idempotency_fingerprint.spec.ts",
+      "sha256": "6986dda251c4e08056155957806693b46dd1404306e5b3bcef2ef42ff34875a0",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/idempotency_fingerprint.test.mo",
+      "sha256": "bcbf4596970a716de298ad19d09d74e284c956445f892955006f1f8f3eaac4a7",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/idempotency_fuzz.spec.ts",
+      "sha256": "1990cc7f87b0a82edae35fd83338ee9dd199aa3a1c60a51dd54aaf0e2304f020",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/ledger.spec.ts",
+      "sha256": "24d30876deec3cb25e083729903cca955f4abe33374540ae973f97b59783364b",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/ledger.test.mo",
+      "sha256": "65ddac45882483b6fc1447929b8c9807f46386747ef9c674cb99b4f995a31e72",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/listeners.spec.ts",
+      "sha256": "ea2649e6cefdf5d9eae4ac9805080d9e3a39276a46b6ad9117a0af0f5992da3d",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/listeners.test.mo",
+      "sha256": "ecb1f363bda1abe96b52f16c9d23fbe23a9142ef45d216209795c2ac7aaf2701",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/memory_versions.spec.ts",
+      "sha256": "97857df20c45ca41f8d8cd83e6a76429db5db930a8aa705442b04b5f8aaa5047",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/multi_chain_example.spec.ts",
+      "sha256": "d48a4b14e4b3419df6369b320039595b13ffa17490e3e9cc195da91463336ac8",
+      "coverage": "Source multichain application native behavior test and guarded native-retained PocketIC suite pass: independent numbering/types/certificates, canonical KEEP and original quiet age deadline causing automatic archive. Evidence qualification/rechain-native-examples-ic.json."
+    },
+    {
+      "path": "test/multichain.spec.ts",
+      "sha256": "3bd8ac12d784b858e0e181f5f27887a84f3b04280217b9ed387a3b704b9c596d",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/multichain.test.mo",
+      "sha256": "c9aa245b4f6ca5acfb69f3aae0a618cf8a7dbe0c23d94bf87f24beae0b3727d4",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/multichain_fuzz.spec.ts",
+      "sha256": "a6604cab4f612bfb59f90eb36a30deb2f8e297bf0774239e818c7fd03736593e",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/phash.spec.ts",
+      "sha256": "24205266dca83427d1e6f28bfca6bf7386bc0d6e72ff72b8d77d91bf56f78d00",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/phash.test.mo",
+      "sha256": "857147dd4efcd10efaf1b3482daf266ccf6f77434c04453f24e4e129dfbfe9c4",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/plugin_errors.spec.ts",
+      "sha256": "39a9cad52f75627545b90c111a5486679e47160ea92350560e9dda1348d69376",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/plugin_errors.test.mo",
+      "sha256": "477b54ab8cb98fb50056ca0cb6eef4c4e9e9762b3f8de9dbcb689ced6313e2bf",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reactor.spec.ts",
+      "sha256": "b946f86e27d5c8cdbe2133484ac84492a97cf8ec21b0c9e4fb7cefa9dd0bf6b5",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reactor.test.mo",
+      "sha256": "2d5f3b7ecf326170e0157a7ccad2839a3bee77a8bbc13d6dea7ea90e318266c3",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reactor_reader.test.mo",
+      "sha256": "aa277fc4b533f2f9832d6c43b63774c73d7914076b6abaff534805998a728b99",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader.spec.ts",
+      "sha256": "a44b5ecdd353b1a1a36ee9b49cec44b591d4a6674c848c719a31b3359b6ef915",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_ack.spec.ts",
+      "sha256": "d9222cff16f0fd5d6009e5e63207c9bf4418d446b0f328529976caf24c834908",
+      "coverage": "Native raw/typed prefix/stale/zero/error/timestamp tests and guarded typed-reader PocketIC lifecycle pass. IC verifies exact partial/zero prefix, app error delivered outside Store scope, async poll observer, timestamp reset/resume across KEEP. Evidence qualification/rechain-typed-ic.json; full source adversarial fuzz suite not implied."
+    },
+    {
+      "path": "test/reader_ack.test.mo",
+      "sha256": "9be242eb5ff1bd16efb7d809ff4b32e975b68eec6147c782f5a513f4f4b7a2e7",
+      "coverage": "Native raw/typed prefix/stale/zero/error/timestamp tests and guarded typed-reader PocketIC lifecycle pass. IC verifies exact partial/zero prefix, app error delivered outside Store scope, async poll observer, timestamp reset/resume across KEEP. Evidence qualification/rechain-typed-ic.json; full source adversarial fuzz suite not implied."
+    },
+    {
+      "path": "test/reader_ack_source.test.mo",
+      "sha256": "96c530f190e1fa0adb710200c08468fcfaecbc1245776549e9295f147ba6031b",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_archive_calls.test.mo",
+      "sha256": "ed67db1ce499757b39a5bff78203cc7ecea35fdcd5a4b4a3b54184d4e3fad9c8",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_delayed.test.mo",
+      "sha256": "c0690e67a406720206d71240103b6644ca0e61b931bfa0697598952ae26a83cd",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_fuzz.test.mo",
+      "sha256": "10e6e03a8262370736799c0261db5dfb43d4b725bb0a52d03222a612e40aaa33",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_ledger.test.mo",
+      "sha256": "327138019ecdab6ee9629277e663f4163bb92b00164d38a877dbc56b9a19519b",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_noarchive.test.mo",
+      "sha256": "191ec3e4ef0213d74ef8df42ce285cede21bdb75851796c2ad8d60c2738b58de",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_partial.spec.ts",
+      "sha256": "835082c69e25e28cb0d9f87f934d811919fc136f2b65935990bdd57fd8bbe2ba",
+      "coverage": "Native raw/typed prefix/stale/zero/error/timestamp tests and guarded typed-reader PocketIC lifecycle pass. IC verifies exact partial/zero prefix, app error delivered outside Store scope, async poll observer, timestamp reset/resume across KEEP. Evidence qualification/rechain-typed-ic.json; full source adversarial fuzz suite not implied."
+    },
+    {
+      "path": "test/reader_partial.test.mo",
+      "sha256": "0adb0267158081fff49097eac6b1bf18d05b9fc0a2b7dd467643bcf3a280e324",
+      "coverage": "Native raw/typed prefix/stale/zero/error/timestamp tests and guarded typed-reader PocketIC lifecycle pass. IC verifies exact partial/zero prefix, app error delivered outside Store scope, async poll observer, timestamp reset/resume across KEEP. Evidence qualification/rechain-typed-ic.json; full source adversarial fuzz suite not implied."
+    },
+    {
+      "path": "test/reader_permits.spec.ts",
+      "sha256": "658f6da07baccc5da989a5cb327cbb98c353521082eff1cdbbd60028edfd272a",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_reader.test.mo",
+      "sha256": "fde5ddae59904834b574673f8fb1dd90ab8512253456b0e9e2eb624de9c255b4",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_send_failure.test.mo",
+      "sha256": "f5a9f7d019ff387d9452499ce530c17b77d3424c01cdf711a8c1bca4a65211d1",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reader_source.test.mo",
+      "sha256": "424e20367e058d3fe60485457568a45ce948fb9abe86b67c5b27cef8704f2458",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reducers.spec.ts",
+      "sha256": "17711ce09f378ed9948e0cc641bc7f878f95a56202c9069c2a439bc1faa91641",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/reducers.test.mo",
+      "sha256": "ef4bf6c20fa04351e1ffc0f0ff544b950f055aacbc097bbe900f25e1b398be6d",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/runtime_binding.spec.ts",
+      "sha256": "14fa3c557e9dbbbf5831e7c496b932d2e650bbb4459a6a1e71b1957217ae3d37",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/runtime_binding.test.mo",
+      "sha256": "c04dd70360a83a37d386b6c4430b70f730363d505a58204d1855923edbcb9fb5",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/storage.spec.ts",
+      "sha256": "0552f36df5aada105c6cae3d1e850b5dda4a2c688ca087cdce88c5fc2e20aa01",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/storage.test.mo",
+      "sha256": "3fb89497fa4f3feeac3c8e566c4a8408a88233967d49eb15115e61cee1b065b0",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/storage_growth.spec.ts",
+      "sha256": "a5208709552f5cc3e13b4c6763976910e194c39e91e71cc7f03893b6161d4bf9",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/storage_growth.test.mo",
+      "sha256": "e86d27e0c6be966a78aed9ba52ac8e26db54a52daab3c653fc3535fb577ceeac",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/store_fuzz.spec.ts",
+      "sha256": "fa8ea8db908954130734fad2718bfabed70cbd5b7d2514ea1ad01bb5c8a1636f",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/store_fuzz.test.mo",
+      "sha256": "4fe279d492347c5f95800b6ceddc86dcd9d1370c00fc4611dab6f5542e51fa9c",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/tiers.spec.ts",
+      "sha256": "c2ebb8cf7fcc3e4fb8b663ab077f895ddc6c3bb3794dec8be1adddd368091d15",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    },
+    {
+      "path": "test/tiers.test.mo",
+      "sha256": "bd5ac04a45e93cbfefebd0433c9a264cfeb61a044f4d6d7f76b49ff790008842",
+      "coverage": "See research/rechain.md behavior matrix; not an assertion that this full file is ported."
+    }
+  ]
+}

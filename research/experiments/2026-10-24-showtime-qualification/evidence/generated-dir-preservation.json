@@ -1,0 +1,41 @@
+{
+  "main_commit": "45d65cf59029da758f81ae0c5be5f003e1fac1fa",
+  "candidate_commit": "a201f598d4b8461c1eef3473ff6a884ca5c5259f",
+  "checks": [
+    {
+      "path": "ver1/tools/build-app.py",
+      "function": "generated_directories",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/build-app.py",
+      "function": "source_snapshot",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/build-app.py",
+      "function": "archive_sources",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/build-app.py",
+      "function": "debug_source_archive",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/test-build-app.py",
+      "function": "test_generated_roots_keep_archives_stable_across_other_outputs_and_custom_targets",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/test-build-app.py",
+      "function": "test_explicit_generated_input_remains_pinned_and_changed_input_rejects",
+      "same_ast_as_main": true
+    },
+    {
+      "path": "ver1/tools/test-build-app.py",
+      "function": "test_generated_roots_reject_manifests_sources_build_scripts_and_builder_helpers",
+      "same_ast_as_main": true
+    }
+  ]
+}

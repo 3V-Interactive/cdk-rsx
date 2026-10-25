@@ -1,0 +1,12 @@
+{
+  "source_inventory_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "checks": [
+    "actualSDKsourceallmatches53ddafterruntime",
+    "combined-final-scalar-results.json",
+    "combined-final-payload-repeat3-results.json",
+    "combined-final-large-results.json",
+    "combined-final-default-control-results.json"
+  ],
+  "all_runner_source_hashes_match": true,
+  "servers_reaped": "eachsuccessfulrunDropkillsandwaitsownedPID;lastserverlogarchived,eachrawreceiptpinsitsownPIDandbinaryhash"
+}

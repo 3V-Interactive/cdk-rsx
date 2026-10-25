@@ -1,0 +1,26 @@
+{
+  "status": "CLOSED_BY_USER",
+  "utc": "2026-10-21T10:33:20Z",
+  "selected_runtime_commit": "5a9cee406aaa42f1b8d6df55988f4b3c2c6789f4",
+  "selected_full_instructions": 382011879541,
+  "selected_complete_rounds": 66,
+  "selected_existing_lifecycle": "rrt/tmp/hylix-round2-20261021/combined-map-lifecycle",
+  "cancelled": [
+    "population-control fixture build",
+    "population-bottomup fixture build",
+    "further repetition capture or population",
+    "new candidate experiments"
+  ],
+  "repetition": {
+    "instance": 70,
+    "server": "http://127.0.0.1:42653",
+    "state_time_millis": 1800000018000,
+    "initial_capture_exit_code": 1,
+    "actual_trace_ticks": 0,
+    "preserved_outputs": "rrt/tmp/hylix-round3-20261021/payload-repetition-capture",
+    "query_only_inspection": "rrt/tmp/hylix-round3-20261021/payload-repetition-capture/instance70-inspection.json",
+    "no_restart_or_new_population": true
+  },
+  "live_build_full_lifecycle_processes": 0,
+  "next_authorized_work": "Final selected MAIN Hylix+Nyxus canonical/full/life and exact Nyxus protection after root freezes source."
+}

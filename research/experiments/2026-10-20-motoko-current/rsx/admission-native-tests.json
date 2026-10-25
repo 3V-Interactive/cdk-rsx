@@ -1,0 +1,11 @@
+{
+  "source_commit": "f95f065138bb4cbecb6191f958a0b16e83a7d470",
+  "integrated_commit": "5d51dadad691567c44677ad41034cb1a171c0253",
+  "command": "source ver1/tools/env.sh; CARGO_TARGET_DIR=/srv/shared/code/icrustmem/ver1/target cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --lib admissions::tests --locked --offline -j6",
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/worktrees/admission-time",
+  "log": "admission-native-tests.log.gz",
+  "uncompressed_log_sha256": "aa0dbbab0e054ab312c059203485d2a9817299a41a5f18f70ca6cb11404b7019",
+  "passed": 3,
+  "failed": 0,
+  "scope": "Focused native behavior; actual Wasm workload qualification recorded separately."
+}

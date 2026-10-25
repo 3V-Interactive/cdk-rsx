@@ -1,0 +1,161 @@
+{
+  "baseline_mode": "allocator-controls-baseline",
+  "candidate_mode": "allocator-controls-candidate",
+  "client": "pocket-ic=16.0.0 typed Candid helpers",
+  "server_binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "baseline_artifacts": [
+    {
+      "bytes": 824263,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-controls-baseline/retained-v1.wasm",
+      "sha256": "876ab5be9f5be735d0a6010293fc87228a8b3907cdafbbce04d8924866c98c5a"
+    },
+    {
+      "bytes": 824263,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-controls-baseline/stable-v1.wasm",
+      "sha256": "c3d8679f6c6c6866bd71970609e1a6f147f15b57dd15124d746ed534aec792c1"
+    }
+  ],
+  "candidate_artifacts": [
+    {
+      "bytes": 823746,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-controls-candidate/retained-v1.wasm",
+      "sha256": "4af5a9e139851173aa4347795ef50b5775993eee9f8eded9b08153a38040e04d"
+    },
+    {
+      "bytes": 823746,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-controls-candidate/stable-v1.wasm",
+      "sha256": "2575f2b0dfa8e85cfbbe69d80c5680fc022e440706b77a4ecd4db9e0c8e212ae"
+    }
+  ],
+  "instruction_page_limits": "Production defaults",
+  "canister_execution_rate_limiting": "Disabled scheduling exception",
+  "matched_scopes": 12,
+  "increases": 0,
+  "decreases": 12,
+  "equal": 0,
+  "all_result_and_memory_measures_equal": true,
+  "first_middle_last_rollback_traps_per_artifact": 0,
+  "wrong_owner_traps_per_artifact": 0,
+  "rows": [
+    {
+      "placement": "retained",
+      "trial": 0,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 415817,
+      "candidate": 414845,
+      "delta": -972,
+      "percent": -0.23375667661494903
+    },
+    {
+      "placement": "retained",
+      "trial": 0,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 523546,
+      "candidate": 520885,
+      "delta": -2661,
+      "percent": -0.5082647943065122
+    },
+    {
+      "placement": "retained",
+      "trial": 1,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 415817,
+      "candidate": 414845,
+      "delta": -972,
+      "percent": -0.23375667661494903
+    },
+    {
+      "placement": "retained",
+      "trial": 1,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 523546,
+      "candidate": 520885,
+      "delta": -2661,
+      "percent": -0.5082647943065122
+    },
+    {
+      "placement": "retained",
+      "trial": 2,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 415817,
+      "candidate": 414845,
+      "delta": -972,
+      "percent": -0.23375667661494903
+    },
+    {
+      "placement": "retained",
+      "trial": 2,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 523546,
+      "candidate": 520885,
+      "delta": -2661,
+      "percent": -0.5082647943065122
+    },
+    {
+      "placement": "stable",
+      "trial": 0,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 91699,
+      "candidate": 91142,
+      "delta": -557,
+      "percent": -0.6074221092923549
+    },
+    {
+      "placement": "stable",
+      "trial": 0,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 194613,
+      "candidate": 193197,
+      "delta": -1416,
+      "percent": -0.7275978480368761
+    },
+    {
+      "placement": "stable",
+      "trial": 1,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 91699,
+      "candidate": 91142,
+      "delta": -557,
+      "percent": -0.6074221092923549
+    },
+    {
+      "placement": "stable",
+      "trial": 1,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 194613,
+      "candidate": 193197,
+      "delta": -1416,
+      "percent": -0.7275978480368761
+    },
+    {
+      "placement": "stable",
+      "trial": 2,
+      "case": 0,
+      "scope": "free_last_group_member",
+      "baseline": 91699,
+      "candidate": 91142,
+      "delta": -557,
+      "percent": -0.6074221092923549
+    },
+    {
+      "placement": "stable",
+      "trial": 2,
+      "case": 1,
+      "scope": "retire_and_reclaim",
+      "baseline": 194613,
+      "candidate": 193197,
+      "delta": -1416,
+      "percent": -0.7275978480368761
+    }
+  ]
+}

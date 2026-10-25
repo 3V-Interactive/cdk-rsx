@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gzipSync} from 'node:zlib';
+import {artifactDirectory, flagValue, selectBlockVerifier} from './run-io.mjs';
+import {createWireActor, encodeWireInit} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {Principal} from '@icp-sdk/core/principal';
+import {session as createSession} from '../bench/session.mjs';
+
+export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
+export const day = 86_400_000;
+const artifacts = new Map();
+export const buildDirectory = artifactDirectory(process.argv, process.env,
+  new URL('../../../tmp/fourcans-rsx/', import.meta.url));
+export async function artifact(name) {
+  if (!artifacts.has(name)) {
+    const definitions = JSON.parse(await readFile(new URL(`${name}.wire.json`, buildDirectory), 'utf8'));
+    artifacts.set(name, {definitions, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
+  }
+  return artifacts.get(name);
+}
+export async function install(pic, name, args = [], canisterOptions = {}) {
+  const {definitions, wasm} = await artifact(name);
+  const canisterId = await pic.createCanister(canisterOptions);
+  await pic.installCode({canisterId, wasm, arg: encodeWireInit(definitions, args)});
+  const actor = createWireActor({pic, canisterId, interface: definitions, sender: owner});
+  actor.setPrincipal(owner);
+  return {name, args, canisterId, actor};
+}
+export async function upgrade(pic, fixture) {
+  const {definitions, wasm} = await artifact(fixture.name);
+  await pic.upgradeCanister({canisterId: fixture.canisterId, wasm,
+    arg: encodeWireInit(definitions, fixture.args),
+    upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
+}
+export async function until(pic, condition) {
+  for (let round = 0; round < 40; round++) {
+    if (await condition()) return;
+    await pic.tick(10);
+  }
+  assert.fail('Execution did not reach the expected state');
+}
+export async function advance(pic, millis) {await pic.advanceTime(millis); await pic.tick(40)}
+// Bind the calling file's test function. A cached bun:test import in a shared
+// helper can otherwise register cases against a suite that already ran.
+export function withPocketIc(test, options, timeoutMillis = 120_000) {
+  return (name, body) => test(name, async () => {
+    const manifestPath = flagValue(process.argv, 'build-manifest', new URL('manifest.json', buildDirectory));
+    await selectBlockVerifier(JSON.parse(await readFile(manifestPath, 'utf8')));
+    const session = await createSession(options);
+    try {await body(session.pic)} finally {await session.shutdown()}
+  }, timeoutMillis);
+}

@@ -1,0 +1,637 @@
+{
+  "status": "PASS",
+  "label": "rrt-packed-ingress-maintenance-1500m-complete",
+  "budget": 1500000000,
+  "source_commit": "f451c7fe01739bc78b2ee1dfca51b19dc28dc496",
+  "wasm_sha256": "325e1dbab236f5028cc44cd7c5530facf08edbdeb339c4e3e3f545523f4b16d4",
+  "build_source_archive_git_match": 690,
+  "manifest_records_verified": 23,
+  "result_sha256": "b164d091fb10f8134ee54e0f3162579cf2ec761e42c187f3dacef3bebfc6f711",
+  "process_receipt_sha256": "574ee3fbe0393459f10cfa8a1d283213d37219e8ac1d1a674354eeb623c1d33e",
+  "trace_indexes_sha256": {
+    "primary": "4199b7f132b569445ea4bafad0b429ad6da38703f1aafe68ab56d5c3852ae9ee",
+    "completed": "52be328fe1d6b36617c2dfee8ca40893ef723b43e76a616a8f8424d24ac9f8ea"
+  },
+  "trace_files_verified": [
+    {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "gzipSha256": "a375a0dcfcded4048d27ae4523e9b67a114663dbaf64fbb208e02662197024b9",
+      "rawSha256": "eb29e456c28837b18ab6a7b83adbf28e166836e210249b832af89b87f7a0cf43"
+    },
+    {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "gzipSha256": "a72f4a392fb4570593901c8b9e8fd279402856d947878a6067f4b83249ec2d31",
+      "rawSha256": "a44df9f61b8bb23465b76244ff72215f602157dc452390e81697cea6dc88c7ab"
+    },
+    {
+      "canisterId": "xbze6-vd777-77777-aaaba-cai",
+      "gzipSha256": "c7362e393e036081645a0d654769caddc3db45eecf0828fada151f7e4984a5fe",
+      "rawSha256": "c435ff4c612ee8d1311f8c0c9a89ee2277ae361355b5e90b749683ffb96f313f"
+    },
+    {
+      "canisterId": "xgyck-y3777-77777-aaabq-cai",
+      "gzipSha256": "5fb658815513b59f18c0a19058ef7fe5fe27850256eb0eea59af929206cff002",
+      "rawSha256": "496cba189110eb94a1c92ce2915fcfe1c56b43049df1d06249b35f1ea5843e5d"
+    },
+    {
+      "canisterId": "xt7th-zt777-77777-aaaca-cai",
+      "gzipSha256": "00179f5505bc1736dc67ef9fa11b623cc5c45f014e1b151b11cc817e94194d90",
+      "rawSha256": "7745276907dd2a55facc7b6f70687936029478087148cf510d5002f2149244be"
+    },
+    {
+      "canisterId": "xu6vt-ul777-77777-aaacq-cai",
+      "gzipSha256": "0eb6d747bba03779289fcb7bf029549909370c1fc5d9a8d91074efa6b3999303",
+      "rawSha256": "ef9943513d7175a4220e9b0685919adc9c74dce2b2a9eeccc6f654e5b43a1dd9"
+    },
+    {
+      "canisterId": "x556p-cd777-77777-aaada-cai",
+      "gzipSha256": "b8495b6c395570501a02dfaa1913e3f32b5b30d7be9e38f8f774b80de57990e8",
+      "rawSha256": "5b84874c82a08f7014d3f60f640d948a2cf81e980b6db59413d76711d1001eb8"
+    },
+    {
+      "canisterId": "x24y3-p3777-77777-aaadq-cai",
+      "gzipSha256": "5f2db248d730485e57291e33f0807e016351bce6ff0ac5e86242bbe444916e75",
+      "rawSha256": "3700b463fb5643dda3595b31ecc557d5cdbe960783eb6c1ec347d8326cd381ed"
+    },
+    {
+      "canisterId": "wxs4v-at777-77777-aaaea-cai",
+      "gzipSha256": "d44d137d1f02f3bca0b79ad942f7b639426a997cad5f9a2f056b6bbd77d0798b",
+      "rawSha256": "bb8976bcba433a22f0f699b3e8265be2400f7c5e28fdf5a1569f93a4876d7c62"
+    },
+    {
+      "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+      "gzipSha256": "7f9024d3bc5016ab3a530240d88bc0e0572dd413ea8ea2e507be5c964c24a7c6",
+      "rawSha256": "cc6928c3a15eaa90d8ec0c404efe72397401626c0412267f1b8bd0ffd3092260"
+    },
+    {
+      "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+      "gzipSha256": "032621f7b0b71bce5021c839c8b92bce121684eb2a3481243e330847a85390ae",
+      "rawSha256": "8d4a8a5e638e920abd25665b847fcb6ab8bb48cd7fa6ce36818d8f1d61cb5b33"
+    },
+    {
+      "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+      "gzipSha256": "a36a9ceccf9d31f140491951cd461bdcacc63c8f3156bc420330f509aab49d3d",
+      "rawSha256": "ac5fd99b066535ee996d7048094e1debbce59d28b592a4996b3fbf3103bb6b73"
+    },
+    {
+      "canisterId": "wlwge-xt777-77777-aaaga-cai",
+      "gzipSha256": "8d7151544c6c2b5cb7c2461467168fd461a1086a27fbc50733de52818242e6d9",
+      "rawSha256": "e6b03dde0e4fb0b918c44566cd274e31fa5f5eebaa165741a2e28f5c210f15e6"
+    },
+    {
+      "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+      "gzipSha256": "40dd49473e49c348cc1b3dc66b2ed3dfecbb1b73c3627a6de8d3df65ad32bd21",
+      "rawSha256": "66771961f9f0d3faedbc14cb79e6760d930a276d98bf3d5341bb5d2ca1e6c630"
+    },
+    {
+      "canisterId": "wfulm-md777-77777-aaaha-cai",
+      "gzipSha256": "0c835cb53470a394896fdf2c74db3a528466c0e896891ac8ff052b4ed258ba87",
+      "rawSha256": "5a9122521a11b1a23bda40909ec6f381e427ce342e222594283169c454de79fd"
+    },
+    {
+      "canisterId": "wcvny-b3777-77777-aaahq-cai",
+      "gzipSha256": "95d5b24c635192c8ae0fc9d49e2f1696dac4baea7996322b1e917724e2a081b8",
+      "rawSha256": "8969244a3606ceadd607f8dd85fdd218912716b177c51b2b5f69761f951cd318"
+    }
+  ],
+  "totals": {
+    "primary": {
+      "replicated": {
+        "executions": 23323,
+        "instructions": 373417518523,
+        "pageAccessInstructions": 55584320000,
+        "access64": 380148,
+        "dirty64": 314656,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 945,
+        "instructions": 1245294218,
+        "pageAccessInstructions": 1069520000,
+        "access64": 13369,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "completed": {
+      "replicated": {
+        "executions": 23323,
+        "instructions": 373417518523,
+        "pageAccessInstructions": 55584320000,
+        "access64": 380148,
+        "dirty64": 314656,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19361,
+        "instructions": 22880232183,
+        "pageAccessInstructions": 19113040000,
+        "access64": 238913,
+        "dirty64": 0,
+        "errors": 0
+      }
+    }
+  },
+  "tail_replicated": {
+    "executions": 0,
+    "instructions": 0,
+    "pageAccessInstructions": 0,
+    "access64": 0,
+    "dirty64": 0,
+    "errors": 0
+  },
+  "function_totals": {
+    "canister_update start": {
+      "executions": 18000,
+      "instructions": 19251522732,
+      "pageAccessInstructions": 18864080000,
+      "access64": 136033,
+      "dirty64": 99768,
+      "errors": 0
+    },
+    "canister_global_timer": {
+      "executions": 433,
+      "instructions": 348935597,
+      "pageAccessInstructions": 339760000,
+      "access64": 2148,
+      "dirty64": 2099,
+      "errors": 0
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "executions": 639,
+      "instructions": 227422313630,
+      "pageAccessInstructions": 14804000000,
+      "access64": 95772,
+      "dirty64": 89278,
+      "errors": 0
+    },
+    "callback (table index 1002)": {
+      "executions": 639,
+      "instructions": 432770565,
+      "pageAccessInstructions": 430960000,
+      "access64": 2742,
+      "dirty64": 2645,
+      "errors": 0
+    },
+    "callback (table index 983)": {
+      "executions": 1806,
+      "instructions": 5594954874,
+      "pageAccessInstructions": 5098880000,
+      "access64": 39474,
+      "dirty64": 24262,
+      "errors": 0
+    },
+    "canister_update reactor_receive": {
+      "executions": 1708,
+      "instructions": 20029243211,
+      "pageAccessInstructions": 10880560000,
+      "access64": 70977,
+      "dirty64": 65030,
+      "errors": 0
+    },
+    "canister_update reactor_turn": {
+      "executions": 98,
+      "instructions": 100337777914,
+      "pageAccessInstructions": 5166080000,
+      "access64": 33002,
+      "dirty64": 31574,
+      "errors": 0
+    }
+  },
+  "maximum_finished_entry": {
+    "instructions": 1515357352,
+    "function": "canister_update <cdk-rsx internal> timer_executor",
+    "sequence_number": 18763
+  },
+  "ingress": {
+    "entries": 18000,
+    "instructions": 19251522732,
+    "pageAccessInstructions": 18864080000,
+    "access64": 136033,
+    "dirty64": 99768,
+    "pages": [
+      {
+        "page": 15,
+        "absolute_wasm_start": 983040,
+        "access_events": 18000,
+        "dirty_events": 18000
+      },
+      {
+        "page": 16,
+        "absolute_wasm_start": 1048576,
+        "access_events": 18000,
+        "dirty_events": 0
+      },
+      {
+        "page": 18,
+        "absolute_wasm_start": 1179648,
+        "access_events": 18000,
+        "dirty_events": 18000
+      },
+      {
+        "page": 32,
+        "absolute_wasm_start": 2097152,
+        "access_events": 18000,
+        "dirty_events": 0
+      },
+      {
+        "page": 33,
+        "absolute_wasm_start": 2162688,
+        "access_events": 18000,
+        "dirty_events": 18000
+      },
+      {
+        "page": 35,
+        "absolute_wasm_start": 2293760,
+        "access_events": 253,
+        "dirty_events": 0
+      },
+      {
+        "page": 36,
+        "absolute_wasm_start": 2359296,
+        "access_events": 5936,
+        "dirty_events": 5936
+      },
+      {
+        "page": 37,
+        "absolute_wasm_start": 2424832,
+        "access_events": 5936,
+        "dirty_events": 5936
+      },
+      {
+        "page": 38,
+        "absolute_wasm_start": 2490368,
+        "access_events": 5936,
+        "dirty_events": 5936
+      },
+      {
+        "page": 39,
+        "absolute_wasm_start": 2555904,
+        "access_events": 192,
+        "dirty_events": 192
+      },
+      {
+        "page": 102,
+        "absolute_wasm_start": 6684672,
+        "access_events": 2028,
+        "dirty_events": 2028
+      },
+      {
+        "page": 137,
+        "absolute_wasm_start": 8978432,
+        "access_events": 310,
+        "dirty_events": 310
+      },
+      {
+        "page": 154,
+        "absolute_wasm_start": 10092544,
+        "access_events": 324,
+        "dirty_events": 324
+      },
+      {
+        "page": 155,
+        "absolute_wasm_start": 10158080,
+        "access_events": 3392,
+        "dirty_events": 3391
+      },
+      {
+        "page": 156,
+        "absolute_wasm_start": 10223616,
+        "access_events": 3449,
+        "dirty_events": 3445
+      },
+      {
+        "page": 157,
+        "absolute_wasm_start": 10289152,
+        "access_events": 925,
+        "dirty_events": 924
+      },
+      {
+        "page": 158,
+        "absolute_wasm_start": 10354688,
+        "access_events": 277,
+        "dirty_events": 277
+      },
+      {
+        "page": 159,
+        "absolute_wasm_start": 10420224,
+        "access_events": 1598,
+        "dirty_events": 1598
+      },
+      {
+        "page": 160,
+        "absolute_wasm_start": 10485760,
+        "access_events": 642,
+        "dirty_events": 642
+      },
+      {
+        "page": 161,
+        "absolute_wasm_start": 10551296,
+        "access_events": 293,
+        "dirty_events": 293
+      },
+      {
+        "page": 174,
+        "absolute_wasm_start": 11403264,
+        "access_events": 1080,
+        "dirty_events": 1080
+      },
+      {
+        "page": 175,
+        "absolute_wasm_start": 11468800,
+        "access_events": 677,
+        "dirty_events": 677
+      },
+      {
+        "page": 176,
+        "absolute_wasm_start": 11534336,
+        "access_events": 2099,
+        "dirty_events": 2099
+      },
+      {
+        "page": 177,
+        "absolute_wasm_start": 11599872,
+        "access_events": 655,
+        "dirty_events": 655
+      },
+      {
+        "page": 178,
+        "absolute_wasm_start": 11665408,
+        "access_events": 75,
+        "dirty_events": 75
+      },
+      {
+        "page": 179,
+        "absolute_wasm_start": 11730944,
+        "access_events": 147,
+        "dirty_events": 147
+      },
+      {
+        "page": 196,
+        "absolute_wasm_start": 12845056,
+        "access_events": 30,
+        "dirty_events": 30
+      },
+      {
+        "page": 197,
+        "absolute_wasm_start": 12910592,
+        "access_events": 32,
+        "dirty_events": 31
+      },
+      {
+        "page": 231,
+        "absolute_wasm_start": 15138816,
+        "access_events": 149,
+        "dirty_events": 145
+      },
+      {
+        "page": 232,
+        "absolute_wasm_start": 15204352,
+        "access_events": 1120,
+        "dirty_events": 1120
+      },
+      {
+        "page": 233,
+        "absolute_wasm_start": 15269888,
+        "access_events": 659,
+        "dirty_events": 659
+      },
+      {
+        "page": 250,
+        "absolute_wasm_start": 16384000,
+        "access_events": 279,
+        "dirty_events": 279
+      },
+      {
+        "page": 251,
+        "absolute_wasm_start": 16449536,
+        "access_events": 2671,
+        "dirty_events": 2671
+      },
+      {
+        "page": 252,
+        "absolute_wasm_start": 16515072,
+        "access_events": 1321,
+        "dirty_events": 1321
+      },
+      {
+        "page": 253,
+        "absolute_wasm_start": 16580608,
+        "access_events": 905,
+        "dirty_events": 905
+      },
+      {
+        "page": 254,
+        "absolute_wasm_start": 16646144,
+        "access_events": 178,
+        "dirty_events": 178
+      },
+      {
+        "page": 255,
+        "absolute_wasm_start": 16711680,
+        "access_events": 447,
+        "dirty_events": 447
+      },
+      {
+        "page": 308,
+        "absolute_wasm_start": 20185088,
+        "access_events": 115,
+        "dirty_events": 115
+      },
+      {
+        "page": 325,
+        "absolute_wasm_start": 21299200,
+        "access_events": 716,
+        "dirty_events": 716
+      },
+      {
+        "page": 326,
+        "absolute_wasm_start": 21364736,
+        "access_events": 619,
+        "dirty_events": 619
+      },
+      {
+        "page": 327,
+        "absolute_wasm_start": 21430272,
+        "access_events": 80,
+        "dirty_events": 79
+      },
+      {
+        "page": 343,
+        "absolute_wasm_start": 22478848,
+        "access_events": 378,
+        "dirty_events": 378
+      },
+      {
+        "page": 345,
+        "absolute_wasm_start": 22609920,
+        "access_events": 110,
+        "dirty_events": 110
+      }
+    ],
+    "payload_mapping": {
+      "verified_entries": 18000,
+      "pages": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "page_byte_starts": [
+        2359296,
+        2424832,
+        2490368,
+        2555904
+      ],
+      "records_per_page": 371,
+      "record_bytes": 176,
+      "store_header_bytes": 64,
+      "page_local_header_bytes": 16,
+      "per_canister_records": [
+        371,
+        371,
+        371,
+        12
+      ],
+      "proof": "Every start in each canister accesses and dirties exactly {36 + local_start_ordinal // 371} within the four contiguous PageLog pages. Immutable source geometry places the count and selected complete slot in that tracking page. No instruction-to-object-address trace is claimed."
+    },
+    "mean_access64": 7.557388888888889,
+    "mean_dirty64": 5.542666666666666,
+    "mean_instructions": 1069529.0406666666,
+    "mean_page_instructions": 1048004.4444444445
+  },
+  "work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "taskAttempts": 202800,
+    "wireItems": 360000,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "primary_rounds": 65,
+  "tail_rounds": 0,
+  "complete_cycles": 919446112728,
+  "workflow_latency": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 10200,
+    "p95": 20400,
+    "maximum": 31800
+  },
+  "root_latency_including_durable_queue": {
+    "scope": "request receipt to completion; excludes IC ingress queue",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 12000,
+    "p95": 22800,
+    "maximum": 32400
+  },
+  "queue_delay": {
+    "scope": "durable request receipt to workflow start",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 1200,
+    "p95": 3000,
+    "maximum": 4800
+  },
+  "store_reclamation_observed_empty_all_16_before_and_after_tail": true,
+  "comparison_to_prior_e7ce_1500m": {
+    "instructions_percent": -1.985424163709082,
+    "page_component_percent": -6.138009294282931,
+    "cycles_percent": -1.6619645814128337,
+    "old_rounds": 67,
+    "new_rounds": 65,
+    "old_store_reclamation_observation": "not exported; no claim it was empty",
+    "function_comparison": [
+      {
+        "function": "canister_update start",
+        "old": {
+          "executions": 18000,
+          "instructions": 25618478253,
+          "pageAccessInstructions": 25082880000
+        },
+        "new": {
+          "executions": 18000,
+          "instructions": 19251522732,
+          "pageAccessInstructions": 18864080000
+        },
+        "instructions_delta": -6366955521,
+        "page_delta": -6218800000
+      },
+      {
+        "function": "canister_update reactor_receive",
+        "old": {
+          "executions": 1729,
+          "instructions": 19363093502,
+          "pageAccessInstructions": 10200240000
+        },
+        "new": {
+          "executions": 1708,
+          "instructions": 20029243211,
+          "pageAccessInstructions": 10880560000
+        },
+        "instructions_delta": 666149709,
+        "page_delta": 680320000
+      },
+      {
+        "function": "canister_update reactor_turn",
+        "old": {
+          "executions": 107,
+          "instructions": 114907105590,
+          "pageAccessInstructions": 5288960000
+        },
+        "new": {
+          "executions": 98,
+          "instructions": 100337777914,
+          "pageAccessInstructions": 5166080000
+        },
+        "instructions_delta": -14569327676,
+        "page_delta": -122880000
+      },
+      {
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "old": {
+          "executions": 651,
+          "instructions": 214415604429,
+          "pageAccessInstructions": 12486960000
+        },
+        "new": {
+          "executions": 639,
+          "instructions": 227422313630,
+          "pageAccessInstructions": 14804000000
+        },
+        "instructions_delta": 13006709201,
+        "page_delta": 2317040000
+      },
+      {
+        "function": "canister_global_timer",
+        "old": {
+          "executions": 429,
+          "instructions": 361367808,
+          "pageAccessInstructions": 352080000
+        },
+        "new": {
+          "executions": 433,
+          "instructions": 348935597,
+          "pageAccessInstructions": 339760000
+        },
+        "instructions_delta": -12432211,
+        "page_delta": -12320000
+      }
+    ]
+  },
+  "limits": [
+    "Finished replicated executions only; aborted DTS attempts omitted; all query/inspect APIs excluded and exact raw retained.",
+    "Heap tracking component already included in total; residual is not pure CPU.",
+    "Combined PageLog plus deferred reclamation/controller changes; no isolated PageLog speed share.",
+    "Old e7ce exported no Store debt readiness; new all-false readiness strengthens closure but is a measurement-scope difference.",
+    "Heap page-address sets do not identify individual object pointers; payload classification requires artifact/source geometry."
+  ]
+}

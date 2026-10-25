@@ -1,0 +1,34 @@
+{
+  "verdict": "No blocking source issue found; performance and actual IC gates remain separate.",
+  "runtime": "e210258bfe73a05691f6fe093c9c93943522118a",
+  "scope": "Read-only exact Git-blob review of private Write descriptor reuse; no execution or benchmark added.",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "cb76d0ba21570aa1ad0aacdd63df111a4ed2addf15a25bfc408e7616a7505dad",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "09768c90ac4f3d531d9bbab4b9a76becf5d741c905ee34644096b1e908a5d862",
+    "ver1/crates/cdk-rsx-store/src/storage/descriptor_internals_tests.rs": "f24f25d5a7a51c7feaf3ed33c70c0fd5bdae8a949569e75b55c77cc55891ee6c"
+  },
+  "archive": {
+    "path": "source.json.gz",
+    "sha256": "9a2e6c018df5613c3f23035221f02a9a6eef34eb62ef2f9038b2fd5d926b79f7",
+    "bytes": 41593
+  },
+  "findings": [
+    "The private raw helper clones an existing full-key descriptor or decodes/inserts on miss. Raw slot access is not exposed as a ResourceId capability.",
+    "Raw call sites retain original free-list, kind-neighbor, retirement state, owner and link checks in original order. Deferred disposal retains serial mismatch/state0 skip before owner/storage or live admission.",
+    "Every changed graph lookup uses existing descriptor_field with store identity, serial/state, owner, retired policy and storage-support checks on cache hits and misses.",
+    "Full save_descriptor updates the same decoded cache and invalidates object admission. Narrow allocation-head, root and revision publications patch their known decoded fields; free/reuse saves overwrite serial/state.",
+    "Fresh descriptor-page initialization writes never overwrite a live slot; descriptor pages remain allocated, and newly created identity is fully saved before exposure.",
+    "No persistent format, reference multiplicity, positive-before-negative sequence, revision arithmetic, cycle/rank guard, ownership finalization boundary or bounded reclaim work unit changes.",
+    "The existing unique unsafe Memory authority remains necessary for cache coherence. New binary/open clears transient cache; query admission remains separate."
+  ],
+  "focused_author_tests": [
+    "pending_old_incarnation_does_not_admit_or_retire_recycled_slot",
+    "graph_and_kind_neighbors_remain_current_through_aliases_collisions_and_cleanup",
+    "raw_kind_neighbor_keeps_structural_error_before_admission_and_rolls_back"
+  ],
+  "limits": [
+    "Author-reported focused tests and populated SDK results are separate evidence, not executions performed by this reviewer.",
+    "Reuse saves decode/control reads, but still clones Descriptor; no IC instruction claim follows from source alone.",
+    "Potential allocation/placement differences remain metered in early SDK screen; no 80k charge subtraction or fixed overhead assumption."
+  ]
+}

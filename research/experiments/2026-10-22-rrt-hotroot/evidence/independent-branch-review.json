@@ -1,0 +1,391 @@
+{
+  "status": "PASS_BRANCH_ARTIFACT_ONLY",
+  "utc": "2026-10-22T20:11:53.928094+00:00",
+  "reviewer": "forum_analytics_review",
+  "matchedConfiguration": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 16,
+    "mixSize": 240,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "loads": [
+      1,
+      8,
+      32
+    ],
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "tailMaxRounds": 100,
+    "tailRegionStats": false,
+    "pageProfiling": false,
+    "nativeMemoryTracing": true,
+    "nativeTraceWindow": null,
+    "nativeTraceScope": "complete",
+    "replicaProfiling": true,
+    "replicaRoundInstructions": null,
+    "replicaNonDtsInstructions": null,
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "exactWork": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "fullHeavy16": {
+    "original": {
+      "wasmSHA256": "3545d06da4cab6272b0ee8b3668e72da8b4a7b6f155378ce9c7fb6e2b4acce4c",
+      "resultSHA256": "983f9bc8b3c0c3cabf6e2e6e682c056425005d6391f57d3ec5bbccfac95da6b5",
+      "complete": {
+        "executions": 25091,
+        "instructions": 93131411948,
+        "pageAccessInstructions": 48714400000,
+        "access64": 313912,
+        "dirty64": 295018,
+        "errors": 0
+      },
+      "functions": {
+        "callback (table index 2167)": {
+          "executions": 2434,
+          "instructions": 15455608412,
+          "pageAccessInstructions": 14700880000,
+          "access64": 96842,
+          "dirty64": 86919,
+          "errors": 0
+        },
+        "callback (table index 2183)": {
+          "executions": 858,
+          "instructions": 459954085,
+          "pageAccessInstructions": 457360000,
+          "access64": 3117,
+          "dirty64": 2600,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 507,
+          "instructions": 321167191,
+          "pageAccessInstructions": 308640000,
+          "access64": 1929,
+          "dirty64": 1929,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 858,
+          "instructions": 47911317707,
+          "pageAccessInstructions": 9300160000,
+          "access64": 60330,
+          "dirty64": 55922,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2434,
+          "instructions": 14335535002,
+          "pageAccessInstructions": 9638240000,
+          "access64": 62206,
+          "dirty64": 58272,
+          "errors": 0
+        },
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 14647829551,
+          "pageAccessInstructions": 14309120000,
+          "access64": 89488,
+          "dirty64": 89376,
+          "errors": 0
+        }
+      },
+      "completeRounds": 49,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "fleetCapacityBytes": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "cycles": 367969735896,
+      "physicalCalls": 2434,
+      "relativePercentToOriginal": 0.0
+    },
+    "scheduler": {
+      "wasmSHA256": "44fe65d2c4a9b43d839001c9414b4e50c7b3febc59c0671bdb9586789bba61ed",
+      "resultSHA256": "dcc0587aea622e8490e836e57726ed586166fa98dc204e82fa6ae506521474ce",
+      "complete": {
+        "executions": 25091,
+        "instructions": 92749996854,
+        "pageAccessInstructions": 48709680000,
+        "access64": 313893,
+        "dirty64": 294978,
+        "errors": 0
+      },
+      "functions": {
+        "callback (table index 2167)": {
+          "executions": 2434,
+          "instructions": 15485464784,
+          "pageAccessInstructions": 14734320000,
+          "access64": 97051,
+          "dirty64": 87128,
+          "errors": 0
+        },
+        "callback (table index 2183)": {
+          "executions": 858,
+          "instructions": 460832610,
+          "pageAccessInstructions": 458240000,
+          "access64": 3135,
+          "dirty64": 2593,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 507,
+          "instructions": 329327938,
+          "pageAccessInstructions": 316800000,
+          "access64": 1980,
+          "dirty64": 1980,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 858,
+          "instructions": 47533758291,
+          "pageAccessInstructions": 9290240000,
+          "access64": 60266,
+          "dirty64": 55862,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2434,
+          "instructions": 14296689745,
+          "pageAccessInstructions": 9600960000,
+          "access64": 61973,
+          "dirty64": 58039,
+          "errors": 0
+        },
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 14643923486,
+          "pageAccessInstructions": 14309120000,
+          "access64": 89488,
+          "dirty64": 89376,
+          "errors": 0
+        }
+      },
+      "completeRounds": 49,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "fleetCapacityBytes": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "cycles": 367206905708,
+      "physicalCalls": 2434,
+      "relativePercentToOriginal": -0.4095450568417869
+    },
+    "combined": {
+      "wasmSHA256": "976803d27a5fbe809e127b3edad5766801aa90567782f905df7c6fc88340aac0",
+      "resultSHA256": "c6b149caeea699e55fa984f861307499913136ae9bfeda4723f224c185b86ac6",
+      "complete": {
+        "executions": 25091,
+        "instructions": 91322796854,
+        "pageAccessInstructions": 47282480000,
+        "access64": 313893,
+        "dirty64": 277138,
+        "errors": 0
+      },
+      "functions": {
+        "callback (table index 2167)": {
+          "executions": 2434,
+          "instructions": 15485464784,
+          "pageAccessInstructions": 14734320000,
+          "access64": 97051,
+          "dirty64": 87128,
+          "errors": 0
+        },
+        "callback (table index 2183)": {
+          "executions": 858,
+          "instructions": 460832610,
+          "pageAccessInstructions": 458240000,
+          "access64": 3135,
+          "dirty64": 2593,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 507,
+          "instructions": 329327938,
+          "pageAccessInstructions": 316800000,
+          "access64": 1980,
+          "dirty64": 1980,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 858,
+          "instructions": 47533758291,
+          "pageAccessInstructions": 9290240000,
+          "access64": 60266,
+          "dirty64": 55862,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2434,
+          "instructions": 14296689745,
+          "pageAccessInstructions": 9600960000,
+          "access64": 61973,
+          "dirty64": 58039,
+          "errors": 0
+        },
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13216723486,
+          "pageAccessInstructions": 12881920000,
+          "access64": 89488,
+          "dirty64": 71536,
+          "errors": 0
+        }
+      },
+      "completeRounds": 49,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "fleetCapacityBytes": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "cycles": 364352505708,
+      "physicalCalls": 2434,
+      "relativePercentToOriginal": -1.9420033006799509
+    }
+  },
+  "combinedVsScheduler": {
+    "instructions": -1427200000,
+    "heapFees": -1427200000,
+    "dirty64": -17840,
+    "access64": 0,
+    "relativePercent": -1.538760160010133,
+    "nonPageRemainderEqualByFunction": true
+  },
+  "diagnosticSmallScreens": [
+    {
+      "variant": "baseline",
+      "wasmSHA256": "3545d06da4cab6272b0ee8b3668e72da8b4a7b6f155378ce9c7fb6e2b4acce4c",
+      "instructions": 606310039,
+      "relativePercentToOriginal": 0.0,
+      "heapFees": 451280000,
+      "ingressMean": 793882.4375,
+      "heapCapacityPerCanister": [
+        16842752
+      ],
+      "stableCapacityPerCanister": [
+        0
+      ]
+    },
+    {
+      "variant": "candidate",
+      "wasmSHA256": "263e1888f73ca9ed80702376e4eb15b9c7e5e2ef7e8255a25c81aeb0ab418ce2",
+      "instructions": 622199535,
+      "relativePercentToOriginal": 2.62068825814048,
+      "heapFees": 461600000,
+      "ingressMean": 873877.3125,
+      "heapCapacityPerCanister": [
+        16842752
+      ],
+      "stableCapacityPerCanister": [
+        131072
+      ]
+    },
+    {
+      "variant": "hotroot-control",
+      "wasmSHA256": "53d52b402bd643a8e50d1bb71e5bda2387865b7a6c3b916b6f1a6c4cfc1720ee",
+      "instructions": 602470039,
+      "relativePercentToOriginal": -0.6333393401061649,
+      "heapFees": 447440000,
+      "ingressMean": 743882.4375,
+      "heapCapacityPerCanister": [
+        16842752
+      ],
+      "stableCapacityPerCanister": [
+        0
+      ]
+    },
+    {
+      "variant": "minima-hotroot",
+      "wasmSHA256": "757e7fde8baebfdbde04a82ce8cc4d2b6a8f46700583e5eb1cefc2a8f62f1308",
+      "instructions": 614519535,
+      "relativePercentToOriginal": 1.3540095779281724,
+      "heapFees": 453920000,
+      "ingressMean": 773877.3125,
+      "heapCapacityPerCanister": [
+        16842752
+      ],
+      "stableCapacityPerCanister": [
+        131072
+      ]
+    }
+  ],
+  "nativeTestsInSavedLog": 54,
+  "combinedLifecycle": {
+    "heavy_graphs_and_typed_block_bytes": true,
+    "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+    "fresh_heavy_work_after_keep": true,
+    "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+    "original_wait_continues_then_drained_keep_succeeds": true
+  },
+  "limits": [
+    "All three raw artifacts independently re-summed; no reviewer build or new benchmark.",
+    "44,272 finished trace rows per full run exclude aborted DTS and scheduler-only billing; observer dirty coverage is null, not zero.",
+    "Latency comparison uses saved host admission-to-completion summaries; per-workflow completion timestamps are not independently reconstructed.",
+    "Small Minima storage screens are negative and unselected. They do not qualify fullHeavy Minima storage.",
+    "Combined artifact976803d2 is a branch build. Main remap/link output differs and needs its own actual lifecycle/Heavy qualification.",
+    "Capacity bytes are accounting/high-water values, not live allocation or RSS."
+  ]
+}

@@ -1,0 +1,4 @@
+artifacts/
+*.log
+pocketic.port
+runner/target/

@@ -1,0 +1,22 @@
+{
+  "modules": {
+    "M": "crate::memory",
+    "R": "crate::rules",
+    "O": "crate::operations",
+    "I": "crate::interface"
+  },
+  "operation_ports": {
+    "ops.local": {
+      "input": "Request",
+      "output": "Result"
+    },
+    "ops.read": {
+      "input": "Request",
+      "output": "Result"
+    },
+    "ops.transform": {
+      "input": "Request",
+      "output": "Result"
+    }
+  }
+}

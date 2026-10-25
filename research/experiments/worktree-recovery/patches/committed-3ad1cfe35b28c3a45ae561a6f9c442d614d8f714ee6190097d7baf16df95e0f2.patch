@@ -1,0 +1,969 @@
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/transport.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/transport.rs
+index c562d22e122eb09ebd3466b8f36a3e8ab3399270..630a46a5416e9f288c376b2ffa0d160a4b74ea92 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/transport.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/transport.rs
+@@ -1363,25 +1363,22 @@ impl ReactorView<'_, Scope<'_>> {
+                 let lane = &peer.lanes[p.rank()];
+                 if (ordinary || p == Priority::Control) && lane.due <= now {
+                     let mut frames = Vec::new();
+-                    for saved in lane
+-                        .outgoing
+-                        .iter()
+-                        .take(self.settings.max_batch_items as usize - count)
+-                    {
+-                        if count > 0
+-                            && (count >= self.settings.max_batch_items as usize
+-                                || bytes.saturating_add(saved.wire_bytes)
+-                                    > u64::from(self.settings.max_batch_bytes))
+-                        {
+-                            break;
+-                        }
+-                        frames.push(unsafe { cdk_rsx_common::stable::snapshot(&*saved) });
+-                        bytes = bytes.saturating_add(saved.wire_bytes);
+-                        count += 1;
+-                        if count >= self.settings.max_batch_items as usize {
+-                            break;
+-                        }
+-                    }
++                    lane.outgoing.for_each_prefix(
++                        self.settings.max_batch_items as usize - count,
++                        |saved| {
++                            if count > 0
++                                && (count >= self.settings.max_batch_items as usize
++                                    || bytes.saturating_add(saved.wire_bytes)
++                                        > u64::from(self.settings.max_batch_bytes))
++                            {
++                                return false;
++                            }
++                            frames.push(unsafe { cdk_rsx_common::stable::snapshot(saved) });
++                            bytes = bytes.saturating_add(saved.wire_bytes);
++                            count += 1;
++                            true
++                        },
++                    );
+                     if !frames.is_empty() {
+                         segments.push(SharedSegment {
+                             priority: p,
+@@ -1471,19 +1468,13 @@ impl ReactorView<'_, Scope<'_>> {
+                             let removed = crate::profile::measure(
+                                 crate::profile::Phase::AcknowledgementRemoval,
+                                 || {
+-                                    let mut removed = 0;
+-                                    while lane
+-                                        .outgoing
+-                                        .front()
+-                                        .is_some_and(|f| f.sequence <= prefix.accepted)
+-                                    {
+-                                        if let Some(removed)=lane.outgoing.pop_front() { cdk_rsx_common::stable::retire(removed); }
+-                                        removed += 1;
+-                                    }
+-                                    removed
++                                    lane.outgoing.retire_front_while(
++                                        segment.frames.len(),
++                                        |frame| frame.sequence <= prefix.accepted,
++                                    )
+                                 },
+                             );
+-                            self.runtime.indexes.borrow_mut().outgoing -= removed;
++                            self.runtime.indexes.borrow_mut().outgoing -= removed as u64;
+                             progress |= removed != 0;
+                             lane.acknowledged = prefix.accepted;
+                         }
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+index 1b57be38c1d1e6db31960b0191dc338b3938d9d7..ec141162ae0d72d26535edeecff3fdc31ae34358 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+@@ -4,6 +4,49 @@ use cdk_rsx_stable::{
+ };
+ use core::marker::PhantomData;
+ 
++// Collection-owned scratch/read limits. One unusually wide fixed element is
++// indivisible; otherwise windows contain at most these bytes and item count.
++const WINDOW_BYTES: usize = 4_080;
++const WINDOW_ITEMS: u64 = 64;
++
++// Encoded ownership moves, including overlapping shifts, never decode, retain
++// or retire elements. Only initialized source intervals may be passed here.
++fn copy_bytes_in(
++    storage: &mut dyn Storage,
++    source: Block,
++    source_at: u64,
++    target: Block,
++    target_at: u64,
++    len: u64,
++) -> Result<()> {
++    if len == 0 {
++        return Ok(());
++    }
++    let mut bytes = std::vec![0; len.min(WINDOW_BYTES as u64) as usize];
++    let backward = source == target && target_at > source_at;
++    let mut remaining = len;
++    while remaining > 0 {
++        let count = remaining.min(bytes.len() as u64);
++        let at = if backward {
++            remaining - count
++        } else {
++            len - remaining
++        };
++        storage.read(
++            source,
++            source_at.checked_add(at).ok_or(Error::Overflow)?,
++            &mut bytes[..count as usize],
++        )?;
++        storage.write(
++            target,
++            target_at.checked_add(at).ok_or(Error::Overflow)?,
++            &bytes[..count as usize],
++        )?;
++        remaining -= count;
++    }
++    Ok(())
++}
++
+ /// A stable ring buffer. Headers live in the owning fixed record; pushes and
+ /// pops touch one fixed element, and geometric growth transfers encoded bytes.
+ pub struct Queue<T: StableValue> {
+@@ -42,20 +85,100 @@ impl<T: StableValue> Queue<T> {
+     pub fn is_empty(&self) -> bool {
+         self.len == 0
+     }
++    fn position(&self, index: u64) -> u64 {
++        let tail = self.capacity - self.head;
++        if index < tail {
++            self.head + index
++        } else {
++            index - tail
++        }
++    }
+     fn offset(&self, index: u64) -> u64 {
+         assert!(index < self.len);
+-        ((self.head + index) % self.capacity) * T::SIZE as u64
++        self.position(index) * T::SIZE as u64
+     }
+     fn read_in(&self, storage: &dyn Storage, index: u64) -> Result<T> {
+-        let mut bytes = std::vec![0; T::SIZE];
+-        storage.read(self.block, self.offset(index), &mut bytes)?;
+-        T::decode(&bytes)
++        cdk_rsx_stable::read_value(storage, self.block, self.offset(index))
++    }
++    fn window(&self, index: u64, limit: u64) -> (u64, u64) {
++        let position = self.position(index);
++        let byte_items = if T::SIZE == 0 {
++            WINDOW_ITEMS
++        } else {
++            (WINDOW_BYTES / T::SIZE).max(1) as u64
++        };
++        let count = (self.len - index)
++            .min(self.capacity - position)
++            .min(limit)
++            .min(WINDOW_ITEMS)
++            .min(byte_items);
++        (position * T::SIZE as u64, count)
++    }
++    fn visit_prefix_in(
++        &self,
++        storage: &dyn Storage,
++        limit: u64,
++        visit: &mut impl FnMut(T) -> bool,
++    ) -> Result<u64> {
++        let end = self.len.min(limit);
++        let mut index = 0;
++        while index < end {
++            let (at, count) = self.window(index, end - index);
++            let bytes_len = (count as usize)
++                .checked_mul(T::SIZE)
++                .ok_or(Error::Overflow)?;
++            let mut stopped = false;
++            storage.read_with(self.block, at, bytes_len, &mut |bytes| {
++                for row in 0..count as usize {
++                    let value = T::decode(&bytes[row * T::SIZE..(row + 1) * T::SIZE])?;
++                    if !visit(value) {
++                        stopped = true;
++                        break;
++                    }
++                    index += 1;
++                }
++                Ok(())
++            })?;
++            if stopped {
++                break;
++            }
++        }
++        Ok(index)
++    }
++    fn advance_front(&mut self, count: u64) {
++        assert!(count <= self.len);
++        self.head = if count == self.len {
++            0
++        } else {
++            self.position(count)
++        };
++        self.len -= count;
++    }
++    fn retire_elements_in(&mut self, storage: &mut dyn Storage) -> Result<()> {
++        let mut values = std::vec::Vec::new();
++        while self.len > 0 {
++            let (_, count) = self.window(0, self.len);
++            self.visit_prefix_in(storage, count, &mut |value| {
++                values.push(value);
++                true
++            })?;
++            // The decoded rows become actual removed owners before retirement.
++            // End the read workspace's loan before any child may be freed.
++            self.advance_front(count);
++            for value in values.drain(..) {
++                value.retire(storage)?;
++            }
++        }
++        Ok(())
+     }
+     fn grow_in(&mut self, storage: &mut dyn Storage, needed: u64) -> Result<()> {
+         if needed <= self.capacity {
+             return Ok(());
+         }
+         let capacity = needed.max(self.capacity.saturating_mul(2)).max(8);
++        self.grow_to_in(storage, capacity)
++    }
++    fn grow_to_in(&mut self, storage: &mut dyn Storage, capacity: u64) -> Result<()> {
+         let size = capacity
+             .checked_mul(T::SIZE as u64)
+             .ok_or(Error::Overflow)?;
+@@ -65,13 +188,18 @@ impl<T: StableValue> Queue<T> {
+                 .len
+                 .checked_mul(T::SIZE as u64)
+                 .ok_or(Error::Overflow)?;
+-            let mut bytes = std::vec![0; usize::try_from(bytes_len).map_err(|_| Error::Capacity)?];
+-            let first = self.len.min(self.capacity - self.head) as usize * T::SIZE;
+-            storage.read(self.block, self.head * T::SIZE as u64, &mut bytes[..first])?;
+-            if first < bytes.len() {
+-                storage.read(self.block, 0, &mut bytes[first..])?;
++            let first = self.len.min(self.capacity - self.head) * T::SIZE as u64;
++            copy_bytes_in(
++                storage,
++                self.block,
++                self.head * T::SIZE as u64,
++                block,
++                0,
++                first,
++            )?;
++            if first < bytes_len {
++                copy_bytes_in(storage, self.block, 0, block, first, bytes_len - first)?;
+             }
+-            storage.write(block, 0, &bytes)?;
+         }
+         if !self.block.is_null() {
+             storage.deallocate(self.block)?;
+@@ -96,7 +224,7 @@ impl<T: StableValue> Queue<T> {
+             self.grow_in(storage, self.len.checked_add(1).ok_or(Error::Overflow)?)?;
+             let mut bytes = std::vec![0; T::SIZE];
+             value.encode(&mut bytes);
+-            let at = (self.head + self.len) % self.capacity;
++            let at = self.position(self.len);
+             storage.write(self.block, at * T::SIZE as u64, &bytes)?;
+             self.len += 1;
+             Ok(())
+@@ -105,7 +233,11 @@ impl<T: StableValue> Queue<T> {
+     pub fn push_front(&mut self, value: T) {
+         must(with_storage(|storage| {
+             self.grow_in(storage, self.len.checked_add(1).ok_or(Error::Overflow)?)?;
+-            self.head = (self.head + self.capacity - 1) % self.capacity;
++            self.head = if self.head == 0 {
++                self.capacity - 1
++            } else {
++                self.head - 1
++            };
+             let mut bytes = std::vec![0; T::SIZE];
+             value.encode(&mut bytes);
+             storage.write(self.block, self.head * T::SIZE as u64, &bytes)?;
+@@ -118,11 +250,7 @@ impl<T: StableValue> Queue<T> {
+             return None;
+         }
+         let value = must(with_storage_read(|storage| self.read_in(storage, 0)));
+-        self.head = (self.head + 1) % self.capacity;
+-        self.len -= 1;
+-        if self.len == 0 {
+-            self.head = 0;
+-        }
++        self.advance_front(1);
+         Some(value)
+     }
+     pub fn pop_back(&mut self) -> Option<T> {
+@@ -173,18 +301,65 @@ impl<T: StableValue> Queue<T> {
+             .and_then(|index| self.get_mut(index as usize))
+     }
+     pub fn clear(&mut self) {
+-        must(with_storage(|storage| {
+-            for index in 0..self.len {
+-                self.read_in(storage, index)?.retire(storage)?;
+-            }
+-            Ok(())
+-        }));
+-        self.len = 0;
+-        self.head = 0;
++        must(with_storage(|storage| self.retire_elements_in(storage)));
+     }
+     pub fn iter(&self) -> impl ExactSizeIterator<Item = Read<'_, T>> {
+         (0..self.len()).map(|index| self.get(index).unwrap())
+     }
++    /// Visit a logical prefix, stopping before the first value whose visitor
++    /// returns false. Return the number accepted. Reads are bounded by the live
++    /// prefix, ring wrap, 64 items and 4,080 encoded bytes (or one wider item).
++    ///
++    /// The visitor sees nonowning snapshots while the provider is read-borrowed.
++    /// It may perform nested reads, but cannot mutate stable storage. No read
++    /// workspace or allocation validation is reused after the callback returns.
++    pub fn for_each_prefix(&self, max_items: usize, mut visit: impl FnMut(&T) -> bool) -> usize {
++        must(with_storage_read(|storage| {
++            self.visit_prefix_in(storage, max_items as u64, &mut |value| visit(&value))
++                .map(|count| count as usize)
++        }))
++    }
++    /// Remove and retire an accepted prefix, preserving order and capacity.
++    /// The predicate has the same read-only provider loan as `for_each_prefix`.
++    /// Each bounded window ends before its actual removed owners are retired;
++    /// the next window is freshly checked after those mutations.
++    pub fn retire_front_while(
++        &mut self,
++        max_items: usize,
++        mut predicate: impl FnMut(&T) -> bool,
++    ) -> usize {
++        let mut remaining = self.len.min(max_items as u64);
++        let mut removed = 0;
++        let mut values = std::vec::Vec::new();
++        while remaining > 0 {
++            let (_, count) = self.window(0, remaining);
++            let accepted = must(with_storage_read(|storage| {
++                self.visit_prefix_in(storage, count, &mut |value| {
++                    if predicate(&value) {
++                        values.push(value);
++                        true
++                    } else {
++                        false
++                    }
++                })
++            }));
++            if accepted > 0 {
++                self.advance_front(accepted);
++                must(with_storage(|storage| {
++                    for value in values.drain(..) {
++                        value.retire(storage)?;
++                    }
++                    Ok(())
++                }));
++                removed += accepted;
++                remaining -= accepted;
++            }
++            if accepted < count {
++                break;
++            }
++        }
++        removed as usize
++    }
+     /// Decode to ordinary transient data. The decoder snapshots nested stable
+     /// handles; this operation does not transfer their ownership.
+     pub fn to_transient(&self) -> std::vec::Vec<T>
+@@ -197,20 +372,11 @@ impl<T: StableValue> Queue<T> {
+         if self.len == 0 {
+             return Ok(std::vec::Vec::new());
+         }
+-        let bytes_len = self
+-            .len
+-            .checked_mul(T::SIZE as u64)
+-            .ok_or(Error::Overflow)?;
+-        let mut bytes = std::vec![0; usize::try_from(bytes_len).map_err(|_| Error::Capacity)?];
+-        let first = self.len.min(self.capacity - self.head) as usize * T::SIZE;
+-        storage.read(self.block, self.head * T::SIZE as u64, &mut bytes[..first])?;
+-        if first < bytes.len() {
+-            storage.read(self.block, 0, &mut bytes[first..])?;
+-        }
+         let mut values = std::vec::Vec::with_capacity(self.len());
+-        for i in 0..self.len() {
+-            values.push(T::decode(&bytes[i * T::SIZE..(i + 1) * T::SIZE])?);
+-        }
++        self.visit_prefix_in(storage, self.len, &mut |value| {
++            values.push(value);
++            true
++        })?;
+         Ok(values)
+     }
+     fn from_values(values: std::vec::Vec<T>) -> Self {
+@@ -253,6 +419,7 @@ impl<T: StableValue> Codec for Queue<T> {
+         let len = u64::decode(&bytes[24..32])?;
+         let capacity = u64::decode(&bytes[32..40])?;
+         if len > capacity
++            || capacity.checked_mul(T::SIZE as u64).is_none()
+             || (capacity == 0 && (head != 0 || !block.is_null()))
+             || (capacity > 0 && (head >= capacity || (block.is_null() != (T::SIZE == 0))))
+         {
+@@ -270,10 +437,8 @@ impl<T: StableValue> Codec for Queue<T> {
+ // SAFETY: only the initialized logical interval owns element edges; growth
+ // moves its encoded ownership unchanged, and removed values transfer ownership.
+ unsafe impl<T: StableValue> StableValue for Queue<T> {
+-    fn retire(self, storage: &mut dyn Storage) -> Result<()> {
+-        for index in 0..self.len {
+-            self.read_in(storage, index)?.retire(storage)?;
+-        }
++    fn retire(mut self, storage: &mut dyn Storage) -> Result<()> {
++        self.retire_elements_in(storage)?;
+         if !self.block.is_null() {
+             storage.deallocate(self.block)?;
+         }
+@@ -325,12 +490,87 @@ impl<T: StableValue> Vec<T> {
+     pub fn reserve(&mut self, additional: usize) {
+         self.values.reserve(additional);
+     }
++    /// Reserve exactly the requested logical capacity, without the ring's
++    /// default geometric/minimum growth policy. Existing owners move unchanged.
++    pub fn reserve_exact(&mut self, additional: usize) {
++        must(with_storage(|storage| {
++            let needed = self
++                .values
++                .len
++                .checked_add(additional as u64)
++                .ok_or(Error::Overflow)?;
++            if needed > self.values.capacity {
++                self.values.grow_to_in(storage, needed)?;
++            }
++            Ok(())
++        }));
++    }
+     pub fn push(&mut self, value: T) {
+         self.values.push_back(value);
+     }
+     pub fn pop(&mut self) -> Option<T> {
+         self.values.pop_back()
+     }
++    /// Insert an owner at an index, moving the following encoded owners right.
++    /// Panics if `index > len`; shifts use bounded byte scratch.
++    pub fn insert(&mut self, index: usize, value: T) {
++        assert!(
++            index <= self.len(),
++            "stable vector insertion index out of bounds"
++        );
++        must(with_storage(|storage| {
++            self.values.grow_in(
++                storage,
++                self.values.len.checked_add(1).ok_or(Error::Overflow)?,
++            )?;
++            let at = (index as u64)
++                .checked_mul(T::SIZE as u64)
++                .ok_or(Error::Overflow)?;
++            let len = (self.values.len - index as u64)
++                .checked_mul(T::SIZE as u64)
++                .ok_or(Error::Overflow)?;
++            copy_bytes_in(
++                storage,
++                self.values.block,
++                at,
++                self.values.block,
++                at.checked_add(T::SIZE as u64).ok_or(Error::Overflow)?,
++                len,
++            )?;
++            let mut bytes = std::vec![0; T::SIZE];
++            value.encode(&mut bytes);
++            storage.write(self.values.block, at, &bytes)?;
++            self.values.len += 1;
++            Ok(())
++        }));
++    }
++    /// Remove and transfer one owner, moving the following encoded owners left.
++    /// Panics if `index >= len`; unused tail bytes own no values.
++    pub fn remove(&mut self, index: usize) -> T {
++        assert!(
++            index < self.len(),
++            "stable vector removal index out of bounds"
++        );
++        must(with_storage(|storage| {
++            let value = self.values.read_in(storage, index as u64)?;
++            let at = (index as u64)
++                .checked_mul(T::SIZE as u64)
++                .ok_or(Error::Overflow)?;
++            let len = (self.values.len - index as u64 - 1)
++                .checked_mul(T::SIZE as u64)
++                .ok_or(Error::Overflow)?;
++            copy_bytes_in(
++                storage,
++                self.values.block,
++                at.checked_add(T::SIZE as u64).ok_or(Error::Overflow)?,
++                self.values.block,
++                at,
++                len,
++            )?;
++            self.values.len -= 1;
++            Ok(value)
++        }))
++    }
+     pub fn get(&self, index: usize) -> Option<Read<'_, T>> {
+         self.values.get(index)
+     }
+@@ -376,13 +616,16 @@ impl<T: StableValue> Vec<T> {
+         values.iter().copied().collect()
+     }
+     /// Transfer all values to transient owning carriers, reclaiming the buffer.
+-    pub fn into_transient(mut self) -> std::vec::Vec<T> {
+-        let mut values = std::vec::Vec::with_capacity(self.len());
+-        while let Some(value) = self.values.pop_front() {
+-            values.push(value);
+-        }
+-        must(with_storage(|storage| self.values.retire(storage)));
+-        values
++    pub fn into_transient(self) -> std::vec::Vec<T> {
++        must(with_storage(|storage| {
++            let values = self.values.read_all_in(storage)?;
++            if !self.values.block.is_null() {
++                storage.deallocate(self.values.block)?;
++            }
++            // Consuming the container transfers all existing element edges;
++            // freeing its encoded buffer must not retire those children.
++            Ok(values)
++        }))
+     }
+ }
+ impl<T: StableValue> Codec for Vec<T> {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9bb6e883c673bcf65b534b855b7ab8cf22fb5bf
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+@@ -0,0 +1,441 @@
++use cdk_rsx_collections::stable::{self, Blob, Queue, Shared, Vec};
++use cdk_rsx_platform::memory::{Memory, MemoryResult, VecMemory};
++use cdk_rsx_stable::{
++    Arena, Block, Codec, Result, StableValue, Storage, decode, encode, using, using_read,
++};
++use std::{cell::RefCell, rc::Rc};
++
++const CONTRACT: [u8; 32] = [73; 32];
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++struct ReadCall {
++    at: u64,
++    len: usize,
++    scoped: bool,
++}
++#[derive(Clone, Default)]
++struct Trace {
++    logical: Rc<RefCell<std::vec::Vec<ReadCall>>>,
++    raw: Rc<RefCell<std::vec::Vec<usize>>>,
++    writes: Rc<RefCell<std::vec::Vec<usize>>>,
++}
++impl Trace {
++    fn reset(&self) {
++        self.logical.borrow_mut().clear();
++        self.raw.borrow_mut().clear();
++        self.writes.borrow_mut().clear();
++    }
++}
++struct TracedMemory {
++    memory: VecMemory,
++    trace: Trace,
++}
++// SAFETY: VecMemory exclusively owns the bytes; counters cannot modify them.
++unsafe impl Memory for TracedMemory {
++    fn len(&self) -> u64 {
++        self.memory.len()
++    }
++    fn grow_to(&mut self, len: u64) -> MemoryResult<()> {
++        self.memory.grow_to(len)
++    }
++    fn read(&self, at: u64, bytes: &mut [u8]) -> MemoryResult<()> {
++        self.trace.raw.borrow_mut().push(bytes.len());
++        self.memory.read(at, bytes)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> MemoryResult<()> {
++        self.memory.write(at, bytes)
++    }
++}
++struct TracedStorage {
++    arena: Arena<TracedMemory>,
++    trace: Trace,
++}
++impl TracedStorage {
++    fn new() -> (Self, Trace) {
++        let trace = Trace::default();
++        let arena = Arena::format(
++            TracedMemory {
++                memory: VecMemory::new(),
++                trace: trace.clone(),
++            },
++            CONTRACT,
++        )
++        .unwrap();
++        (
++            Self {
++                arena,
++                trace: trace.clone(),
++            },
++            trace,
++        )
++    }
++}
++impl Storage for TracedStorage {
++    fn allocate(&mut self, len: u64) -> Result<Block> {
++        self.arena.allocate(len)
++    }
++    fn deallocate(&mut self, block: Block) -> Result<()> {
++        self.arena.deallocate(block)
++    }
++    fn resize(&mut self, block: Block, len: u64) -> Result<Block> {
++        self.arena.resize(block, len)
++    }
++    fn len(&self, block: Block) -> Result<u64> {
++        self.arena.len(block)
++    }
++    fn read(&self, block: Block, at: u64, bytes: &mut [u8]) -> Result<()> {
++        self.trace.logical.borrow_mut().push(ReadCall {
++            at,
++            len: bytes.len(),
++            scoped: false,
++        });
++        self.arena.read(block, at, bytes)
++    }
++    fn read_with(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        self.trace.logical.borrow_mut().push(ReadCall {
++            at,
++            len,
++            scoped: true,
++        });
++        self.arena.read_with(block, at, len, visit)
++    }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        self.trace.writes.borrow_mut().push(bytes.len());
++        self.arena.write(block, at, bytes)
++    }
++}
++
++#[test]
++fn prefix_windows_remove_quadratic_arena_prefix_reads_without_eager_decoding() {
++    let (mut storage, trace) = TracedStorage::new();
++    let queue: Queue<[u8; 20]> =
++        using(&mut storage, || Ok((0..128).map(|n| [n; 20]).collect())).unwrap();
++    using_read(&storage, || {
++        trace.reset();
++        assert_eq!(
++            queue.iter().map(|row| row[0] as usize).sum::<usize>(),
++            (0..128).sum()
++        );
++        assert_eq!(trace.logical.borrow().len(), 128);
++        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 167_168);
++
++        trace.reset();
++        let mut values = std::vec::Vec::new();
++        assert_eq!(
++            queue.for_each_prefix(128, |row| {
++                values.push(row[0]);
++                true
++            }),
++            128
++        );
++        assert_eq!(values, (0..128).collect::<std::vec::Vec<_>>());
++        assert_eq!(
++            &*trace.logical.borrow(),
++            &[
++                ReadCall {
++                    at: 0,
++                    len: 1_280,
++                    scoped: true
++                },
++                ReadCall {
++                    at: 1_280,
++                    len: 1_280,
++                    scoped: true
++                },
++            ]
++        );
++        assert_eq!(trace.raw.borrow().iter().sum::<usize>(), 3_872);
++
++        trace.reset();
++        assert_eq!(queue.for_each_prefix(3, |_| true), 3);
++        assert_eq!(
++            &*trace.logical.borrow(),
++            &[ReadCall {
++                at: 0,
++                len: 60,
++                scoped: true
++            }]
++        );
++        trace.reset();
++        assert_eq!(queue.for_each_prefix(0, |_| panic!("empty prefix")), 0);
++        assert!(trace.logical.borrow().is_empty());
++        let mut visited = std::vec::Vec::new();
++        assert_eq!(
++            queue.for_each_prefix(128, |row| {
++                visited.push(row[0]);
++                row[0] < 3
++            }),
++            3
++        );
++        assert_eq!(
++            visited,
++            [0, 1, 2, 3],
++            "do not decode rows beyond the first rejection"
++        );
++        assert_eq!(
++            trace.logical.borrow().len(),
++            1,
++            "do not read another window after rejection"
++        );
++        Ok(())
++    })
++    .unwrap();
++    using(&mut storage, || {
++        stable::retire(queue);
++        Ok(())
++    })
++    .unwrap();
++}
++
++#[test]
++fn prefix_windows_respect_wrap_live_items_byte_limits_and_zero_sized_rows() {
++    let (mut storage, trace) = TracedStorage::new();
++    using(&mut storage, || {
++        let mut queue = Queue::with_capacity(256);
++        for n in 0..200u64 {
++            queue.push_back([n; 29]);
++        }
++        for n in 0..190u64 {
++            assert_eq!(queue.pop_front().unwrap(), [n; 29]);
++        }
++        for n in 200..390u64 {
++            queue.push_back([n; 29]);
++        }
++        trace.reset();
++        let mut observed = std::vec::Vec::new();
++        assert_eq!(
++            queue.for_each_prefix(200, |row| {
++                observed.push(row[0]);
++                true
++            }),
++            200
++        );
++        assert_eq!(observed, (190..390).collect::<std::vec::Vec<_>>());
++        let calls = trace.logical.borrow();
++        assert!(calls.iter().all(|call| call.scoped && call.len <= 4_080));
++        assert_eq!(calls.iter().map(|call| call.len).sum::<usize>(), 200 * 232);
++        for call in &*calls {
++            let start = call.at / 232;
++            let end = (call.at + call.len as u64) / 232;
++            assert!(end <= 256, "a read must not cross ring wrap");
++            assert!(
++                start >= 190 || end <= 134,
++                "a read must not include uninitialized slots"
++            );
++        }
++        drop(calls);
++        stable::retire(queue);
++
++        let wide: Queue<[u8; 8_192]> = [[4; 8_192], [5; 8_192]].into_iter().collect();
++        trace.reset();
++        assert_eq!(wide.for_each_prefix(2, |row| row[0] > 0), 2);
++        assert_eq!(
++            trace
++                .logical
++                .borrow()
++                .iter()
++                .map(|call| call.len)
++                .collect::<std::vec::Vec<_>>(),
++            [8_192, 8_192]
++        );
++        stable::retire(wide);
++
++        let mut units: Queue<()> = [(); 130].into_iter().collect();
++        trace.reset();
++        assert_eq!(units.for_each_prefix(129, |_| true), 129);
++        assert_eq!(trace.logical.borrow().len(), 3);
++        assert!(trace.logical.borrow().iter().all(|call| call.len == 0));
++        assert_eq!(units.retire_front_while(65, |_| true), 65);
++        assert_eq!(units.len(), 65);
++        stable::retire(units);
++        Ok(())
++    })
++    .unwrap();
++}
++
++thread_local! { static RETIRED: RefCell<std::vec::Vec<u64>> = const { RefCell::new(std::vec::Vec::new()) }; }
++#[derive(Codec)]
++struct Item {
++    id: u64,
++    body: Shared<Blob>,
++}
++// SAFETY: the one body field is the complete owning edge of this record.
++unsafe impl StableValue for Item {
++    fn retire(self, storage: &mut dyn Storage) -> Result<()> {
++        RETIRED.with_borrow_mut(|ids| ids.push(self.id));
++        self.body.retire(storage)
++    }
++}
++
++#[test]
++fn prefix_retirement_removes_actual_owners_once_and_leaves_rejected_suffix_live() {
++    let (mut storage, _) = TracedStorage::new();
++    using(&mut storage, || {
++        RETIRED.with_borrow_mut(std::vec::Vec::clear);
++        let mut queue = Queue::with_capacity(128);
++        let mut anchors = std::vec::Vec::new();
++        for id in 0..100u64 {
++            let body = Shared::new(Blob::from_slice(&id.to_le_bytes()));
++            anchors.push(body.share());
++            queue.push_back(Item { id, body });
++        }
++        let capacity = queue.capacity();
++        assert_eq!(
++            queue.retire_front_while(10, |row| {
++                assert_eq!(row.body.read().to_transient(), row.id.to_le_bytes());
++                row.id < 5
++            }),
++            5
++        );
++        assert_eq!(queue.len(), 95);
++        assert_eq!(queue.front().unwrap().id, 5);
++        RETIRED.with_borrow(|ids| assert_eq!(ids, &[0, 1, 2, 3, 4]));
++        for (id, body) in anchors.iter().enumerate() {
++            assert_eq!(body.strong_count(), if id < 5 { 1 } else { 2 });
++        }
++        assert_eq!(
++            queue.retire_front_while(70, |_| true),
++            70,
++            "retirement crosses windows and refills after child mutation"
++        );
++        assert_eq!(queue.front().unwrap().id, 75);
++        queue.clear();
++        assert!(queue.is_empty());
++        assert_eq!(queue.capacity(), capacity);
++        RETIRED.with_borrow(|ids| assert_eq!(ids, &(0..100).collect::<std::vec::Vec<_>>()));
++        for body in anchors {
++            assert_eq!(body.strong_count(), 1);
++            stable::retire(body);
++        }
++        queue.push_back(Item {
++            id: 100,
++            body: Shared::new(Blob::from_slice(b"reuse")),
++        });
++        assert_eq!(queue.front().unwrap().id, 100);
++        stable::retire(queue);
++        RETIRED.with_borrow(|ids| assert_eq!(ids, &(0..101).collect::<std::vec::Vec<_>>()));
++        Ok(())
++    })
++    .unwrap();
++}
++
++#[test]
++fn vector_insert_remove_and_exact_growth_match_native_with_bounded_overlapping_moves() {
++    let (mut storage, trace) = TracedStorage::new();
++    using(&mut storage, || {
++        let mut values = Vec::new();
++        values.reserve_exact(1);
++        assert_eq!(values.capacity(), 1);
++        let mut expected = std::vec::Vec::new();
++        let mut random = 19u64;
++        for id in 0..800u64 {
++            random = random.wrapping_mul(6364136223846793005).wrapping_add(1);
++            if expected.is_empty() || (random >> 60) < 10 {
++                if values.len() == values.capacity() {
++                    let old = values.capacity();
++                    values.reserve_exact(values.len().max(1));
++                    assert_eq!(values.capacity(), old * 2);
++                }
++                let index = (random as usize) % (expected.len() + 1);
++                values.insert(index, [id; 29]);
++                expected.insert(index, [id; 29]);
++            } else {
++                let index = (random as usize) % expected.len();
++                assert_eq!(values.remove(index), expected.remove(index));
++            }
++            assert_eq!(values.to_transient(), expected);
++            if id % 73 == 0 {
++                values = decode(&encode(&values))?;
++            }
++        }
++        assert!(
++            trace.writes.borrow().iter().all(|len| *len <= 4_080),
++            "growth and overlapping shifts use bounded scratch"
++        );
++        assert_eq!(values.into_transient(), expected);
++        let mut units = Vec::new();
++        units.reserve_exact(1);
++        units.insert(0, ());
++        units.insert(0, ());
++        assert_eq!(units.remove(1), ());
++        assert_eq!(units.into_transient(), [()]);
++        Ok(())
++    })
++    .unwrap();
++}
++
++#[test]
++fn vector_moves_and_into_transient_transfer_edges_without_retaining_or_retiring() {
++    let (mut storage, _) = TracedStorage::new();
++    using(&mut storage, || {
++        RETIRED.with_borrow_mut(std::vec::Vec::clear);
++        let mut values = Vec::new();
++        let mut anchors = std::vec::Vec::new();
++        for id in 0..200u64 {
++            let body = Shared::new(Blob::from_slice(&id.to_le_bytes()));
++            anchors.push(body.share());
++            values.insert(0, Item { id, body });
++        }
++        let removed = values.remove(87);
++        assert_eq!(removed.id, 112);
++        RETIRED.with_borrow(|ids| assert!(ids.is_empty()));
++        for body in &anchors {
++            assert_eq!(body.strong_count(), 2);
++        }
++        let moved = values.into_transient();
++        assert_eq!(moved.len(), 199);
++        RETIRED.with_borrow(|ids| assert!(ids.is_empty()));
++        stable::retire(removed);
++        for item in moved {
++            stable::retire(item);
++        }
++        RETIRED.with_borrow(|ids| {
++            let mut sorted = ids.clone();
++            sorted.sort_unstable();
++            assert_eq!(sorted, (0..200).collect::<std::vec::Vec<_>>());
++        });
++        for body in anchors {
++            assert_eq!(body.strong_count(), 1);
++            stable::retire(body);
++        }
++        Ok(())
++    })
++    .unwrap();
++}
++
++#[test]
++fn prefix_callbacks_exclude_mutation_and_each_traversal_checks_stale_allocation() {
++    let (mut storage, _) = TracedStorage::new();
++    let stale = using(&mut storage, || {
++        let queue: Queue<u64> = (0..100).collect();
++        assert_eq!(
++            queue.for_each_prefix(100, |_| {
++                assert!(cdk_rsx_stable::with_storage(|_| Ok(())).is_err());
++                true
++            }),
++            100
++        );
++        let stale = encode(&queue);
++        stable::retire(queue);
++        // Reuse its allocator bin; generation checks must still reject stale.
++        let replacement: Queue<u64> = (100..200).collect();
++        stable::retire(replacement);
++        Ok(stale)
++    })
++    .unwrap();
++    let stale: Queue<u64> = decode(&stale).unwrap();
++    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        using_read(&storage, || {
++            stale.for_each_prefix(100, |_| true);
++            Ok(())
++        })
++        .unwrap();
++    }));
++    assert!(failed.is_err());
++}

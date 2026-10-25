@@ -1,0 +1,33 @@
+[package]
+name = "cdk-rsx-bench-candid"
+version.workspace = true
+edition.workspace = true
+publish = false
+[features]
+qualification = [
+    "cdk-rsx-bench-radix-map/qualification",
+    "cdk-rsx-bench-hash-map/qualification",
+    "cdk-rsx-bench-hash-set/qualification",
+    "cdk-rsx-bench-bloom-filter/qualification",
+]
+
+[dependencies]
+cdk-rsx-bench-map-retained = { path = "../map-retained" }
+cdk-rsx-bench-map-stable = { path = "../map-stable" }
+cdk-rsx-bench-set = { path = "../set" }
+cdk-rsx-bench-deque = { path = "../deque" }
+cdk-rsx-bench-history-ring = { path = "../history-ring" }
+cdk-rsx-bench-append-log = { path = "../append-log" }
+cdk-rsx-bench-node-store = { path = "../node-store" }
+cdk-rsx-bench-rtree = { path = "../rtree" }
+cdk-rsx-bench-cell = { path = "../cell" }
+cdk-rsx-bench-blob = { path = "../blob" }
+
+cdk-rsx-bench-radix-map = { path = "../radix-map" }
+cdk-rsx-bench-hash-map = { path = "../hash-map" }
+cdk-rsx-bench-hash-set = { path = "../hash-set" }
+cdk-rsx-bench-bloom-filter = { path = "../bloom-filter" }
+
+[dev-dependencies]
+cdk-rsx-store = { path = "../../ver1/crates/cdk-rsx-store" }
+map-bench-protocol = { path = "../protocol" }

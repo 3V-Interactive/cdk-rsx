@@ -1,0 +1,3406 @@
+{
+  "cases": [
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182617,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204274,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175778,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175281,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555268,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248292,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336420,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320516,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182714,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204163,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175667,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175170,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555157,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248181,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336309,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320405,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 328622,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 264668,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 329840,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 266711,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 326004,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 292531,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 0
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182617,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204274,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175778,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175281,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555268,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248292,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336420,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320516,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182714,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204163,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175667,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175170,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555157,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248181,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336309,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320405,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 328622,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 264668,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 329840,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 266711,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 326004,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 292531,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182617,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204274,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175778,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175281,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555268,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248292,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336420,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320516,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 182714,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 204163,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 175667,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 175170,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 555157,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1248181,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336309,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 320405,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 328622,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 264668,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 329840,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 266711,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 326004,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 292531,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 2
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 196944,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405248,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336022,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255542,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013422,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719150,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503918,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408558,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 197041,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405137,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 335911,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255431,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013311,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719039,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503807,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408447,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 408706,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 584624,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 780769,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 593412,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 580027,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 443117,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 0
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 196944,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405248,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336022,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255542,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013422,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719150,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503918,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408558,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 197041,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405137,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 335911,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255431,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013311,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719039,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503807,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408447,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 408706,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 584624,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 780769,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 593412,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 580027,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 443117,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "retained",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 132395,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 196944,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405248,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 336022,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255542,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88198,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115098,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013422,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719150,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503918,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408558,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124499,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 985299,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 109692,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 132880,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 130991,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 197041,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 405137,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 335911,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 255431,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 88087,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 115814,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1013311,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2719039,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 503807,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 408447,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 124388,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1011652,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 408706,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 584624,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 780769,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 593412,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 580027,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 443117,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 197053,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 170765,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 2
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 189683,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211237,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185724,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185124,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667145,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356873,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484905,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465705,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 190043,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211130,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185617,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185017,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667038,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484798,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465598,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 415153,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 354304,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 416371,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 356347,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 412853,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 382260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 0
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 189683,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211237,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185724,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185124,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667145,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356873,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484905,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465705,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 190043,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211130,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185617,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185017,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667038,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484798,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465598,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 415153,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 354304,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 416371,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 356347,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 412853,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 382260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 40,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 189683,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211237,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185724,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185124,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667145,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356873,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484905,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465705,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 190043,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 211130,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185617,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185017,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 667038,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 1356766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 484798,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 465598,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 415153,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 354304,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 416371,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 356347,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 412853,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 382260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 2
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 365705,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253906,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185968,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185385,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339539,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881971,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652403,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553747,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 366065,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253799,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185861,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185278,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339432,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881864,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652296,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553640,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 576932,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 594260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 1026589,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 602452,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 508571,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 452846,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 0
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 365705,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253906,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185968,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185385,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339539,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881971,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652403,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553747,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 366065,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253799,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185861,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185278,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339432,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881864,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652296,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553640,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 576932,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 594260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 1026589,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 602452,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 508571,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 452846,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 1
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "fixed_field_and_map_trap_rollback": true,
+      "placement": "stable",
+      "population": 1024,
+      "samples": [
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "query",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 226375,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "query",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 365705,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253906,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185968,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185385,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169399,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 204688,
+          "count": 1,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339539,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881971,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652403,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553747,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 209110,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1210979,
+          "count": 32,
+          "mode": "query",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 199282,
+          "caller_bytes": [],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "owner_auth"
+        },
+        {
+          "body_instructions": 226860,
+          "caller_bytes": [
+            4
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "writer_auth"
+        },
+        {
+          "body_instructions": 224971,
+          "caller_bytes": [
+            99
+          ],
+          "count": 1,
+          "mode": "update_read",
+          "operation": "denied_auth"
+        },
+        {
+          "body_instructions": 366065,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 253799,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 185861,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 185278,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 169063,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 205404,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 1339432,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_hit"
+        },
+        {
+          "body_instructions": 2881864,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_miss"
+        },
+        {
+          "body_instructions": 652296,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_hit"
+        },
+        {
+          "body_instructions": 553640,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_miss"
+        },
+        {
+          "body_instructions": 208774,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 1237332,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "summary_get"
+        },
+        {
+          "body_instructions": 576932,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_replace"
+        },
+        {
+          "body_instructions": 594260,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_replace"
+        },
+        {
+          "body_instructions": 1026589,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_insert"
+        },
+        {
+          "body_instructions": 602452,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_insert"
+        },
+        {
+          "body_instructions": 508571,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_remove"
+        },
+        {
+          "body_instructions": 452846,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_remove"
+        },
+        {
+          "body_instructions": 366550,
+          "count": 1,
+          "mode": "update",
+          "operation": "owner_set"
+        },
+        {
+          "body_instructions": 330510,
+          "count": 1,
+          "mode": "update",
+          "operation": "scalar_set"
+        }
+      ],
+      "trial": 2
+    }
+  ],
+  "measure": "performance_counter(0) delta around the root read/write scope; excludes ingress decoding and reply serialization",
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "status": "complete",
+  "store_stats_fields": [
+    "logical_bytes",
+    "allocated_blocks",
+    "allocated_bytes",
+    "live_resources",
+    "retired_resources",
+    "retained_logical_bytes",
+    "stable_logical_bytes",
+    "private_slots",
+    "private_slot_bytes",
+    "pool_reserved_bytes"
+  ],
+  "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/principal/research/experiments/2026-10-17-store-next/principal/evidence/baseline/wasm/principal.wasm",
+  "wasm_sha256": "99eed4be146d6f0e6d0a9607dcd2afbcc41cc6d9f3875492ff9653a97e3b7ea1"
+}

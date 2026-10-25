@@ -1,0 +1,718 @@
+diff --git a/bench/minima/src/tables/operations.rs b/bench/minima/src/tables/operations.rs
+index 4d8c16f5..daecbe3b 100644
+--- a/bench/minima/src/tables/operations.rs
++++ b/bench/minima/src/tables/operations.rs
+@@ -181,8 +181,13 @@ impl View<'_, Scope<'_>> {
+                         SortedBuildConfig::default(),
+                         &mut ws,
+                     ))?;
+-                    for key in &input {
+-                        let actual = checked(map.get(&*arena, key, &mut ws))?.unwrap();
++                    // The bulk API sorts a transient permutation inside this
++                    // measured call and restores every original result position.
++                    // Still decode and verify every original stored key/value.
++                    let mut actual = vec![None; input.len()];
++                    checked(map.get_many(&*arena, &input, &mut actual, &mut ws))?;
++                    for (key, actual) in input.iter().zip(actual) {
++                        let actual = actual.unwrap();
+                         assert_eq!(actual, value(*key));
+                         report.checksum = report.checksum.wrapping_add(actual);
+                     }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs b/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs
+index d6de3d50..56afbca6 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs
+@@ -86,9 +86,9 @@ impl BitmapSet {
+         id: u64,
+         workspace: &mut Workspace,
+     ) -> Result<bool> {
+-        self.nodes.validate(storage)?;
+         let node = id / BITS_PER_NODE;
+         if id >= self.id_bound || node >= self.nodes.node_capacity() {
++            self.nodes.validate(storage)?;
+             return Ok(false);
+         }
+         let bytes = &mut workspace.bytes_mut()[..1];
+@@ -107,8 +107,8 @@ impl BitmapSet {
+         id: u64,
+         workspace: &mut Workspace,
+     ) -> Result<bool> {
+-        self.nodes.validate(storage)?;
+         if id >= self.id_bound {
++            self.nodes.validate(storage)?;
+             return Err(Error::Bounds);
+         }
+         let node = id / BITS_PER_NODE;
+@@ -144,9 +144,9 @@ impl BitmapSet {
+         id: u64,
+         workspace: &mut Workspace,
+     ) -> Result<bool> {
+-        self.nodes.validate(storage)?;
+         let node = id / BITS_PER_NODE;
+         if id >= self.id_bound || node >= self.nodes.node_capacity() {
++            self.nodes.validate(storage)?;
+             return Ok(false);
+         }
+         let bytes = &mut workspace.bytes_mut()[..1];
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs b/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs
+index 3288f53e..2ff4378a 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs
+@@ -201,7 +201,7 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
+         key: &K,
+         workspace: &mut Workspace,
+     ) -> Result<Option<V>> {
+-        let Some(slot) = self.find_slot(storage, key, workspace)? else {
++        let Some(slot) = self.find_slot::<true>(storage, key, workspace)? else {
+             return Ok(None);
+         };
+         let at = HEADER_BYTES + Self::BUCKET_CAPACITY * K::WIDTH + slot * V::WIDTH;
+@@ -211,7 +211,7 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
+     /// Find a key while leaving its bucket in the caller's workspace. Computing
+     /// the backup choice is unnecessary for the usual primary-bucket hit.
+     #[inline(always)]
+-    fn find_slot(
++    fn find_slot<const VALUES: bool>(
+         &self,
+         storage: &dyn Storage,
+         key: &K,
+@@ -223,10 +223,10 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
+         }
+         let hash = hash_key(key, self.seed, workspace);
+         let primary = mix(hash) % self.buckets;
+-        if let Some(slot) = self.probe_bucket(storage, key, primary, workspace)? {
++        if let Some(slot) = self.probe_bucket::<VALUES>(storage, key, primary, workspace)? {
+             return Ok(Some(slot));
+         }
+-        self.probe_bucket(
++        self.probe_bucket::<VALUES>(
+             storage,
+             key,
+             backup_choice(hash, self.buckets, primary),
+@@ -235,14 +235,28 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
+     }
+ 
+     #[inline(always)]
+-    fn probe_bucket(
++    fn probe_bucket<const VALUES: bool>(
+         &self,
+         storage: &dyn Storage,
+         key: &K,
+         bucket: u64,
+         workspace: &mut Workspace,
+     ) -> Result<Option<usize>> {
+-        let node = self.collection.read_node(storage, bucket, workspace)?;
++        let node = if VALUES {
++            self.collection.read_node(storage, bucket, workspace)?
++        } else {
++            // Membership needs the count and complete fixed key area, never a
++            // value. One covering prefix read retains first-read eligibility.
++            let span = HEADER_BYTES + Self::BUCKET_CAPACITY * K::WIDTH;
++            self.collection.read_at(
++                storage,
++                bucket
++                    .checked_mul(NODE_BYTES as u64)
++                    .ok_or(Error::Capacity)?,
++                &mut workspace.bytes_mut()[..span],
++            )?;
++            workspace.bytes()
++        };
+         let count = read_count(node, Self::BUCKET_CAPACITY)?;
+         search::<K>(node, key, count)
+     }
+@@ -253,7 +267,7 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
+         key: &K,
+         workspace: &mut Workspace,
+     ) -> Result<bool> {
+-        self.find_slot(storage, key, workspace)
++        self.find_slot::<false>(storage, key, workspace)
+             .map(|slot| slot.is_some())
+     }
+ 
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs b/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs
+index 07d1f184..b2e5af61 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs
+@@ -190,6 +190,106 @@ impl<K: FixedKey, V: Fixed> FrozenSortedMap<K, V> {
+         Ok(None)
+     }
+ 
++    /// Look up arbitrary keys into their corresponding caller-owned positions.
++    ///
++    /// A transient permutation sorts requests by key, leaving `keys` unchanged.
++    /// Each selected leaf is read once; directory descent is repeated only for
++    /// the first request in the next leaf. Duplicate requests retain distinct
++    /// output positions and decode their stored values independently. No stable
++    /// node cache or borrowed value survives the synchronous call.
++    ///
++    /// Output length rejects before allocation, reads or output changes. Scratch
++    /// is one `usize` per key plus the caller's workspace. Allocation failure
++    /// returns Capacity; a later read/decode error can leave completed positions
++    /// changed. Grouping and sorting can cost more than scalar distant lookups.
++    pub fn get_many(
++        &self,
++        storage: &dyn Storage,
++        keys: &[K],
++        out: &mut [Option<V>],
++        workspace: &mut Workspace,
++    ) -> Result<()> {
++        if keys.len() != out.len() {
++            return Err(Error::InvalidInput("frozen sorted batch output length"));
++        }
++        if keys.is_empty() || self.len == 0 {
++            self.collection.validate(storage)?;
++            out.fill(None);
++            return Ok(());
++        }
++        let mut order = Vec::new();
++        order
++            .try_reserve_exact(keys.len())
++            .map_err(|_| Error::Capacity)?;
++        order.extend(0..keys.len());
++        order.sort_unstable_by(|&left, &right| {
++            keys[left].cmp(&keys[right]).then_with(|| left.cmp(&right))
++        });
++        let mut cursor = 0;
++        while cursor < order.len() {
++            let Some(leaf) = self.seek(storage, &keys[order[cursor]], workspace)? else {
++                // Requests are now nondecreasing, so all remaining keys exceed
++                // the directory's maximum as well.
++                for &index in &order[cursor..] {
++                    out[index] = None;
++                }
++                return Ok(());
++            };
++            let node = self.collection.read_node(storage, leaf, workspace)?;
++            let count = count(node, Self::LEAF_CAPACITY)?;
++            let maximum_at = HEADER_BYTES + (count - 1) * K::WIDTH;
++            let maximum = K::decode(&node[maximum_at..maximum_at + K::WIDTH])?;
++            if leaf == self.leaves - 1 && keys[order[cursor]] > maximum {
++                for &index in &order[cursor..] {
++                    out[index] = None;
++                }
++                return Ok(());
++            }
++            let mut group_end = cursor + 1;
++            while group_end < order.len() && keys[order[group_end]] <= maximum {
++                group_end += 1;
++            }
++            let mut lower = 0;
++            for &index in &order[cursor..group_end] {
++                let key = &keys[index];
++                let mut left = lower;
++                let mut right = count;
++                let mut found = None;
++                while left < right {
++                    let middle = left + (right - left) / 2;
++                    let at = HEADER_BYTES + middle * K::WIDTH;
++                    match K::decode(&node[at..at + K::WIDTH])?.cmp(key) {
++                        Ordering::Less => left = middle + 1,
++                        Ordering::Greater => right = middle,
++                        Ordering::Equal => {
++                            found = Some(middle);
++                            left = middle;
++                            break;
++                        }
++                    }
++                }
++                lower = left;
++                out[index] = match found {
++                    Some(slot) => {
++                        let at = HEADER_BYTES + Self::LEAF_CAPACITY * K::WIDTH + slot * V::WIDTH;
++                        Some(V::decode(&node[at..at + V::WIDTH])?)
++                    }
++                    None => None,
++                };
++            }
++            cursor = group_end;
++            if leaf == self.leaves - 1 {
++                // The last leaf's maximum is already decoded. Do not fetch that
++                // same source node again for a sorted above-maximum suffix.
++                for &index in &order[cursor..] {
++                    out[index] = None;
++                }
++                return Ok(());
++            }
++        }
++        Ok(())
++    }
++
+     /// Calls `visit` in key order, starting at the first key >= `start`.
+     ///
+     /// At most `limit` owned records are decoded. `false` stops immediately.
+@@ -217,7 +317,21 @@ impl<K: FixedKey, V: Fixed> FrozenSortedMap<K, V> {
+         let mut first = true;
+         let mut visited = 0;
+         while leaf < self.leaves && visited < limit {
+-            let node = self.collection.read_node(storage, leaf, workspace)?;
++            let remaining = limit - visited;
++            let node = if (!first || start.is_none()) && remaining < Self::LEAF_CAPACITY {
++                // Starting at slot zero needs all searchable keys but only the
++                // selected value prefix. One covering read preserves the source
++                // node's first-read eligibility; the untouched tail is unused.
++                let span = HEADER_BYTES + Self::LEAF_CAPACITY * K::WIDTH + remaining * V::WIDTH;
++                self.collection.read_at(
++                    storage,
++                    leaf.checked_mul(NODE_BYTES as u64).ok_or(Error::Capacity)?,
++                    &mut workspace.bytes_mut()[..span],
++                )?;
++                workspace.bytes()
++            } else {
++                self.collection.read_node(storage, leaf, workspace)?
++            };
+             let count = count(node, Self::LEAF_CAPACITY)?;
+             let begin = if first {
+                 match start {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/hash.rs b/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
+index 3ec81eca..1cc0cd79 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/hash.rs
+@@ -111,8 +111,15 @@ impl Xxh64Pair {
+ 
+     #[inline]
+     pub(crate) fn hash(&self, second: u64) -> u64 {
++        self.hash_prepared_second(&Xxh64Word::new(second))
++    }
++
++    /// Reuse a seed-independent second lane across multiple first-lane pairs.
++    /// The complete message remains exactly sixteen encoded bytes.
++    #[inline]
++    pub(crate) fn hash_prepared_second(&self, second: &Xxh64Word) -> u64 {
+         avalanche(
+-            (self.0 ^ round(0, second))
++            (self.0 ^ second.0)
+                 .rotate_left(27)
+                 .wrapping_mul(P1)
+                 .wrapping_add(P4),
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
+index b6fc0c73..bc51665c 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs
+@@ -98,6 +98,10 @@ fn prepared_pair_is_exact_xxh64_of_both_little_endian_lanes() {
+         (0x1234_5678_9abc_def0, 0x451a_6e6a_9fe0_a5cc),
+     ] {
+         assert_eq!(Xxh64Pair::new(first, seed).hash(second), expected);
++        assert_eq!(
++            Xxh64Pair::new(first, seed).hash_prepared_second(&Xxh64Word::new(second)),
++            expected
++        );
+     }
+     for seed in [0, 1, u64::MAX, 0x5365_7453_6b65_7463, 0x5153_6b65_7463_6831] {
+         for first in [0, 1, u64::MAX, 1 << 63, 0x5f13_4cae_19d2_7b06] {
+@@ -107,6 +111,10 @@ fn prepared_pair_is_exact_xxh64_of_both_little_endian_lanes() {
+             for second in (0..=65_536u64).step_by(13).chain([1 << 63, u64::MAX]) {
+                 bytes[8..].copy_from_slice(&second.to_le_bytes());
+                 assert_eq!(prepared.hash(second), xxh64(&bytes, seed));
++                assert_eq!(
++                    prepared.hash_prepared_second(&Xxh64Word::new(second)),
++                    xxh64(&bytes, seed)
++                );
+             }
+         }
+     }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs b/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs
+index 620111ed..08e44412 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs
+@@ -345,8 +345,11 @@ impl<T: Fixed> FixedVec<T> {
+         while cursor < indices.len() {
+             let first = indices[cursor];
+             let (node, at) = position(first, Self::VALUES_PER_NODE, T::WIDTH);
++            let remaining = Self::VALUES_PER_NODE - first % Self::VALUES_PER_NODE;
+             let mut group_end = cursor + 1;
+-            while group_end < indices.len() && indices[group_end] / Self::VALUES_PER_NODE == node {
++            // Preflight proved nondecreasing input. Differences cannot underflow
++            // and avoid recomputing a node division for every requested value.
++            while group_end < indices.len() && indices[group_end] - first < remaining {
+                 group_end += 1;
+             }
+             // Both endpoints are in this fixed node, so this source-known
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs b/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs
+index 8dbb461c..9d438cd1 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs
+@@ -92,11 +92,12 @@ impl FrozenPrefixSums {
+         if end > self.len {
+             return Err(Error::Bounds);
+         }
+-        self.nodes.validate(storage)?;
+         if end == 0 {
++            self.nodes.validate(storage)?;
+             return Ok(0);
+         }
+         if end == self.len {
++            self.nodes.validate(storage)?;
+             return Ok(self.total);
+         }
+         self.read_prefix(storage, end, workspace)
+@@ -174,12 +175,13 @@ impl FrozenPrefixSums {
+         if start > end || end > self.len {
+             return Err(Error::Bounds);
+         }
+-        self.nodes.validate(storage)?;
+         if start == end {
++            self.nodes.validate(storage)?;
+             return Ok(0);
+         }
+         if start == 0 {
+             return if end == self.len {
++                self.nodes.validate(storage)?;
+                 Ok(self.total)
+             } else {
+                 self.read_prefix(storage, end, workspace)
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs b/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
+index db5ddd5c..9bb41fa5 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
+@@ -323,11 +323,12 @@ impl<T: Fixed> SlotArena<T> {
+                 continue;
+             }
+             let (node, at) = position(first.index, Self::SLOTS_PER_NODE, Self::SLOT_BYTES);
++            let remaining = (Self::SLOTS_PER_NODE - first.index % Self::SLOTS_PER_NODE)
++                .min(self.slots - first.index);
+             let mut group_end = cursor + 1;
+-            while group_end < ids.len()
+-                && ids[group_end].index < self.slots
+-                && ids[group_end].index / Self::SLOTS_PER_NODE == node
+-            {
++            // Owner/order preflight makes the subtraction nonnegative; the
++            // smaller node/high-water extent excludes uninitialized slots.
++            while group_end < ids.len() && ids[group_end].index - first.index < remaining {
+                 group_end += 1;
+             }
+             let span = (ids[group_end - 1].index - first.index + 1) as usize * Self::SLOT_BYTES;
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/indexed_next.rs b/ver1/crates/cdk-rsx-collections-minima/tests/indexed_next.rs
+new file mode 100644
+index 00000000..e7538c90
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/indexed_next.rs
+@@ -0,0 +1,329 @@
++mod indexed_support;
++
++use cdk_rsx_collections_minima::{
++    Arena, BitmapSet, Error, FixedBytes, FixedVec, FrozenHashMap, FrozenPrefixSums,
++    FrozenSortedMap, HashBuildConfig, NodeBuffer, Result, SlotArena, SlotId, SortedBuildConfig,
++};
++use cdk_rsx_platform::memory::{Memory, VecMemory};
++use indexed_support::storage;
++use std::{cell::Cell, collections::BTreeMap, rc::Rc};
++
++#[test]
++fn frozen_bulk_restores_original_positions_for_hits_misses_and_duplicates() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    for n in [0, 1, 128, 255, 256, 8192u64] {
++        let expected: BTreeMap<_, _> = (0..n).map(|i| (i * 2 + 1, !i)).collect();
++        let map = FrozenSortedMap::build(
++            &mut arena,
++            expected
++                .iter()
++                .rev()
++                .map(|(&key, &value)| (key, value))
++                .collect(),
++            SortedBuildConfig::default(),
++            &mut workspace,
++        )?;
++        let mut keys: Vec<_> = expected.keys().rev().copied().collect();
++        keys.extend([0, 1, 1, n * 2, u64::MAX]);
++        let mut actual = vec![Some(37); keys.len()];
++        counter.reset();
++        workspace.bytes_mut().fill(0xa5);
++        map.get_many(&arena, &keys, &mut actual, &mut workspace)?;
++        assert_eq!(
++            actual,
++            keys.iter()
++                .map(|key| expected.get(key).copied())
++                .collect::<Vec<_>>()
++        );
++        let reads = counter.counts().reads;
++        if n == 0 {
++            assert!(reads.is_empty());
++        } else {
++            assert!(reads.len() <= map.leaf_count() as usize * map.height() as usize + 1);
++            assert!(reads.iter().all(|(at, len)| at % 4096 == 0 && *len == 4096));
++        }
++        drop(map);
++        assert_eq!(arena.root().allocated_blocks(), 0);
++    }
++    Ok(())
++}
++
++#[test]
++fn frozen_bulk_handles_multiple_directory_levels_and_wide_keys() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let key = |i: u64| {
++        let mut bytes = [0; 1000];
++        bytes[..8].copy_from_slice(&i.to_be_bytes());
++        FixedBytes(bytes)
++    };
++    let map = FrozenSortedMap::from_sorted(
++        &mut arena,
++        (0..257).map(|i| (key(i * 2), i)).collect(),
++        SortedBuildConfig::default(),
++        &mut workspace,
++    )?;
++    assert!(map.height() >= 4);
++    let keys: Vec<_> = (0..514).rev().map(key).collect();
++    let mut out = vec![None; keys.len()];
++    counter.reset();
++    map.get_many(&arena, &keys, &mut out, &mut workspace)?;
++    for (i, actual) in (0..514u64).rev().zip(out) {
++        assert_eq!(actual, i.is_multiple_of(2).then_some(i / 2));
++    }
++    assert!(counter.counts().reads.len() <= map.leaf_count() as usize * map.height() as usize + 4);
++    Ok(())
++}
++
++#[test]
++fn narrow_membership_and_scan_never_decode_poisoned_value_tails() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let entries: Vec<_> = (0..600u64).map(|i| (i, !i)).collect();
++    let hash = FrozenHashMap::build(
++        &mut arena,
++        entries.clone(),
++        HashBuildConfig::default(),
++        &mut workspace,
++    )?;
++    for key in [0, 255, 599, u64::MAX] {
++        counter.reset();
++        workspace.bytes_mut().fill(0xa5);
++        assert_eq!(hash.contains_key(&arena, &key, &mut workspace)?, key < 600);
++        assert!(
++            counter
++                .counts()
++                .reads
++                .iter()
++                .all(|(at, len)| at % 4096 == 0 && *len == 2048)
++        );
++    }
++    let sorted = FrozenSortedMap::from_sorted(
++        &mut arena,
++        entries,
++        SortedBuildConfig::default(),
++        &mut workspace,
++    )?;
++    for (start, limit, expected_spans) in [
++        (None, 3, vec![2072]),
++        (Some(254), 3, vec![4096, 2064]),
++        (None, 258, vec![4096, 2072]),
++    ] {
++        counter.reset();
++        workspace.bytes_mut().fill(0xa5);
++        let mut actual = Vec::new();
++        assert_eq!(
++            sorted.scan(
++                &arena,
++                start.as_ref(),
++                limit,
++                |key, value| {
++                    actual.push((key, value));
++                    true
++                },
++                &mut workspace
++            )?,
++            limit
++        );
++        assert_eq!(
++            actual,
++            (start.unwrap_or(0)..)
++                .take(limit)
++                .map(|i| (i, !i))
++                .collect::<Vec<_>>()
++        );
++        // Directory reads precede leaves only when an explicit start is used.
++        let reads = counter.counts().reads;
++        let spans: Vec<_> = reads
++            .iter()
++            .skip(usize::from(start.is_some()))
++            .map(|(_, len)| *len)
++            .collect();
++        assert_eq!(spans, expected_spans);
++    }
++    Ok(())
++}
++
++#[test]
++fn slot_groups_bound_non_power_of_two_nodes_before_maximum_stale_indices() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let mut slots = SlotArena::<u64>::new(&mut arena)?;
++    let ids: Vec<_> = (0..171)
++        .map(|i| slots.allocate(&mut arena, &i, &mut workspace))
++        .collect::<Result<_>>()?;
++    let requested = [
++        ids[169],
++        ids[169],
++        ids[170],
++        SlotId::new(slots.identity(), 171, 1)?,
++        SlotId::new(slots.identity(), u64::MAX, 1)?,
++    ];
++    counter.reset();
++    let mut values = Vec::new();
++    assert_eq!(
++        slots.get_many(
++            &arena,
++            &requested,
++            |id, value| {
++                values.push((id.index(), value));
++                true
++            },
++            &mut workspace
++        )?,
++        requested.len()
++    );
++    assert_eq!(
++        values,
++        vec![
++            (169, Some(169)),
++            (169, Some(169)),
++            (170, Some(170)),
++            (171, None),
++            (u64::MAX, None)
++        ]
++    );
++    assert_eq!(
++        counter
++            .counts()
++            .reads
++            .iter()
++            .map(|(_, len)| *len)
++            .collect::<Vec<_>>(),
++        [24, 24]
++    );
++    let mut vector = FixedVec::<FixedBytes<10>>::new(&mut arena)?;
++    vector.extend_from_slice(&mut arena, &vec![FixedBytes([3; 10]); 410], &mut workspace)?;
++    counter.reset();
++    let mut seen = Vec::new();
++    vector.get_many(
++        &arena,
++        &[408, 408, 409],
++        |index, value| {
++            seen.push((index, value));
++            true
++        },
++        &mut workspace,
++    )?;
++    assert_eq!(seen.len(), 3);
++    assert_eq!(
++        counter
++            .counts()
++            .reads
++            .iter()
++            .map(|(_, len)| *len)
++            .collect::<Vec<_>>(),
++        [10, 10]
++    );
++    Ok(())
++}
++
++#[test]
++fn scalar_and_metadata_only_shortcuts_keep_foreign_owner_rejection() -> Result<()> {
++    let (mut arena, _) = storage();
++    let (mut foreign, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let mut bitmap = BitmapSet::new(&mut arena, 100)?;
++    bitmap.insert(&mut arena, 3, &mut workspace)?;
++    let sums = FrozenPrefixSums::from_slice(&mut arena, &[1, 2, 3, 4], &mut workspace)?;
++    for id in [3, 99, 100, u64::MAX] {
++        assert!(bitmap.contains(&foreign, id, &mut workspace).is_err());
++        assert!(bitmap.remove(&mut foreign, id, &mut workspace).is_err());
++        assert!(bitmap.insert(&mut foreign, id, &mut workspace).is_err());
++    }
++    assert_eq!(bitmap.len(), 1);
++    for end in [0, 1, 4] {
++        assert!(sums.prefix(&foreign, end, &mut workspace).is_err());
++    }
++    for (start, end) in [(0, 0), (0, 4), (0, 1), (1, 4), (1, 2)] {
++        assert!(sums.sum(&foreign, start, end, &mut workspace).is_err());
++    }
++    let sorted = FrozenSortedMap::from_sorted(
++        &mut arena,
++        vec![(1u64, 7u64)],
++        SortedBuildConfig::default(),
++        &mut workspace,
++    )?;
++    let mut out = [Some(91)];
++    assert!(
++        sorted
++            .get_many(&foreign, &[1], &mut out, &mut workspace)
++            .is_err()
++    );
++    assert_eq!(out, [Some(91)]);
++    assert!(
++        sorted
++            .get_many(&arena, &[], &mut out, &mut workspace)
++            .is_err()
++    );
++    assert_eq!(out, [Some(91)]);
++    assert!(counter.counts().reads.is_empty());
++    Ok(())
++}
++
++struct FailingMemory {
++    bytes: VecMemory,
++    left: Rc<Cell<Option<usize>>>,
++}
++// SAFETY: this uniquely owned backend only injects read failures; it exposes no
++// mutable alias and forwards all physical byte operations unchanged.
++unsafe impl Memory for FailingMemory {
++    fn len(&self) -> u64 {
++        self.bytes.len()
++    }
++    fn grow_to(&mut self, len: u64) -> Result<()> {
++        self.bytes.grow_to(len)
++    }
++    fn read(&self, at: u64, out: &mut [u8]) -> Result<()> {
++        if let Some(left) = self.left.get() {
++            if left == 0 {
++                return Err(Error::Capacity);
++            }
++            self.left.set(Some(left - 1));
++        }
++        self.bytes.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> Result<()> {
++        self.bytes.write(at, bytes)
++    }
++}
++
++#[test]
++fn frozen_bulk_failure_preserves_unvisited_original_positions() -> Result<()> {
++    let left = Rc::new(Cell::new(None));
++    let mut arena = Arena::format(FailingMemory {
++        bytes: VecMemory::new(),
++        left: left.clone(),
++    })?;
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let map = FrozenSortedMap::from_sorted(
++        &mut arena,
++        (0..600u64).map(|i| (i, !i)).collect(),
++        SortedBuildConfig::default(),
++        &mut workspace,
++    )?;
++    let keys: Vec<_> = (0..600u64).rev().collect();
++    let mut out = vec![Some(37); keys.len()];
++    left.set(Some(0));
++    assert_eq!(
++        map.get_many(&arena, &keys, &mut out, &mut workspace),
++        Err(Error::Capacity)
++    );
++    assert!(out.iter().all(|value| *value == Some(37)));
++    left.set(Some(2)); // First directory and first leaf complete; next directory fails.
++    assert_eq!(
++        map.get_many(&arena, &keys, &mut out, &mut workspace),
++        Err(Error::Capacity)
++    );
++    for (&key, actual) in keys.iter().zip(out) {
++        assert_eq!(actual, if key < 255 { Some(!key) } else { Some(37) });
++    }
++    Ok(())
++}

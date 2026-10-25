@@ -1,0 +1,8 @@
+{
+  "source": "4545c53cd226bbceb42a3e96fdfef8fe7c91bb80",
+  "fixture": "rrt/tests/takt-ic/src/main.rs",
+  "fixture_sha256": "40c3f8fa0895aa0c3b2073d290993da68dc558fb8da578b868d6df52ede3d934",
+  "runner_sha256": "ad36c51d5b2cb432e85fe214a25b7582cd211e70bf7a7c3c1a7eb969f01d974a",
+  "corrected_host_receipt_sha256": "401abe93e3d454759b2f4654ea2a3b453bd638368ee7d2de29939414a0a41a85",
+  "scope": "Exact corrected host binary reused; no binary included. Native fixture budget correction only; canister source91db remains unchanged."
+}

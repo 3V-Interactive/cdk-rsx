@@ -1,0 +1,398 @@
+--- a/bench/candid/tests/api_cases.rs
++++ b/bench/candid/tests/api_cases.rs
+@@ -62,10 +62,12 @@
+                         let actual = app.update(&mut store, |app| app.api_write(&step.request))?;
+                         step.expected.check(&actual, &format!("{context} finalize"));
+                     }
++                    let mut check_verifier = case.check_verifier();
+                     for step in &case.checks {
+                         let actual = app.read(&store, |app| app.api_read(&step.request))?;
+-                        step.expected.check(&actual, &format!("{context} check"));
++                        check_verifier.check(&actual, &format!("{context} check"));
+                     }
++                    check_verifier.finish(&format!("{context} check"));
+                     assert_fixture_length!($length, app, store, case, size, context);
+                 }
+             }
+--- a/bench/runner/src/api_cases/hash_map.rs
++++ b/bench/runner/src/api_cases/hash_map.rs
+@@ -406,8 +406,6 @@
+             "entries",
+         ),
+         size,
+-        32,
+-        true,
+     ));
+     let mut new = case(
+         "new_empty",
+--- a/bench/runner/src/api_cases/hash_set.rs
++++ b/bench/runner/src/api_cases/hash_set.rs
+@@ -285,8 +285,6 @@
+             "entries",
+         ),
+         size,
+-        32,
+-        false,
+     ));
+     let mut new = case(
+         "new_empty",
+--- a/bench/runner/src/api_cases/mod.rs
++++ b/bench/runner/src/api_cases/mod.rs
+@@ -32,6 +32,8 @@
+     pub numeric_pairs_upper: Option<u64>,
+     /// Unordered HashSet page: exact count of unique numeric keys in 0..upper.
+     pub numeric_values_upper: Option<u64>,
++    /// Bounded survivor query: each present value must retain its expected value.
++    pub allow_missing_values: bool,
+ }
+ impl From<Output> for Expected {
+     fn from(output: Output) -> Self {
+@@ -43,6 +45,7 @@
+             allowed_values: None,
+             numeric_pairs_upper: None,
+             numeric_values_upper: None,
++            allow_missing_values: false,
+         }
+     }
+ }
+@@ -87,6 +90,20 @@
+                     key < upper && keys.insert(key),
+                     "{context}: invalid or duplicate key"
+                 );
++            }
++            expected.values = actual.values.clone();
++        }
++        if self.allow_missing_values {
++            assert_eq!(
++                actual.values.len(),
++                expected.values.len(),
++                "{context}: survivor response length"
++            );
++            for (index, (value, original)) in actual.values.iter().zip(&expected.values).enumerate()
++            {
++                if value.is_some() {
++                    assert_eq!(value, original, "{context}: survivor at index {index}");
++                }
+             }
+             expected.values = actual.values.clone();
+         }
+@@ -162,6 +179,57 @@
+     pub operations: u64,
+     pub unit: &'static str,
+ }
++/// Checks bounded replies together, without retaining the replies themselves.
++pub struct CheckVerifier<'a> {
++    remaining: std::slice::Iter<'a, Step>,
++    missing: u64,
++    expected_missing: Option<u64>,
++}
++impl Case {
++    pub fn check_verifier(&self) -> CheckVerifier<'_> {
++        let survivor_chunks: Vec<_> = self
++            .checks
++            .iter()
++            .filter(|step| step.expected.allow_missing_values)
++            .collect();
++        let expected_missing = (!survivor_chunks.is_empty()).then(|| {
++            let queried: u64 = survivor_chunks
++                .iter()
++                .map(|step| step.expected.output.values.len() as u64)
++                .sum();
++            queried
++                .checked_sub(self.expected_len)
++                .expect("survivor query domain smaller than expected cardinality")
++        });
++        CheckVerifier {
++            remaining: self.checks.iter(),
++            missing: 0,
++            expected_missing,
++        }
++    }
++}
++impl CheckVerifier<'_> {
++    pub fn check(&mut self, actual: &Output, context: &str) {
++        let step = self
++            .remaining
++            .next()
++            .expect("unexpected verification reply");
++        step.expected.check(actual, context);
++        if step.expected.allow_missing_values {
++            self.missing += actual.values.iter().filter(|value| value.is_none()).count() as u64;
++        }
++    }
++    pub fn finish(self, context: &str) {
++        assert_eq!(
++            self.remaining.len(),
++            0,
++            "{context}: missing verification replies"
++        );
++        if let Some(expected) = self.expected_missing {
++            assert_eq!(self.missing, expected, "{context}: total missing-key count");
++        }
++    }
++}
+ pub fn cases(kind: &str, size: u64, ids: &[Vec<u8>]) -> Vec<Case> {
+     match kind {
+         "map" => map::cases(size, ids),
+--- a/bench/runner/src/api_cases/new_common.rs
++++ b/bench/runner/src/api_cases/new_common.rs
+@@ -51,17 +51,17 @@
+         .push(step(request("get", keys, 0, 0), values(expected)));
+     case
+ }
+-pub fn checked_survivors(mut case: Case, size: u64, removed: u64, pairs: bool) -> Case {
+-    let mut check = step(
+-        request("iter_prefix", vec![], 0, size),
+-        values(vec![None; (size - removed) as usize]),
+-    );
+-    if pairs {
+-        check.expected.numeric_pairs_upper = Some(size);
+-    } else {
+-        check.expected.numeric_values_upper = Some(size);
+-    }
+-    case.checks.push(check);
++pub fn checked_survivors(mut case: Case, size: u64) -> Case {
++    // Keep Candid requests and replies far below the SDK's 128 KiB envelope.
++    for start in (0..size).step_by(512) {
++        let end = (start + 512).min(size);
++        let mut check = step(
++            request("get", (start..end).collect(), 0, 0),
++            values((start..end).map(Some)),
++        );
++        check.expected.allow_missing_values = true;
++        case.checks.push(check);
++    }
+     case
+ }
+ pub fn clear_steps(size: u64, budget: u64) -> Vec<Step> {
+@@ -136,93 +136,105 @@
+                 .is_err()
+         );
+     }
+-    fn surviving_output(pairs: bool) -> Output {
+-        // A scattered subset ensures the oracle does not assume removal order.
+-        let keys: Vec<u64> = (0..100)
+-            .filter(|key| !(1..96).step_by(3).any(|removed| removed == *key))
+-            .rev()
++    fn clear_case(kind: &str, size: u64) -> Case {
++        super::super::cases(kind, size, &[])
++            .into_iter()
++            .find(|case| case.name == "clear_step32")
++            .unwrap()
++    }
++    fn survivor_reply(step: &Step, size: u64, missing: u64) -> Output {
++        let removed: std::collections::BTreeSet<_> = (0..missing)
++            .map(|i| i * (size - 1) / (missing - 1))
+             .collect();
+-        Output {
+-            ids: if pairs {
+-                keys.iter().map(|key| key.to_le_bytes().to_vec()).collect()
+-            } else {
+-                vec![]
+-            },
+-            ..values(keys.into_iter().map(Some))
++        values(
++            step.request
++                .keys
++                .iter()
++                .map(|key| (!removed.contains(key)).then_some(*key)),
++        )
++    }
++    #[test]
++    fn unordered_clear_queries_every_original_key_in_bounded_chunks() {
++        for kind in ["hash-map", "hash-set"] {
++            for size in [100u64, 1100, 10_000, 100_000] {
++                let case = clear_case(kind, size);
++                assert_eq!(case.checks.len() as u64, size.div_ceil(512));
++                let mut next = 0;
++                let mut verifier = case.check_verifier();
++                for step in &case.checks {
++                    assert_eq!(step.request.operation, "get");
++                    assert!(!step.request.keys.is_empty() && step.request.keys.len() <= 512);
++                    for (&key, &value) in step.request.keys.iter().zip(&step.expected.output.values)
++                    {
++                        assert_eq!(key, next);
++                        assert_eq!(value, Some(key));
++                        next += 1;
++                    }
++                    verifier.check(&survivor_reply(step, size, 32), "valid scattered removals");
++                }
++                assert_eq!(next, size);
++                verifier.finish("valid scattered removals");
++            }
+         }
+     }
+     #[test]
+-    fn unordered_clear_verifies_every_survivor() {
+-        for (kind, pairs) in [("hash-map", true), ("hash-set", false)] {
+-            let case = super::super::cases(kind, 100, &[])
+-                .into_iter()
+-                .find(|case| case.name == "clear_step32")
+-                .unwrap();
+-            assert_eq!(case.checks.len(), 1);
+-            let check = &case.checks[0];
+-            assert_eq!(check.request.operation, "iter_prefix");
+-            assert_eq!(check.request.limit, 100);
+-            assert!(check.request.keys.is_empty());
+-            check
+-                .expected
+-                .check(&surviving_output(pairs), "valid unordered clear");
++    fn unordered_clear_rejects_wrong_total_missing_count() {
++        for kind in ["hash-map", "hash-set"] {
++            for missing in [31, 33] {
++                let case = clear_case(kind, 1100);
++                let mut verifier = case.check_verifier();
++                for step in &case.checks {
++                    verifier.check(&survivor_reply(step, 1100, missing), "valid chunk");
++                }
++                assert!(
++                    std::panic::catch_unwind(|| verifier.finish("wrong total missing")).is_err()
++                );
++            }
+         }
+     }
+     #[test]
+-    fn unordered_clear_rejects_wrong_count_values_and_membership() {
+-        for (kind, pairs) in [("hash-map", true), ("hash-set", false)] {
+-            let case = super::super::cases(kind, 100, &[])
+-                .into_iter()
+-                .find(|case| case.name == "clear_step32")
+-                .unwrap();
+-            let expected = &case.checks[0].expected;
+-            let valid = surviving_output(pairs);
+-            let mut wrong = valid.clone();
+-            wrong.values.pop(); // 33 removed, not 32.
+-            if pairs {
+-                wrong.ids.pop();
++    fn unordered_clear_rejects_wrong_values_lengths_and_incomplete_replies() {
++        for kind in ["hash-map", "hash-set"] {
++            let case = clear_case(kind, 1100);
++            for mutation in ["short", "long", "wrong_value", "unexpected_field"] {
++                let result = std::panic::catch_unwind(|| {
++                    let mut verifier = case.check_verifier();
++                    for (index, step) in case.checks.iter().enumerate() {
++                        let mut reply = survivor_reply(step, 1100, 32);
++                        if index == 1 {
++                            match mutation {
++                                "short" => {
++                                    reply.values.pop();
++                                }
++                                "long" => reply.values.push(Some(1100)),
++                                "wrong_value" => reply.values[1] = Some(u64::MAX),
++                                "unexpected_field" => reply.visited = 1,
++                                _ => unreachable!(),
++                            }
++                        }
++                        verifier.check(&reply, mutation);
++                    }
++                    verifier.finish(mutation);
++                });
++                assert!(result.is_err(), "accepted {mutation}");
+             }
+             assert!(
+-                std::panic::catch_unwind(|| expected.check(&wrong, "too few survivors")).is_err()
++                std::panic::catch_unwind(|| {
++                    let mut verifier = case.check_verifier();
++                    verifier.check(&survivor_reply(&case.checks[0], 1100, 32), "first chunk");
++                    verifier.finish("remaining chunks skipped");
++                })
++                .is_err()
+             );
+-            wrong = valid.clone();
+-            wrong.values.push(Some(1)); // Only 31 removed.
+-            if pairs {
+-                wrong.ids.push(1u64.to_le_bytes().to_vec());
+-            }
+             assert!(
+-                std::panic::catch_unwind(|| expected.check(&wrong, "too many survivors")).is_err()
++                std::panic::catch_unwind(|| {
++                    let mut verifier = case.check_verifier();
++                    let first = survivor_reply(&case.checks[0], 1100, 32);
++                    verifier.check(&first, "first chunk");
++                    verifier.check(&first, "duplicate first chunk");
++                })
++                .is_err()
+             );
+-            wrong = valid.clone();
+-            wrong.values[0] = wrong.values[1];
+-            if pairs {
+-                wrong.ids[0] = wrong.ids[1].clone();
+-            }
+-            assert!(
+-                std::panic::catch_unwind(|| expected.check(&wrong, "duplicate survivor")).is_err()
+-            );
+-            wrong = valid.clone();
+-            wrong.values[0] = Some(100);
+-            if pairs {
+-                wrong.ids[0] = 100u64.to_le_bytes().to_vec();
+-            }
+-            assert!(
+-                std::panic::catch_unwind(|| expected.check(&wrong, "non-original key")).is_err()
+-            );
+-            wrong = valid.clone();
+-            wrong.values[0] = None;
+-            assert!(
+-                std::panic::catch_unwind(|| expected.check(&wrong, "missing survivor value"))
+-                    .is_err()
+-            );
+-            if pairs {
+-                wrong = valid.clone();
+-                wrong.values[0] = Some(1);
+-                assert!(
+-                    std::panic::catch_unwind(|| expected.check(&wrong, "wrong survivor value"))
+-                        .is_err()
+-                );
+-            }
+         }
+     }
+     #[test]
+--- a/bench/runner/src/bin/api.rs
++++ b/bench/runner/src/bin/api.rs
+@@ -579,15 +579,16 @@
+                             step.expected
+                                 .check(&m.output, &format!("{kind}/{}/finalize", case.name));
+                         }
++                        let mut check_verifier = case.check_verifier();
+                         for step in &case.checks {
+                             let out: api::Output =
+                                 query(&pic, cid, "api_check", (step.request.clone(),));
+-                            step.expected
+-                                .check(&out, &format!("{kind}/{}/postcheck", case.name));
++                            check_verifier.check(&out, &format!("{kind}/{}/postcheck", case.name));
+                             if kind == "node-store" {
+                                 verify_node_ids(&pic, cid, &out);
+                             }
+                         }
++                        check_verifier.finish(&format!("{kind}/{}/postcheck", case.name));
+                         let body: u64 = steps
+                             .iter()
+                             .map(|s| s["instructions"].as_u64().unwrap())
+@@ -685,3 +686,28 @@
+         std::panic::resume_unwind(failure);
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    #[test]
++    fn bounded_survivor_checks_fit_transport_envelopes() {
++        // The SDK accepts 128 KiB arguments/replies. Keep each actual encoded
++        // verification message below 8 KiB, without changing that SDK limit.
++        for kind in ["hash-map", "hash-set"] {
++            let case = super::api_cases::cases(kind, 100_000, &[])
++                .into_iter()
++                .find(|case| case.name == "clear_step32")
++                .unwrap();
++            for step in &case.checks {
++                assert_eq!(step.request.operation, "get");
++                assert!(!step.request.keys.is_empty() && step.request.keys.len() <= 512);
++                let reply = super::api::Output {
++                    values: step.request.keys.iter().copied().map(Some).collect(),
++                    ..Default::default()
++                };
++                assert!(candid::encode_args((step.request.clone(),)).unwrap().len() < 8 * 1024);
++                assert!(candid::encode_args((reply,)).unwrap().len() < 8 * 1024);
++            }
++        }
++    }
++}

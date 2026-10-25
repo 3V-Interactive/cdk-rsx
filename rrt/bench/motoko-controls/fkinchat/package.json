@@ -1,0 +1,21 @@
+{
+  "name": "fkinchat-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "generate": "node build.mjs --generate-only",
+    "check": "node build.mjs --check",
+    "build": "node build.mjs",
+    "verify-build": "node scripts/verify-build.mjs",
+    "test": "node --test bench/*.test.mjs",
+    "bench": "node bench/benchmark.mjs",
+    "bench:smoke": "node bench/benchmark.mjs --smoke"
+  },
+  "dependencies": {
+    "@dfinity/pic": "0.16.1",
+    "@icp-sdk/core": "6.1.0",
+    "dcid": "file:../dcid/typescript"
+  }
+}

@@ -1,0 +1,3756 @@
+{
+  "engine": "nyxus",
+  "status": "PASS_EXACT_CONTROL_SOURCE_AND_ARTIFACT_IDENTITY",
+  "originalManifest": {
+    "path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/main-selected/artifact/manifest.json",
+    "sha256": "43b5b0d58a4e920b43941633bd022c2dac441d403f71767ef8621ff179f75534",
+    "bytes": 3304335
+  },
+  "derivedManifest": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/artifacts-nyxus/manifest.json",
+    "sha256": "7619c835e81edfeb4cb1add726aab9cba8fc2d7bc93531a44daa2086e133504f"
+  },
+  "sourceCommit": "f2de1963d4b926b036d0a26f1ec220b3ba9f6919",
+  "currentCommit": "07652039",
+  "wasmSha256": "27c8881e9e35acf8c4fc3179573a5558b55e990a0c56c91825de5747d7643b5c",
+  "artifactRebuilt": false,
+  "sourceRows": 12245,
+  "currentSourceLocators": 774,
+  "immutableOriginalSnapshots": [
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/README.md",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/README.md",
+      "sha256": "6a4e98e32a335147b79023e2babf2cdc1bae8425ba057d7d187745cb1d26b14a",
+      "bytes": 18214
+    },
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "sha256": "1502d2a59d2ae91534034fb0e8e6045d6ec2baced5ef8290f8bee059cdb7eaec",
+      "bytes": 27938
+    },
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "sha256": "ff3bf992428ca31b8acc9c9c7e5a529fa7269d96252f9dbb47a9b1c3fd0a9212",
+      "bytes": 42470
+    },
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/lib.rs",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/src/lib.rs",
+      "sha256": "4378e4b01fd83daa0ccba0a54fc2e42ba1aee7e0f5b434a6a7e6c7a007f197c4",
+      "bytes": 2665
+    },
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+      "sha256": "e473a8f7b2faa2e259de20cbeab8448c01af13bbc30c4cc9c7a1fb56cc43990f",
+      "bytes": 18371
+    },
+    {
+      "original": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_tests.rs",
+      "guard": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/unchanged-original-inventory/nyxus/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_tests.rs",
+      "sha256": "b206776a0e10f636da3fa2b0bb7b6047782221998e1c4fc34009472871081012",
+      "bytes": 18842
+    }
+  ],
+  "selectedDependencyGraphIncludesBuildAndDevSuperset": [
+    {
+      "package": "ahash@0.8.12",
+      "features": [
+        "default",
+        "getrandom",
+        "runtime-rng",
+        "serde",
+        "std"
+      ],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "getrandom@0.3.4",
+        "once_cell@1.21.4",
+        "serde@1.0.229",
+        "version_check@0.9.5",
+        "zerocopy@0.8.63"
+      ]
+    },
+    {
+      "package": "aho-corasick@1.1.5",
+      "features": [
+        "perf-literal",
+        "std"
+      ],
+      "dependencies": [
+        "memchr@2.8.3"
+      ]
+    },
+    {
+      "package": "allocator-api2@0.2.21",
+      "features": [
+        "alloc"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "autocfg@1.5.1",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "bit-set@0.8.0",
+      "features": [
+        "std"
+      ],
+      "dependencies": [
+        "bit-vec@0.8.0"
+      ]
+    },
+    {
+      "package": "bit-vec@0.8.0",
+      "features": [
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "bitflags@2.13.2",
+      "features": [
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "block-buffer@0.10.4",
+      "features": [],
+      "dependencies": [
+        "generic-array@0.14.7"
+      ]
+    },
+    {
+      "package": "borrow-or-share@0.2.4",
+      "features": [
+        "alloc"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "bumpalo@3.20.3",
+      "features": [
+        "default"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "bytecount@0.6.9",
+      "features": [
+        "runtime-dispatch-simd"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "cdk-rsx-collections@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-engine-hylix@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "serde@1.0.229",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-common@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-store@0.1.0"
+      ]
+    },
+    {
+      "package": "cdk-rsx-const-sha256@0.1.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "cdk-rsx-engine-hylix-derive@0.1.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "cdk-rsx-engine-hylix@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-engine-hylix-derive@0.1.0",
+        "cdk-rsx-platform@0.1.0",
+        "ic_principal@0.1.5",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-engine-nyxus-derive@0.1.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "cdk-rsx-engine-nyxus@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-engine-nyxus-derive@0.1.0",
+        "cdk-rsx-platform@0.1.0",
+        "ic_principal@0.1.5",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-executor@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-platform@0.1.0",
+        "cdk-rsx-sys@0.1.0",
+        "slotmap@1.1.1",
+        "smallvec@1.16.3"
+      ]
+    },
+    {
+      "package": "cdk-rsx-ic-wire@0.5.0",
+      "features": [
+        "typescript"
+      ],
+      "dependencies": [
+        "ic-wire-derive@0.5.0",
+        "postcard@1.1.3",
+        "serde@1.0.229",
+        "serde_derive@1.0.229",
+        "serde_json@1.0.154"
+      ]
+    },
+    {
+      "package": "cdk-rsx-macros@0.1.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "cdk-rsx-memory-abi-derive@0.1.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119",
+        "unicode-ident@1.0.27"
+      ]
+    },
+    {
+      "package": "cdk-rsx-memory-abi@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-const-sha256@0.1.0",
+        "cdk-rsx-memory-abi-derive@0.1.0",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-page-profile@0.1.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "cdk-rsx-platform@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-page-profile@0.1.0"
+      ]
+    },
+    {
+      "package": "cdk-rsx-reactor@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-common@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-store@0.1.0",
+        "cdk-rsx-timers@0.1.0",
+        "cdk-rsx@0.1.0",
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "cdk-rsx-rechain@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-common@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-reactor@0.1.0",
+        "cdk-rsx-store@0.1.0",
+        "cdk-rsx-wire@0.1.0",
+        "cdk-rsx@0.1.0",
+        "hex@0.4.3",
+        "ic-certification@3.2.0",
+        "serde@1.0.229",
+        "serde_cbor@0.11.2",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-store-derive@0.1.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "cdk-rsx-store@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-engine-hylix@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-executor@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-platform@0.1.0",
+        "cdk-rsx-store-derive@0.1.0",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx-sys@0.1.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "cdk-rsx-takt-generator@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-common@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-reactor@0.1.0",
+        "cdk-rsx-store@0.1.0",
+        "cdk-rsx-takt@0.1.0",
+        "jsonschema@0.59.0",
+        "serde@1.0.229",
+        "serde_json@1.0.154",
+        "sha2@0.10.9",
+        "trybuild@1.0.122"
+      ]
+    },
+    {
+      "package": "cdk-rsx-takt@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-common@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-reactor@0.1.0",
+        "cdk-rsx-store@0.1.0",
+        "cdk-rsx@0.1.0",
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "cdk-rsx-timers@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-executor@0.1.0",
+        "cdk-rsx-sys@0.1.0",
+        "cdk-rsx-wire@0.1.0",
+        "slotmap@1.1.1"
+      ]
+    },
+    {
+      "package": "cdk-rsx-wire@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-ic-wire@0.5.0",
+        "cdk-rsx-macros@0.1.0",
+        "ic_principal@0.1.5",
+        "serde@1.0.229",
+        "serde_bytes@0.11.19",
+        "serde_derive@1.0.229",
+        "serde_json@1.0.154",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "cdk-rsx@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-executor@0.1.0",
+        "cdk-rsx-macros@0.1.0",
+        "cdk-rsx-page-profile@0.1.0",
+        "cdk-rsx-platform@0.1.0",
+        "cdk-rsx-sys@0.1.0",
+        "cdk-rsx-timers@0.1.0",
+        "cdk-rsx-wire@0.1.0",
+        "ic-error-types@0.2.0",
+        "ic_principal@0.1.5",
+        "inventory@0.3.25",
+        "pin-project-lite@0.2.17",
+        "serde@1.0.229",
+        "serde_json@1.0.154",
+        "thiserror@2.0.18"
+      ]
+    },
+    {
+      "package": "cfg-if@1.0.5",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "cobs@0.3.0",
+      "features": [],
+      "dependencies": [
+        "thiserror@2.0.18"
+      ]
+    },
+    {
+      "package": "cpufeatures@0.2.17",
+      "features": [],
+      "dependencies": [
+        "libc@0.2.191"
+      ]
+    },
+    {
+      "package": "crc32fast@1.5.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "cfg-if@1.0.5"
+      ]
+    },
+    {
+      "package": "crypto-common@0.1.7",
+      "features": [
+        "std"
+      ],
+      "dependencies": [
+        "generic-array@0.14.7",
+        "typenum@1.20.1"
+      ]
+    },
+    {
+      "package": "data-encoding@2.11.1",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "digest@0.10.7",
+      "features": [
+        "alloc",
+        "block-buffer",
+        "core-api",
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "block-buffer@0.10.4",
+        "crypto-common@0.1.7"
+      ]
+    },
+    {
+      "package": "email_address@0.2.9",
+      "features": [
+        "default",
+        "serde",
+        "serde_support"
+      ],
+      "dependencies": [
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "embedded-io@0.4.0",
+      "features": [
+        "alloc"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "embedded-io@0.6.1",
+      "features": [
+        "alloc"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "equivalent@1.0.3",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "fancy-regex@0.19.2",
+      "features": [
+        "default",
+        "perf",
+        "std",
+        "unicode",
+        "variable-lookbehinds"
+      ],
+      "dependencies": [
+        "bit-set@0.8.0",
+        "regex-automata@0.4.18",
+        "regex-syntax@0.8.11"
+      ]
+    },
+    {
+      "package": "fluent-uri@0.4.1",
+      "features": [
+        "alloc",
+        "default",
+        "impl-error",
+        "serde",
+        "std"
+      ],
+      "dependencies": [
+        "borrow-or-share@0.2.4",
+        "ref-cast@1.0.27",
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "foldhash@0.2.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "fraction@0.17.0",
+      "features": [
+        "num-bigint",
+        "with-bigint"
+      ],
+      "dependencies": [
+        "num-bigint@0.4.8",
+        "num@0.4.3"
+      ]
+    },
+    {
+      "package": "generic-array@0.14.7",
+      "features": [
+        "more_lengths"
+      ],
+      "dependencies": [
+        "typenum@1.20.1",
+        "version_check@0.9.5"
+      ]
+    },
+    {
+      "package": "getrandom@0.3.4",
+      "features": [
+        "wasm_js"
+      ],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "js-sys@0.3.106",
+        "libc@0.2.191",
+        "r-efi@5.3.0",
+        "wasip2@1.0.4+wasi-0.2.12",
+        "wasm-bindgen@0.2.129"
+      ]
+    },
+    {
+      "package": "glob@0.3.4",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "half@1.8.3",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "hashbrown@0.17.1",
+      "features": [
+        "allocator-api2",
+        "default",
+        "default-hasher",
+        "equivalent",
+        "inline-more",
+        "raw-entry"
+      ],
+      "dependencies": [
+        "allocator-api2@0.2.21",
+        "equivalent@1.0.3",
+        "foldhash@0.2.0"
+      ]
+    },
+    {
+      "package": "heck@0.5.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "hex@0.4.3",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "ic-certification@3.2.0",
+      "features": [
+        "default",
+        "serde"
+      ],
+      "dependencies": [
+        "hex@0.4.3",
+        "serde@1.0.229",
+        "serde_bytes@0.11.19",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "ic-error-types@0.2.0",
+      "features": [],
+      "dependencies": [
+        "serde@1.0.229",
+        "strum@0.26.3",
+        "strum_macros@0.26.4"
+      ]
+    },
+    {
+      "package": "ic-wire-derive@0.5.0",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@3.0.9"
+      ]
+    },
+    {
+      "package": "ic_principal@0.1.5",
+      "features": [
+        "convert",
+        "default",
+        "self_authenticating",
+        "serde"
+      ],
+      "dependencies": [
+        "crc32fast@1.5.2",
+        "data-encoding@2.11.1",
+        "serde@1.0.229",
+        "sha2@0.10.9",
+        "thiserror@1.0.69"
+      ]
+    },
+    {
+      "package": "indexmap@2.14.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "equivalent@1.0.3",
+        "hashbrown@0.17.1"
+      ]
+    },
+    {
+      "package": "inventory@0.3.25",
+      "features": [],
+      "dependencies": [
+        "rustversion@1.0.23"
+      ]
+    },
+    {
+      "package": "itoa@1.0.18",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "js-sys@0.3.106",
+      "features": [],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "wasm-bindgen@0.2.129"
+      ]
+    },
+    {
+      "package": "jsonschema-regex@0.59.0",
+      "features": [],
+      "dependencies": [
+        "regex-syntax@0.8.11"
+      ]
+    },
+    {
+      "package": "jsonschema-value@0.59.0",
+      "features": [
+        "default",
+        "serde_json"
+      ],
+      "dependencies": [
+        "ahash@0.8.12",
+        "bytecount@0.6.9",
+        "fraction@0.17.0",
+        "getrandom@0.3.4",
+        "num-cmp@0.1.0",
+        "num-traits@0.2.19",
+        "serde_json@1.0.154",
+        "zmij@1.0.23"
+      ]
+    },
+    {
+      "package": "jsonschema@0.59.0",
+      "features": [],
+      "dependencies": [
+        "ahash@0.8.12",
+        "bytecount@0.6.9",
+        "data-encoding@2.11.1",
+        "email_address@0.2.9",
+        "fancy-regex@0.19.2",
+        "fraction@0.17.0",
+        "getrandom@0.3.4",
+        "itoa@1.0.18",
+        "jsonschema-regex@0.59.0",
+        "jsonschema-value@0.59.0",
+        "num-cmp@0.1.0",
+        "num-traits@0.2.19",
+        "percent-encoding@2.3.2",
+        "referencing@0.59.0",
+        "regex@1.13.1",
+        "serde@1.0.229",
+        "serde_json@1.0.154",
+        "strum@0.28.0",
+        "unicode-general-category@1.1.0",
+        "uuid-simd@0.8.0"
+      ]
+    },
+    {
+      "package": "libc@0.2.191",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "lock_api@0.4.14",
+      "features": [
+        "atomic_usize",
+        "default"
+      ],
+      "dependencies": [
+        "scopeguard@1.2.0"
+      ]
+    },
+    {
+      "package": "memchr@2.8.3",
+      "features": [
+        "alloc",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "micromap@0.3.0",
+      "features": [
+        "default"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "num-bigint@0.4.8",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "num-integer@0.1.47",
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "num-cmp@0.1.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "num-complex@0.4.6",
+      "features": [
+        "std"
+      ],
+      "dependencies": [
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "num-integer@0.1.47",
+      "features": [
+        "i128",
+        "std"
+      ],
+      "dependencies": [
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "num-iter@0.1.46",
+      "features": [
+        "i128",
+        "std"
+      ],
+      "dependencies": [
+        "num-integer@0.1.47",
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "num-rational@0.4.2",
+      "features": [
+        "num-bigint",
+        "num-bigint-std",
+        "std"
+      ],
+      "dependencies": [
+        "num-bigint@0.4.8",
+        "num-integer@0.1.47",
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "num-traits@0.2.19",
+      "features": [
+        "default",
+        "i128",
+        "std"
+      ],
+      "dependencies": [
+        "autocfg@1.5.1"
+      ]
+    },
+    {
+      "package": "num@0.4.3",
+      "features": [
+        "num-bigint",
+        "std"
+      ],
+      "dependencies": [
+        "num-bigint@0.4.8",
+        "num-complex@0.4.6",
+        "num-integer@0.1.47",
+        "num-iter@0.1.46",
+        "num-rational@0.4.2",
+        "num-traits@0.2.19"
+      ]
+    },
+    {
+      "package": "once_cell@1.21.4",
+      "features": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "outref@0.5.2",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "parking_lot@0.12.5",
+      "features": [
+        "default"
+      ],
+      "dependencies": [
+        "lock_api@0.4.14",
+        "parking_lot_core@0.9.12"
+      ]
+    },
+    {
+      "package": "parking_lot_core@0.9.12",
+      "features": [],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "libc@0.2.191",
+        "redox_syscall@0.5.18",
+        "smallvec@1.16.3",
+        "windows-link@0.2.1"
+      ]
+    },
+    {
+      "package": "percent-encoding@2.3.2",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "pin-project-lite@0.2.17",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "postcard@1.1.3",
+      "features": [
+        "alloc"
+      ],
+      "dependencies": [
+        "cobs@0.3.0",
+        "embedded-io@0.4.0",
+        "embedded-io@0.6.1",
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "proc-macro2@1.0.107",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "dependencies": [
+        "unicode-ident@1.0.27"
+      ]
+    },
+    {
+      "package": "quote@1.0.47",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "dependencies": [
+        "proc-macro2@1.0.107"
+      ]
+    },
+    {
+      "package": "r-efi@5.3.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "redox_syscall@0.5.18",
+      "features": [
+        "default",
+        "userspace"
+      ],
+      "dependencies": [
+        "bitflags@2.13.2"
+      ]
+    },
+    {
+      "package": "ref-cast-impl@1.0.27",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@3.0.9"
+      ]
+    },
+    {
+      "package": "ref-cast@1.0.27",
+      "features": [],
+      "dependencies": [
+        "ref-cast-impl@1.0.27"
+      ]
+    },
+    {
+      "package": "referencing@0.59.0",
+      "features": [
+        "default"
+      ],
+      "dependencies": [
+        "ahash@0.8.12",
+        "fluent-uri@0.4.1",
+        "getrandom@0.3.4",
+        "hashbrown@0.17.1",
+        "itoa@1.0.18",
+        "micromap@0.3.0",
+        "parking_lot@0.12.5",
+        "percent-encoding@2.3.2",
+        "serde_json@1.0.154"
+      ]
+    },
+    {
+      "package": "regex-automata@0.4.18",
+      "features": [
+        "alloc",
+        "dfa-onepass",
+        "dfa-search",
+        "hybrid",
+        "meta",
+        "nfa",
+        "nfa-backtrack",
+        "nfa-pikevm",
+        "nfa-thompson",
+        "perf",
+        "perf-inline",
+        "perf-literal",
+        "perf-literal-multisubstring",
+        "perf-literal-substring",
+        "std",
+        "syntax",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment",
+        "unicode-word-boundary"
+      ],
+      "dependencies": [
+        "aho-corasick@1.1.5",
+        "memchr@2.8.3",
+        "regex-syntax@0.8.11"
+      ]
+    },
+    {
+      "package": "regex-syntax@0.8.11",
+      "features": [
+        "default",
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "regex@1.13.1",
+      "features": [
+        "default",
+        "perf",
+        "perf-backtrack",
+        "perf-cache",
+        "perf-dfa",
+        "perf-inline",
+        "perf-literal",
+        "perf-onepass",
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ],
+      "dependencies": [
+        "aho-corasick@1.1.5",
+        "memchr@2.8.3",
+        "regex-automata@0.4.18",
+        "regex-syntax@0.8.11"
+      ]
+    },
+    {
+      "package": "rrt-fourcans-canister@0.1.0",
+      "features": [],
+      "dependencies": [
+        "cdk-rsx-collections@0.1.0",
+        "cdk-rsx-common@0.1.0",
+        "cdk-rsx-engine-nyxus@0.1.0",
+        "cdk-rsx-memory-abi@0.1.0",
+        "cdk-rsx-reactor@0.1.0",
+        "cdk-rsx-rechain@0.1.0",
+        "cdk-rsx-store@0.1.0",
+        "cdk-rsx-takt-generator@0.1.0",
+        "cdk-rsx-takt@0.1.0",
+        "cdk-rsx@0.1.0",
+        "serde@1.0.229",
+        "sha2@0.10.9"
+      ]
+    },
+    {
+      "package": "rustversion@1.0.23",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "scopeguard@1.2.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "serde@1.0.229",
+      "features": [
+        "alloc",
+        "default",
+        "derive",
+        "rc",
+        "serde_derive",
+        "std"
+      ],
+      "dependencies": [
+        "serde_core@1.0.229",
+        "serde_derive@1.0.229"
+      ]
+    },
+    {
+      "package": "serde_bytes@0.11.19",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "serde@1.0.229",
+        "serde_core@1.0.229"
+      ]
+    },
+    {
+      "package": "serde_cbor@0.11.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "half@1.8.3",
+        "serde@1.0.229"
+      ]
+    },
+    {
+      "package": "serde_core@1.0.229",
+      "features": [
+        "alloc",
+        "rc",
+        "result",
+        "std"
+      ],
+      "dependencies": [
+        "serde_derive@1.0.229"
+      ]
+    },
+    {
+      "package": "serde_derive@1.0.229",
+      "features": [
+        "default"
+      ],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@3.0.9"
+      ]
+    },
+    {
+      "package": "serde_json@1.0.154",
+      "features": [
+        "alloc",
+        "default",
+        "float_roundtrip",
+        "indexmap",
+        "preserve_order",
+        "std"
+      ],
+      "dependencies": [
+        "foldhash@0.2.0",
+        "indexmap@2.14.2",
+        "itoa@1.0.18",
+        "memchr@2.8.3",
+        "serde@1.0.229",
+        "serde_core@1.0.229",
+        "zmij@1.0.23"
+      ]
+    },
+    {
+      "package": "serde_spanned@1.1.2",
+      "features": [
+        "alloc",
+        "serde",
+        "std"
+      ],
+      "dependencies": [
+        "serde_core@1.0.229"
+      ]
+    },
+    {
+      "package": "sha2@0.10.9",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "cpufeatures@0.2.17",
+        "digest@0.10.7"
+      ]
+    },
+    {
+      "package": "slotmap@1.1.1",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "version_check@0.9.5"
+      ]
+    },
+    {
+      "package": "smallvec@1.16.3",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "strum@0.26.3",
+      "features": [
+        "default",
+        "derive",
+        "std",
+        "strum_macros"
+      ],
+      "dependencies": [
+        "strum_macros@0.26.4"
+      ]
+    },
+    {
+      "package": "strum@0.28.0",
+      "features": [
+        "default",
+        "derive",
+        "std",
+        "strum_macros"
+      ],
+      "dependencies": [
+        "strum_macros@0.28.0"
+      ]
+    },
+    {
+      "package": "strum_macros@0.26.4",
+      "features": [],
+      "dependencies": [
+        "heck@0.5.0",
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "rustversion@1.0.23",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "strum_macros@0.28.0",
+      "features": [],
+      "dependencies": [
+        "heck@0.5.0",
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "syn@2.0.119",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit-mut"
+      ],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "unicode-ident@1.0.27"
+      ]
+    },
+    {
+      "package": "syn@3.0.9",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "fold",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit",
+        "visit-mut"
+      ],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "unicode-ident@1.0.27"
+      ]
+    },
+    {
+      "package": "target-tuple@1.0.2",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "termcolor@1.4.1",
+      "features": [],
+      "dependencies": [
+        "winapi-util@0.1.11"
+      ]
+    },
+    {
+      "package": "thiserror-impl@1.0.69",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "thiserror-impl@2.0.18",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "thiserror@1.0.69",
+      "features": [],
+      "dependencies": [
+        "thiserror-impl@1.0.69"
+      ]
+    },
+    {
+      "package": "thiserror@2.0.18",
+      "features": [
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "thiserror-impl@2.0.18"
+      ]
+    },
+    {
+      "package": "toml@1.1.8+spec-1.1.0",
+      "features": [
+        "default",
+        "display",
+        "parse",
+        "serde",
+        "std"
+      ],
+      "dependencies": [
+        "indexmap@2.14.2",
+        "serde_core@1.0.229",
+        "serde_spanned@1.1.2",
+        "toml_datetime@1.1.2+spec-1.1.0",
+        "toml_parser@1.1.5+spec-1.1.0",
+        "toml_writer@1.1.3+spec-1.1.0",
+        "winnow@1.0.4"
+      ]
+    },
+    {
+      "package": "toml_datetime@1.1.2+spec-1.1.0",
+      "features": [
+        "alloc",
+        "default",
+        "serde",
+        "std"
+      ],
+      "dependencies": [
+        "serde_core@1.0.229"
+      ]
+    },
+    {
+      "package": "toml_parser@1.1.5+spec-1.1.0",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "dependencies": [
+        "winnow@1.0.4"
+      ]
+    },
+    {
+      "package": "toml_writer@1.1.3+spec-1.1.0",
+      "features": [
+        "alloc",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "trybuild@1.0.122",
+      "features": [],
+      "dependencies": [
+        "glob@0.3.4",
+        "serde@1.0.229",
+        "serde_derive@1.0.229",
+        "serde_json@1.0.154",
+        "target-tuple@1.0.2",
+        "termcolor@1.4.1",
+        "toml@1.1.8+spec-1.1.0"
+      ]
+    },
+    {
+      "package": "typenum@1.20.1",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "unicode-general-category@1.1.0",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "unicode-ident@1.0.27",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "uuid-simd@0.8.0",
+      "features": [
+        "alloc",
+        "detect",
+        "std"
+      ],
+      "dependencies": [
+        "outref@0.5.2",
+        "vsimd@0.8.0"
+      ]
+    },
+    {
+      "package": "version_check@0.9.5",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "vsimd@0.8.0",
+      "features": [
+        "alloc",
+        "detect",
+        "std"
+      ],
+      "dependencies": []
+    },
+    {
+      "package": "wasip2@1.0.4+wasi-0.2.12",
+      "features": [],
+      "dependencies": [
+        "wit-bindgen@0.57.1"
+      ]
+    },
+    {
+      "package": "wasm-bindgen-macro-support@0.2.129",
+      "features": [],
+      "dependencies": [
+        "bumpalo@3.20.3",
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@3.0.9",
+        "wasm-bindgen-shared@0.2.129"
+      ]
+    },
+    {
+      "package": "wasm-bindgen-macro@0.2.129",
+      "features": [],
+      "dependencies": [
+        "quote@1.0.47",
+        "wasm-bindgen-macro-support@0.2.129"
+      ]
+    },
+    {
+      "package": "wasm-bindgen-shared@0.2.129",
+      "features": [],
+      "dependencies": [
+        "unicode-ident@1.0.27"
+      ]
+    },
+    {
+      "package": "wasm-bindgen@0.2.129",
+      "features": [],
+      "dependencies": [
+        "cfg-if@1.0.5",
+        "once_cell@1.21.4",
+        "rustversion@1.0.23",
+        "wasm-bindgen-macro@0.2.129",
+        "wasm-bindgen-shared@0.2.129"
+      ]
+    },
+    {
+      "package": "winapi-util@0.1.11",
+      "features": [],
+      "dependencies": [
+        "windows-sys@0.61.2"
+      ]
+    },
+    {
+      "package": "windows-link@0.2.1",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "windows-sys@0.61.2",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Networking",
+        "Win32_Networking_WinSock",
+        "Win32_Storage",
+        "Win32_Storage_FileSystem",
+        "Win32_System",
+        "Win32_System_Console",
+        "Win32_System_Diagnostics",
+        "Win32_System_Diagnostics_Debug",
+        "Win32_System_SystemInformation",
+        "default"
+      ],
+      "dependencies": [
+        "windows-link@0.2.1"
+      ]
+    },
+    {
+      "package": "winnow@1.0.4",
+      "features": [
+        "alloc",
+        "ascii",
+        "binary",
+        "default",
+        "parser",
+        "std"
+      ],
+      "dependencies": [
+        "memchr@2.8.3"
+      ]
+    },
+    {
+      "package": "wit-bindgen@0.57.1",
+      "features": [],
+      "dependencies": []
+    },
+    {
+      "package": "zerocopy-derive@0.8.63",
+      "features": [],
+      "dependencies": [
+        "proc-macro2@1.0.107",
+        "quote@1.0.47",
+        "syn@2.0.119"
+      ]
+    },
+    {
+      "package": "zerocopy@0.8.63",
+      "features": [
+        "simd"
+      ],
+      "dependencies": [
+        "zerocopy-derive@0.8.63"
+      ]
+    },
+    {
+      "package": "zmij@1.0.23",
+      "features": [],
+      "dependencies": []
+    }
+  ],
+  "selectedLocalSourceRows": [
+    {
+      "path": "rrt/bench/fourcans/Cargo.toml",
+      "sha256": "910aa13ba819a84e97b43899901d6fb7ced9793aea93f9043d0d07399a7e54b2",
+      "bytes": 872
+    },
+    {
+      "path": "rrt/bench/fourcans/build.rs",
+      "sha256": "0160ae7b824ed0d3dc0f9348b321a11ba53af27ebfff4cc3466084f80f05ac2d",
+      "bytes": 1790
+    },
+    {
+      "path": "rrt/bench/fourcans/src/admissions.rs",
+      "sha256": "3a2e44766ce23a9f75ad14da6c589a3f567b80e0c1e8a77a63cade2b3dfe744d",
+      "bytes": 12934
+    },
+    {
+      "path": "rrt/bench/fourcans/src/admissions/memory/mod.rs",
+      "sha256": "e9c7a1d56c719e5f9cc09dbcdd0a4ce7a039ba5da867e2568f4c029717443aea",
+      "bytes": 3241
+    },
+    {
+      "path": "rrt/bench/fourcans/src/admissions/memory/v1.rs",
+      "sha256": "9f43bb6bf810517fe4cd56d85331c06eda3089b20928dfbe217c34631621efff",
+      "bytes": 1887
+    },
+    {
+      "path": "rrt/bench/fourcans/src/api.rs",
+      "sha256": "89474f1e7059f9c5a9d1a5371c3b2b74585b548731bf4a0facf0bbfea60fee12",
+      "bytes": 973
+    },
+    {
+      "path": "rrt/bench/fourcans/src/bin/wire.rs",
+      "sha256": "a1c5cd756ea62643dfff9096777922efb5c4aa83b1c93fb753dbfa33087ec353",
+      "bytes": 111
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/memory/mod.rs",
+      "sha256": "4bd6ae49b5ac070cc7ac2e45a4a58e6c356b7ebb91252cdbd237a13050a19d48",
+      "bytes": 376
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/memory/v1.rs",
+      "sha256": "5c9d65271d767246a540aafa23d09f6b033f4e8211ea8175738e981c878757e5",
+      "bytes": 640
+    },
+    {
+      "path": "rrt/bench/fourcans/src/config/mod.rs",
+      "sha256": "52d8ab1fc5b16a06ef3ba2c46020c55240a9c5aced290462d35d4f3444ff8e18",
+      "bytes": 5136
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/memory/mod.rs",
+      "sha256": "4e09e096097ff902157a025571aa5276345f4d7f05f96d10b40cfe87c73a21c8",
+      "bytes": 1304
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/memory/v1.rs",
+      "sha256": "609fe5fb382becf7f947d13cd5019b6bb6c2eaca9ff8b5202c1caf3feeb73025",
+      "bytes": 1091
+    },
+    {
+      "path": "rrt/bench/fourcans/src/flows/mod.rs",
+      "sha256": "e1ec6304168b5a5c5b1fc600f4f0b4dc1b80f7f51016e6d8b8c3ff851e0c606a",
+      "bytes": 26096
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/memory/mod.rs",
+      "sha256": "a879355957af3d54b5dc20465cc6b668321a50f108fc123c10ce0d552dde0f7f",
+      "bytes": 590
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/memory/v1.rs",
+      "sha256": "ef2e3503e8e26fd69b0f34f069e606cc20adaad524741ba436d8e45abd7bd14b",
+      "bytes": 489
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/mod.rs",
+      "sha256": "4720f2bc9c343adb247531bf255e3cd7d638763d2b367fafbafd5c166f34a91c",
+      "bytes": 11509
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/selectors.rs",
+      "sha256": "32ed369b75a45841aacc9e0b1cec6f5eba0a4b73c983050f601a63e3801cea4e",
+      "bytes": 1351
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/tests.rs",
+      "sha256": "e913cedf41071fe3f840841c333e7f25f267e9538986667bcbffa8f1243219e1",
+      "bytes": 8698
+    },
+    {
+      "path": "rrt/bench/fourcans/src/lib.rs",
+      "sha256": "7aa91dba73931e5705a2cdb4c9b4698fbc606d96f93ab3017eb76cd5463bcd30",
+      "bytes": 13079
+    },
+    {
+      "path": "rrt/bench/fourcans/src/metrics.rs",
+      "sha256": "b52c8b7b58483b70c0bce24b5338a638d02f6c7103ae96d7a98fc33e838eaec5",
+      "bytes": 6514
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/admission.rs",
+      "sha256": "b5a3e68ff770417f58cc91142a6c482e3afbfcbc3092e89ecc94fa5319770591",
+      "bytes": 874
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/memory/mod.rs",
+      "sha256": "644e340a3a8f26a17296663691c51aa3190557387023a209befb25646ee30665",
+      "bytes": 332
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/memory/v1.rs",
+      "sha256": "ff082f739f02d20ef7d4bdbd2d92364725d7f86e6df6f3d6eb334bc96e892053",
+      "bytes": 1241
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "sha256": "1e8810b92d10bad8eac924a8442955d25b91ee7dbf01a3bf64c8617e16e75b67",
+      "bytes": 13599
+    },
+    {
+      "path": "rrt/bench/fourcans/src/tests.rs",
+      "sha256": "70ad23577872097216719a4ca34371b507d1ade15b7974801a48b9733ce15c08",
+      "bytes": 4062
+    },
+    {
+      "path": "rrt/bench/fourcans/src/wire.rs",
+      "sha256": "af223a6dc44daee2a2505ddbf6b25972e28ab5d0402d4b19e8b2e4501f9ac811",
+      "bytes": 3505
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/build.rs",
+      "sha256": "0473e18b3f1f245857839a770413bf209d111e066d556c09116a1286793670ce",
+      "bytes": 1828
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/child.takt.json",
+      "sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+      "bytes": 1756
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/memory/v1.rs",
+      "sha256": "5fb82a7a0f01260447933983c9a0459b9885eae20cc4006164dee8fbf5c3e894",
+      "bytes": 2350
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/mod.rs",
+      "sha256": "f6080fd62513d8f0e41680da7a245e1163245fce04f7b0fcdcb9dce008526409",
+      "bytes": 140
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/operations.rs",
+      "sha256": "23815abcf2c4d16796c85f9eebcd9b7b1a479ec88c9465637df0ff6f8c47f731",
+      "bytes": 4189
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/child/rules.rs",
+      "sha256": "3f02c841a39bf00decd6153bf7cccc1570a4b24b3655c7bf5314f4ee1ac5406a",
+      "bytes": 2407
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+      "sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+      "bytes": 7058
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/memory/v1.rs",
+      "sha256": "e5c864522874b22bdb3e3723c7ae4b6b9b67492a714239687e93ff025c82d251",
+      "bytes": 3394
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/mod.rs",
+      "sha256": "d74e35da4e1ada977552cc53a4659ea49d91b04966e46b950f63acea7767c694",
+      "bytes": 141
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/operations.rs",
+      "sha256": "1ca9ef0b9cabe88ffcd2e778e228884086b87faf2f1e62fdacdda96834f038b7",
+      "bytes": 3926
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/fanout/rules.rs",
+      "sha256": "6e241327788e833649d3ebb5c2c6dd90d67101d9a9ad8effb4e9074d089ba219",
+      "bytes": 4095
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/local.takt.json",
+      "sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+      "bytes": 1431
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/memory/v1.rs",
+      "sha256": "51e5825354cdd0fd5b06e2bbe6f8cff3384adf3e657fc8a0fce19cf4467d6fa9",
+      "bytes": 2350
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/mod.rs",
+      "sha256": "4abfb50f1dfdd60ad2f9532fc46c0331584a7fab96ade8d99010d6f2c10a50c4",
+      "bytes": 140
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/operations.rs",
+      "sha256": "3326fd550488025c4d34dd088e5f06f5428c082f15bd5583df028e037e87dd5a",
+      "bytes": 2324
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/local/rules.rs",
+      "sha256": "664ab5297cc02675c3e38dca3a1af2b0754f4192796457bed409c16c8711eb75",
+      "bytes": 1608
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/mod.rs",
+      "sha256": "577b15bb5c693c64342c8bd905f860b95d7f20afd1b84e2d49223f39f0d243a0",
+      "bytes": 4408
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/memory/v1.rs",
+      "sha256": "97de283d1d6fe2df767f9f90524dade1e72a712199836bfd0e647e6a5592fcd0",
+      "bytes": 3529
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/mod.rs",
+      "sha256": "0282771db95532e65aba020fef498af11762aa0ed16ef7b3c41658cb4e4ed477",
+      "bytes": 143
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/operations.rs",
+      "sha256": "c8f1fb453179f265a319f6d02f211dbe76a79671c0c7cd38ebbd4db96850536b",
+      "bytes": 4288
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+      "sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+      "bytes": 2338
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/parallel/rules.rs",
+      "sha256": "93e0f965642134993ad86e995799242e1c3a60865049b5378a2bef58eb338822",
+      "bytes": 2645
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/memory/v1.rs",
+      "sha256": "792783ab0d293d86ab40690411fb795d58067288d0d2ddd17d26f5dd457f9a01",
+      "bytes": 2913
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/mod.rs",
+      "sha256": "66a4de28ee0b4c99ad2a1092fc5064f0353f25a4e6c5035ddc2c9b87f8633718",
+      "bytes": 140
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/operations.rs",
+      "sha256": "545887f7ad6f53ef8edd7265698cd119f3a6c3f9c629cd539ba844c3701be4e6",
+      "bytes": 4135
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/relay.takt.json",
+      "sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+      "bytes": 3119
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/relay/rules.rs",
+      "sha256": "a50dc770bd740afb452f2e712c38d33f08acffe35cb7cc2c92d707e542ac0b2e",
+      "bytes": 2228
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/memory/v1.rs",
+      "sha256": "b5037fb61d0b82329b855e00d3fb6e4849dae51feba00c3bc70c91b8846822a6",
+      "bytes": 3950
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/mod.rs",
+      "sha256": "51cdbc0ef60e451241eb5beadd0481301f20f3a0c108c228cb46582bfa476b73",
+      "bytes": 144
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/operations.rs",
+      "sha256": "25b364676831a76eeaf956c74a4957985adf3f481846d39327b4b314475d0877",
+      "bytes": 4535
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/rules.rs",
+      "sha256": "5ef31fc5448d9de87926a37168c0210c183eb40e3221804d584757b04f3e4c33",
+      "bytes": 2242
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+      "sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+      "bytes": 1948
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/data.rs",
+      "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696",
+      "bytes": 68
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/memory/mod.rs",
+      "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60",
+      "bytes": 12
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/memory/v1.rs",
+      "sha256": "6ddf3aa3e3377b09d0e458a9f99112b1c0b9166f3bd158ece7c39e1fa8bc0f9d",
+      "bytes": 2356
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/mod.rs",
+      "sha256": "371df0b28806b0177e3ef20474d154cfa72ac66fb10544bf38ec17b8f57da061",
+      "bytes": 143
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/operations.rs",
+      "sha256": "fa00fbfa4520b38775b7f7d90eaa47e7c282ecc7ad37e18eeac5544f4e4bcb05",
+      "bytes": 4884
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/rules.rs",
+      "sha256": "64c5741b171ca27edcc9251bbe2ced8f6d57a7f53cd39f8d1d1cf027b2ce6ea3",
+      "bytes": 2034
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json",
+      "sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+      "bytes": 1978
+    },
+    {
+      "path": "rrt/bench/fourcans/src/workflows/tests.rs",
+      "sha256": "f56ffc0b306b69cbeb40f7bb84a5e2619ca76bb3c9f3f346878a21c42a7feaba",
+      "bytes": 16686
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-common/Cargo.toml",
+      "sha256": "0c62af956d12d1bdb782a3c0f4123eff2447d331e639e04e53454046a98e93ae",
+      "bytes": 156
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-common/README.md",
+      "sha256": "ed432198717f4db501220deb906dd7f1a82393efbb41c547d77b01b6c20fb7ef",
+      "bytes": 358
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-common/src/lib.rs",
+      "sha256": "7c59c608bac036c6d1b11935a81fd106128ca1ace4739b68e9bcc5dca06a4292",
+      "bytes": 2734
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/Cargo.toml",
+      "sha256": "d3ef4f4a4f8881beb1f72db8a42f28682d36d62d51ab11f7abc0c2268d55aa30",
+      "bytes": 480
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/README.md",
+      "sha256": "57676649052d8babc9ded89bfc1502979e9606560ce71d0a7de8f02b8a22f02d",
+      "bytes": 968
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/UPSTREAM.md",
+      "sha256": "8c8a47a87c913503ad9067212cb940ea7332f60b5169952d8f29a001dd240991",
+      "bytes": 1369
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Delivery.cfg",
+      "sha256": "05033a07eec404b059be06a38a80a3298c5bf07865ab6678ed3ba2491f47bf37",
+      "bytes": 373
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Delivery.tla",
+      "sha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "bytes": 6151
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/DeliveryBatched.cfg",
+      "sha256": "100fb34d2dea5a088375017906439ddaf922ec9d6ebebef0f970b1fadf9b33d1",
+      "bytes": 373
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/DeliveryForgetBug.cfg",
+      "sha256": "0e64d5a8248da8b7dbbe6ea731a8b272ef68e60896935bb0ee618ae543f314fb",
+      "bytes": 264
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/DeliveryOriginBug.cfg",
+      "sha256": "178af7f2b41be56a95dc4dfd724df3784a22f960b58a0951829d3a4c835e27e7",
+      "bytes": 243
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/DeliveryRecoveryBug.cfg",
+      "sha256": "bc850548b12f99d208b1d60c792470c63559cfcdfd472ae6ec0d5d7bfffdd351",
+      "bytes": 267
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/README.md",
+      "sha256": "e8161494e5fcfbe9e3e5811295bf6a5a16a23d88bed7b6d617ed4067447e3fd4",
+      "bytes": 905
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/RoundTrip.cfg",
+      "sha256": "a9e658408a0c9df929a3c0653db851b0c207fa03182c07549370948a2d2e944b",
+      "bytes": 275
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/RoundTrip.tla",
+      "sha256": "1a9b449898100f65ca70489301be83b3b4e6b14dcafe601c2d1811ab6b76e100",
+      "bytes": 8198
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/RoundTripEarlyEventBug.cfg",
+      "sha256": "27cf0520b2e3e69e82166064c5d56299f3868ad7197cb136dba28f992b0ae39b",
+      "bytes": 248
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/RoundTripNoReserveBug.cfg",
+      "sha256": "e2e896c0a44c990fe16ea8dfb5ea79a8f42b5458f117c3532deed4e8c3b581de",
+      "bytes": 247
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Scheduler.cfg",
+      "sha256": "b19f9c0f1d6c256bb5667538bbd7a56013a130802b71dc41c90021137e2b5d2d",
+      "bytes": 255
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Scheduler.tla",
+      "sha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674",
+      "bytes": 3656
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/SchedulerDeadlineBug.cfg",
+      "sha256": "242416b0cc64d5a6c300d3fc49ee084ddeb4c8f0d1342cc89b732ed1538971f7",
+      "bytes": 176
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/SchedulerPriorityBug.cfg",
+      "sha256": "8fec0be7e0b7ae76ac60640de32494806ec89ac45f6b28432e3e2faf62a993a6",
+      "bytes": 176
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/SchedulerWakeBug.cfg",
+      "sha256": "d18020c5e412d608786fac4c46b0c1638ad8905ac46b8c7d61bc1238024bfd59",
+      "bytes": 177
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Slots.cfg",
+      "sha256": "180a54af91b22abdfac19563245a6088ffd05b5af8d5c33f0357bba5a00520d0",
+      "bytes": 270
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Slots.tla",
+      "sha256": "51d0bc3fb61de606eb05b4ba4ae2eca1a56f2f88a2b9d95460f12c9c832a5005",
+      "bytes": 2360
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/SlotsTimeoutBug.cfg",
+      "sha256": "24b7cdfa232bd57eb3ba4c4a81683f0de03b109856239a3b5bd6f5553a60eaa7",
+      "bytes": 199
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Subscription.cfg",
+      "sha256": "f7ae74556761c60dc0f1d17a0d7ce329a78f95e8e195aed2cacb7d491bf87f98",
+      "bytes": 157
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/Subscription.tla",
+      "sha256": "259aeb43dd8cc10df1f51687c47ee3f3219513f0c8786da86e2b19b5adbdf373",
+      "bytes": 2360
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/SubscriptionLateBug.cfg",
+      "sha256": "d9e855a36ea0e6b11a6f633b62a413dafe66f7117d36942c2c2805e8940fa0a4",
+      "bytes": 107
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/spec/check.py",
+      "sha256": "63b50cc020ca159d855d7ffeb5bf35b51af1d7ab1efa95efe8f3d0d8b2d297f4",
+      "bytes": 4823
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "sha256": "54862a8d042df97b20752296dfb3b7136151450031c24998fc5805495b5bbed5",
+      "bytes": 14103
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/lib.rs",
+      "sha256": "d735c377e2a7255961ed61ddfdd8f635bca8df244035ca610fdc78e1ee12736b",
+      "bytes": 450
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/profile.rs",
+      "sha256": "2a05b6965a4a41f9f3e08dc07104cd458d5d4309908b2ca0613f75571e28ca7f",
+      "bytes": 8248
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "sha256": "e89facaff1398d4266b056cb8f1ffe190633fde6f140cdc2d59fa6cd1d73fc7e",
+      "bytes": 33091
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/settings.rs",
+      "sha256": "6b6b004f07547d0a0f95254ec7828a304c7ccb601a3a33846a8db0a1a9c36c7e",
+      "bytes": 1359
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/tests.rs",
+      "sha256": "298a717f20fdc413fa04ff9fedd8d5f92605eb43d5c288b7d8118830ebc35a0a",
+      "bytes": 45941
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+      "sha256": "c02d50b0ff33b976f6462aee3830117af1a1c5125517a760b2a665616a9052e8",
+      "bytes": 71784
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/mod.rs",
+      "sha256": "28a5b398c31005634d2364953f778f302ca6ff6e35fc02749746fa6a4ed1d0d3",
+      "bytes": 684
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+      "sha256": "1789268bbc41c7dcd37938df3ee61f9e3bf3131515291005b6a880a59e7136d3",
+      "bytes": 11661
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/typed.rs",
+      "sha256": "4e124393f3f415861257f214b43ed8198ae6b0d539fed105c0201d1c9567aea1",
+      "bytes": 2942
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/wire.rs",
+      "sha256": "593864e1a106a8a31e63f178c6b8e34323c6eed3d4294f9eaa22cd86ae9cc4bb",
+      "bytes": 4644
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs",
+      "sha256": "8c7cb254910e2ead449c4d01a9d9b639f41f6015ef6278e2f7519fe8ec3d2ff1",
+      "bytes": 9993
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/Cargo.toml",
+      "sha256": "aea30867383d93ece8db652cabc01547468c0b9be44e321a0c30de45a8012f93",
+      "bytes": 538
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/LICENSE",
+      "sha256": "914a1fdf3e80dbd43bc6a50838aa9f2341b6d00d12ae054ca77079455f37ed2c",
+      "bytes": 1073
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/README.md",
+      "sha256": "22021f3c38bac680047f9f63a6a156ee0453f8d642cb9ea0cff49669ed9347fb",
+      "bytes": 1410
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/UPSTREAM.md",
+      "sha256": "724e26334b06afe6269d493b68e68f6be5250f84db3b4496b826870b10626828",
+      "bytes": 1114
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+      "sha256": "22b3b8e7753bc5b17e55f7354567e177c7fe52a755f9b469b07e9dbc4ae4ad8e",
+      "bytes": 1364
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/certification.rs",
+      "sha256": "139b47b6253d7c0cb13f2449973813d696e8d8e4b5e98d11182e0529b0c260de",
+      "bytes": 5220
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/cleanup.rs",
+      "sha256": "78b940fdad16eb537f9a11281366e97af3f6dfbbddcb5c2a5ca628e69df87be6",
+      "bytes": 13988
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/ic.rs",
+      "sha256": "1ca6129feda13cc1f66d36465bc6b893484eb8613b5108db3a603d08c74e4c4d",
+      "bytes": 4053
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs",
+      "sha256": "77d8cda42d5cd01e2cc207f9700b6e3604449fdeba4bf87997bd082dc626ba8a",
+      "bytes": 1034
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs",
+      "sha256": "6c74efa4c313ef63f06fa9af32dc83e22406073ebb91f79abdde73b9fd0295b7",
+      "bytes": 754
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs",
+      "sha256": "a86f419d8623d8805536064ec175f3b7ffdcd82f9a8f840671ef1c36513b0150",
+      "bytes": 870
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs",
+      "sha256": "b9f11ef1a686029d7ddd59a1f4b09c485a292aacff523b93b897061cc2eeadff",
+      "bytes": 7891
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+      "sha256": "a96b21be0f2e98760ceff6c66a0d0f7622b9bb3542b93278d3ce68b5c6b8dd91",
+      "bytes": 12429
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/mod.rs",
+      "sha256": "cc5457bfe13e438f6d5d3525fa2afb081f147969038bd2cd6b6a3b98168af512",
+      "bytes": 1481
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/memory/v1.rs",
+      "sha256": "81d87e6c5280a9ac11a596bad5e67f2789b440330a0a8da236dd2480fd8a03ea",
+      "bytes": 1617
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reducer.rs",
+      "sha256": "db843dc130eb0d117a94b483d5d291b6bbad7c5fa2178e7fa10d6517c8bc2dd6",
+      "bytes": 2938
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/settings.rs",
+      "sha256": "0650b1dcd1ac0e04009365208a75b4bdf16694bbb5734b12da110e86d8bf98ed",
+      "bytes": 548
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/tests.rs",
+      "sha256": "eaf23163883b78280502c32b6c052fbb3b0e0a452c605f6ad47f6c3c29981a99",
+      "bytes": 21476
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/wire.rs",
+      "sha256": "abdde5cd4d235b1e353fc108926536e30d9ef2b47949c4e56b77154f3ebe672d",
+      "bytes": 9523
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/Cargo.toml",
+      "sha256": "91f0bbd9240887cab962755133c85af0b24384da8449ad254dc46a065500cfe1",
+      "bytes": 623
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/README.md",
+      "sha256": "9e0051e28d5a101f949f0daa5be3e78f94e0a3fb6c535dcdcb72aebe7d70d3e9",
+      "bytes": 1000
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/UPSTREAM.md",
+      "sha256": "c53fd9295a283c444dc2d91702ac22df2237df956b1a1b7201c5b068ebea08c2",
+      "bytes": 790
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
+      "sha256": "20f7135ed46e687dc473b3d06b7d03dd23604585c88f76d136a18499901497ac",
+      "bytes": 34565
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/emit.rs",
+      "sha256": "f00b9e33e83fdf2a39e0371e2f3a4a9c1c2693708d8675c45763643126b22e69",
+      "bytes": 61022
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/emit/inspection.rs",
+      "sha256": "cb02fff9d2723b16ccc91fd0d38798e5c06a55d7e53ac7b01c163c47f7489385",
+      "bytes": 15250
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/lib.rs",
+      "sha256": "d8df74462141197ecb15e0d9a1ac3f62ab0b2840cb839edd76948dcfa0b98a6d",
+      "bytes": 3819
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/main.rs",
+      "sha256": "0c180164d5e8ec94c537eaf4045e29434efeb9671495c98c4539b1cff52fc8e1",
+      "bytes": 1582
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/parse.rs",
+      "sha256": "093d2534ade7e4616855e7d2cddac13f7ac0ab0944bd0bc19e8776be36343c76",
+      "bytes": 2820
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/src/validate.rs",
+      "sha256": "d7fddcb20e230ac0d67a09571e4059c89ae44e1e12d9f8d9326bb9060930a390",
+      "bytes": 17376
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/build_input_freshness.py",
+      "sha256": "94aaa8c5ee8f2ae4b4b1d42874e9644f8ef4a27eb6a6df73f3b056c56a967b7f",
+      "bytes": 7420
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/compiler.rs",
+      "sha256": "0e5181f0fc9c7abfab8e1dfd843ce048a4c928a3d4d8583b1d1bbc218ee236a1",
+      "bytes": 428
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/coordination.rs",
+      "sha256": "32d7936982f6a8a6728ceb65b11539f12a897fda1f588e2d21b3c729814f7981",
+      "bytes": 5979
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/bindings.json",
+      "sha256": "d65f609f2bf045edd562da51165ac980c8a630928d16756124b1221f9597aa08",
+      "bytes": 103
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/contract.rs",
+      "sha256": "6e7ee5488ea058dbaf3e7df76ae982221702987e6e963ee98449d1da2d99aacf",
+      "bytes": 6396
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/contract.rs.map.json",
+      "sha256": "ac526b4c9e429a9bf19e55a77e78e775644ac951f30988f8c331b6f5df6a1003",
+      "bytes": 4387
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/contract.takt.json",
+      "sha256": "d751827b6ae43fd7e2a4ac78c095a2981e5074c4afc25be433054a4d5bb5c461",
+      "bytes": 621
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/controls.rs",
+      "sha256": "54da7ebdc1790ebf2e4fb749cdb10d4a2413c3fcac9d8260f8ae7bb619fb31ca",
+      "bytes": 10947
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/controls.rs.map.json",
+      "sha256": "883c97e9153b175a90ff00a26bc76d34f4c0434b841329494387e5aea5510e91",
+      "bytes": 8924
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/controls.takt.json",
+      "sha256": "7ce2d00c47355fcd258c335cd76c4f5211253a36f1887c5b0ac9f7cfe2533bf0",
+      "bytes": 2815
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/coordination-bindings.json",
+      "sha256": "0010831f973f9bee234732934236c2756cb20a6a5d53b0cbeeb36bd7f776da2a",
+      "bytes": 128
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/coordination.rs",
+      "sha256": "ede03f6f278556dd6bba23cc59980158bf9292f85242f8eecb20c4180456599b",
+      "bytes": 6938
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/coordination.rs.map.json",
+      "sha256": "f906b520d057826ca9f318ac943999a0d1cbaa81aa0327817544b2dd78b95099",
+      "bytes": 4803
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/coordination.takt.json",
+      "sha256": "b8556ff82997d51f9a1bc3f10e029a35641d588940c2baea787e91204b43f751",
+      "bytes": 1136
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/domain.rs",
+      "sha256": "8f51fed1f4eb4ceecc7203dcce86b8ebf6d27e38957e10624807938ebd89558b",
+      "bytes": 3615
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/cases.json",
+      "sha256": "f8317bcbcf9c5bcdad158237350f271e1fb78d39308674ff4996550648553435",
+      "bytes": 5912
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/implementations.rs",
+      "sha256": "bc8e7c1e0a5859af8ed762fdea47f875de831ea3acb5e4f8800c79ef0131497c",
+      "bytes": 9971
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-1-bindings.json",
+      "sha256": "3d15924375e325099334024ef4871e3e49d016d42b60de90fffc9c5e88cd0fd3",
+      "bytes": 579
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-1.rs",
+      "sha256": "e8e0bac446c28f7dc9e89963866e575ca9a1babfbb5d20c7f306a62757a2531f",
+      "bytes": 16221
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-1.rs.map.json",
+      "sha256": "8f255c9839576f0e297cdaedf453721069358c55f0e0bf87e7bbb541543973e9",
+      "bytes": 13737
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-1.takt.json",
+      "sha256": "945f12ad7fd873326585627ec7cf7aaed388fd2f4f521f2026e7f7ff74ddb92e",
+      "bytes": 4714
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-2-bindings.json",
+      "sha256": "64d411adf93dc4e02e76dbb0a1afafe26fcbf3c3d0ad9d4102f51e975a766c75",
+      "bytes": 579
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-2.rs",
+      "sha256": "7fcf64165e161de0bfe6252a103ad5974490d4f5e8823bea4af24da82233358c",
+      "bytes": 24705
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-2.rs.map.json",
+      "sha256": "5dd8f41f13d72bf9330a4fe23bcfc147b701664cb0c8762b7c21978271faa777",
+      "bytes": 21166
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-2.takt.json",
+      "sha256": "63d4d794e8dbdc558a1732b3cd0d33e6cdf8e8b5766d3fd0b7b32be25cfda716",
+      "bytes": 7333
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-3-bindings.json",
+      "sha256": "410d6fecdb858468b6f8b4b1ab08eeeac90e6d2337fcad35730fa8123de242ab",
+      "bytes": 799
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-3.rs",
+      "sha256": "efff4851b0609b3fc7fb0d76a02f15c3b10da8b0612c6e1b47bf425c61d55521",
+      "bytes": 32266
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-3.rs.map.json",
+      "sha256": "90c0bbf483bc7787261c4b384bb56195e04a4bd283df8d0412957c88122673f0",
+      "bytes": 27892
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-3.takt.json",
+      "sha256": "197ffa2995ce8c0756562678c3155d0ea20b31df3ea0d65a696095833aa7f93f",
+      "bytes": 10499
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-4-bindings.json",
+      "sha256": "13260168029a761c2a50c13e400e866efa9e61e80dd215abafdf89fc6aa568a4",
+      "bytes": 872
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-4.rs",
+      "sha256": "3069b082e3bc5e62cf3c20bfa20d7dd495ac218d5ea3a0c14e6193b5f21ded03",
+      "bytes": 25443
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-4.rs.map.json",
+      "sha256": "493e67fba7e8f9465ecae8e1a93a65cab8efff8efe12ba4840b0020e2e75e882",
+      "bytes": 22024
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-4.takt.json",
+      "sha256": "1a7ece82844ae48df187fb053c7a607d34d561a34ebcfb502c2c1a9d745db497",
+      "bytes": 7725
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/handler-domain.rs",
+      "sha256": "51583682f126e2792f7ec0b92d1638eb9ac2dfdd42f3fc8e2830eca26b500305",
+      "bytes": 1778
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/handler.rs",
+      "sha256": "482abd7817e4e32d60a4f5f775fc7672238ef2d95983cb2d07218c0b0515a9d6",
+      "bytes": 5205
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/handler.rs.map.json",
+      "sha256": "8b1e81b0784e5fe6a002179b63157f87b007dbe470f9a475db78ce2835805312",
+      "bytes": 4016
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/handler.takt.json",
+      "sha256": "0276510155e9c01f0c592b8edbe0609c83b7f139ab8789fefb19dad50ba45c56",
+      "bytes": 845
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/inspection.rs",
+      "sha256": "a8823f3d95ffdc2dd00d3bb8e5181fe9fab770a651b9e8caf930ba2b9d52aaeb",
+      "bytes": 17244
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/inspection.rs.map.json",
+      "sha256": "390cc40c4df75b6f916f86e86572ff7abf9f639c081fbea694c67389db88527e",
+      "bytes": 11216
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/inspection.takt.json",
+      "sha256": "a6f1ff56e381cc8c902d704f82314b4b7ede9ab4ae75a642c5bfc4ceeed817a0",
+      "bytes": 3042
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/policy.rs",
+      "sha256": "60fcd08ca97ed685c15282237a1f9f1b42995659fcf6c09fa17ab99edafa48bc",
+      "bytes": 9321
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/policy.rs.map.json",
+      "sha256": "b7346f8c432f2fb2226a2739c5ae65b6b9bb5f6ddf886e9c1bfebbda4b66aaa1",
+      "bytes": 5555
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/policy.takt.json",
+      "sha256": "28f40cabb76e07156e1117d2996423d88f6caa860442c0fb94e1d758fe5c6079",
+      "bytes": 1031
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/prebuilt-bindings.json",
+      "sha256": "4637a0f94694a08c8c8f2c5fa0f165d67c31240f549a431cffd94ceec58fb9d9",
+      "bytes": 206
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/recipes-bindings.json",
+      "sha256": "554aa61593e001d199642ff4f3fe2786480dfb5d78cef7ecbd0b74bebb5c0cf6",
+      "bytes": 393
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/recipes.rs",
+      "sha256": "67204b461ffa53b6c4fb549d0278890e930b0da156716cb7460fdb9931710dd1",
+      "bytes": 12118
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/recipes.rs.map.json",
+      "sha256": "0975b1a9d52cd917bbf2408af973b8ba54adb9df0c9e5c501a0f890d1c7ccf89",
+      "bytes": 8117
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/recipes.takt.json",
+      "sha256": "e140b3d6489292eea115739ea3d5313627d2c2dbd9bc3e74cd2d36c479e46a4e",
+      "bytes": 2283
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/remote-bindings.json",
+      "sha256": "4637a0f94694a08c8c8f2c5fa0f165d67c31240f549a431cffd94ceec58fb9d9",
+      "bytes": 206
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/remote.rs",
+      "sha256": "198e2d95b1f35f497e835308a96af894bc0b9e670d5643d58416136c8ffae5c7",
+      "bytes": 9256
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/remote.rs.map.json",
+      "sha256": "092dab5f8858aba5ccb851d8dea55764c7e036090878f90d9c89c3e8bd3c762e",
+      "bytes": 5464
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/remote.takt.json",
+      "sha256": "0088ec8df0ca8234ff56bba87dca90a433b484f55cccbf0540e4997ec49ef2cf",
+      "bytes": 1014
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/source-projects.json",
+      "sha256": "8b675783f48f24aa60e75b8d4088b40206c68fe7a88bfc65db4aa6e00fe322cc",
+      "bytes": 78298
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/source-validation.json",
+      "sha256": "dc69cfc0c28f60f84d8c60350b04315d2a7ea1b1bf8a09f1bbf6f47524f93de4",
+      "bytes": 167426
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/state-names.rs",
+      "sha256": "098251a5cb45d01da5f70fa347646823771ca8d58de5e581da89164eb9abb6b2",
+      "bytes": 10914
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/state-names.rs.map.json",
+      "sha256": "2e565743997cdb15f0ba418fa99ecef5c9203f2d944315896ba1c51b836b738e",
+      "bytes": 8778
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/state-names.takt.json",
+      "sha256": "6b3fbf951f91e63ee99704bee165bee730e0e4c4b6caf24ef2963f87fe2b38ec",
+      "bytes": 2776
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/fuzz.rs",
+      "sha256": "6868ff5bec7420c94d0176c81c868c6b4b974f0e7b5759249048d512f58f7392",
+      "bytes": 14203
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/generated.rs",
+      "sha256": "cf19831b3cdb090e5415e339040c9a57403f08e5aa26a324f37235bfd2689460",
+      "bytes": 3828
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/handler.rs",
+      "sha256": "58d3b595ab74c585b4368e8c8a50e398315e16b736aea6a652ef9d6bedb2b7ea",
+      "bytes": 3078
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/heap.rs",
+      "sha256": "0ef91f2790202f69587870a27e293c611b45c47636aaf12cb2f754e40ccce530",
+      "bytes": 2954
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/inspection.rs",
+      "sha256": "fec164b2c444f10b383cff3e564f8938d1d0cc76ee6f3ba9a1b72d52c4403cc6",
+      "bytes": 3749
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/recipes.rs",
+      "sha256": "971b6cf953a1939024f4628146436353c147a3439b6bb407a11b273ee2dd2cf6",
+      "bytes": 10316
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/remote.rs",
+      "sha256": "fb1812eb833dbe470b22a9a503f59de07f7d56278bd67c747aee182f63200419",
+      "bytes": 10441
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/state_names.rs",
+      "sha256": "0f118a3e9c56f7fcae6b595479d4a4be2f688eda16d1efd7de2490f5aca321cd",
+      "bytes": 1757
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/carrier_extra.rs",
+      "sha256": "40b3d1b07a09336f416a09ade52ac8f8457c3378a69d0a7e8c3b24ae573c273b",
+      "bytes": 227
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/carrier_extra.stderr",
+      "sha256": "455632f4877a586c7a6ebab9f4b12146005a071a99113bb2ecd87070a8b1d1b4",
+      "bytes": 1212
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/handler_scope_escape.rs",
+      "sha256": "63e8129e5f7a4cf90c8fc37de4b21ce39194907ddbb35ab16d51f1d32e6441e4",
+      "bytes": 473
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/handler_scope_escape.stderr",
+      "sha256": "f09df3e8b1084b2bd16438c5aa0eaf183b893e3a97052943509823a4ea805074",
+      "bytes": 1250
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/incompatible_edge.rs",
+      "sha256": "c3c6869dd1768396dfa51277548a6eb7cfae4803ee6253798a1ca9168a210a06",
+      "bytes": 212
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/incompatible_edge.stderr",
+      "sha256": "271f074e31330cdb07d046928d338e61ffacfc82447240f428b1406c20dfc5da",
+      "bytes": 5626
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/participant_safety.rs",
+      "sha256": "46b2f98ec426287076cb6b3ebe5e5b0c48ffd298b4f9391bb2d6aa1f478315ee",
+      "bytes": 3126
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/participant_safety.stderr",
+      "sha256": "7a1aa90b98341aca76b31f188ecc2f8328c7bec0f40981825e5ea882f83acd7d",
+      "bytes": 1351
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/ui/valid.rs",
+      "sha256": "5507db4d78ec09a5264f707b55fb2e0869e302b3ee69fb26e555e94314621fb6",
+      "bytes": 700
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt-generator/tests/validation.rs",
+      "sha256": "6bf94694335370a4b7c2b4a9ccc5c502aed982f0d8024ec0d365b747c061f8b4",
+      "bytes": 4663
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/Cargo.toml",
+      "sha256": "2e3233ceb162bca62be34285fe3f921ec63d8b669dec5618ced9394331252a4c",
+      "bytes": 482
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/README.md",
+      "sha256": "206818f48a55980e8888469cb682d250cb62929fa136592fa69b62f0a08fb137",
+      "bytes": 1241
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/adapters.rs",
+      "sha256": "6a21b53f9fd8566e092680fe9364312dc5ba1ac19a1f9b699696efffeed267ce",
+      "bytes": 4687
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/coordination.rs",
+      "sha256": "ecb26b777a4fbbafe3ca07c4ac2047e4d46d094b3a3a795e9b3b7f86a688c403",
+      "bytes": 18489
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/driver.rs",
+      "sha256": "8325125114a6e01814eb449c4cf92e52da2a6b0d157701a53323e089560ac6f6",
+      "bytes": 21184
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/engine.rs",
+      "sha256": "0ea4414478a72635f700946f91d731e2576c7ce55076eef0369188f811688ca4",
+      "bytes": 84241
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/inspector/mod.rs",
+      "sha256": "4f54c72c5a92adb1f70ce90e5497ddd34fb950ff2da9603d28bbc9acfe14babc",
+      "bytes": 15749
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/inspector/wire.rs",
+      "sha256": "0e83122999575f6891a38bb398108d959012b56dc6465e34b3d9517961e54056",
+      "bytes": 7227
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/lib.rs",
+      "sha256": "8ad48ff98b5800beaf8188eff6e98ebbfbe1914329613713bfdd006e84b9c571",
+      "bytes": 799
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/README.md",
+      "sha256": "6c5aed92eec80d248352c45ed4d51d55deb447fe2dd73538e1c4e13413655702",
+      "bytes": 2746
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/cell.rs",
+      "sha256": "ecbb60a19bef0cdb331f5b4e1cbf84978b0c804d4e2963bf804a19f80f2f4942",
+      "bytes": 11760
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/mod.rs",
+      "sha256": "492134fe5e6cb563082248c75d0a829f4e871fff9db0b507ffb3d14a90c4d300",
+      "bytes": 413
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/node_table.rs",
+      "sha256": "63b4bee33f9ba3a793d554c17ea2e011f0a655113252564bfc0b2771b6a0de88",
+      "bytes": 8830
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+      "sha256": "e0799f7fdf62f77a2b208bf6b1174bc86d2e4290cad4d69a72f636f1a231cf03",
+      "bytes": 13447
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/ready.rs",
+      "sha256": "4cabb9ca7e3fe98b891300a7fdacc328df162e17931afddc10b870acf7ed7fd5",
+      "bytes": 3589
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/runtime.rs",
+      "sha256": "0aa7996dd36ed863c4458e977c2c8066723c5ba946074486a61d54fed35499a3",
+      "bytes": 12266
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/state.rs",
+      "sha256": "38c1d5858a29e9bf51ce3d6a381711a43faf52ee006782bd5310bab7f5d792b3",
+      "bytes": 242
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/types.rs",
+      "sha256": "3c8e113ece1cb7d2bc9dee3efa370920368e87910f8315ccea98434c18fa5417",
+      "bytes": 19164
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/admission.rs",
+      "sha256": "a36cddc2f03e1d37f5c078c78637aac671de3997ee2bece864af778e1677836f",
+      "bytes": 2250
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/coordinated_inline.rs",
+      "sha256": "ba368c9e5ee6a73f5022298093f5c7f77b409e81e1c87da7cc92cb6af747381c",
+      "bytes": 21001
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/coordination.rs",
+      "sha256": "00ef833f636b62abd2b53c8845ea7e06400a01cc5c8caef8d028a8d0b03a7308",
+      "bytes": 11178
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/engine.rs",
+      "sha256": "f6b097c5034765c947cbfa786ad27c9693244e854773988e07969f6e442b0ae8",
+      "bytes": 57466
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock",
+      "sha256": "4f5a65fbbbc85f0f701953a5296314912686c927f998e76ee05f5d6aab0db4b6",
+      "bytes": 13381
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.toml",
+      "sha256": "62fe23bf150d99eeed50840cd26efa48766040e2a3b5b2e1b108793524883666",
+      "bytes": 795
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/README.md",
+      "sha256": "a8296483023d4f5e460941e542830e30fb16ac3e0f030289bf334dd74ed570ae",
+      "bytes": 1565
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/examples/guard-escape.rs",
+      "sha256": "6502bbd86f40b277c89fe6e2b2741f34acf0c07b10b9d5cffebbe2984ed8134a",
+      "bytes": 296
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/examples/query-write.rs",
+      "sha256": "cd094c6272bb3bc42d865e37c827c2afc64cdbf5058ba96ec5f401042eefcf81",
+      "bytes": 333
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/state-contract/lib.rs",
+      "sha256": "4ed0d31454c3fadcfd73193966231be2877d034db3f28f89260ece76562c9d67",
+      "bytes": 11583
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/support/mod.rs",
+      "sha256": "9fb0364776d3ec7117b86a6c0527f65f63f4ca16c9a51e625b71613a6a85d419",
+      "bytes": 3235
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/Cargo.toml",
+      "sha256": "67b70e28dc6e7191e92807223dd463bc220e8328fa9696817d1e9d0a12763aee",
+      "bytes": 546
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/README.md",
+      "sha256": "b6d620dbb9da5c60a6c3895a5c63ca421735932f0e518ca824bda922773a7053",
+      "bytes": 4652
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/build.rs",
+      "sha256": "52567423903a5e6a45931a60cc802bb4000d93361d27bc0f9120b8dc1f81ae40",
+      "bytes": 1393
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/map.rs",
+      "sha256": "fae28bdb05908bfc07936e38163916673fdb7d31abf5eb1e70810c31905d251f",
+      "bytes": 44760
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs",
+      "sha256": "a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783",
+      "bytes": 7136
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs",
+      "sha256": "f3c4d1b63ff2ddb0d889de4e5f4a6930da6d431251ba125011ddfa66911301b8",
+      "bytes": 39449
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/mod.rs",
+      "sha256": "ca34caada45cb09aa2f88f292bb50801797a5ce880ae63879ab324f511db6c18",
+      "bytes": 4739
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/ownership.rs",
+      "sha256": "b0c02f5c8833a8feba10c62090f8868e8865d3c0819be89378257d9c2583957c",
+      "bytes": 17710
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs",
+      "sha256": "123d7e1ff4fcbe108ca44e4bb767bf92fb3b84f51545024f2d06fbdb05abb008",
+      "bytes": 22309
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/shared.rs",
+      "sha256": "3322424dfccb387954fbbdbf5597fe45a1306ac1b29562940b2ac7c88f865707",
+      "bytes": 24153
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/shared_cell.rs",
+      "sha256": "648359eca14e64331ab38f1168fbe6c5ee6c1a750623c266b64862776e33bcbf",
+      "bytes": 6369
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/string.rs",
+      "sha256": "503c30e42eeb7621d7a69ab34bcdfeb330b82aa324d251c6c88f59abd6ad7602",
+      "bytes": 2589
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/transform.rs",
+      "sha256": "32f62c4f1d38167b10d19870766b3834d8ab266049060d55b354806c49effe71",
+      "bytes": 2040
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/lib.rs",
+      "sha256": "20f80b279bfedf63271b541d63edd63269c4858f505596969bd750fb8fff370b",
+      "bytes": 360
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/nyxus/collections.rs",
+      "sha256": "f6c5fb985d13d5c9ac8844c3a98d4814202d9faca8feced19813e41f2e70bae6",
+      "bytes": 14750
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/nyxus/mod.rs",
+      "sha256": "51a9e66a95505575c82960aef5cd1cdc36050d7d60f4491e9bf7ad3d7f9ad32f",
+      "bytes": 350
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs",
+      "sha256": "35baf76deffee8fc618fb56fecfdc70d9f94fdee21809e31660287c13338b834",
+      "bytes": 11508
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/nyxus/string.rs",
+      "sha256": "d7b508a899dccc8c2966d71b24c06606732ac895dd86b9ef1314e5c0fb978911",
+      "bytes": 6588
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/collections.rs",
+      "sha256": "9ddd35a7d027e0ddd59759a968b7ec5e24730398729451bbbfefced1bada3810",
+      "bytes": 5292
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix.rs",
+      "sha256": "573919a2dc493f4b3b85afcc2a5ce6b50109552d9e2d7bbf30c0a13cf2f04161",
+      "bytes": 19691
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_map_removal.rs",
+      "sha256": "6d2124981a5b42d63db27b5efe4504ce67622e821456b3c5ad81661b98df0160",
+      "bytes": 8950
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_named.rs",
+      "sha256": "a6dea97e75b2f422a358b2e63ce09b18a79fcd9708a5160dedab2dbd75f350c2",
+      "bytes": 10096
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_ownership.rs",
+      "sha256": "63dfc86591eba08ca50577f7bc4a3d4ed90295653e951b3f9f68edbfc90a6929",
+      "bytes": 13844
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_sequence.rs",
+      "sha256": "6ccc95288987aedf8d5da310d1aed38a717e7c0ba96d74f0f2109765424df036",
+      "bytes": 16418
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_shared_cell.rs",
+      "sha256": "d923c1d3d95ab8d97c102312662a6056db59f910c12ce163043eaec1d8ecb140",
+      "bytes": 13234
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/hylix_transform.rs",
+      "sha256": "772d699e56d7689abf7fb6ffaef807cc4a7c5f2a83536574a9a538c911f9d64e",
+      "bytes": 9959
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/shared.rs",
+      "sha256": "b8e2bf1c2a5b4c66c122ed23fc31fa2057100a4f019e3a71e823a48235ecea3f",
+      "bytes": 4300
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/support_hylix/counting.rs",
+      "sha256": "3c9f06935c2c0b132e62769c86ba450d48b0edc89f7958a5007b9b9b645a54f8",
+      "bytes": 5838
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/Cargo.toml",
+      "sha256": "80659d45d328ee20b84a82a918f5b1c71bae1fd0faed3d0e8e714e308debc297",
+      "bytes": 389
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/LICENSE-APACHE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/LICENSE-MIT",
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+      "bytes": 1078
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/NOTICE",
+      "sha256": "d90685883189e4a6599d5ad14b715289399cbe6e66dd428a6305bac515eb0319",
+      "bytes": 1195
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/UPSTREAM.json",
+      "sha256": "feae4fc6c4576f87a047ce340c9a9f576257520e39ff628c0367930ad411a367",
+      "bytes": 2283
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/src/lib.rs",
+      "sha256": "9e0bda205dfbcd4140fd4caa3971ea7800f358041a246083637b95ad7346b78c",
+      "bytes": 8117
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-const-sha256/tests/sha256.rs",
+      "sha256": "407f4e808bddc4fdf2c468d659720fe0456656ce18574e33375f43d81b49a3a2",
+      "bytes": 4631
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix-derive/Cargo.toml",
+      "sha256": "8a4a8ffe4b130486fbbd0152f09d920637728bb0daa7642e0d163e4c8d218116",
+      "bytes": 281
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix-derive/src/lib.rs",
+      "sha256": "f5d33b5d1ede73bfbfb297339efebf7a9d3795692a9d966933be4aac33a3f61f",
+      "bytes": 18090
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/Cargo.toml",
+      "sha256": "673bfe4b30709312e15c9850866fcc24c799ced6b39682582fbee2f8d7db2c1e",
+      "bytes": 384
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/README.md",
+      "sha256": "1f5edb30b70d2bbc47cef43d3b8aa41f064a9b72141f85d2b73f163a02e8312b",
+      "bytes": 7917
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/build.rs",
+      "sha256": "2104ed4427ea0585f55bf2dab6d53d72552262679605f235266ffad02ea03da4",
+      "bytes": 1541
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/arena.rs",
+      "sha256": "fe3040183f5cfd6a7fac6a5b193a6e097c0f85fddbd6125ad1309b334a1b6233",
+      "bytes": 22348
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/codec.rs",
+      "sha256": "45abb22be6c06d48b212bedf0da69015f5110c53d0ab49b6cf42b4821ea62415",
+      "bytes": 15941
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/context.rs",
+      "sha256": "b4ffc13efe0b97b55e92c336139a0f758aff0b2d5c40938b9987ee6811bd87ff",
+      "bytes": 8878
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/context/hot.rs",
+      "sha256": "7b899584e7634a95628fd081efa5132d73e7b967942dfbc6d9552f3260868897",
+      "bytes": 3103
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/lib.rs",
+      "sha256": "c693b82bd0e358a648b96c9566fe7cb95077b9200e10f533745539b4286fb89d",
+      "bytes": 1418
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/plain.rs",
+      "sha256": "a86e2d6e25ba748cc9eb73067d667261e99842dbd68791c47eb646945fcc097e",
+      "bytes": 4989
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs",
+      "sha256": "f808f38fc45d62069b559afe3be79874c1a131f560815a5c020fcc13a714d2ab",
+      "bytes": 35123
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/arena.rs",
+      "sha256": "694d4a7ff63fef9e0ec45173dfb1fac8187b1c0c4ef261c5f02cb7c3a0fcf8f4",
+      "bytes": 13604
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs",
+      "sha256": "a6d9560ed6df9afe8145ddcd9eb7b16837761e9610fddb5f3cd89a6f627e4cc9",
+      "bytes": 11219
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/codec.rs",
+      "sha256": "003741130dc537a2ef96dd85d3550be1edcbe1ca8d68bd81a557ab48988b3608",
+      "bytes": 4258
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/context.rs",
+      "sha256": "54f48e4e2b98fa6f1247e78638d1be11571701ffc12761147d66b6d704280643",
+      "bytes": 6300
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/copy.rs",
+      "sha256": "e8203f594715bfd8fa154a3a71e0c8c5412174fd39e17656a76a1b38d79a4d77",
+      "bytes": 6591
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/derive.rs",
+      "sha256": "0151ea9451b1e64309dafebc1202ceec445a007393eb92eaeeecc05d830e6ab1",
+      "bytes": 5450
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs",
+      "sha256": "96a543266c0c4eb88b936a1050cd64b9b4425ce535faef15cc0365165e4855ab",
+      "bytes": 23444
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus-derive/Cargo.toml",
+      "sha256": "66868cbc6656ab6dcade0b05ba70794fcdcec78fc2e152e567bb6304df9eb6d0",
+      "bytes": 268
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus-derive/src/lib.rs",
+      "sha256": "787ed62ce3a1cd13c0af79071dcecce1816d4296d55e589968cdf67009238fe2",
+      "bytes": 2422
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/Cargo.toml",
+      "sha256": "56bdc8b296f7e1992e99c0c0149c57e3504a29bca0a612c0b97a60d229bac0c1",
+      "bytes": 387
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/README.md",
+      "sha256": "6451fdb4fdafd67bfdd61b7a56622fa8165f46f3c865670d73f91956a790fb93",
+      "bytes": 2272
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/build.rs",
+      "sha256": "d7f68e205e8f649b7eb3f3e3652627f274ff84d4da6ffb16275288a82b695055",
+      "bytes": 1767
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs",
+      "sha256": "2c3b75eae947b25fcc8fec8d6011de937a1ed30713e41efe8967cb4d2b90bae3",
+      "bytes": 18491
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/src/data.rs",
+      "sha256": "0f331a82cee461b4158351fc533b9269e13fe90dff47c02d3b25178238e2eb93",
+      "bytes": 6213
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/src/lib.rs",
+      "sha256": "3f139aa09157ae118771286fc519a73763a68d7501acc2e1dece7285bddb61b1",
+      "bytes": 818
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-nyxus/tests/allocator.rs",
+      "sha256": "ff2c2b34496dec1ec6f0d523ae1e34d9087cdc56f5ba270e2a73a766a3625cfe",
+      "bytes": 4199
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/Cargo.toml",
+      "sha256": "88829932a6ea7e6d3c3908d11733da08e196a1dc90d88cae09ef71d2afb8cab1",
+      "bytes": 493
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/README.md",
+      "sha256": "3699495609a23783a00253d10b2a8d42e876f1314c0231c08b6d74af6ed74b4c",
+      "bytes": 170
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/build.rs",
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "bytes": 69
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/hot_control.rs",
+      "sha256": "8aaa4da91995b66a5d8472b47b82fa2cd8bc0ba9eaf8c74b031431fcc511fd49",
+      "bytes": 6046
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/lib.rs",
+      "sha256": "ebda808b0cfe3c33361826d6b731811755e736fc842e99763d016380d3e1db0f",
+      "bytes": 7023
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+      "sha256": "0bb5a49cab9c02f775addc1532b304443de26a19714d94f0e9aff571cc30225b",
+      "bytes": 9218
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/machinery.rs",
+      "sha256": "5134870570b6211cf76385fe5e1ec2d00c45ce1b803fa653493dd13054a4235d",
+      "bytes": 24803
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/method_registry.rs",
+      "sha256": "50e2d86609f9ada3b1b18da5f507db60204bcaab72ab1031fdec9aafb817dad6",
+      "bytes": 6515
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/root_control.rs",
+      "sha256": "409fd74f44b77efdf63e61358ebb03db62dd105c38d443998e72c546ed742d5b",
+      "bytes": 13751
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/Cargo.toml",
+      "sha256": "81d0c654c90c7501d81824899464c47b6341ff8b0aa0173757f8d8f1ea31bf5b",
+      "bytes": 597
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/LICENSE",
+      "sha256": "2b3c93f312d2c539f0e289f2517830eb6ffc2564d000b2e2bee896e8423c85e0",
+      "bytes": 1077
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/README.md",
+      "sha256": "1a08f8fa189be8f712ad74535c327068fb11c1973700358c4b84ebdfb53db901",
+      "bytes": 2029
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/UPSTREAM-README.md",
+      "sha256": "757af866af21978da4cb09bb1ea313420013aedd8d21345bb113ef314eedac2b",
+      "bytes": 26336
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/UPSTREAM.json",
+      "sha256": "df52b7525a5cb99e1cda21e30a569ab983e36e4a54eb0c20caee2b362dd26c21",
+      "bytes": 3019
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/bounded/borrowed/mod.rs",
+      "sha256": "593e8dc9772cad8d6d1f8562fd003c3698f45626a09491f8fbb71bcbf991b2a3",
+      "bytes": 3848
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/bounded/mod.rs",
+      "sha256": "9a0cd55eacab994bdd82ddf9e9e314bb9c7d389aa4cc651600568739c141f88e",
+      "bytes": 7421
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/contract/mod.rs",
+      "sha256": "ac3d6028a3949ef581f3d01555f88dfb7e1a8a9be836a9f20af4eda80b693ade",
+      "bytes": 7297
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/float/mod.rs",
+      "sha256": "ed8eb372a3a69f4f1b27a47ec37426ac56232d812bfe94763150530c51f2ea04",
+      "bytes": 1774
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/lib.rs",
+      "sha256": "0f5ab2b4dfc4ca4b7c4b3134e736c4c024c0a4d2698033ae6162ea9b0a9ed76d",
+      "bytes": 1813
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/LICENSE-MIT",
+      "sha256": "1aa5c150aae323f3bc58c967cc1579561cb9c6d255a9f19c6bab8e593dd818b6",
+      "bytes": 1075
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/decode/mod.rs",
+      "sha256": "67fb248f509704d50c5f75f48d2ececf5fe23bd466a9e455a92bce8518083569",
+      "bytes": 17206
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+      "sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598",
+      "bytes": 10396
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+      "sha256": "9a494e7d88b80cee0419d9165262f5270589406b2d0a3cf022ab970928375d2c",
+      "bytes": 12647
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/schema/mod.rs",
+      "sha256": "e177ff609382eff2aaa687013506d963465782120f6e9896d1af150ea15e6ba8",
+      "bytes": 1907
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/shape/mod.rs",
+      "sha256": "878f30ac44e95495fcd4b108bd4cd6701f006e681f5cad5a84c774e1f576781c",
+      "bytes": 5065
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/typescript/metadata/mod.rs",
+      "sha256": "96980d57482648e77c0c5abaaefb63dc5b733165f3e0e8196a3d5b90b43a8fe2",
+      "bytes": 9806
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/typescript/mod.rs",
+      "sha256": "c68bfed7b84f64150dd40a0cf42913ce03b883dfc073cf71bfde6cae301dad7c",
+      "bytes": 6012
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712",
+      "bytes": 16657
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.ts",
+      "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47",
+      "bytes": 15550
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/Cargo.toml",
+      "sha256": "dfe73a35b0321056308bcd3e96fb9d63ddbd9caeac1ee4c235113b49bc716f6c",
+      "bytes": 404
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/README.md",
+      "sha256": "933e2e44a2e26c72cfc0ce6da60343e9941613352c2f19138354f9d4fafb1a30",
+      "bytes": 990
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/export.rs",
+      "sha256": "f78e726890637b749753b6de6ae040e0654db70baf6b445fb4b8c5e9ee2fd751",
+      "bytes": 20729
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/lib.rs",
+      "sha256": "f4c244c1ac84fdaf022fb81535dd28bd2942b205ee40c15ca99adc16a1c0a2d8",
+      "bytes": 5276
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/root.rs",
+      "sha256": "ad010ca229be741553500473d0fc21889767eef2d62e508eea2849ef6501f2d7",
+      "bytes": 17521
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/service.rs",
+      "sha256": "e8678aa88212eb8eb1d579d8dc99ba40194bb8eac948426fbbfe8ccf2d5acede",
+      "bytes": 10907
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/service_view.rs",
+      "sha256": "3a6465f7415d1f7a5bbe973e92803df5d60e7485448f811eae4ccc6ce3bf39aa",
+      "bytes": 4744
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/wire_type.rs",
+      "sha256": "eabefeb0cf85acb301ed5a298cd33566e92db06d9295dd4642f7782ca7fde7e5",
+      "bytes": 7731
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi-derive/Cargo.toml",
+      "sha256": "7141fc507198a716039cb245d311a0c52dece8d900d09c4e569e5866929ef700",
+      "bytes": 387
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi-derive/src/lib.rs",
+      "sha256": "bebfd888b67827b50c9e2adcd13a3d8d574446ea265316c4389306168fff18ea",
+      "bytes": 5277
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+      "sha256": "423fef5db074d87f6c7b79f59e4c75dc2948a738517034ca392ca38a9a50e7f9",
+      "bytes": 660
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/README.md",
+      "sha256": "f5d6c1a7fe521c0d0d1d0cb37f95cb1ee672629a5fd85a3e66f306f079e84e7b",
+      "bytes": 7097
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/build.rs",
+      "sha256": "4d9e5d22b625d2cc3e84f0eb9dcd47351f44cb0be0ce9efc2511c05318a5c2af",
+      "bytes": 5467
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/examples/abi_probe.rs",
+      "sha256": "fcbb6d7d2bfa9302cf0bf8ee1c353dd3ce72efb0a7728008f5bd91d2893e56f0",
+      "bytes": 3666
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/src/catalog.rs",
+      "sha256": "f676f191e86563a58bc7c6e20e45283e2878869299bf9a3ca3072d6e9c55c12b",
+      "bytes": 3375
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/src/lib.rs",
+      "sha256": "5b98dc042218e79f29dfc8257464cfed3318c9562d0c03675a369fe6871e0dcd",
+      "bytes": 30484
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/src/rooted.rs",
+      "sha256": "224cbe5e617a9452ee5a19634c654e9453ce9400361aaf5d330f5546c1dab304",
+      "bytes": 9084
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/src/tagged.rs",
+      "sha256": "e71696b7eea1ad15364004ce5939a781eeca184f11b3459587236609941bfcd3",
+      "bytes": 1179
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs",
+      "sha256": "b01eb46fb3400f165f0adccce9a8acb08ebf798a3c33366754f94b7ee463125d",
+      "bytes": 4277
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-page-profile/Cargo.toml",
+      "sha256": "0a8e7cf27e9cefbe63fcb53e375afba189dd56129a7bc0dc59e4f0c7b3a3704d",
+      "bytes": 240
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-page-profile/examples/markers.rs",
+      "sha256": "63ccbed792f9d625aca277c8357d25b06596d640c24c9d860212a0f95063dd1a",
+      "bytes": 1498
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-page-profile/src/lib.rs",
+      "sha256": "f450364706534f8c06164a81a30cda3b2598f8ea2e0cfc7326c7a66373c6f416",
+      "bytes": 9012
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/Cargo.toml",
+      "sha256": "d51c3e52f7a9f1b5d1ee7ce1648795ca89789fc25778310ee8c138ebab110ac2",
+      "bytes": 277
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/README.md",
+      "sha256": "79598499624744f6836a94288d2792d2f35fcbac881247dbc14f831d1364a14d",
+      "bytes": 3820
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/allocation.rs",
+      "sha256": "33c040f095370bfb6c5d205ea264965d000f5bf031ecf006abe470eb840fb268",
+      "bytes": 4252
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/lib.rs",
+      "sha256": "63cffba6b14edaf78d325e074d4fafa9257afdff3307d2e64249535966e6e50b",
+      "bytes": 1353
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/memory.rs",
+      "sha256": "d009fccc8862347e746873cb41053ab8b6340bf60dc5442924cc6e77da1e3de4",
+      "bytes": 26070
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/memory/error.rs",
+      "sha256": "5fbb78a91479ccbad073788fd9f41ac1877eefb30d74003c0cac5498888022c9",
+      "bytes": 534
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+      "sha256": "c30cd18e6351588306ffba849e97208024cc731c72a46c9a16d3c92ef9b8c95b",
+      "bytes": 31586
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/memory/region.rs",
+      "sha256": "32d7754c5a67327e06bb770beecdeff994552a360e685fe35b8dca99808f8b80",
+      "bytes": 12850
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/page_reservation.rs",
+      "sha256": "674da8f36a232e462c0c08299e1c664e03e425c7387d154985becfdfefaf9c95",
+      "bytes": 733
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/profile.rs",
+      "sha256": "89b8b24dea6c979b121ea3feb6c581d58217f4fe4e554fe581cfc123c9f89821",
+      "bytes": 6851
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+      "sha256": "99f606b89e922d57d61546ea59471eaae6d2fd23412ffbe25abcaa63dd13c399",
+      "bytes": 4409
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/stable_capacity.rs",
+      "sha256": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79",
+      "bytes": 3117
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "sha256": "82591b24b36158720dd950198caaf4a3ce2fd6793c1f23e9087df135bc2b196c",
+      "bytes": 52317
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "sha256": "629d7118938324527f3ecb1e9d78cb3438d75e5618941c39519c19e20073084c",
+      "bytes": 21305
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/Cargo.toml",
+      "sha256": "cbd9009b4cc146b2565a01c4c737317272bd8972a47126e959928071a836876f",
+      "bytes": 299
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+      "sha256": "3f774d7742a2b76781d64487f65948e5be42043f2ea2db97a496f12c6f8d23a0",
+      "bytes": 8695
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/Cargo.toml",
+      "sha256": "d0a4dc3f76ca01c0e779b41ab7317632d163092e0791f7dbe966e951e94b88db",
+      "bytes": 655
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/README.md",
+      "sha256": "28fdeaa809da29ca10a79c1d9656ebfe54346dd6bf9baa36005dfd598e51f6d2",
+      "bytes": 4705
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/build.rs",
+      "sha256": "e4509171a6dfacbc461367d6c03bb4b5473d5d59bb9ae9539429e54c974f347c",
+      "bytes": 1488
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/backend.rs",
+      "sha256": "546d1060181b62ca0e2a401e5b64cb4fd70ea3ba5c32e9d12ff2ff4ef4608109",
+      "bytes": 17608
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding.rs",
+      "sha256": "3485f97e1c3cfc986ab245b0f4264e8b2d7935c375b77367fb58bbf0b474cd06",
+      "bytes": 5513
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/catalog.rs",
+      "sha256": "61f5ec2d3640b3a80e4df6c44f65b4ecb9bd12573659cc87bec7d6ace7affb76",
+      "bytes": 1754
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/children.rs",
+      "sha256": "4ca4bdca1f64a833ce3c988be0a92dd735b3435b7cda180c3cd3e24486e07760",
+      "bytes": 9627
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/hylix.rs",
+      "sha256": "4f466bd164303fa73dadf352ad52148747bb4f44b943a3ebd12dfbf93f1c9b79",
+      "bytes": 15868
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/lib.rs",
+      "sha256": "2c6c0c6639bef7a103f7f65c4296be9b9a95c56ab91dfe260a9a46c6945e2afd",
+      "bytes": 13392
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/scope.rs",
+      "sha256": "49516db4390bacee885ac66a8a48edbe8e6679d81804cc71f6657e4774e11a52",
+      "bytes": 18653
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/tests.rs",
+      "sha256": "40e4ef86116e5a7ec1f594e1f6ae107dc6355c93a40e1e0df223b0151b393677",
+      "bytes": 16893
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/binding.rs",
+      "sha256": "7d89d25a9340a839006a425334fb27393ba39a8991d549e29de2b82922224b21",
+      "bytes": 5770
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/catalog.rs",
+      "sha256": "8cb363d50c43e562a7a98573856f14b63a1d1b7163832cbda796c2a86452434f",
+      "bytes": 6678
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/hylix.rs",
+      "sha256": "32a29324fcd23f1bd58f913ab8500bd8b511ec494408d95f5e0a1a1e06098d61",
+      "bytes": 30254
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/Cargo.toml",
+      "sha256": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372",
+      "bytes": 222
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/README.md",
+      "sha256": "04e0856ff8fc66ddaedfd4fb2705583ca664b1488fb60b5cfa974547ce95c5dc",
+      "bytes": 165
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/src/lib.rs",
+      "sha256": "98c2f51341f180a108ee8992b57b0e1f09ac8daf4e07a33743ff1d76608a4954",
+      "bytes": 27308
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-sys/src/sys.rs",
+      "sha256": "c7e38dd83b758ae527b34e4bfef4fb1e29720e78fe401d0040494e97aae9d179",
+      "bytes": 28891
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/Cargo.toml",
+      "sha256": "18cb1deb15b4e710464465087a08534546a3b68d425b92f9103708fd59e7b322",
+      "bytes": 504
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/README.md",
+      "sha256": "f0f3530f2d53ac6da680b33f913694708ef23b59d7cdb3e9b4040f9f59a74cd7",
+      "bytes": 168
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/build.rs",
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "bytes": 69
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/global_timer.rs",
+      "sha256": "cbc1c2d991f2ff1b841af59c88bb145faf41767aac7af018ff4fade79179be68",
+      "bytes": 17555
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/lib.rs",
+      "sha256": "fd92c40adf2d134f875c4a8d9c150bcfc94916b10a3a18f0185073d1add1b6a8",
+      "bytes": 7645
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/state.rs",
+      "sha256": "b3141f5f4d4504082ce997dc3fbe6a38c8da19dd89023fe9ca1564f280d7eeb2",
+      "bytes": 10075
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/timer_executor.rs",
+      "sha256": "c324e40f18a53dd321280ff7052cf539ee3d503d5f0ce1d0a9ab98bc31a64b72",
+      "bytes": 8032
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/Cargo.toml",
+      "sha256": "7f1ad91dfc7db4a73fc2fe1730f7b9d5f4490ba10445a9f5f0dc6779df5dadba",
+      "bytes": 870
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/README.md",
+      "sha256": "a2a18aac4e51b43453d3cad3045822e1c2e953b95c5afdea17a75d7e9ef289c5",
+      "bytes": 978
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/UPSTREAM.json",
+      "sha256": "e1793a8f2ed72eec347e30025bb53b174dea536c52cf65d44190f421c357da9d",
+      "bytes": 785
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/build.rs",
+      "sha256": "384d99d322f2150f3bdf089f5d42b68d627473376a1c1402aeedbd8678bfc43e",
+      "bytes": 2777
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/src/lib.rs",
+      "sha256": "b39acf03b749f1dcb7815458dd490d793ef63a46ff01e78c2d8cbac190ac40ef",
+      "bytes": 9275
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/src/schema.rs",
+      "sha256": "04baddc8e7efafbf222054911bb41364390454adb861c99c39085da1c7342928",
+      "bytes": 6192
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs",
+      "sha256": "d14e6eab53e3ab69003711ec219a4dca7362e96408fb72ec73829ab282448971",
+      "bytes": 13685
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/tests/schema.rs",
+      "sha256": "429e9c5829612272d73c7ea284aee37c613ed884e27c5fa8bbd93cccab38f394",
+      "bytes": 5031
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/tests/scoped_encode.rs",
+      "sha256": "29d20187354a29e38d8763fdde89ec20449075dffab7f83970228580917d830c",
+      "bytes": 8447
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/Cargo.toml",
+      "sha256": "be4665c3acc9c59cf2eec360450fbcd79972392c774a750ed139235b0338b27c",
+      "bytes": 1040
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/LICENSE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+      "bytes": 10173
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/README.md",
+      "sha256": "307533458fde0d701f008244fd68159771201be7cbdd49ade1f1e9621e208c52",
+      "bytes": 1526
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/UPSTREAM.json",
+      "sha256": "c30f3c5d8c8972c0c495b437e258b3c2e457ecdaf09b91c32f05b0d453599541",
+      "bytes": 1391
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/UPSTREAM.md",
+      "sha256": "0b7b59c87eafb2b13b02a0da1da56f7bf73283c3c9da0fd47ff47e94ce1c480d",
+      "bytes": 3010
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/api.rs",
+      "sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77",
+      "bytes": 25690
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/call.rs",
+      "sha256": "b48dfbcfb288b1a5c9e443000f2ee1caf4b8cb5157818ad64de5139ad6cc0f1e",
+      "bytes": 44743
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/futures.rs",
+      "sha256": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c",
+      "bytes": 7018
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/futures/internals.rs",
+      "sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+      "bytes": 1084
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/guards.rs",
+      "sha256": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c",
+      "bytes": 414
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/interface.rs",
+      "sha256": "03db93e1dd827e0bf66c970bcbe752eddbc62ccc891070c75fe6d08ddc82b114",
+      "bytes": 3118
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/lib.rs",
+      "sha256": "b94dee2ee0418cfa388ac4ad8147356edc65565286daaf4b60abc81ef4714b20",
+      "bytes": 4503
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/memory.rs",
+      "sha256": "2bf7ddab1ab20e395d926473acfa70cefcbbc38acd19247285b1525ca3d67be5",
+      "bytes": 3663
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/transient.rs",
+      "sha256": "b617b11fac48a2a7501840a2632a1e85b12ef1e5017e2306a2e24581812e9d03",
+      "bytes": 5633
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wasm.rs",
+      "sha256": "cb8ee5a001f2e4fa25214ed11dc4c65633c3fd1ab4d8448ff32da847345db71d",
+      "bytes": 1446
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wire.rs",
+      "sha256": "18f77b84492d06b1299d9d63ca7cac1eed119981e6c13c4aa199aef071f8e89c",
+      "bytes": 2957
+    }
+  ],
+  "minimaInSelectedDependencyClosure": false,
+  "notes": [
+    "Metadata is complete --offline --locked metadata, not --no-deps.",
+    "The original builder inventory is broader than this selected package closure.",
+    "Unchanged clean source replaces dirty Main locators; stale unrelated Minima inventory bytes are extracted exactly from the immutable original source capsule.",
+    "The existing Hylix control already rehosted one historical unrelated README before this round."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "round2-scalar-inline",
+  "composition": "Standalone inline(always) on safe Store get64 helper against d8635bf; all other round2 candidates absent",
+  "scope": "470-case one-trial ordinary-read screen plus312 three-trial100k Map points; not full qualification",
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "baseline_api": "bench/results/2026-10-17-005041/merged/api.json",
+  "baseline_metadata": "research/artifacts/2026-10-17-round2/baseline.json",
+  "source_build_manifest": "bench/results/2026-10-17-round2-scalar-inline/source-before-build.json",
+  "source_build_sha256": "d96ecf2caab39c5c3e3be0a1d894201306cace6758c24c7c6b0704598df002c6",
+  "source_delta": {
+    "../ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "baseline": "45915d1876048c542068e0abc2e3df5f65d7751cf4ade414372806ce7d9188be",
+      "candidate": "fd7f4ddeb7412654b3fa6b34f124a7b04621c8e3df5a433db1c311a04298dcfc"
+    }
+  },
+  "native_passes": 88,
+  "inputs": {
+    "research/artifacts/2026-10-17-round2/baseline.json": "5eed7f7213b88af3102d6a692ffce4c2c4d45ee01aef8d9b4b6a60cd938f4217",
+    "research/artifacts/2026-10-17-round2/scalar-inline/candidate.patch": "efd72f68d8c2fce10813fee0bf4d9efbbcc525ba547a844603beeb55827655c8",
+    "research/artifacts/2026-10-17-round2/scalar-inline/native.log": "44d5a36fb280d1ed4fea7e7d1e8401115014be4b4cacb82b70a1b413177366a6",
+    "research/artifacts/2026-10-17-round2/profiles/ordinary-read.json": "529766d80d185399fb858ef65937fe1912ebad772e3191a3c730a9a98303972b"
+  }
+}

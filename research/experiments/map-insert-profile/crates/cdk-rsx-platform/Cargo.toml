@@ -1,0 +1,9 @@
+[package]
+license-file = "../../../../../LICENSE-ICP3V.md"
+name = "cdk-rsx-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[target.'cfg(target_arch = "wasm64")'.dependencies]
+cdk-rsx-store = { path = "../cdk-rsx-store" }

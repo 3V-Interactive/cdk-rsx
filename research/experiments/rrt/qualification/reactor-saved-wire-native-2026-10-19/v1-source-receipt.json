@@ -1,0 +1,26 @@
+{
+  "base": "08a86a7b535403473a891b48bdef03e920ac1a80",
+  "candidate_files": {
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "de1fdadb5d24b04e70e608e2a9422da3c6e5ae421bf9b70e3ec679ab232e0f73",
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "108219b02b7482b23a5e6eed40a2b4753f103c3e9811654158501116aa08cd2d",
+    "rrt/crates/cdk-rsx-reactor/src/wire.rs": "7b7c6d46ed59fb7058344220ca39d48aa4bd5e536ebe8b2928180579cb6bd659",
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": "c4a1c5de2dae0b07734f466a3200fac7e1852d86fe6fabdcd8293590728aae8c",
+    "rrt/research/experiments/saved-completion/src/bin/outgoing.rs": "af69adb261bc40870d1010081f6ea1e623bf8c57136f4be518329e6b2e5b8d36",
+    "rrt/research/experiments/saved-completion/src/bin/reference_wire.rs": "9f5dc4d4f32f21c3dd83f526523e6b0356ac9430dddf4be394b96f466f5592e2",
+    "rrt/research/experiments/saved-completion/Cargo.toml": "80ec658d86275f130dee0268738733f0037d84916dfa71cf6c00e156fa345096",
+    "rrt/research/experiments/saved-completion/Cargo.lock": "6c83ea5441fb56b2f076ca59cc92996ed03eabe6503a1ca4290b069b645f6785"
+  },
+  "control_files": {
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76",
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "9f2b866fd712a88524f78fa42bf9e85f06901234641eae6b443d3c7f031afeff",
+    "rrt/crates/cdk-rsx-reactor/src/wire.rs": "bd4520c7e9f4d7b1ebeec61ce36bcad8daa116c6cb196bda15028e52cd7f9d2a",
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": "e783b4b83474fc341e83b4a03bf4778ff3697b5eae505ced275f93303a36eb7a",
+    "rrt/research/experiments/saved-completion/src/bin/outgoing.rs": "af69adb261bc40870d1010081f6ea1e623bf8c57136f4be518329e6b2e5b8d36",
+    "rrt/research/experiments/saved-completion/src/bin/reference_wire.rs": "9f5dc4d4f32f21c3dd83f526523e6b0356ac9430dddf4be394b96f466f5592e2",
+    "rrt/research/experiments/saved-completion/Cargo.toml": "80ec658d86275f130dee0268738733f0037d84916dfa71cf6c00e156fa345096",
+    "rrt/research/experiments/saved-completion/Cargo.lock": "6c83ea5441fb56b2f076ca59cc92996ed03eabe6503a1ca4290b069b645f6785"
+  },
+  "candidate_binary": "e827be81b010cb357632fe5ea07066a6b992ea49503974cdb8c85eebf2877490",
+  "control_binary": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2",
+  "scope": "Exploratory native outgoing Notify mechanism. Seven alternating process runs of 48 shapes; full ordinary Candid byte equality. Includes root read admission, queue/prepare/encode/ACK and bounded cleanup. Not IC instructions or whole workflow. Host timing includes tracking global allocator. Both content freshness flags and16 jobs."
+}

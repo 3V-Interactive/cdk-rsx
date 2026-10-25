@@ -1,0 +1,63 @@
+{
+  "main_head": "30e2f86d30187e1aac61413a07370e5f6d3f2bee",
+  "sdk_inputs": 361,
+  "sdk_inventory_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "checks": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "exact",
+      "sha256": "3cdccb368c7f92b47f25ad4a62ec8cfc28578408f73d49c834429625fa2da1ab"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "exact",
+      "sha256": "416457d5e9016f119b068fdae601a38f7d67cbe4ec7f4e7fcd12d16ee22999aa"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "exact",
+      "sha256": "5568a508ab41f76b6f95464b5a0c838f743bc43bde1f0c2ed4e56228d767480e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "exact",
+      "sha256": "659ca7c0fc56c6d0badf3f8452ad5f5c87242843d4985e5200f341c1b4f13c4b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "exact",
+      "sha256": "3763be51c26e3dddaee2c01d3f2695ed6d29a038bcc95ee1eb5f2cc71d3b0095"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/bulk.rs",
+      "source_commit": "63959132aabb057df02aa9112d40dedf82a73b1b",
+      "comparison": "exact",
+      "sha256": "2fb8c859a045fa53475db4333d1245bc65bb65e06e46a39587a2520a21c275d1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/sorted_writer.rs",
+      "source_commit": "63959132aabb057df02aa9112d40dedf82a73b1b",
+      "comparison": "exact",
+      "sha256": "c74c0c04a48c6111c591204bde6e707735599e51d8a8d0becc3e210b2e85c0ff"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/placement.rs",
+      "source_commit": "2de2dea16735e58bab11b83f5da28dfdb8bbb27f",
+      "comparison": "exact after the one documented comment replacement",
+      "sha256": "4ef7b25a33104e1a8e2c42ae6f4cab21bd7e7dc230594774dfaeebb3b775f9c3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+      "source_commit": "0a702c82528271f94a37b33d529ee835f4c9560e",
+      "comparison": "HashMapConversion section exact",
+      "sha256": "eb5fdc846bffc13944741fd55bc6dfbad5c63b852c3f67c57e42f6a5e706a1f0"
+    }
+  ],
+  "rejected_consuming_modules_absent": true,
+  "scope": "independent source integration audit only; compiled artifact and performance gates separate"
+}

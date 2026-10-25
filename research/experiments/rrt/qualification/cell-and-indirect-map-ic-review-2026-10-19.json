@@ -1,0 +1,121 @@
+{
+  "scope": "Read-only source/cost review; no new code builds, native tests or actual IC executions in this review. No performance win inferred.",
+  "baselineRuntime": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "adoptedPhase4Merge": "e44b8efd0db109258149be613454cd68f2e127ad",
+  "cell": {
+    "revision": "2325730660cc2992ce0a5a8833ddd58a53f1a828",
+    "tree": "rrt/tmp/perf-round1/worktrees/takt-owning-degree",
+    "review": "No source blocker for matched provisional short screen. Same authority/admission and mutation/cache coherence; no IC result claimed.",
+    "files": [
+      {
+        "path": "ver1/crates/cdk-rsx-store/src/retained/cell.rs",
+        "sha256": "c854f9849a3e749c8adfb05fd141aab4b8343f30e4cd877b89ee162cdce25e4b",
+        "bytes": 10922
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+        "sha256": "c3f01c9d30d0007e1df66b6c4203d79493ca88ad144937abb0b1802fe2c9fc7a",
+        "bytes": 167283
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-store/src/module/migration.rs",
+        "sha256": "eed5e433c80874cc4b04b487da8a867dd9eacdaa17af64160364ce2981fcf38e",
+        "bytes": 56113
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-bench/src/bin/locality.rs",
+        "sha256": "7aab4ef9837398e65acf2cf75c4797ee6677347a3d3b88d83bdd44378dbc15ed",
+        "bytes": 44980
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs",
+        "sha256": "f22bd18e5bef22b4e4f2e53b8df5dba2636e9502b0c4fd3afb0747e1b475081b",
+        "bytes": 24337
+      }
+    ],
+    "authorReportedChecks": {
+      "focused": 6,
+      "nativeMechanismProcesses": 336,
+      "exactFreezeSanityProcesses": 24,
+      "measuredMatrixSourceScope": "336-process measured matrix has identical runtime logic; final test/tracer additions change binary hash. Separate24-process sanity run covers exact freeze."
+    },
+    "nextScreen": {
+      "tree": "rrt/tmp/perf-round2/worktrees/cell",
+      "revision": "37f90357",
+      "singletonExcluded": true,
+      "qualifiedControl": "rrt/tmp/perf-round1/phase4-fourcans",
+      "statusAtReview": "Completed; standalone throughput candidate rejected. Short \u22123.9123% instructions but25vs20rounds; full ordinary225vs217rounds, cycledebit\u22124.5142% with no full instruction observer.",
+      "shortReceipt": "rrt/research/qualification/native-cell-root-short-ic-2026-10-19/receipt.json",
+      "fullOrdinaryReceipt": "rrt/research/qualification/native-cell-root-full8-ic-2026-10-19/receipt.json"
+    },
+    "authorEvidenceRevision": "46f0ef81bda14b485a68ba4a01234ff0250963cd"
+  },
+  "indirectMap": {
+    "revision": "b0cf7ebdc773a54bcd40584cfdf76c446ba0ce28",
+    "tree": "rrt/tmp/perf-round1/worktrees/reactor-read",
+    "review": "No blocker in frozen primitive; Native adapter, Takt lifetime audit and IC lifecycle/performance gates remain separate.",
+    "files": [
+      {
+        "path": "ver1/crates/cdk-rsx-collections/src/retained/map.rs",
+        "sha256": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+        "bytes": 86138
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-collections/src/retained/mod.rs",
+        "sha256": "2bddc541bb5cffeffc26b2d10eab8c3ab51a5ba28f1fbda9cdab76087d64f51f",
+        "bytes": 866
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs",
+        "sha256": "c38652d71c32d72663a3ef9ec0354f5774922a73a6359b69e5a3d874c88efad7",
+        "bytes": 15259
+      },
+      {
+        "path": "ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs",
+        "sha256": "148ba0583acb0ba2ef008dc7de3bab6a88721a956d5981624e3b69c61b4d94ed",
+        "bytes": 14359
+      }
+    ],
+    "authorReceipt": "rrt/research/experiments/takt-head-slots/evidence/direct-slots/receipt.json",
+    "authorReport": "rrt/research/experiments/takt-head-slots/indirect-map.md",
+    "authorReportedChecks": {
+      "collectionsTestsAndDoctests": 551,
+      "groups": 87,
+      "sourceInputs": 484,
+      "hostExecutionSeconds": 21.94
+    },
+    "independentSdkReview": {
+      "revision": "0a244fa0",
+      "report": "ver1/research/perf-round1-indirect-map-review.md",
+      "finding": "No blocker"
+    }
+  },
+  "pinnedIcCostSource": {
+    "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "path": "rs/embedders/src/wasm_utils/instrumentation.rs",
+    "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasm_utils/instrumentation.rs",
+    "sha256": "75cec6d586c81326bfcbfd12ed9b2c3d43b56a8f89b3ee4defd6462436016091",
+    "facts": {
+      "memoryCopyStaticCost": 100,
+      "memoryCopyDynamicCost": "length operand",
+      "wasm64ScalarLoadStoreCost": 2
+    },
+    "qualificationScope": "Source review only. Existing pinned whole-entry observer/callback accounting qualification reused; no PocketIC release requalification."
+  },
+  "historicalProfile": {
+    "receipt": "rrt/research/instruction-profile/2026-10-18/detail-8-receipt.json",
+    "wholeInstructions": 1656943458461,
+    "nativeCellGetCalls": 13638383,
+    "nativeCellGetExclusiveInstructions": 179303024693,
+    "slotSizeUnits": 2621228688,
+    "illustrativeOneCopyDynamicLengthPercent": 0.15819662853400238,
+    "limits": "Old prepared-priority instrumented runtime, not phase4. Units are sum sizeof(Slot), not measured copy count. Illustration is not savings or a bound."
+  },
+  "canonicalParallelismFeasibility": {
+    "scope": "Read-only, no implementation or timing win. Raw Wasm compilation does not depend on native DID until prepare; two exclusively owned targets could overlap compiles.",
+    "sourceRevision": "e44b8efd0db109258149be613454cd68f2e127ad",
+    "sourcePath": "ver1/tools/build-app.py",
+    "sourceSha256": "dc4e344fcc04b29bd9f40b68b1723153804083fc294ae0f865d2ec2523751031",
+    "report": "rrt/research/canonical-build-parallelism-2026-10-19.md"
+  }
+}

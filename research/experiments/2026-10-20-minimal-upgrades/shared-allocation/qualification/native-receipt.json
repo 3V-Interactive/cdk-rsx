@@ -1,0 +1,33 @@
+{
+  "source_inputs": 656,
+  "paired_source_guard_unchanged": true,
+  "test_groups": [
+    10,
+    3,
+    4,
+    6,
+    12,
+    0,
+    32,
+    20,
+    4,
+    1,
+    9,
+    3,
+    35,
+    12,
+    0,
+    2,
+    3,
+    0
+  ],
+  "passed": 156,
+  "commands": "shared carrier physical fixture; Reactor six byte pairs + three priority goldens + optional shared identity; cargo test -p srrt-arena -p srrt-reactor -p srrt-rechain -p srrt-takt -p srrt-fourcans-canister --offline --locked",
+  "freshness": "content/checksum; pinned nightly-2026-10-15; jobs16; incremental0",
+  "logs": {
+    "native-tests-final.log": "57ee7dff512add3e6d0b6e9245b19dde8438f0716f7b60276fd2409409e12275",
+    "wire-parity-final.log": "00bb13f23953ad7c4b9c54cc05ffd15c269c0b90601cce5a0e9461ed048d47f5",
+    "shared-carrier-check-final.log": "98dc3ddfe1756be2353f99376694d5021ddfc8c9716c47872d673b7fb02bba53",
+    "shared-carrier-final.log": "e9bfb5e56dbcb878a7157822962f635404646bb22c0a5d901085c5c0c8365aa5"
+  }
+}

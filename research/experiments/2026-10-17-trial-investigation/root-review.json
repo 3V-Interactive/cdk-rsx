@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "checked_at": "2026-10-17T17:53:21.912388+00:00",
+  "sdk_revision": "976a31e317b35953af70900d293b7ef6d938d47f",
+  "sdk_runtime_changed": false,
+  "canonical_document_changes": [
+    "convention.md",
+    "ver1/design/kernel.md",
+    "ver1/design/memory-layout-and-goals.md"
+  ],
+  "evidence": {
+    "cleanup_tests_passed": 5,
+    "expected_compile_outcomes": 8,
+    "upgrade_runs": 4,
+    "upgrade_census_snapshots": 56,
+    "builder_interleavings": 5,
+    "ic_samples": 246,
+    "ic_groups": 82,
+    "exact_ic_repeats_per_group": 3,
+    "ic_artifact_hashes_verified": 6,
+    "owned_ic_server_reaped": true,
+    "local_links_checked": 217
+  },
+  "limitations": [
+    "Investigation only; no SDK fix or patched-candidate savings measured.",
+    "Builder interleavings use controlled Cargo/descriptor boundaries and the real Wasm validator; native Cargo calibration is separately recorded.",
+    "Native upgrade probes establish capacity reuse, not IC instruction savings.",
+    "Current scope counters do not exclusively attribute fixed entry costs to SDK functions."
+  ],
+  "report_sha256": {
+    "research/experiments/2026-10-17-trial-investigation/upgrade/report.md": "d610662d98991f3416e483cd26028fde0bbc44b0915f945d1d8dc21424a483d0",
+    "research/experiments/2026-10-17-trial-investigation/cleanup/report.md": "ea7d4b90bef8c52412278aa365f26e6ad7a7d89010ee67d279d6598eea0fea37",
+    "research/experiments/2026-10-17-trial-investigation/builder/report.md": "ca066d2d53d48992e4a1fe03f1e24bbe338f84710ba8b5a204b02c53077be58f",
+    "research/experiments/2026-10-17-trial-investigation/authoring/report.md": "fcc8ed88a2ad3fa1fa7696fb5ce35f39273e4bd3dfe69d7e9c660bce64d75d5c",
+    "research/experiments/2026-10-17-trial-investigation/ic-runtime/report.md": "be68b6a4fc9a03c0d045b2183f661f4cc09dd8d54f9e93bd6089633e186359ce",
+    "research/experiments/2026-10-17-trial-investigation/cleanup/peer-review.md": "b851f40e6fa3d7f168fc12c5b8ad8104e4e80af465085afc11a04c5b9473fc81",
+    "research/experiments/2026-10-17-trial-investigation/authoring/peer-review.md": "f5dafd1374428d2f38e75a6d85f4c6506930e7bb497c37d3d5e5e1dc1709cf3a",
+    "research/2026-10-17-trial-investigation.md": "9d83cfa81a785cdf3ea40da12f14c52dfb2ca1752afd92fe84006f8d60b05136"
+  },
+  "primary_evidence_sha256": {
+    "research/experiments/2026-10-17-trial-investigation/cleanup/native.log": "3e64098f0128c42d0587e4e251990368578315c364dc0410415435fa15f44c53",
+    "research/experiments/2026-10-17-trial-investigation/authoring/compile-results.json": "78b703099de70585678cd4754c391a588ed35f0a459b7a8302eaeb833a3ef130",
+    "research/experiments/2026-10-17-trial-investigation/upgrade/native-results.json": "87539518c70895eac43af819233c6ff5d2633abd8344046766c268c3ec958951",
+    "research/experiments/2026-10-17-trial-investigation/upgrade/accounting.json": "c3797d24f5c41a0846dea0001782421099fcfd2c9416f00fc0ed46a2919aee52",
+    "research/experiments/2026-10-17-trial-investigation/builder/evidence/latest-interleavings.json": "eed0f7fd74d684ce518443e97959bfc19bd6863d4e8cf3223af4ce598c3c4b14",
+    "research/experiments/2026-10-17-trial-investigation/builder/evidence/native/result.json": "18343d3e4f52c0c7356862c3b61b478c3b3c40235c3c1f07fd13a8e26fa5432e",
+    "research/experiments/2026-10-17-trial-investigation/ic-runtime/results.json": "34b47fc37d4eee9fe9f1b51804ffd6c31092890bb0d3f6c7118aff659f8485ae",
+    "research/experiments/2026-10-17-trial-investigation/ic-runtime/analysis.json": "bfdaa23d4d547d396991e7d0f1b9a509684cb56d90b8a611e204f9f40b5739da",
+    "research/experiments/2026-10-17-trial-investigation/ic-runtime/artifacts/trial-ic-runtime-probe.SHA256SUMS": "1a33ae1d5ba2081cfcfd7b1a3ed375e80b180348fbfabcb2fbcc428bc21de189"
+  }
+}

@@ -1,0 +1,1775 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "query",
+      "name": "audit_content",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type0"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "create_category",
+      "request": {
+        "items": [
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type3"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "create_topic",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type4"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "dashboard",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type7"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "edit_post",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type6"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_post",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type10"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_topic",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type11"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "get_user",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type8"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "list_topics",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type12"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "list_user_posts",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type13"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "mark_read",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "noop",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "reconcile_topics",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type14"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "register",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type16"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type8"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "reply",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type6"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "rollup_authors",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type17"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "seed_batch",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type19"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type22"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_hidden",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_like",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type23"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_locked",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "set_watch",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "bool"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "query",
+      "name": "stats",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "k": "ref",
+        "name": "Type22"
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    },
+    {
+      "mode": "update",
+      "name": "update_profile",
+      "request": {
+        "items": [
+          {
+            "k": "text"
+          },
+          {
+            "k": "text"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 262144,
+      "requestBytes": 16384,
+      "requestDepth": 32,
+      "requestNodes": 65536,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type2"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type8"
+        }
+      },
+      "responseAllocation": 4194304,
+      "responseBytes": 262144,
+      "responseDepth": 32,
+      "responseNodes": 65536
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "through_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "distinct_authors",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type1"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type1": {
+      "fields": [
+        {
+          "name": "category_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type10": {
+      "fields": [
+        {
+          "name": "post",
+          "value": {
+            "k": "ref",
+            "name": "Type6"
+          }
+        },
+        {
+          "name": "liked_by_me",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type11": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type5"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type10"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type12": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type5"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type13": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type10"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type14": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_rows",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "rows",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type15"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type15": {
+      "fields": [
+        {
+          "name": "topic_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "latest_post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type16": {
+      "fields": [
+        {
+          "name": "username",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "display_name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "bio",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type17": {
+      "fields": [
+        {
+          "name": "scanned_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_rows",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "previous_checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "rows",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type18"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type18": {
+      "fields": [
+        {
+          "name": "user_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visible_posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "words",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes_received",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "watches",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "unread_watched",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type19": {
+      "fields": [
+        {
+          "name": "config",
+          "value": {
+            "k": "ref",
+            "name": "Type20"
+          }
+        },
+        {
+          "name": "phase",
+          "value": {
+            "k": "ref",
+            "name": "Type21"
+          }
+        },
+        {
+          "name": "start",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "count",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type2": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "NotFound",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Unauthorized",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Invalid",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Conflict",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Limit",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "NotReady",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type20": {
+      "fields": [
+        {
+          "name": "users",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topics",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type21": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Users",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Categories",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Topics",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Posts",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Likes",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type22": {
+      "fields": [
+        {
+          "name": "users",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "categories",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topics",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "posts",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "likes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "watches",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "read_positions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_user",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_category",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_topic",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "next_post",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "sequence",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type23": {
+      "fields": [
+        {
+          "name": "liked",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "like_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type3": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "description",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type4": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type5"
+          }
+        },
+        {
+          "name": "first_post",
+          "value": {
+            "k": "ref",
+            "name": "Type6"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type5": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "category_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "author_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "title",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "created",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "post_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "latest_post_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "locked",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type6": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "topic_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "author_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "created",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "updated",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "like_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "hidden",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type7": {
+      "fields": [
+        {
+          "name": "user",
+          "value": {
+            "k": "ref",
+            "name": "Type8"
+          }
+        },
+        {
+          "name": "watched",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type9"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "unread_watched",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type8": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "principal",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "username",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "display_name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "bio",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "post_count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type9": {
+      "fields": [
+        {
+          "name": "topic",
+          "value": {
+            "k": "ref",
+            "name": "Type5"
+          }
+        },
+        {
+          "name": "last_read",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "unread",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

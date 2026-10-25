@@ -1,0 +1,20 @@
+{
+  "ordinary": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/rrt/fourcans/reactor_cell.wasm",
+    "bytes": 9428372,
+    "sha256": "2aec074c0c01c547d72d9300699abfda4827ae44a971edba550be3694cfc8807"
+  },
+  "observer": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/rrt/fourcans-outer/reactor_cell.wasm",
+    "bytes": 9429956,
+    "sha256": "32f76aa1d8f1f56e13647e6276b0f6b2a4d07be1ae3cedc3a5870a5c30439cc1"
+  },
+  "block_verifier": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/on/rrt/canonical/rrt-fourcans-wire-verify",
+    "bytes": 905280,
+    "sha256": "f29d7fa0384dcae7dbbe9a697393cb013b355297c57be35254808e878d0895ae"
+  },
+  "source_guarded": 955,
+  "fresh_native_interface": true,
+  "observer_original_bodies_unchanged": true
+}

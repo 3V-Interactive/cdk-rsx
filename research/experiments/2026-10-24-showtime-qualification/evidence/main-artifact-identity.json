@@ -1,0 +1,10 @@
+{
+  "time": "2026-10-24T19:55:12.338609+00:00",
+  "qualified_revision": "e92bd87b56134cb425e1210cff67c46d3a251302",
+  "main_revision": "67ff7992f6df427aad7dd74466d0f122766fe7e4",
+  "qualified_wasm_sha256": "07af5609505b4e4b6494b02b904fb8df0a98386c181334aee0afa43e103a17bf",
+  "main_wasm_sha256": "b8f7d3992a611f052a323ca0a8ccc4b2be2874e343c4fe2489594f8dc9a968ef",
+  "byte_identical": false,
+  "source_unchanged_during_main_build": true,
+  "main_manifest_sha256": "bbffd7580a47f592048a1d6ede973973e5b55a75a70ff9c46c93b5ca39b68b5c"
+}

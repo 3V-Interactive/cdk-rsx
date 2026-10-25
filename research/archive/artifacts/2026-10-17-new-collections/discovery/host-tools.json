@@ -1,0 +1,37 @@
+[
+  {
+    "script": "bench/tools/test-json-io.py",
+    "sha256": "735f27b4e9e020507d3bb8113dd23fb03b15d44a30606c14d355192eff10f885",
+    "exit_code": 0,
+    "seconds": 0.07552886009216309,
+    "log": "research/artifacts/2026-10-17-new-collections/discovery/test-json-io.log"
+  },
+  {
+    "script": "bench/tools/test-report-api.py",
+    "sha256": "74dcfb75c11d4122af0a1ab53b19d530cbe606c1f6d30639e496a1c1a17e66ca",
+    "exit_code": 0,
+    "seconds": 0.14854693412780762,
+    "log": "research/artifacts/2026-10-17-new-collections/discovery/test-report-api.log"
+  },
+  {
+    "script": "bench/tools/test-merge-api-shards.py",
+    "sha256": "379410be6e4081022e139938f4b4933b3ff941820a72e63b524dad577de18dfc",
+    "exit_code": 0,
+    "seconds": 0.377047061920166,
+    "log": "research/artifacts/2026-10-17-new-collections/discovery/test-merge-api-shards.log"
+  },
+  {
+    "script": "bench/tools/test-plan-api-shards.py",
+    "sha256": "a2791e143f469850492a8025cf670b8875786f4dd0863cf7fb985529a52828a5",
+    "exit_code": 0,
+    "seconds": 0.1515789031982422,
+    "log": "research/artifacts/2026-10-17-new-collections/discovery/test-plan-api-shards.log"
+  },
+  {
+    "script": "bench/tools/test-run-api-shards.py",
+    "sha256": "91681d805d0528cf43246bd8bbd90f4f72529fc39c9df3b101ff798848fa14bd",
+    "exit_code": 0,
+    "seconds": 0.29148173332214355,
+    "log": "research/artifacts/2026-10-17-new-collections/discovery/test-run-api-shards.log"
+  }
+]

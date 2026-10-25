@@ -1,0 +1,3472 @@
+{
+  "initial_memory": {
+    "configured_wasm_memory_limit": "3221225472",
+    "main_bytes": "65536",
+    "stable_bytes": "0"
+  },
+  "measurements": [
+    {
+      "calls": [
+        {
+          "body_instructions": 293,
+          "checksum": 0,
+          "end": 161685,
+          "index": 134217728,
+          "opcode": 0,
+          "operations": 0,
+          "start": 161392
+        }
+      ],
+      "case": "no_payload",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        164535,
+        1,
+        164535,
+        161558,
+        1,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 0,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 164535,
+      "whole_instructions_sum": 164535
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 72340172838076673,
+          "end": 241741,
+          "index": 134217728,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        409126,
+        2,
+        244591,
+        323116,
+        2,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        164535,
+        1,
+        164535,
+        161558,
+        1,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 244591
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82085,
+          "checksum": 2314885530818453536,
+          "end": 243475,
+          "index": 134217728,
+          "opcode": 2,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        655451,
+        3,
+        246325,
+        484674,
+        3,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        409126,
+        2,
+        244591,
+        323116,
+        2,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 246325,
+      "whole_instructions_sum": 246325
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82213,
+          "checksum": 2314885530818453536,
+          "end": 243605,
+          "index": 134217728,
+          "opcode": 3,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "read_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        901906,
+        4,
+        246455,
+        646232,
+        4,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        655451,
+        3,
+        246325,
+        484674,
+        3,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 246455,
+      "whole_instructions_sum": 246455
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 2562629,
+          "checksum": 2314885530818453536,
+          "end": 2724019,
+          "index": 134217728,
+          "opcode": 4,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_far32",
+      "host_elapsed_ms": 5,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        3628775,
+        5,
+        2726869,
+        807790,
+        5,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        901906,
+        4,
+        246455,
+        646232,
+        4,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 2726869,
+      "whole_instructions_sum": 2726869
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 9144613,
+          "checksum": 144680345676152832,
+          "end": 9306007,
+          "index": 0,
+          "opcode": 9,
+          "operations": 131072,
+          "start": 161394
+        }
+      ],
+      "case": "read_1MiB",
+      "host_elapsed_ms": 6,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        12937632,
+        6,
+        9308857,
+        969348,
+        6,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        3628775,
+        5,
+        2726869,
+        807790,
+        5,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 16,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 9308857,
+      "whole_instructions_sum": 9308857
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 134217728,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13262227,
+        7,
+        324595,
+        1130906,
+        7,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        12937632,
+        6,
+        9308857,
+        969348,
+        6,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 324595
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162213,
+          "checksum": 64,
+          "end": 323603,
+          "index": 134217728,
+          "opcode": 6,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13588680,
+        8,
+        326453,
+        1292464,
+        8,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13262227,
+        7,
+        324595,
+        1130906,
+        7,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 326453,
+      "whole_instructions_sum": 326453
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162341,
+          "checksum": 64,
+          "end": 323733,
+          "index": 134217728,
+          "opcode": 7,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "write_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13915263,
+        9,
+        326583,
+        1454022,
+        9,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13588680,
+        8,
+        326453,
+        1292464,
+        8,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 326583,
+      "whole_instructions_sum": 326583
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 5122757,
+          "checksum": 64,
+          "end": 5284147,
+          "index": 134217728,
+          "opcode": 8,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_far32",
+      "host_elapsed_ms": 6,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        19202260,
+        10,
+        5286997,
+        1615580,
+        10,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        13915263,
+        9,
+        326583,
+        1454022,
+        9,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 5286997,
+      "whole_instructions_sum": 5286997
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 0,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 8659208,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 17318416,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 25977624,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 34636832,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 43296041,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 51955249,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 60614457,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 69273665,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 77932874,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 86592082,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 95251290,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 103910498,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 112569706,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 121228915,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 129888123,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 138547331,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 147206539,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 155865748,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 164524956,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 173184164,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 181843372,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 190502580,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 199161789,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 207820997,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 216480205,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 225139413,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 233798622,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 242457830,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 251117038,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 259776246,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 268435455,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_far32_separate",
+      "host_elapsed_ms": 127,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        27029172,
+        42,
+        244591,
+        1777138,
+        11,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        19202260,
+        10,
+        5286997,
+        1615580,
+        10,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 7826912
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 0,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 8659208,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 17318416,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 25977624,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 34636832,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 43296041,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 51955249,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 60614457,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 69273665,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 77932874,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 86592082,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 95251290,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 103910498,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 112569706,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 121228915,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 129888123,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 138547331,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 147206539,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 155865748,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 164524956,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 173184164,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 181843372,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 190502580,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 199161789,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 207820997,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 216480205,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 225139413,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 233798622,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 242457830,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 251117038,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 259776246,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 268435455,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_far32_separate",
+      "host_elapsed_ms": 128,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37416212,
+        74,
+        324595,
+        1938696,
+        12,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        27029172,
+        42,
+        244591,
+        1777138,
+        11,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 1,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 10387040
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 293,
+          "checksum": 0,
+          "end": 161685,
+          "index": 134217728,
+          "opcode": 0,
+          "operations": 0,
+          "start": 161392
+        }
+      ],
+      "case": "no_payload",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37580747,
+        75,
+        164535,
+        2100254,
+        13,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37416212,
+        74,
+        324595,
+        1938696,
+        12,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 0,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 164535,
+      "whole_instructions_sum": 164535
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 134217728,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37825338,
+        76,
+        244591,
+        2261812,
+        14,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37580747,
+        75,
+        164535,
+        2100254,
+        13,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 244591
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82085,
+          "checksum": 64,
+          "end": 243475,
+          "index": 134217728,
+          "opcode": 2,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        38071663,
+        77,
+        246325,
+        2423370,
+        15,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        37825338,
+        76,
+        244591,
+        2261812,
+        14,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 246325,
+      "whole_instructions_sum": 246325
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82213,
+          "checksum": 64,
+          "end": 243605,
+          "index": 134217728,
+          "opcode": 3,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "read_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        38318118,
+        78,
+        246455,
+        2584928,
+        16,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        38071663,
+        77,
+        246325,
+        2423370,
+        15,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 246455,
+      "whole_instructions_sum": 246455
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 2562629,
+          "checksum": 64,
+          "end": 2724019,
+          "index": 134217728,
+          "opcode": 4,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_far32",
+      "host_elapsed_ms": 5,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        41044987,
+        79,
+        2726869,
+        2746486,
+        17,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        38318118,
+        78,
+        246455,
+        2584928,
+        16,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 2726869,
+      "whole_instructions_sum": 2726869
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 9144613,
+          "checksum": 72340172838076161,
+          "end": 9306007,
+          "index": 0,
+          "opcode": 9,
+          "operations": 131072,
+          "start": 161394
+        }
+      ],
+      "case": "read_1MiB",
+      "host_elapsed_ms": 7,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        50353844,
+        80,
+        9308857,
+        2908044,
+        18,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        41044987,
+        79,
+        2726869,
+        2746486,
+        17,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 16,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 9308857,
+      "whole_instructions_sum": 9308857
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 134217728,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        50678439,
+        81,
+        324595,
+        3069602,
+        19,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        50353844,
+        80,
+        9308857,
+        2908044,
+        18,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 324595
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162213,
+          "checksum": 64,
+          "end": 323603,
+          "index": 134217728,
+          "opcode": 6,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        51004892,
+        82,
+        326453,
+        3231160,
+        20,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        50678439,
+        81,
+        324595,
+        3069602,
+        19,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 326453,
+      "whole_instructions_sum": 326453
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162341,
+          "checksum": 64,
+          "end": 323733,
+          "index": 134217728,
+          "opcode": 7,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "write_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        51331475,
+        83,
+        326583,
+        3392718,
+        21,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        51004892,
+        82,
+        326453,
+        3231160,
+        20,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 326583,
+      "whole_instructions_sum": 326583
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 5122757,
+          "checksum": 64,
+          "end": 5284147,
+          "index": 134217728,
+          "opcode": 8,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_far32",
+      "host_elapsed_ms": 5,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        56618472,
+        84,
+        5286997,
+        3554276,
+        22,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        51331475,
+        83,
+        326583,
+        3392718,
+        21,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 5286997,
+      "whole_instructions_sum": 5286997
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 0,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 8659208,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 17318416,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 25977624,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 34636832,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 43296041,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 51955249,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 60614457,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 69273665,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 77932874,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 86592082,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 95251290,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 103910498,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 112569706,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 121228915,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 129888123,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 138547331,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 147206539,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 155865748,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 164524956,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 173184164,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 181843372,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 190502580,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 199161789,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 207820997,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 216480205,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 225139413,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 233798622,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 242457830,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 251117038,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 259776246,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 268435455,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_far32_separate",
+      "host_elapsed_ms": 129,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        64445384,
+        116,
+        244591,
+        3715834,
+        23,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        56618472,
+        84,
+        5286997,
+        3554276,
+        22,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 7826912
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 0,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 8659208,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 17318416,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 25977624,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 34636832,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 43296041,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 51955249,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 60614457,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 69273665,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 77932874,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 86592082,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 95251290,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 103910498,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 112569706,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 121228915,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 129888123,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 138547331,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 147206539,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 155865748,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 164524956,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 173184164,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 181843372,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 190502580,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 199161789,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 207820997,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 216480205,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 225139413,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 233798622,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 242457830,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 251117038,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 259776246,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 268435455,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_far32_separate",
+      "host_elapsed_ms": 130,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        74832424,
+        148,
+        324595,
+        3877392,
+        24,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        64445384,
+        116,
+        244591,
+        3715834,
+        23,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 2,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 10387040
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 293,
+          "checksum": 0,
+          "end": 161685,
+          "index": 134217728,
+          "opcode": 0,
+          "operations": 0,
+          "start": 161392
+        }
+      ],
+      "case": "no_payload",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        74996959,
+        149,
+        164535,
+        4038950,
+        25,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        74832424,
+        148,
+        324595,
+        3877392,
+        24,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 0,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 164535,
+      "whole_instructions_sum": 164535
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 134217728,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75241550,
+        150,
+        244591,
+        4200508,
+        26,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        74996959,
+        149,
+        164535,
+        4038950,
+        25,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 244591
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82085,
+          "checksum": 64,
+          "end": 243475,
+          "index": 134217728,
+          "opcode": 2,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75487875,
+        151,
+        246325,
+        4362066,
+        27,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75241550,
+        150,
+        244591,
+        4200508,
+        26,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 246325,
+      "whole_instructions_sum": 246325
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 82213,
+          "checksum": 64,
+          "end": 243605,
+          "index": 134217728,
+          "opcode": 3,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "read_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75734330,
+        152,
+        246455,
+        4523624,
+        28,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75487875,
+        151,
+        246325,
+        4362066,
+        27,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 246455,
+      "whole_instructions_sum": 246455
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 2562629,
+          "checksum": 64,
+          "end": 2724019,
+          "index": 134217728,
+          "opcode": 4,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "read_far32",
+      "host_elapsed_ms": 5,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        78461199,
+        153,
+        2726869,
+        4685182,
+        29,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        75734330,
+        152,
+        246455,
+        4523624,
+        28,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 2726869,
+      "whole_instructions_sum": 2726869
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 9144613,
+          "checksum": 72340172838076161,
+          "end": 9306007,
+          "index": 0,
+          "opcode": 9,
+          "operations": 131072,
+          "start": 161394
+        }
+      ],
+      "case": "read_1MiB",
+      "host_elapsed_ms": 6,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        87770056,
+        154,
+        9308857,
+        4846740,
+        30,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        78461199,
+        153,
+        2726869,
+        4685182,
+        29,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 16,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 9308857,
+      "whole_instructions_sum": 9308857
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 134217728,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_one",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88094651,
+        155,
+        324595,
+        5008298,
+        31,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        87770056,
+        154,
+        9308857,
+        4846740,
+        30,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 324595
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162213,
+          "checksum": 64,
+          "end": 323603,
+          "index": 134217728,
+          "opcode": 6,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_same32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88421104,
+        156,
+        326453,
+        5169856,
+        32,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88094651,
+        155,
+        324595,
+        5008298,
+        31,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 326453,
+      "whole_instructions_sum": 326453
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 162341,
+          "checksum": 64,
+          "end": 323733,
+          "index": 134217728,
+          "opcode": 7,
+          "operations": 32,
+          "start": 161392
+        }
+      ],
+      "case": "write_near32",
+      "host_elapsed_ms": 4,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88747687,
+        157,
+        326583,
+        5331414,
+        33,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88421104,
+        156,
+        326453,
+        5169856,
+        32,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 1,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 326583,
+      "whole_instructions_sum": 326583
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 5122757,
+          "checksum": 64,
+          "end": 5284147,
+          "index": 134217728,
+          "opcode": 8,
+          "operations": 32,
+          "start": 161390
+        }
+      ],
+      "case": "write_far32",
+      "host_elapsed_ms": 5,
+      "measure_count": 1,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        94034684,
+        158,
+        5286997,
+        5492972,
+        34,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        88747687,
+        157,
+        326583,
+        5331414,
+        33,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 5286997,
+      "whole_instructions_sum": 5286997
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 0,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 8659208,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 17318416,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 25977624,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 34636832,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 43296041,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 51955249,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 60614457,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 69273665,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 77932874,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 86592082,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 95251290,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 103910498,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 112569706,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 121228915,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 129888123,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 138547331,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 147206539,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 155865748,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 164524956,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 173184164,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 181843372,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 190502580,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 199161789,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 207820997,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 216480205,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 225139413,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 233798622,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 242457830,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 251117038,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 259776246,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 80349,
+          "checksum": 2,
+          "end": 241741,
+          "index": 268435455,
+          "opcode": 1,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "read_far32_separate",
+      "host_elapsed_ms": 130,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        101861596,
+        190,
+        244591,
+        5654530,
+        35,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        94034684,
+        158,
+        5286997,
+        5492972,
+        34,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 244591,
+      "whole_instructions_sum": 7826912
+    },
+    {
+      "calls": [
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 0,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 8659208,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 17318416,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 25977624,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 34636832,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 43296041,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 51955249,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 60614457,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 69273665,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 77932874,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 86592082,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 95251290,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 103910498,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 112569706,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 121228915,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 129888123,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 138547331,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 147206539,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 155865748,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 164524956,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 173184164,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 181843372,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 190502580,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 199161789,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 207820997,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 216480205,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 225139413,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 233798622,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 242457830,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 251117038,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 259776246,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        },
+        {
+          "body_instructions": 160353,
+          "checksum": 2,
+          "end": 321745,
+          "index": 268435455,
+          "opcode": 5,
+          "operations": 1,
+          "start": 161392
+        }
+      ],
+      "case": "write_far32_separate",
+      "host_elapsed_ms": 126,
+      "measure_count": 32,
+      "noop_instructions": 161558,
+      "observer_after": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        112248636,
+        222,
+        324595,
+        5816088,
+        36,
+        161558
+      ],
+      "observer_before": [
+        2147483648,
+        2147483648,
+        7411281856,
+        129,
+        57899364,
+        101861596,
+        190,
+        244591,
+        5654530,
+        35,
+        161558
+      ],
+      "oracle": "all returned checksums exact; every distinct written word queried after interval",
+      "payload_regions_64k_in_interval": 32,
+      "scratch_regions_per_call": 1,
+      "trial": 3,
+      "whole_instructions_last": 324595,
+      "whole_instructions_sum": 10387040
+    }
+  ],
+  "memory_after": {
+    "configured_wasm_memory_limit": "3221225472",
+    "main_bytes": "2147549184",
+    "stable_bytes": "0"
+  },
+  "memory_before": {
+    "configured_wasm_memory_limit": "3221225472",
+    "main_bytes": "2147549184",
+    "stable_bytes": "0"
+  },
+  "metric": "raw wasm64 main-memory diagnostic; body counter excludes argument/reply handling; whole counter follows reply, including tiny global observer/precharged-tail overhead; not Rust heap or normal SDK endpoint",
+  "payload_bytes": 2147483648,
+  "payload_mib": 2048,
+  "pocketic_server": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+  "pocketic_server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "population": "memory grown once, then every payload byte set nonzero by prior committed <=16MiB fills; counts and complete nonoverlapping coverage checked; first/last of every chunk plus32spaced words verified",
+  "regions": "predicted64KiB payload address coverage, not faulttelemetry; scratch page0 separate; no main-memory growth during measuredcalls",
+  "rust_sources_sha256": [
+    "190f5b57e562e1265209543a5461bb50da5fc4c5712c6e6d1e75364ae6b0227d",
+    "0063a67bc93c3bc6a6580bfa7dab52c875a0dcd4505fe91b3c3431fb1796167d"
+  ],
+  "sequence": "one untimed no-op before each interval; no query/status/snapshot between32updates; observers outsideinterval; no snapshots; three trials and persistent-write oracles",
+  "status": "passed",
+  "wasm_bytes": 1928,
+  "wasm_sha256": "adc3a703b700a1805dc40b2330103b83092988f76f9e407deaf72f988b37d7cb"
+}

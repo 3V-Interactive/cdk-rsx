@@ -1,0 +1,44 @@
+{
+  "archive": "minima-evidence-publication-20261023.tar.xz",
+  "bytes": 30356656,
+  "manifest_sha256": "458d6ce05768fa06c2a098bdf9a343c97017178a24bf21fb2b8a3967de57d748",
+  "omitted_files": 1768,
+  "omitted_server_executables": 18,
+  "publication_total_bytes_before_summary": 34103995,
+  "relocated_verification": {
+    "content_identical_hardlinks_checked": 2324,
+    "embedded_source_files_checked": 3711,
+    "manifest_sha256": "458d6ce05768fa06c2a098bdf9a343c97017178a24bf21fb2b8a3967de57d748",
+    "omitted_files_explicit": 1768,
+    "omitted_server_executables": 18,
+    "regular_contents_checked": 5704,
+    "required_external_server_sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+    "retained_records_checked": 8028,
+    "runtime_self_contained": false,
+    "selected_raw_traces": 8,
+    "status": "PASS"
+  },
+  "required_external_server": {
+    "bytes": 320704832,
+    "name": "PocketIC server",
+    "runtime_self_contained": false,
+    "sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67"
+  },
+  "retained_files": 8026,
+  "sha256": "ca2425e617e5caeb639fc59ceb0baaa20fb91c37928c570fc56e3bab72656aa4",
+  "status": "PASS",
+  "unique_retained_contents": 5702,
+  "verification": {
+    "content_identical_hardlinks_checked": 2324,
+    "embedded_source_files_checked": 3711,
+    "manifest_sha256": "458d6ce05768fa06c2a098bdf9a343c97017178a24bf21fb2b8a3967de57d748",
+    "omitted_files_explicit": 1768,
+    "omitted_server_executables": 18,
+    "regular_contents_checked": 5704,
+    "required_external_server_sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+    "retained_records_checked": 8028,
+    "runtime_self_contained": false,
+    "selected_raw_traces": 8,
+    "status": "PASS"
+  }
+}

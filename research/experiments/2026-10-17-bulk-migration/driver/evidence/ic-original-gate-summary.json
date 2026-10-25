@@ -1,0 +1,453 @@
+{
+  "source": "6c8f9990839637badef9fdd8a98ada9b6f39571e",
+  "status": "ordinary operation gate failed; not accepted",
+  "scope": "derived summary of independent IC lane receipts; no charge adjustment or causal attribution",
+  "inputs": [
+    {
+      "path": "../ic/consuming-baseline-payload-repeat3-results.json",
+      "sha256": "7a807184967f5dbeaf03d14531e70c0a4c157da78e9510fd4a2bc754e2aee8bf"
+    },
+    {
+      "path": "../ic/consuming-candidate-payload-repeat3-results.json",
+      "sha256": "4596a8b94e95ea40d14baa30e3a3ee054546366484e107d3b1d4bdd885488a9a"
+    },
+    {
+      "path": "../ic/comparison-consuming-candidate-repeat3.json",
+      "sha256": "8a14ac1e6e10589c257cd2e1412bc02db140c652ec1275be0da645589d129d59"
+    },
+    {
+      "path": "../ic/consuming-candidate-controls-results.json",
+      "sha256": "773f29e35885b807ae79af1f6d8716e0ae4847b941b43f1379000a0ce4c26414"
+    }
+  ],
+  "counts": {
+    "matched_cases": 6,
+    "increases": 18,
+    "decreases": 33,
+    "equal": 9
+  },
+  "prefix_and_backing_rows": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 117781168,
+      "post_upgrade_prefix_candidate": 112467649,
+      "prefix_percent": -4.511348537484361,
+      "charged_cycles_baseline": "6119895154",
+      "charged_cycles_candidate": "5383209637",
+      "charged_cycle_percent": -12.037551272728875,
+      "allocated_bytes_baseline": 766976,
+      "allocated_bytes_candidate": 766464,
+      "retained_capacity_baseline": 2376192,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "post_upgrade_prefix_baseline": 2555625895,
+      "post_upgrade_prefix_candidate": 2344663783,
+      "prefix_percent": -8.25481195869633,
+      "charged_cycles_baseline": "5192088361",
+      "charged_cycles_candidate": "4689581551",
+      "charged_cycle_percent": -9.678317760817478,
+      "allocated_bytes_baseline": 33736704,
+      "allocated_bytes_candidate": 33736192,
+      "retained_capacity_baseline": 68993536,
+      "retained_capacity_candidate": 35160576,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "post_upgrade_prefix_baseline": 30197118547,
+      "post_upgrade_prefix_candidate": 27563734193,
+      "prefix_percent": -8.720647799230562,
+      "charged_cycles_baseline": "32841706217",
+      "charged_cycles_candidate": "29916617183",
+      "charged_cycle_percent": -8.906629316615323,
+      "allocated_bytes_baseline": 541099520,
+      "allocated_bytes_candidate": 541099008,
+      "retained_capacity_baseline": 955990528,
+      "retained_capacity_candidate": 549995008,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 118028809,
+      "post_upgrade_prefix_candidate": 112969802,
+      "prefix_percent": -4.28624760587053,
+      "charged_cycles_baseline": "6119060795",
+      "charged_cycles_candidate": "5383729790",
+      "charged_cycle_percent": -12.017056696035,
+      "allocated_bytes_baseline": 766976,
+      "allocated_bytes_candidate": 766464,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 2424832,
+      "stable_capacity_candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "post_upgrade_prefix_baseline": 2598914095,
+      "post_upgrade_prefix_candidate": 2369618605,
+      "prefix_percent": -8.822742176862908,
+      "charged_cycles_baseline": "5234294561",
+      "charged_cycles_candidate": "4714554373",
+      "charged_cycle_percent": -9.929517377040863,
+      "allocated_bytes_baseline": 33736704,
+      "allocated_bytes_candidate": 33736192,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 69009408,
+      "stable_capacity_candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "post_upgrade_prefix_baseline": 30791250205,
+      "post_upgrade_prefix_candidate": 27914965133,
+      "prefix_percent": -9.341241595747018,
+      "charged_cycles_baseline": "33434595893",
+      "charged_cycles_candidate": "30267866123",
+      "charged_cycle_percent": -9.471416314210634,
+      "allocated_bytes_baseline": 541099520,
+      "allocated_bytes_candidate": 541099008,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 956039168,
+      "stable_capacity_candidate": 550043648
+    }
+  ],
+  "higher_operations": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 1302521,
+      "candidate": 1386576,
+      "delta": 84055,
+      "percent": 6.453254880343584
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "scan_256_checked",
+      "baseline": 43010578,
+      "candidate": 43010587,
+      "delta": 9,
+      "percent": 2.092508499806911e-05
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8314973,
+      "candidate": 8379718,
+      "delta": 64745,
+      "percent": 0.7786555650872273
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "growth_31_to_32",
+      "baseline": 1497890,
+      "candidate": 1501945,
+      "delta": 4055,
+      "percent": 0.2707141378872846
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_gap",
+      "baseline": 1033339,
+      "candidate": 1037394,
+      "delta": 4055,
+      "percent": 0.3924172028733963
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 1390864,
+      "candidate": 1394919,
+      "delta": 4055,
+      "percent": 0.29154539911881994
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "overwrite_changed",
+      "baseline": 1024898,
+      "candidate": 1028953,
+      "delta": 4055,
+      "percent": 0.3956491280107777
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8561018,
+      "candidate": 8625763,
+      "delta": 64745,
+      "percent": 0.7562768820250199
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "growth_31_to_32",
+      "baseline": 1503265,
+      "candidate": 1507320,
+      "delta": 4055,
+      "percent": 0.2697461858022443
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "insert_maximum",
+      "baseline": 2756440,
+      "candidate": 2758881,
+      "delta": 2441,
+      "percent": 0.08855625371857467
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8217378,
+      "candidate": 8282123,
+      "delta": 64745,
+      "percent": 0.7879033920552336
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "growth_31_to_32",
+      "baseline": 1522549,
+      "candidate": 1526604,
+      "delta": 4055,
+      "percent": 0.2663296879115151
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "insert_gap",
+      "baseline": 1365774,
+      "candidate": 1369829,
+      "delta": 4055,
+      "percent": 0.2969012442761487
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "insert_maximum",
+      "baseline": 2275390,
+      "candidate": 2759568,
+      "delta": 484178,
+      "percent": 21.27890163883994
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "overwrite_changed",
+      "baseline": 1193017,
+      "candidate": 1197072,
+      "delta": 4055,
+      "percent": 0.33989456981753374
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "remove",
+      "baseline": 3515525,
+      "candidate": 3675534,
+      "delta": 160009,
+      "percent": 4.551496575902614
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "scan_256_checked",
+      "baseline": 42931936,
+      "candidate": 43011936,
+      "delta": 80000,
+      "percent": 0.18634146850493583
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "split_32_to_33",
+      "baseline": 2612119,
+      "candidate": 3096297,
+      "delta": 484178,
+      "percent": 18.53583240273511
+    }
+  ],
+  "allocation_checks": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "blocks_baseline": 50,
+      "blocks_candidate": 48,
+      "bytes_baseline": 766976,
+      "bytes_candidate": 766464,
+      "group_reserved_both": 777216,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "blocks_baseline": 551,
+      "blocks_candidate": 549,
+      "bytes_baseline": 33736704,
+      "bytes_candidate": 33736192,
+      "group_reserved_both": 33799168,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "blocks_baseline": 8291,
+      "blocks_candidate": 8289,
+      "bytes_baseline": 541099520,
+      "bytes_candidate": 541099008,
+      "group_reserved_both": 541148160,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "blocks_baseline": 50,
+      "blocks_candidate": 48,
+      "bytes_baseline": 766976,
+      "bytes_candidate": 766464,
+      "group_reserved_both": 777216,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "blocks_baseline": 551,
+      "blocks_candidate": 549,
+      "bytes_baseline": 33736704,
+      "bytes_candidate": 33736192,
+      "group_reserved_both": 33799168,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "blocks_baseline": 8291,
+      "blocks_candidate": 8289,
+      "bytes_baseline": 541099520,
+      "bytes_candidate": 541099008,
+      "group_reserved_both": 541148160,
+      "all_recorded_postop_allocation_delta_counters_equal": true
+    }
+  ],
+  "control_checks": [
+    {
+      "placement": "retained",
+      "cases": [
+        {
+          "stage": "first",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1 entries=16 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "middle",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=4 entries=64 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "last",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=6 entries=100 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "adopt",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: InvalidInput(\"consuming target retains consumed source\")'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        }
+      ],
+      "success_control": [
+        1,
+        2,
+        100,
+        0,
+        50,
+        99
+      ],
+      "aliased_control": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "stable",
+      "cases": [
+        {
+          "stage": "first",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1 entries=16 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "middle",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=4 entries=64 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "last",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=6 entries=100 total=100'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "adopt",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'storage mutation failed: InvalidInput(\"consuming target retains consumed source\")'",
+          "module_hash_restored": true,
+          "stats_restored": true,
+          "callable_revision": 1
+        }
+      ],
+      "success_control": [
+        1,
+        2,
+        100,
+        0,
+        50,
+        99
+      ],
+      "aliased_control": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

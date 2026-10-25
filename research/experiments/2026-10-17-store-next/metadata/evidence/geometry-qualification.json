@@ -1,0 +1,102 @@
+{
+  "decision": "rejected",
+  "baseline_commit_with_selected_E2": "f486cabbe4b2761f51566683074a9fe477ed6049",
+  "runtime_candidate_changes": "Map schema4\u21925 and target node payload budget4096\u21923968; retained only as an experiment patch. No production geometry edit remains.",
+  "files": [
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.SHA256SUMS",
+      "sha256": "466c2e966fa973970071520fa397752ff3afcf8c71807da147a13413e2ed9b1e",
+      "bytes": 509
+    },
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.build.json",
+      "sha256": "94b135c45fad53f3dbfae65f9a7567b68fd35d65736b835b374b872182cb3735",
+      "bytes": 1412
+    },
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.did",
+      "sha256": "045778021c32ab2b14e2104f328ae92d0d46152a1a98ecefe6e47d90f71c7aef",
+      "bytes": 542
+    },
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.inspect.json",
+      "sha256": "f445e9b1bed8d30978fb80622c74669467a2c543d64381fca3e8f3184a1078bd",
+      "bytes": 60
+    },
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.memory.json",
+      "sha256": "27c4ddb00dce92de7bf0bc73d5eb173a9acfb73835e8f64f0faf39c5df4eeecc",
+      "bytes": 474
+    },
+    {
+      "path": "evidence/artifacts-geometry3968/metadata.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "path": "evidence/build-geometry3968.txt",
+      "sha256": "b12c85b7bcc1b89e937a2ad2a821876e3c493bfbdff4fb2c630f4735e6d07754",
+      "bytes": 6250
+    },
+    {
+      "path": "evidence/comparison-geometry3968/constructors.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "evidence/comparison-geometry3968/memory-deltas.json",
+      "sha256": "b0d5e534e8ac467a9293f3837fa72ec90e3b3353156efc3a082ef55c2c1ca4df",
+      "bytes": 58284
+    },
+    {
+      "path": "evidence/comparison-geometry3968/metadata.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "evidence/comparison-geometry3968/operations.csv",
+      "sha256": "25272aa1497429c6b851936c5a89de0b8a43778b57cdaf1f618c184918d7be3d",
+      "bytes": 379204
+    },
+    {
+      "path": "evidence/comparison-geometry3968/summary.json",
+      "sha256": "25bfe9ee34b108c28c684ba9f6b02be2b241c7c23ecc56339723f4803c314974",
+      "bytes": 8224
+    },
+    {
+      "path": "evidence/geometry.json",
+      "sha256": "b43a9525f7854f06ef3724bffeaf27725b527e7330989a72b69d2dd3926e9c77",
+      "bytes": 6419
+    },
+    {
+      "path": "evidence/geometry3968.patch",
+      "sha256": "5ceabfcadc8d69ccabcc271adedc2782a58e3d5f53a21c35f089453634d35a5b",
+      "bytes": 806
+    },
+    {
+      "path": "evidence/ic-geometry3968/results.json.gz",
+      "sha256": "dc6362333a97016ae764d17415dd2c0181e618705822162869795f358a001b19",
+      "bytes": 45647
+    },
+    {
+      "path": "evidence/ic-geometry3968-driver.txt",
+      "sha256": "e141e8ad93a097709b20950133a3740baee20485b0dc4356a196a40a3f6bf4dc",
+      "bytes": 7263
+    },
+    {
+      "path": "evidence/native-geometry3968.txt",
+      "sha256": "314d29395edb88229a31207fced10b282ebee665f78324d5bc6b36602c92c455",
+      "bytes": 8155
+    },
+    {
+      "path": "evidence/source-geometry3968.json",
+      "sha256": "9c0f5e02fc97c3c9b718569f8c84735a61a9bdc43e77cf62a87cc0b72036161f",
+      "bytes": 37911
+    },
+    {
+      "path": "geometry-report.md",
+      "sha256": "aeab6c1ba6c0b01f6070dafa5f59cb84a0de4d34a2d17e7c2e9a57833770f6d3",
+      "bytes": 6994
+    }
+  ]
+}

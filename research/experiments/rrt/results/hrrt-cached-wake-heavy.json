@@ -1,0 +1,363 @@
+{
+  "experiment": "HRRT cached base Wake, single matched heavy8 iteration",
+  "decision": "Do not adopt the heap runtime candidate: complete-entry instructions +0.497587%, ordinary cycles +0.288723%. Candidate correctness/accounting passed; isolated RRT result is a separate decision.",
+  "candidateCommit": "0c34661c95187657d0a7dc5ff9b6a90d30f6e8f8",
+  "controlCommit": "230e996d91d81b43236e98e8baae92bc62cbd968",
+  "features": [
+    "codec-locality"
+  ],
+  "configuration": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 8,
+    "mixSize": 120,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "loads": [
+      1,
+      8,
+      32
+    ],
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "replicaProfiling": false,
+    "replicaRoundInstructions": null,
+    "replicaNonDtsInstructions": null,
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "observerProfileMask": "all",
+  "candidate": {
+    "normal": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake-full8-ordinary/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-913ce76b.json",
+        "bytes": 231354,
+        "sha256": "91d2b2bf0277d912cfeb264a7ebe791c746a6c0977d00e19d3899498217f9e2c"
+      },
+      "rounds": 61,
+      "physicalCalls": "1247",
+      "cyclesCharged": 559459659167,
+      "wallMillis": 67447.58601900001,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 10200,
+        "p95": 20400,
+        "maximum": 27600
+      },
+      "peakPending": 10622,
+      "peakCallbackUnits": 12,
+      "schedulerTurns": "268",
+      "instructionYields": "0"
+    },
+    "observer": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake-full8-observer/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5ed0c105.json",
+        "bytes": 350907,
+        "sha256": "def6f460289e8e28acbfd29cdf83e2811b15d8e51815db0539e819da0b15bd33"
+      },
+      "rounds": 61,
+      "physicalCalls": "1247",
+      "cyclesCharged": 559469820682,
+      "wallMillis": 71651.439997,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 10200,
+        "p95": 20400,
+        "maximum": 27600
+      },
+      "peakPending": 10622,
+      "peakCallbackUnits": 12,
+      "schedulerTurns": "268",
+      "instructionYields": "0",
+      "completeInstructions": 195902614116,
+      "completeEntryCount": 21694
+    }
+  },
+  "control": {
+    "normal": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-icwire-full8-ordinary2/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-516ff9d2.json",
+        "bytes": 231380,
+        "sha256": "1b56a1232d0138edc52bf981918776ce8ecc6f9fca6c7f16466c6f16654480e7"
+      },
+      "rounds": 62,
+      "physicalCalls": "1268",
+      "cyclesCharged": 557849018287,
+      "wallMillis": 68453.07671899999,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 10200,
+        "p95": 21000,
+        "maximum": 27600
+      },
+      "peakPending": 10821,
+      "peakCallbackUnits": 12,
+      "schedulerTurns": "272",
+      "instructionYields": "0"
+    },
+    "observer": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-icwire-full8-observer/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-1d286e06.json",
+        "bytes": 350536,
+        "sha256": "4a7fdfc2d77bac84c8c28df494de10d064122e3d6cce04d78af224e59b5830ea"
+      },
+      "rounds": 62,
+      "physicalCalls": "1268",
+      "cyclesCharged": 557859209381,
+      "wallMillis": 73793.114007,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 10200,
+        "p95": 21000,
+        "maximum": 27600
+      },
+      "peakPending": 10821,
+      "peakCallbackUnits": 12,
+      "schedulerTurns": "272",
+      "instructionYields": "0",
+      "completeInstructions": 194932653844,
+      "completeEntryCount": 21758
+    },
+    "reusedByHash": true,
+    "rebuilt": false
+  },
+  "instructionDeltaPercent": 0.4975873733172653,
+  "ordinaryCyclesDeltaPercent": 0.2887234407879413,
+  "exactWork": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "taskAttempts": 202800,
+    "requestItems": 178800,
+    "resultItems": 178800,
+    "scheduleItems": 1200,
+    "eventItems": 1200,
+    "wireItems": 360000,
+    "wireFramesOffered": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 512,
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0
+  },
+  "checks": {
+    "currentAndGitSources": 273,
+    "treeCleanAndFrozen": true,
+    "unchangedOriginalFunctionBodies": 2619,
+    "redirectedActualCallbackSlots": 4,
+    "recalculatedEntryDeltas": 240,
+    "ordinaryObserverRowsAndPlacementEqualWithinEachPair": true,
+    "allTailsTrapsAndRejectionsZero": true,
+    "retryBytesMatch": true,
+    "callbackAndTimerClosure": true
+  },
+  "entryCosts": [
+    {
+      "label": "canister_update reactor_receive",
+      "instructions": 29308372550,
+      "count": 1247,
+      "mean": 23503105.49318364,
+      "controlInstructions": 29256593286,
+      "controlCount": 1268,
+      "controlMean": 23073023.09621451,
+      "instructionDelta": 51779264,
+      "instructionDeltaPercent": 0.17698323073307431
+    },
+    {
+      "label": "canister_update start",
+      "instructions": 89888989403,
+      "count": 18000,
+      "mean": 4993832.7446111115,
+      "controlInstructions": 88097544762,
+      "controlCount": 18000,
+      "controlMean": 4894308.042333334,
+      "instructionDelta": 1791444641,
+      "instructionDeltaPercent": 2.0334785104848097
+    },
+    {
+      "label": "canister_global_timer",
+      "instructions": 341935108,
+      "count": 260,
+      "mean": 1315135.0307692308,
+      "controlInstructions": 347331348,
+      "controlCount": 264,
+      "controlMean": 1315649.0454545454,
+      "instructionDelta": -5396240,
+      "instructionDeltaPercent": -1.5536288420473943
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "instructions": 47927344584,
+      "count": 470,
+      "mean": 101973073.58297873,
+      "controlInstructions": 48526298324,
+      "controlCount": 479,
+      "controlMean": 101307512.15866388,
+      "instructionDelta": -598953740,
+      "instructionDeltaPercent": -1.2342868932654016
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "instructions": 28024716988,
+      "count": 1247,
+      "mean": 22473710.495589413,
+      "controlInstructions": 28282404007,
+      "controlCount": 1268,
+      "controlMean": 22304735.021293376,
+      "instructionDelta": -257687019,
+      "instructionDeltaPercent": -0.9111213422176578
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "instructions": 411255483,
+      "count": 470,
+      "mean": 875011.6659574468,
+      "controlInstructions": 422482117,
+      "controlCount": 479,
+      "controlMean": 882008.5949895616,
+      "instructionDelta": -11226634,
+      "instructionDeltaPercent": -2.657303954003809
+    }
+  ],
+  "artifacts": {
+    "normalWasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake/reactor_cell.wasm",
+      "bytes": 2631940,
+      "sha256": "913ce76b54618684eeaf6e5fd743b8383dc9ee3ae844563a8c14b1dddac9164e"
+    },
+    "observerWasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake-outer/reactor_cell.wasm",
+      "bytes": 2633523,
+      "sha256": "5ed0c105169a1bdcf118be4f14a606e0cb480eee42ff034812fe88514ac6871c"
+    },
+    "blockVerifier": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake/fourcans-wire-verify",
+      "bytes": 3480544,
+      "sha256": "b8801332949e3a2f7d1026c2623071f81f0c299ef602b1f506e44a60e1cfcde9"
+    },
+    "server": {
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "bytes": 124304016,
+      "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+    },
+    "instrumenter": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/instrument-target/x86_64-unknown-linux-gnu/release/rrt-message-instrument",
+      "bytes": 2434512,
+      "sha256": "1fbcdbf4e9867e9e43e43e4774ef584e00475c975bb4c4cd6997963f52d599ba"
+    },
+    "observerReceipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake-outer/observer-receipt.json",
+      "bytes": 22941,
+      "sha256": "6c4326046a34c2e731c1811b367ad1da60e6fe2b8b8dbcb41e39ebf3b2e0accd"
+    }
+  },
+  "controlWasm": {
+    "normalWasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-icwire/reactor_cell.wasm",
+      "bytes": 2630846,
+      "sha256": "516ff9d21dbcfc85363cacaa36ddd068531f9699ff45540ae1a048f34c10518a"
+    },
+    "observerWasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-icwire-outer/reactor_cell.wasm",
+      "bytes": 2632429,
+      "sha256": "1d286e06db4fc75c4c397c127e2e9f7998b38b7ac61f6c5a76a39146337e5764"
+    }
+  },
+  "evidence": {
+    "comparison": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-cached-wake-full8-comparison.json",
+      "bytes": 30280,
+      "sha256": "59d1abb3dab6e363dfa7a4a2aded12bd82ab7fc74fab42877928988a375bae26"
+    },
+    "postprocessor": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/audit-cached-wake-full8.py",
+      "bytes": 13443,
+      "sha256": "d492c5dd53dbfc8e15a0e8b1b10fd34278e5f2f05bcda4b55c261bbd0767a7dc"
+    },
+    "sourceAudit": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/cached-wake-source-audit.json",
+      "bytes": 1154,
+      "sha256": "7511b1a5ee3b35f22f2df334ba401a3ad5d2c5adb3cd633eed5e1b7ce2891095"
+    },
+    "nativeReceipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/cached-base-wake-native-receipt.json",
+      "bytes": 2848,
+      "sha256": "3a507f3313f5677b12d1e32db50f57c13e7a424e964ce074d0228f3fac55ee21"
+    },
+    "independentRunReview": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/hrrt-cached-wake-full8-independent-review.json",
+      "bytes": 23555,
+      "sha256": "303b157a721e81914c73a110be2954f7cc0bfc48bab893bfee7e77ce142e6381"
+    },
+    "independentArtifactReview": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/hrrt-cached-wake-artifact-independent-review.json",
+      "bytes": 66723,
+      "sha256": "fe9fb8640b3a3d30ceb76bed27240204e7803b70c84c6959de3d80f25b9631ab"
+    }
+  },
+  "binarySizes": [
+    {
+      "artifact": "fourcans-icwire",
+      "rawFileBytes": 2616884,
+      "packagedFileBytes": 2630846,
+      "gzipInstallBytes": 660117,
+      "gzipSha256": "30611054bdbe010610e63b0a750bf53dc4015eeb6c865376dd2e03e58d26a9ba"
+    },
+    {
+      "artifact": "fourcans-cached-wake",
+      "rawFileBytes": 2617978,
+      "packagedFileBytes": 2631940,
+      "gzipInstallBytes": 660377,
+      "gzipSha256": "326b82a87ed7a6de3bd7919178c206d50a56c273585e0672c83ac91d4b10ea68"
+    }
+  ],
+  "logicalWasmMemoryAfterDrain": {
+    "candidateBytesAllEight": 275775488,
+    "controlBytesAllEight": 279773184
+  },
+  "scope": "Single matched heavyFour8 iteration: cached base Wake only; preserve fresh per-operation wrappers. Fresh ordinary and complete-entry observer instances. Successful returning-entry Counter0 includes allocation, drop, executor and IC tracking plus small observer overhead; excludes replica-only accounting and trapped work. No new run or control rebuild during this audit.",
+  "interpretation": "This screen does not establish a cost improvement: complete-entry instructions and ordinary cycles increase slightly, despite one fewer simulated round. Entry totals also reflect changed batching/turn placement and general code/heap layout; they do not isolate the price of one closure allocation. No statistical significance or mainnet throughput claim.",
+  "pocketIcStatePaths": {
+    "ordinary": "/tmp/hrrt-cached-wake",
+    "observer": "/srv/shared/code/icrustmem/rrt/tmp/pic"
+  },
+  "statePathCorrection": "Ordinary already running when root clarified write-inside-repository constraint. Preserve it, let harness reap, remove owned empty external parent; all subsequent IC state uses short repository path. The ordinary harness reaped its instance; the owned empty external parent was then removed. Observer state used the repository path and was reaped by its harness."
+}

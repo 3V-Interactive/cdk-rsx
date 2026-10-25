@@ -1,0 +1,29 @@
+{
+  "scope": "Exact core159/sketch150 saved functions at checkpoint-dd versus Candidate A a30a04c2. Same compiled core fixture/API/host protocol. No paper lane or claim for supplementary new APIs in this comparison.",
+  "lanes": [
+    {
+      "name": "core-checkpoint-dd-to-candidate-a",
+      "adapter": "core",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/workspace/final-gates/accepted-core-minima",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/authority/selected-minima-only-core-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/core-audit.json"
+      }
+    },
+    {
+      "name": "sketches-checkpoint-dd-to-candidate-a",
+      "adapter": "sketches",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/workspace/final-gates/accepted-minima-sketches",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/authority/selected-minima-only-sketches-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/sketches-audit.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+{
+  "source": "12ce3a98466a14a4e63c289574a9ea219aa2391f",
+  "base": "2843c959b7d05e882a3b6eac1e621935375919e9",
+  "selectedHrrt": "e32d5e29e1bc1c660421d830b6108c62e39babca",
+  "scope": "Diagnostic source only; selected runtime excluding inline-priority patch. No global instruction-profile, protocol/work/scheduling changes. Exclusive spans partition sampled intervals; inclusive rows overlap. Tracking and instrumentation costs included.",
+  "records": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-entry-profile/manifest.json",
+      "bytes": 72893,
+      "sha256": "d737e1c2b60df9500c325a5503d47b47c60aadd69c42061755063ec5921f212c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-entry-profile-outer/manifest.json",
+      "bytes": 73234,
+      "sha256": "a1348f4c01b62b38fe2e063cb0e6496d593aee79c74db654ca24a0c5f571c9a2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-entry-profile-outer/observer-receipt.json",
+      "bytes": 24329,
+      "sha256": "5884f9bb0cc45f2531aec5e887bd74cd6c4740759e15b1abdcf8b72da7227847"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-native/receipt.json",
+      "bytes": 580,
+      "sha256": "0e274b515ace0277045f40bec19528d78ac38d7b7a73fdddc12246db535970c9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-canonical/process-receipt.json",
+      "bytes": 998,
+      "sha256": "5b80554e8ad363b98151f56aa8a5531df642bdcbef95b41f974a1044b4c7ed51"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-driver/summary.json",
+      "bytes": 22773,
+      "sha256": "95bc6310cc9ad43709eee6986cc5b644e91e186c1878692f96dcd46969ef49df"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-ordinary-16/launch.json",
+      "bytes": 1328,
+      "sha256": "27fd1f0edef07fb7faa7375a6bf8e1b226c8ad350972bbca2fa18f7373ad70cc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-ordinary-16/process-receipt.json",
+      "bytes": 1407,
+      "sha256": "0beae47166b2f54a16617be7faf1ad6fef6877b854fbada4c457b952ae8be883"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-c47554e8.json",
+      "bytes": 347190,
+      "sha256": "1f1c73ad12a423692c5db9992faa1fb0d7175f09375153c21ea27b150977389b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-observer-16/launch.json",
+      "bytes": 1335,
+      "sha256": "99c8a0b42eae8967c49ca3542555a93fd599b213ecae2ca30c6bb28ae10e3e06"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-observer-16/process-receipt.json",
+      "bytes": 1414,
+      "sha256": "0ece24960c84ec548d85d1f8ba5b1954055c17ff567fd50e7e64c94d0ce5078a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee1369e9.json",
+      "bytes": 2613865,
+      "sha256": "011df3b2749a29b6495ff728921a9176287214d15228c1cdb151b1da57a6ce44"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-entry-profile/reactor_cell.wasm",
+      "bytes": 2679693,
+      "sha256": "c47554e81460982da76e0008508375fd60c6c58e45011c978133d6b85dd6a304"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-entry-profile-outer/reactor_cell.wasm",
+      "bytes": 2681276,
+      "sha256": "ee1369e90b52aa1b874f8f577f088db3fcf89150dee490762f4eea3b53b32fdb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline/reactor_cell.wasm",
+      "bytes": 2634349,
+      "sha256": "7df333c795ed429143b291f5e92604580541705e39a0c291edfe665fe3ed7e8c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline-outer/reactor_cell.wasm",
+      "bytes": 2635933,
+      "sha256": "b71588afd02c44449424b7413ed220cc66d0390b3d441fe8c0bd86b3acea2969"
+    }
+  ],
+  "overhead": {
+    "profile": 186810056059,
+    "selected": 185574923298,
+    "difference": 1235132761,
+    "percent": 0.6655709397851206,
+    "ordinaryCycles": 556938276948,
+    "selectedOrdinaryCycles": 554473040958
+  },
+  "startSixPhases": {
+    "through_teardown": 78255914685,
+    "argument_copy": 3445014947,
+    "reply_and_result_drop": 5709683755,
+    "count": 18000,
+    "decode_and_argument_drop": 35715193029,
+    "body_and_inline_work": 24707805133,
+    "executor_teardown": 21819781,
+    "prefix": 8656398040
+  },
+  "entryTotals": {
+    "Start": {
+      "entries": 18000,
+      "instructions": 78261656621,
+      "quantities": {
+        "ArgumentBytes": 2427952,
+        "ReplyBytes": 1560448,
+        "BatchSegments": 0,
+        "BatchFrames": 0,
+        "AckPrefixes": 0,
+        "AcceptedAcks": 0,
+        "RejectedAcks": 0,
+        "RemovedFrames": 0
+      },
+      "wholeEntry": {
+        "instructions": 78271790621,
+        "count": 18000
+      },
+      "outerResidual": 10134000,
+      "spans": {
+        "Unattributed": {
+          "count": 0,
+          "inclusive": 0,
+          "exclusive": 8699903976
+        },
+        "ArgumentCopy": {
+          "count": 18000,
+          "inclusive": 3435456947,
+          "exclusive": 3435456947
+        },
+        "CandidDecodeAndDrop": {
+          "count": 18000,
+          "inclusive": 35706409029,
+          "exclusive": 35706409029
+        },
+        "StartInput": {
+          "count": 18000,
+          "inclusive": 24697023133,
+          "exclusive": 72530400
+        },
+        "EngineAdmission": {
+          "count": 18000,
+          "inclusive": 8174400,
+          "exclusive": 8174400
+        },
+        "EngineRecord": {
+          "count": 18000,
+          "inclusive": 5741213388,
+          "exclusive": 5741213388
+        },
+        "InitialPublication": {
+          "count": 18000,
+          "inclusive": 7918821078,
+          "exclusive": 7918821078
+        },
+        "Inline": {
+          "count": 18000,
+          "inclusive": 8771544695,
+          "exclusive": 2065381791
+        },
+        "FlushWake": {
+          "count": 18000,
+          "inclusive": 2184739172,
+          "exclusive": 2184739172
+        },
+        "WorkflowProcess": {
+          "count": 53412,
+          "inclusive": 6706162904,
+          "exclusive": 4496190388
+        },
+        "WorkflowCommand": {
+          "count": 53412,
+          "inclusive": 2209972516,
+          "exclusive": 2209972516
+        },
+        "Executor": {
+          "count": 18000,
+          "inclusive": 21963781,
+          "exclusive": 21963781
+        },
+        "ReplyAndDrop": {
+          "count": 18000,
+          "inclusive": 5700899755,
+          "exclusive": 5700899755
+        }
+      }
+    },
+    "Receive": {
+      "entries": 2293,
+      "instructions": 28634379649,
+      "quantities": {
+        "ArgumentBytes": 27482270,
+        "ReplyBytes": 36544,
+        "BatchSegments": 2293,
+        "BatchFrames": 360000,
+        "AckPrefixes": 2293,
+        "AcceptedAcks": 2293,
+        "RejectedAcks": 0,
+        "RemovedFrames": 0
+      },
+      "wholeEntry": {
+        "instructions": 28635670608,
+        "count": 2293
+      },
+      "outerResidual": 1290959,
+      "spans": {
+        "Unattributed": {
+          "count": 0,
+          "inclusive": 0,
+          "exclusive": 1295145138
+        },
+        "ArgumentCopy": {
+          "count": 2293,
+          "inclusive": 877405749,
+          "exclusive": 877405749
+        },
+        "Executor": {
+          "count": 2293,
+          "inclusive": 2342262,
+          "exclusive": 2342262
+        },
+        "WireDecode": {
+          "count": 2293,
+          "inclusive": 17131064999,
+          "exclusive": 17131064999
+        },
+        "ReceiveStore": {
+          "count": 2293,
+          "inclusive": 9314011363,
+          "exclusive": 1680286613
+        },
+        "AckEncode": {
+          "count": 2293,
+          "inclusive": 6847775,
+          "exclusive": 6847775
+        },
+        "ReplyAndDrop": {
+          "count": 2293,
+          "inclusive": 5630593,
+          "exclusive": 5630593
+        },
+        "ReceiveInsert": {
+          "count": 360000,
+          "inclusive": 7068321449,
+          "exclusive": 7068321449
+        },
+        "ReceiveSchedule": {
+          "count": 360000,
+          "inclusive": 565403301,
+          "exclusive": 565403301
+        },
+        "RawInputDrop": {
+          "count": 2293,
+          "inclusive": 1931770,
+          "exclusive": 1931770
+        }
+      }
+    },
+    "Reply": {
+      "entries": 2293,
+      "instructions": 29486401493,
+      "quantities": {
+        "ArgumentBytes": 0,
+        "ReplyBytes": 36544,
+        "BatchSegments": 2293,
+        "BatchFrames": 360000,
+        "AckPrefixes": 2293,
+        "AcceptedAcks": 2293,
+        "RejectedAcks": 0,
+        "RemovedFrames": 360000
+      },
+      "wholeEntry": {
+        "instructions": 29488781627,
+        "count": 2293
+      },
+      "outerResidual": 2380134,
+      "spans": {
+        "Unattributed": {
+          "count": 0,
+          "inclusive": 0,
+          "exclusive": 369388542
+        },
+        "CallbackCompletion": {
+          "count": 2293,
+          "inclusive": 1030889287,
+          "exclusive": 1030889287
+        },
+        "Executor": {
+          "count": 2293,
+          "inclusive": 28022578270,
+          "exclusive": 2687106482
+        },
+        "AckDecode": {
+          "count": 2293,
+          "inclusive": 370570163,
+          "exclusive": 370570163
+        },
+        "ExchangeFinish": {
+          "count": 2293,
+          "inclusive": 13058746452,
+          "exclusive": 1908911798
+        },
+        "AckRemoval": {
+          "count": 2293,
+          "inclusive": 11149834654,
+          "exclusive": 11149834654
+        },
+        "ExchangeDrop": {
+          "count": 2293,
+          "inclusive": 11906155173,
+          "exclusive": 11906155173
+        },
+        "ReplyAndDrop": {
+          "count": 2293,
+          "inclusive": 63545394,
+          "exclusive": 63545394
+        }
+      }
+    },
+    "Reject": {
+      "entries": 0,
+      "instructions": 0,
+      "quantities": {
+        "ArgumentBytes": 0,
+        "ReplyBytes": 0,
+        "BatchSegments": 0,
+        "BatchFrames": 0,
+        "AckPrefixes": 0,
+        "AcceptedAcks": 0,
+        "RejectedAcks": 0,
+        "RemovedFrames": 0
+      },
+      "wholeEntry": null,
+      "outerResidual": null,
+      "spans": {}
+    },
+    "TimerTurn": {
+      "entries": 491,
+      "instructions": 44448476845,
+      "quantities": {
+        "ArgumentBytes": 0,
+        "ReplyBytes": 0,
+        "BatchSegments": 0,
+        "BatchFrames": 0,
+        "AckPrefixes": 0,
+        "AcceptedAcks": 0,
+        "RejectedAcks": 0,
+        "RemovedFrames": 0
+      },
+      "wholeEntry": null,
+      "outerResidual": null,
+      "spans": {
+        "Unattributed": {
+          "count": 0,
+          "inclusive": 0,
+          "exclusive": 33550681641
+        },
+        "EngineAdmission": {
+          "count": 1200,
+          "inclusive": 547200,
+          "exclusive": 547200
+        },
+        "EngineRecord": {
+          "count": 1200,
+          "inclusive": 2010701,
+          "exclusive": 2010701
+        },
+        "InitialPublication": {
+          "count": 1200,
+          "inclusive": 10772291,
+          "exclusive": 10772291
+        },
+        "Inline": {
+          "count": 1200,
+          "inclusive": 444000,
+          "exclusive": 444000
+        },
+        "FlushWake": {
+          "count": 1200,
+          "inclusive": 3265608,
+          "exclusive": 3265608
+        },
+        "WorkflowProcess": {
+          "count": 736188,
+          "inclusive": 10880755404,
+          "exclusive": 8084486412
+        },
+        "WorkflowCommand": {
+          "count": 540588,
+          "inclusive": 2796268992,
+          "exclusive": 2796268992
+        }
+      }
+    },
+    "Other": {
+      "entries": 0,
+      "instructions": 0,
+      "quantities": {
+        "ArgumentBytes": 0,
+        "ReplyBytes": 0,
+        "BatchSegments": 0,
+        "BatchFrames": 0,
+        "AckPrefixes": 0,
+        "AcceptedAcks": 0,
+        "RejectedAcks": 0,
+        "RemovedFrames": 0
+      },
+      "wholeEntry": null,
+      "outerResidual": null,
+      "spans": {}
+    }
+  },
+  "work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": "202800",
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireItems": "360000",
+    "verifiedCanonicalBlocks": 1024,
+    "certifiedThrough": [
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724",
+      "1724"
+    ]
+  },
+  "rounds": 54,
+  "tail": 0,
+  "ordinaryObserverExactPlacement": true,
+  "independentReview": {
+    "status": "PASS",
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-entry-profile-driver/independent-heavy16-review.json",
+    "sha256": "9825013c54545647a2c4123c41558dc579cc0e665c19b0eb2dd74ff33329be64"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "freezeAuthorized": true,
+  "selectedCommit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "baselineCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "scope": "Fresh selected Main6ad75439 seven artifacts and590 cases (default156+Slot8+existing426), intermediate5f53 seven-artifact experiment, candidate14c503 single-artifact write/Slot screen, fresh V3 Slot8 baseline, raw results/execution data/session receipts, native and independent reviews, exact source capsules and actual local tools. HLL singleton candidate was rejected after the broader426 audit and is preserved only as intermediate evidence. V3 baseline/common dependencies are referenced by prior packet SHA742efd151ac26e43c58576dd31965dd15ec9526fe22803004b2f313b967cb1bf; no duplicate old raw corpus or compiler/server environment.",
+  "cohorts": [
+    {
+      "path": "candidate",
+      "role": "screen-only candidate",
+      "commit": "14c503b244b062eb16d2497cd852af9b393aa663",
+      "variants": [
+        "writes"
+      ],
+      "lanes": [
+        "writes",
+        "slot"
+      ]
+    },
+    {
+      "path": "final-main",
+      "role": "frozen intermediate5f53; HLL singleton later rejected",
+      "commit": "5f53f02f101d74ec966917430b11f71dc2406dad",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    },
+    {
+      "path": "final-main-v2",
+      "role": "selected corrected Main",
+      "commit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    }
+  ],
+  "requiredPassFiles": [
+    "results/sketches/final-main-raw-audit-summary.json",
+    "results/bench/final-existing426-comparison/comparison.json",
+    "results/bench/final-existing426-v2-comparison/comparison.json",
+    "results/papers/report/summary.json",
+    "results/sketches/final-main-v2-raw-audit-summary.json",
+    "results/final-native-v2/receipt.json"
+  ],
+  "selectedCommitFiles": [
+    "results/bench/final-existing426-v2-comparison/comparison.json",
+    "results/papers/report/summary.json",
+    "results/sketches/final-main-v2-raw-audit-summary.json",
+    "results/final-native-v2/receipt.json"
+  ],
+  "extraResultGroups": [
+    "final-native-v2"
+  ],
+  "extraLocalTools": [],
+  "extraResultFiles": [
+    "results/artifact-dedup.json",
+    "results/inactive-incremental-cleanup.json",
+    "results/slot-server-dedup.json"
+  ],
+  "nativeCohorts": {
+    "final-native": {
+      "role": "intermediate5f53",
+      "commit": "5f53f02f101d74ec966917430b11f71dc2406dad"
+    },
+    "final-native-v2": {
+      "role": "selected corrected Main",
+      "commit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae"
+    }
+  },
+  "freezeAuthorization": "Parent authorized after seven corrected runners/artifacts,426 comparison and independent report review sealed. Selected6ad75439; report review ee8d811d46a179e3340c8f7b98d36ddb2c47f0cfe4c40af1d3b9f6003cf8520a; report freeze226cda954067bdec67904eefc96f96af6a636aec0be96a3168f539f2b2769fe5."
+}

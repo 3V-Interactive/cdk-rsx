@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "attempts": {
+    "default156": {
+      "before": {
+        "physicalAttempts": 5024,
+        "completeCommittedExecutions": 5024,
+        "aggregatePrimary": {
+          "instructions": "325881796176",
+          "heapFees": "4110720000",
+          "committedInstructions": "325881796176",
+          "abortedInstructions": "0",
+          "abortedAttempts": "0",
+          "abortedMemoryDetailsUnavailable": "0",
+          "bodyCounter0": "323432533128",
+          "cycleDebit": "684065576352",
+          "canisterSchedulerRoundInstructions": "50112000000",
+          "subnetSchedulerRoundInstructions": "61056000"
+        }
+      },
+      "after": {
+        "physicalAttempts": 5024,
+        "completeCommittedExecutions": 5024,
+        "aggregatePrimary": {
+          "instructions": "219993191070",
+          "heapFees": "4079360000",
+          "committedInstructions": "219993191070",
+          "abortedInstructions": "0",
+          "abortedAttempts": "0",
+          "abortedMemoryDetailsUnavailable": "0",
+          "bodyCounter0": "217543928022",
+          "cycleDebit": "472288366140",
+          "canisterSchedulerRoundInstructions": "50048000000",
+          "subnetSchedulerRoundInstructions": "60672000"
+        }
+      }
+    },
+    "slot8": {
+      "before": {
+        "physicalAttempts": 288,
+        "completeCommittedExecutions": 288,
+        "aggregatePrimary": {
+          "instructions": "614917680",
+          "heapFees": "215040000",
+          "committedInstructions": "614917680",
+          "abortedInstructions": "0",
+          "abortedAttempts": "0",
+          "abortedMemoryDetailsUnavailable": "0",
+          "bodyCounter0": "489319616",
+          "cycleDebit": "2886347360",
+          "canisterSchedulerRoundInstructions": "2560000000",
+          "subnetSchedulerRoundInstructions": "3072000"
+        }
+      },
+      "after": {
+        "physicalAttempts": 288,
+        "completeCommittedExecutions": 288,
+        "aggregatePrimary": {
+          "instructions": "614917680",
+          "heapFees": "215040000",
+          "committedInstructions": "614917680",
+          "abortedInstructions": "0",
+          "abortedAttempts": "0",
+          "abortedMemoryDetailsUnavailable": "0",
+          "bodyCounter0": "489319616",
+          "cycleDebit": "2886347360",
+          "canisterSchedulerRoundInstructions": "2560000000",
+          "subnetSchedulerRoundInstructions": "3072000"
+        }
+      }
+    }
+  },
+  "reports": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-existing426/comparison.json",
+      "bytes": 6198723,
+      "sha256": "8ffd1a6098dec6cc7071e752cebfb878a7013515c6ca14397ee0581d2afa1b03"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-default156.json",
+      "bytes": 6227477,
+      "sha256": "3f04d66b255549bb557d95dced1b8de0101fde888ceb35ded8ed9cc2c0cfed47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-slot8.json",
+      "bytes": 616733,
+      "sha256": "e0c8a9162faa65f9e5629813bf34cfdcf8e855497d9e05ec774ccb0314b01c05"
+    }
+  ],
+  "scope": "Fresh candidate raw audit; unchanged qualified baseline proof reused by exact hash."
+}

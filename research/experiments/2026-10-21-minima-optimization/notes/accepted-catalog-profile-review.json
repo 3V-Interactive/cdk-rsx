@@ -1,0 +1,278 @@
+{
+  "status": "PASS_MATCHING_COMPILER_CLASS_PROFILES",
+  "scope": "Exact accepted normal/IO/reject build flags and emitted compiler-class constants; complements actual full paper KEEP/rollback result, not a new execution.",
+  "artifacts": {
+    "papers": {
+      "manifest_sha256": "e8fd2cd9aab42061c379d1b3d254c59d969400fbba8ac17fad0b85fbfac6938f",
+      "wasm_sha256": "07d86d24bb2db8866443f07626e7e8b284be18f6d99cece0f699e81cb8a9ee70",
+      "class": "8e85e16fec4724d1e0dd9e3bb48e3409af79b7f2c2ba530bd55a8bf8c41a6b69",
+      "raw_class_byte_offset": 493385,
+      "installed_class_byte_offset": 493855,
+      "debug_artifacts": true,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 2,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "-Cdebuginfo=2",
+        "-Cstrip=none",
+        "--remap-path-prefix=/srv/shared/code/icrustmem=/icrustmem",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.cargo-home=/cargo",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target=/build",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust=/rust-src"
+      ],
+      "features": []
+    },
+    "papers-io": {
+      "manifest_sha256": "193cf0d9d6a920e49c6dfbe5498b5c1b0b0d52a86d973b8ba5e3e2314a67dde7",
+      "wasm_sha256": "559db6a5ff637bd4ae310efa6a4b66fe9362bc2950cbac3d24179a2e4e2f3147",
+      "class": "8e85e16fec4724d1e0dd9e3bb48e3409af79b7f2c2ba530bd55a8bf8c41a6b69",
+      "raw_class_byte_offset": 493592,
+      "installed_class_byte_offset": 494062,
+      "debug_artifacts": true,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 2,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "-Cdebuginfo=2",
+        "-Cstrip=none",
+        "--remap-path-prefix=/srv/shared/code/icrustmem=/icrustmem",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.cargo-home=/cargo",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target=/build",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust=/rust-src"
+      ],
+      "features": [
+        "io-counts"
+      ]
+    },
+    "papers-reject": {
+      "manifest_sha256": "fd7f699399e7c16c8577444168d1fe2dc8fb6845b5a3a6fda6091d0d1da5e2de",
+      "wasm_sha256": "6af0603d5fb3917ba3b2c81f89e613c4b83cb76712dfd47538745f90a7cdeabe",
+      "class": "8e85e16fec4724d1e0dd9e3bb48e3409af79b7f2c2ba530bd55a8bf8c41a6b69",
+      "raw_class_byte_offset": 493375,
+      "installed_class_byte_offset": 493845,
+      "debug_artifacts": true,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 2,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "-Cdebuginfo=2",
+        "-Cstrip=none",
+        "--remap-path-prefix=/srv/shared/code/icrustmem=/icrustmem",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.cargo-home=/cargo",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target=/build",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust=/rust-src"
+      ],
+      "features": [
+        "reject-contract"
+      ]
+    }
+  },
+  "actual_full_paper": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/minima-only/papers-run/result.json",
+    "sha256": "eb10940430c545aaf344d823e9859a03606f9535ba7934a3faf3f193cbde4c8c",
+    "status": "PASS",
+    "primary_rows": 32,
+    "profiles": 13,
+    "diagnostic_samples": 32,
+    "lifecycle_stages": [
+      {
+        "name": "pending-decoder-and-graph-flush-keep",
+        "status": "PASS",
+        "before": {
+          "seeded": 2048,
+          "frozen": true,
+          "extra_live": false,
+          "static_epoch": "0",
+          "blocks": [
+            "1",
+            "3",
+            "1",
+            "2",
+            "1",
+            "1",
+            "5",
+            "1",
+            "1",
+            "1",
+            "2",
+            "2",
+            "1"
+          ],
+          "total_blocks": "22",
+          "memento_count": "2048",
+          "breadcrumb_count": "2048",
+          "dd_count": "2048",
+          "omni_count": "2048",
+          "graph_pending": 123,
+          "graph_revision": "1",
+          "rateless_received": 1,
+          "rateless_recovered": 0,
+          "rateless_state": 1
+        },
+        "after": {
+          "seeded": 2048,
+          "frozen": true,
+          "extra_live": false,
+          "static_epoch": "0",
+          "blocks": [
+            "1",
+            "5",
+            "1",
+            "2",
+            "1",
+            "1",
+            "5",
+            "1",
+            "1",
+            "1",
+            "2",
+            "3",
+            "1"
+          ],
+          "total_blocks": "25",
+          "memento_count": "2048",
+          "breadcrumb_count": "2048",
+          "dd_count": "2048",
+          "omni_count": "2048",
+          "graph_pending": 0,
+          "graph_revision": "1",
+          "rateless_received": 98,
+          "rateless_recovered": 64,
+          "rateless_state": 2
+        },
+        "recovered": {
+          "sourceItems": 96,
+          "targetItems": 96,
+          "positive": 32,
+          "negative": 32,
+          "recovered": 64
+        }
+      },
+      {
+        "name": "wrong-contract-rejected-before-open",
+        "status": "PASS"
+      },
+      {
+        "name": "all-three-static-builder-rejections-preserve-owner",
+        "status": "PASS"
+      },
+      {
+        "name": "authorized-memento-breadcrumb-aeris-delete-and-reinsert",
+        "status": "PASS",
+        "deletion": [
+          "1",
+          "1",
+          "1",
+          "2048",
+          "2048",
+          "2048"
+        ]
+      },
+      {
+        "name": "static-rebuild-trap-rolls-back-payload-ownership-and-epoch",
+        "status": "PASS"
+      },
+      {
+        "name": "mutable-payload-trap-rollback",
+        "status": "PASS"
+      },
+      {
+        "name": "confirmed-aeris-false-positive-refinement-keep",
+        "status": "PASS",
+        "probe": [
+          "277",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "name": "committed-static-replacement-keep",
+        "status": "PASS",
+        "epoch": 1
+      },
+      {
+        "name": "committed-fresh-record-and-edge-progress-keep",
+        "status": "PASS",
+        "after": {
+          "seeded": 2048,
+          "frozen": true,
+          "extra_live": true,
+          "static_epoch": "1",
+          "blocks": [
+            "1",
+            "5",
+            "1",
+            "2",
+            "1",
+            "1",
+            "5",
+            "1",
+            "1",
+            "1",
+            "2",
+            "3",
+            "1"
+          ],
+          "total_blocks": "25",
+          "memento_count": "2049",
+          "breadcrumb_count": "2049",
+          "dd_count": "2049",
+          "omni_count": "2049",
+          "graph_pending": 0,
+          "graph_revision": "2",
+          "rateless_received": 98,
+          "rateless_recovered": 64,
+          "rateless_state": 2
+        }
+      }
+    ]
+  }
+}

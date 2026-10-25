@@ -1,0 +1,79 @@
+{
+  "scope": "License metadata/source provenance only; no invented upstream notice or legal conclusion",
+  "retrieved_utc": "2026-10-19",
+  "pinned_package": "sha2-const-stable 0.1.0",
+  "pinned_git_commit": "ca853c8124b8bf648f0c4fca121416402434951b",
+  "package_sha256": "5f179d4e11094a893b82fff208f74d448a7512f99f5a0acbd5c679b705f83ed9",
+  "files": [
+    {
+      "path": "http-receipt.json",
+      "bytes": 20356,
+      "sha256": "ec4194748914ef8783b366c66a93b6d32bd9908e395da75d96aebf033f1d8de2"
+    },
+    {
+      "path": "original-commits.json",
+      "bytes": 71693,
+      "sha256": "1482c57a26b0e643c5c86af59d77024354fbadbbbe2356656b7ab8b472092a05"
+    },
+    {
+      "path": "original-license-api.json",
+      "bytes": 140,
+      "sha256": "6c0109c2ac75f1f264b61da6aff1737f7bc7eac254e6396710ff81a4139f32b1"
+    },
+    {
+      "path": "original-pinned-cargo.toml",
+      "bytes": 550,
+      "sha256": "614867e6d0824fea09c241ff6be040fc3966805d7dca877216cef6854d415232"
+    },
+    {
+      "path": "original-pinned-readme.md",
+      "bytes": 630,
+      "sha256": "964362cb9b0d9147879c5da8355d0a0bc8e21cbe8830ce7deee9d20949b8deb8"
+    },
+    {
+      "path": "original-tree.json",
+      "bytes": 8649,
+      "sha256": "6f7572b7f98891350b9ad9c563d5c24b819d50dfece6fed72d583f3f55cacc98"
+    },
+    {
+      "path": "stable-commit.json",
+      "bytes": 5970,
+      "sha256": "edf076cc1493f622f7d9a9721345e55e3a02686d42172128e88cf98ca4be8497"
+    },
+    {
+      "path": "stable-commits.json",
+      "bytes": 16885,
+      "sha256": "cfc254a1fe8a1dbfb7c6038fb3b06f22d874f9feef32f54099ed69779fd7905b"
+    },
+    {
+      "path": "stable-initial-tree.json",
+      "bytes": 9468,
+      "sha256": "8ea0192735912e4d048dd9412c764d6d24fe0c7fd0a93a362ba7d6388bbf74e1"
+    },
+    {
+      "path": "stable-license-api.json",
+      "bytes": 982,
+      "sha256": "f63b9216108c7e6235300c3014ca5d8f50bcac816e2809adf26de5184c5b024a"
+    },
+    {
+      "path": "stable-pinned-cargo.toml",
+      "bytes": 664,
+      "sha256": "3da54c940c0fc6292ef73b886225b8bab8a74e95716b836ecb8909425a9d3a6f"
+    },
+    {
+      "path": "stable-pinned-license.md",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stable-pinned-sha.rs",
+      "bytes": 7398,
+      "sha256": "08cb7d87c92b8b08eb873db98992597e42b6d40ade202d5a972cd1afc64155cf"
+    }
+  ],
+  "archive": {
+    "path": "primary-sources.tar.gz",
+    "bytes": 17755,
+    "sha256": "653887173e116e4807010784e8b2477bea83838a04307e1fd7f831f99785fd04"
+  }
+}

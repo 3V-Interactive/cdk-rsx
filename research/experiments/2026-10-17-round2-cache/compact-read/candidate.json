@@ -1,0 +1,21 @@
+{
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "baseline_run": "005041",
+  "status": "isolated source-reviewed candidate; native and IC qualification pending",
+  "production_edits": false,
+  "review": {
+    "authority": "PASS, independent source and exact-baseline diff review by /root/compact_review/allocation_authority",
+    "inline_four_composition": "independently verified; not measured together"
+  },
+  "files": {
+    "README.md": "64d98c5a03ffc6c0c516739aabec9c9bc3dc8caf4d21095378fa53f5ae452dbb",
+    "cache_admission_tests.rs": "30db7722ec5ea1378067a45c565493f53d4f565df3d5c78f496aeda7e2414165",
+    "compact-read-tests.patch": "98c2f5b298605c8b7368aa630f0253d2747a694f2b5614c246449fb0e4cf6262",
+    "compact-read.patch": "021ba7bbd704005defe0e95ec198a307ae28fae7b57942171aa52cd37b5eade1",
+    "footprint-compiler.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "footprint-inputs.json": "92fba9cd854ff66a5516a5b54329da434a7abfca4bfcfc887cb5e403dc8b0da4",
+    "footprint.csv": "1041f13a4fb049231ffee6729707f09b52cfec34cca2ca2d79a0a1d10231fbc8",
+    "footprint.rs": "13c7d783768feff08d8afc26231c5ef11d2b9488dd6f5550a4f2eef240486959",
+    "storage.rs": "0c127dc7a8c143960b57a242cc5cc9854d0246de71fe8feec8fa245aef01d924"
+  }
+}

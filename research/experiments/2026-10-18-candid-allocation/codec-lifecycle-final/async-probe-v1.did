@@ -1,0 +1,33 @@
+type Result = variant { Ok; Err : text };
+service : () -> {
+  attempts_query_write : () -> (Result) query;
+  bad_lease : (principal) -> ();
+  bad_query_guard : () -> (nat64) query;
+  build_revision : () -> (nat32) query;
+  codec_active_trap : () -> ();
+  codec_close_delay : () -> ();
+  codec_delay : () -> (nat64);
+  codec_discard : (blob) -> (bool, nat64, blob) query;
+  codec_fallback : (blob) -> (nat64, nat64, nat64);
+  codec_general_origin : () -> (nat64);
+  codec_hold : (principal, blob) -> (nat64, nat64, nat64);
+  codec_late_trap : (blob) -> ();
+  codec_pin : (blob) -> (bool);
+  codec_release : () -> ();
+  codec_release_delay : () -> ();
+  codec_state : () -> (nat64, nat64, nat64, nat64, nat64) query;
+  echo : (nat64, nat8) -> (nat64);
+  echo_once : (nat64) -> (nat64);
+  grow_both : () -> (nat64, nat64, nat64);
+  growth_capacity_trap : () -> ();
+  growth_query_discard : () -> (nat64, nat64, nat64, nat64) query;
+  growth_scope_trap : () -> ();
+  growth_state : () -> (nat64, nat64, nat64) query;
+  reject : () -> ();
+  rejected : (principal) -> (bool);
+  roundtrip : (principal, bool, nat8) -> (nat64);
+  singleton_tuple : () -> (nat64) query;
+  state : () -> (nat64, nat64, nat64, nat64, nat64) query;
+  timer_ticks : () -> (nat64) query;
+  touch : () -> ();
+}

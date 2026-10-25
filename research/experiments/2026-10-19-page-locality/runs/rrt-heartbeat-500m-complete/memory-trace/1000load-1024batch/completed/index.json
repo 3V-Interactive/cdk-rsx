@@ -1,0 +1,1085 @@
+{
+  "phase": "completed",
+  "rawArchived": true,
+  "replicated": {
+    "executions": 25488,
+    "instructions": 385831216188,
+    "pageAccessInstructions": 68704560000,
+    "access64": 473340,
+    "dirty64": 385467,
+    "errors": 0
+  },
+  "discarded": {
+    "executions": 19771,
+    "instructions": 21639715657,
+    "pageAccessInstructions": 17665440000,
+    "access64": 220818,
+    "dirty64": 0,
+    "errors": 0
+  },
+  "byApi": {
+    "update": {
+      "executions": 21392,
+      "instructions": 43115551255,
+      "pageAccessInstructions": 33638640000,
+      "access64": 234268,
+      "dirty64": 186215,
+      "errors": 0,
+      "measured": true
+    },
+    "non replicated query": {
+      "executions": 19771,
+      "instructions": 21639715657,
+      "pageAccessInstructions": 17665440000,
+      "access64": 220818,
+      "dirty64": 0,
+      "errors": 0,
+      "measured": false
+    },
+    "heartbeat": {
+      "executions": 704,
+      "instructions": 333964715771,
+      "pageAccessInstructions": 26915520000,
+      "access64": 177524,
+      "dirty64": 158920,
+      "errors": 0,
+      "measured": true
+    },
+    "reply callback": {
+      "executions": 3392,
+      "instructions": 8750949162,
+      "pageAccessInstructions": 8150400000,
+      "access64": 61548,
+      "dirty64": 40332,
+      "errors": 0,
+      "measured": true
+    }
+  },
+  "files": [
+    {
+      "cell": 0,
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "rawBytes": 1256625,
+      "rawSha256": "5d17b2c290e0918ed13651b4179e3a26a8e7fc6402e0f648367b7eed8da1148f",
+      "gzipSha256": "46fee08b6f30577d41ddab58ca56ac2ba19af0b523066f3b245fe199404c9e6d",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24069251864,
+        "pageAccessInstructions": 4285440000,
+        "access64": 29508,
+        "dirty64": 24060,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1235,
+        "instructions": 1288897079,
+        "pageAccessInstructions": 1043600000,
+        "access64": 13045,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2695094180,
+          "pageAccessInstructions": 2107760000,
+          "access64": 14672,
+          "dirty64": 11675,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1235,
+          "instructions": 1288897079,
+          "pageAccessInstructions": 1043600000,
+          "access64": 13045,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20821610637,
+          "pageAccessInstructions": 1662640000,
+          "access64": 10986,
+          "dirty64": 9797,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 552547047,
+          "pageAccessInstructions": 515040000,
+          "access64": 3850,
+          "dirty64": 2588,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 2,
+      "lastSequence": 45228
+    },
+    {
+      "cell": 1,
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "rawBytes": 1271365,
+      "rawSha256": "d7afaaa9a6edf09564f7b9741283b09e44093958a70e5f57ed05dd86d618bd31",
+      "gzipSha256": "7004f87cca5dc338dc3d6328a2a17fdf267e4e1ef2fbd830cdfbcf7f97d69fc1",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24133286311,
+        "pageAccessInstructions": 4358560000,
+        "access64": 30006,
+        "dirty64": 24476,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1235,
+        "instructions": 1299735232,
+        "pageAccessInstructions": 1049280000,
+        "access64": 13116,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2746621373,
+          "pageAccessInstructions": 2159440000,
+          "access64": 15037,
+          "dirty64": 11956,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1235,
+          "instructions": 1299735232,
+          "pageAccessInstructions": 1049280000,
+          "access64": 13116,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20829627017,
+          "pageAccessInstructions": 1679440000,
+          "access64": 11083,
+          "dirty64": 9910,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 557037921,
+          "pageAccessInstructions": 519680000,
+          "access64": 3886,
+          "dirty64": 2610,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 3,
+      "lastSequence": 45230
+    },
+    {
+      "cell": 2,
+      "canisterId": "xbze6-vd777-77777-aaaba-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xbze6-vd777-77777-aaaba-cai.json.gz",
+      "rawBytes": 1256160,
+      "rawSha256": "288b37dbf4d3f2c5ddc5305b2610176a4aa62c994dd5b4ee1320c9e377ec92df",
+      "gzipSha256": "e6ea3b9d082ba8543fedf156608be838d2fd831e8876b621bc5d5bad98fc425a",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24064544562,
+        "pageAccessInstructions": 4290000000,
+        "access64": 29648,
+        "dirty64": 23977,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1235,
+        "instructions": 1205711540,
+        "pageAccessInstructions": 956000000,
+        "access64": 11950,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2677178979,
+          "pageAccessInstructions": 2090240000,
+          "access64": 14620,
+          "dirty64": 11508,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1235,
+          "instructions": 1205711540,
+          "pageAccessInstructions": 956000000,
+          "access64": 11950,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20828526222,
+          "pageAccessInstructions": 1678320000,
+          "access64": 11083,
+          "dirty64": 9896,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 558839361,
+          "pageAccessInstructions": 521440000,
+          "access64": 3945,
+          "dirty64": 2573,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 1,
+      "lastSequence": 45232
+    },
+    {
+      "cell": 3,
+      "canisterId": "xgyck-y3777-77777-aaabq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xgyck-y3777-77777-aaabq-cai.json.gz",
+      "rawBytes": 1266960,
+      "rawSha256": "e3d7a9446ab28e11dc9e30f2ae28e1b22f04ce57dde4b2d805ff9b3f00338dd4",
+      "gzipSha256": "471c979a5250943c73e2e342df81f0a1dbb814d21a2f1fcecab5a87f7bfb26af",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24061560812,
+        "pageAccessInstructions": 4277440000,
+        "access64": 29584,
+        "dirty64": 23884,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1235,
+        "instructions": 1295643322,
+        "pageAccessInstructions": 1045520000,
+        "access64": 13069,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2685798998,
+          "pageAccessInstructions": 2099360000,
+          "access64": 14659,
+          "dirty64": 11583,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1235,
+          "instructions": 1295643322,
+          "pageAccessInstructions": 1045520000,
+          "access64": 13069,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20824379629,
+          "pageAccessInstructions": 1664000000,
+          "access64": 10991,
+          "dirty64": 9809,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 551382185,
+          "pageAccessInstructions": 514080000,
+          "access64": 3934,
+          "dirty64": 2492,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 0,
+      "lastSequence": 45234
+    },
+    {
+      "cell": 4,
+      "canisterId": "xt7th-zt777-77777-aaaca-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xt7th-zt777-77777-aaaca-cai.json.gz",
+      "rawBytes": 1278797,
+      "rawSha256": "062f25d80d325d3025c2db9eb6d583dac33b5a027473482da1cf18d561866507",
+      "gzipSha256": "468570215bdbdcac9674abf8f7cbddc5272d22053f4bc1ae1f6ad56e417a13a7",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24117243635,
+        "pageAccessInstructions": 4269280000,
+        "access64": 29535,
+        "dirty64": 23831,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1392766754,
+        "pageAccessInstructions": 1144560000,
+        "access64": 14307,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2658979587,
+          "pageAccessInstructions": 2071040000,
+          "access64": 14496,
+          "dirty64": 11392,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1392766754,
+          "pageAccessInstructions": 1144560000,
+          "access64": 14307,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20892115116,
+          "pageAccessInstructions": 1669920000,
+          "access64": 11030,
+          "dirty64": 9844,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 566148932,
+          "pageAccessInstructions": 528320000,
+          "access64": 4009,
+          "dirty64": 2595,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 180,
+      "lastSequence": 45236
+    },
+    {
+      "cell": 5,
+      "canisterId": "xu6vt-ul777-77777-aaacq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/xu6vt-ul777-77777-aaacq-cai.json.gz",
+      "rawBytes": 1278203,
+      "rawSha256": "39c5e27caad2046679f224eba69b254a0998d293617a0e6cf7063370b01b935a",
+      "gzipSha256": "8361073b4bff8fa93f989136025abc7b2fcdf351de8a6ffc31a7aa355f3e2895",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24178165625,
+        "pageAccessInstructions": 4290560000,
+        "access64": 29666,
+        "dirty64": 23966,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1392208501,
+        "pageAccessInstructions": 1141440000,
+        "access64": 14268,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2704507695,
+          "pageAccessInstructions": 2099120000,
+          "access64": 14650,
+          "dirty64": 11589,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1392208501,
+          "pageAccessInstructions": 1141440000,
+          "access64": 14268,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20911823157,
+          "pageAccessInstructions": 1667600000,
+          "access64": 11013,
+          "dirty64": 9832,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 561834773,
+          "pageAccessInstructions": 523840000,
+          "access64": 4003,
+          "dirty64": 2545,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 182,
+      "lastSequence": 45238
+    },
+    {
+      "cell": 6,
+      "canisterId": "x556p-cd777-77777-aaada-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/x556p-cd777-77777-aaada-cai.json.gz",
+      "rawBytes": 1288258,
+      "rawSha256": "98d36aa5787555828d6017369a362fbc8a939c7368e7f159c7aed189319650d8",
+      "gzipSha256": "9551ae746a3d11b8d4af6c26313317321a9ccf90030e63caab9b6e09ec608466",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24112090358,
+        "pageAccessInstructions": 4247520000,
+        "access64": 29320,
+        "dirty64": 23774,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1476588195,
+        "pageAccessInstructions": 1226720000,
+        "access64": 15334,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2686464742,
+          "pageAccessInstructions": 2080160000,
+          "access64": 14499,
+          "dirty64": 11503,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1476588195,
+          "pageAccessInstructions": 1226720000,
+          "access64": 15334,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20876001661,
+          "pageAccessInstructions": 1655600000,
+          "access64": 10924,
+          "dirty64": 9771,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 549623955,
+          "pageAccessInstructions": 511760000,
+          "access64": 3897,
+          "dirty64": 2500,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 179,
+      "lastSequence": 45240
+    },
+    {
+      "cell": 7,
+      "canisterId": "x24y3-p3777-77777-aaadq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/x24y3-p3777-77777-aaadq-cai.json.gz",
+      "rawBytes": 1282449,
+      "rawSha256": "ecb509d868a12ea7ba3ba6729f5e13374f5c613728663242676c0f25ce40b15e",
+      "gzipSha256": "ef0ea3c60290ebd0de4e601ea7a679a0a59a89eebba4ec7dd82f9fd6bd720a35",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24173302505,
+        "pageAccessInstructions": 4340080000,
+        "access64": 29853,
+        "dirty64": 24398,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1387709926,
+        "pageAccessInstructions": 1139040000,
+        "access64": 14238,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2729059883,
+          "pageAccessInstructions": 2122320000,
+          "access64": 14751,
+          "dirty64": 11778,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1387709926,
+          "pageAccessInstructions": 1139040000,
+          "access64": 14238,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20868954854,
+          "pageAccessInstructions": 1680080000,
+          "access64": 11066,
+          "dirty64": 9935,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 575287768,
+          "pageAccessInstructions": 537680000,
+          "access64": 4036,
+          "dirty64": 2685,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 186,
+      "lastSequence": 45242
+    },
+    {
+      "cell": 8,
+      "canisterId": "wxs4v-at777-77777-aaaea-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wxs4v-at777-77777-aaaea-cai.json.gz",
+      "rawBytes": 1269585,
+      "rawSha256": "3d6956dff8834981fda16f45c2cdc0049c834a6a2dd7dc474488f67f1284104e",
+      "gzipSha256": "2d53eaa412d55a443be9b9bdbe0ce99a770c3118cc04e5eb7c9e1b8e67366335",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24097246057,
+        "pageAccessInstructions": 4292320000,
+        "access64": 29624,
+        "dirty64": 24030,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1235,
+        "instructions": 1292450361,
+        "pageAccessInstructions": 1045040000,
+        "access64": 13063,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2697109011,
+          "pageAccessInstructions": 2106320000,
+          "access64": 14678,
+          "dirty64": 11651,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1235,
+          "instructions": 1292450361,
+          "pageAccessInstructions": 1045040000,
+          "access64": 13063,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20858182816,
+          "pageAccessInstructions": 1681680000,
+          "access64": 11104,
+          "dirty64": 9917,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 541954230,
+          "pageAccessInstructions": 504320000,
+          "access64": 3842,
+          "dirty64": 2462,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 355,
+      "lastSequence": 45244
+    },
+    {
+      "cell": 9,
+      "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wqt2b-nl777-77777-aaaeq-cai.json.gz",
+      "rawBytes": 1276956,
+      "rawSha256": "a0166caa98b4d422f654a7f40799cb5c64771463286967c0e55f0394432e563d",
+      "gzipSha256": "3ea18c61c9e7d496226ffade19976e15821ba5383dfae5da198c7b7ae571b23e",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24043458540,
+        "pageAccessInstructions": 4239680000,
+        "access64": 29223,
+        "dirty64": 23773,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1386007994,
+        "pageAccessInstructions": 1139120000,
+        "access64": 14239,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2647310632,
+          "pageAccessInstructions": 2055840000,
+          "access64": 14314,
+          "dirty64": 11384,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1386007994,
+          "pageAccessInstructions": 1139120000,
+          "access64": 14239,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20869703704,
+          "pageAccessInstructions": 1694880000,
+          "access64": 11195,
+          "dirty64": 9991,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 526444204,
+          "pageAccessInstructions": 488960000,
+          "access64": 3714,
+          "dirty64": 2398,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 373,
+      "lastSequence": 45246
+    },
+    {
+      "cell": 10,
+      "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wzqr5-3d777-77777-aaafa-cai.json.gz",
+      "rawBytes": 1271252,
+      "rawSha256": "b43c4051a1daea34bf1d297843a6586c9d71c549ff61056ff061bdb7117bbd8f",
+      "gzipSha256": "32e8b3ed5de8005f3bbb054073f9e5e0f3d0ee6378df7801b619fc1f16a480f4",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24055559587,
+        "pageAccessInstructions": 4251360000,
+        "access64": 29215,
+        "dirty64": 23927,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1291313879,
+        "pageAccessInstructions": 1040880000,
+        "access64": 13011,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2675950422,
+          "pageAccessInstructions": 2085280000,
+          "access64": 14489,
+          "dirty64": 11577,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1291313879,
+          "pageAccessInstructions": 1040880000,
+          "access64": 13011,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20859867635,
+          "pageAccessInstructions": 1683680000,
+          "access64": 11095,
+          "dirty64": 9951,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 519741530,
+          "pageAccessInstructions": 482400000,
+          "access64": 3631,
+          "dirty64": 2399,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 353,
+      "lastSequence": 45248
+    },
+    {
+      "cell": 11,
+      "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/w6rxj-w3777-77777-aaafq-cai.json.gz",
+      "rawBytes": 1293016,
+      "rawSha256": "37b583795eddcecf852b889df42a6cf3cece4e2a0d7f5fe3452e03ee30b4c168",
+      "gzipSha256": "4f315d8552b738337064399cd31aa9e00a35c5c7b584137fa5762f4a0235abf6",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24172808608,
+        "pageAccessInstructions": 4340480000,
+        "access64": 29822,
+        "dirty64": 24434,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1383814474,
+        "pageAccessInstructions": 1137680000,
+        "access64": 14221,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2726400372,
+          "pageAccessInstructions": 2134800000,
+          "access64": 14792,
+          "dirty64": 11893,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1383814474,
+          "pageAccessInstructions": 1137680000,
+          "access64": 14221,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20907743874,
+          "pageAccessInstructions": 1704320000,
+          "access64": 11244,
+          "dirty64": 10060,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 538664362,
+          "pageAccessInstructions": 501360000,
+          "access64": 3786,
+          "dirty64": 2481,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 369,
+      "lastSequence": 45250
+    },
+    {
+      "cell": 12,
+      "canisterId": "wlwge-xt777-77777-aaaga-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wlwge-xt777-77777-aaaga-cai.json.gz",
+      "rawBytes": 1284687,
+      "rawSha256": "52282312d6989401c38ce05ce8a784f7cfde9ddf1dc974d477600e71d5befff0",
+      "gzipSha256": "2fc1385cfa5cf5816e43eb4d4d75bc65ccf86a135ffb7d835433fa4c3ab78982",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24186821598,
+        "pageAccessInstructions": 4313360000,
+        "access64": 29635,
+        "dirty64": 24282,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1389676927,
+        "pageAccessInstructions": 1140880000,
+        "access64": 14261,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2702833244,
+          "pageAccessInstructions": 2112320000,
+          "access64": 14671,
+          "dirty64": 11733,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1389676927,
+          "pageAccessInstructions": 1140880000,
+          "access64": 14261,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20952648463,
+          "pageAccessInstructions": 1707200000,
+          "access64": 11230,
+          "dirty64": 10110,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 531339891,
+          "pageAccessInstructions": 493840000,
+          "access64": 3734,
+          "dirty64": 2439,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 484,
+      "lastSequence": 45252
+    },
+    {
+      "cell": 13,
+      "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wmxaq-2l777-77777-aaagq-cai.json.gz",
+      "rawBytes": 1288222,
+      "rawSha256": "6f9507814222d242a67d1bbaa4d921252f2574b7ee9b403853ea0afa16e016e2",
+      "gzipSha256": "90f18f026bf76c87a8b216b06340778ce0082b3917507b22de582ebf2349eebe",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24175949727,
+        "pageAccessInstructions": 4320640000,
+        "access64": 29662,
+        "dirty64": 24346,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1378651684,
+        "pageAccessInstructions": 1132960000,
+        "access64": 14162,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2702043527,
+          "pageAccessInstructions": 2112240000,
+          "access64": 14700,
+          "dirty64": 11703,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1378651684,
+          "pageAccessInstructions": 1132960000,
+          "access64": 14162,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20937499412,
+          "pageAccessInstructions": 1709520000,
+          "access64": 11215,
+          "dirty64": 10154,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 536406788,
+          "pageAccessInstructions": 498880000,
+          "access64": 3747,
+          "dirty64": 2489,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 485,
+      "lastSequence": 45254
+    },
+    {
+      "cell": 14,
+      "canisterId": "wfulm-md777-77777-aaaha-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wfulm-md777-77777-aaaha-cai.json.gz",
+      "rawBytes": 1280870,
+      "rawSha256": "60b5620c01033bcb04e4e2bd5917067a492d384ab496b9357a3248fa02dad0ae",
+      "gzipSha256": "7a1981c250f53a74eb694e718c33f394709a89a6e9590d233c4ae29c2ba97541",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24132513120,
+        "pageAccessInstructions": 4306480000,
+        "access64": 29551,
+        "dirty64": 24280,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1390561041,
+        "pageAccessInstructions": 1141200000,
+        "access64": 14265,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2667778451,
+          "pageAccessInstructions": 2078640000,
+          "access64": 14482,
+          "dirty64": 11501,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1390561041,
+          "pageAccessInstructions": 1141200000,
+          "access64": 14265,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20923278002,
+          "pageAccessInstructions": 1723840000,
+          "access64": 11325,
+          "dirty64": 10223,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 541456667,
+          "pageAccessInstructions": 504000000,
+          "access64": 3744,
+          "dirty64": 2556,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 463,
+      "lastSequence": 45256
+    },
+    {
+      "cell": 15,
+      "canisterId": "wcvny-b3777-77777-aaahq-cai",
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed/wcvny-b3777-77777-aaahq-cai.json.gz",
+      "rawBytes": 1287738,
+      "rawSha256": "252b4474edec7bffcbb2f7abd2de08c03f3701bf701c859195dd06b2489feb64",
+      "gzipSha256": "d0cf7f0ba6da1fe2ae6ded98bee102092546d48743fafb2ae75bbaa3e210ad06",
+      "replicated": {
+        "executions": 1593,
+        "instructions": 24057413279,
+        "pageAccessInstructions": 4281360000,
+        "access64": 29488,
+        "dirty64": 24029,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 1236,
+        "instructions": 1387978748,
+        "pageAccessInstructions": 1141520000,
+        "access64": 14269,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1337,
+          "instructions": 2712420159,
+          "pageAccessInstructions": 2123760000,
+          "access64": 14758,
+          "dirty64": 11789,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 1236,
+          "instructions": 1387978748,
+          "pageAccessInstructions": 1141520000,
+          "access64": 14269,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "heartbeat": {
+          "executions": 44,
+          "instructions": 20802753572,
+          "pageAccessInstructions": 1652800000,
+          "access64": 10940,
+          "dirty64": 9720,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 212,
+          "instructions": 542239548,
+          "pageAccessInstructions": 504800000,
+          "access64": 3790,
+          "dirty64": 2520,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 496,
+      "lastSequence": 45258
+    }
+  ],
+  "scope": "Native host heap tracking of complete finished entries; aborted DTS attempts are not emitted. Replicated totals exclude all query/inspect APIs; query/error rows remain in exact raw JSON. Page access is a component of complete instructions, not an additional fee."
+}

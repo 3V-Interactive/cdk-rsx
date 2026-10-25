@@ -1,0 +1,29 @@
+{
+  "files": {
+    "bench/runner/src/api_cases/new_common.rs": {
+      "before": "0939e52c00e406515583cbf796ad4b88fa7a2dc70a9e706db37ef0cf19557db5",
+      "after": "1f576eb311c7609dca0c5656e57296cd27cfa1a7620cc904f65e536d7028ac9e"
+    },
+    "bench/runner/src/api_cases/hash_map.rs": {
+      "before": "51f80038e08c10e420d85a87afe6e84a5492e90fce2bce7d2fd7dfa8d29dcdf6",
+      "after": "01df9b1c0571800fbe0cf1d2a53e602faaa5971f0f8d5a3eba66724b4b883263"
+    },
+    "bench/runner/src/api_cases/hash_set.rs": {
+      "before": "67fc0c49ae16838b7aebafcfdbef5e9b1dcf6cbdc142b54d37209c556cfdaa4e",
+      "after": "0008bca73113f2bcc2d090242ea9273bb95818b472ce65950875c4a43ab53d88"
+    }
+  },
+  "patch": "research/experiments/2026-10-17-new-collections/bench/unordered-clear-host-followup.patch",
+  "patch_sha256": "eb9fb96eaf2bd9197a6591c3da0a409e9ed84a0c9dab42c342c73eb301af4036",
+  "tooling_receipt_sha256": "60a0efaa57115e078468fe7213c9d83b35296e89bbe2d24c269bf65c3aa03465",
+  "validation": {
+    "tiny_native_host_tests": 9,
+    "git_apply_check": true,
+    "catalog_unchanged": true,
+    "canister_protocol_cargo_changes": false,
+    "canonical_mutations": true,
+    "cargo_builds": false,
+    "independent_source_review": "PASS"
+  },
+  "status": "independently reviewed and applied to canonical sources"
+}

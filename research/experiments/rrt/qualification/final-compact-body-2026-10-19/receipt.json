@@ -1,0 +1,1667 @@
+{
+  "format": 1,
+  "candidate_runtime": "623f8d6b9ef538bf9663b2638b386f5bee713348",
+  "selected_control": "8b239b71",
+  "runtime_commits": [
+    "bb14d889",
+    "af0a4127",
+    "784f8a16",
+    "23413017",
+    "623f8d6b"
+  ],
+  "original_body_commits": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "fixture_only_commits": [
+    "bb88020c",
+    "31cd0987"
+  ],
+  "generic_body_host_fixture_commit": "3e49fd9b",
+  "all_required_gates_passed_and_independently_reviewed": true,
+  "sdk96_packet": "../final-compact-body-sdk-2026-10-19/receipt.json (d0d3040a)",
+  "report": {
+    "path": "rrt/research/final-compact-body-qualification-2026-10-19.md",
+    "sha256": "229ffdd465394cce04b5eff098848632bd854ca617117b2cdd5b461b783961d5"
+  },
+  "files": [
+    {
+      "path": "fourcans/launch.json",
+      "bytes": 1906,
+      "sha256": "d8f5de51243631f76124eb91bc8ebcf575a18f54f045fa7379f77359f1fb6c4f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/launch.json",
+      "producer_sha256": "d8f5de51243631f76124eb91bc8ebcf575a18f54f045fa7379f77359f1fb6c4f",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/process-receipt.json",
+      "bytes": 2064,
+      "sha256": "46925ff186bd557323b4e0eca23271de3c1a992f3835c9455a09ee605f32a561",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/process-receipt.json",
+      "producer_sha256": "46925ff186bd557323b4e0eca23271de3c1a992f3835c9455a09ee605f32a561",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/package-receipt.json",
+      "bytes": 590,
+      "sha256": "0619899395696dfb3bc2336c4a6724eb8950bdd9851a8ddb70cb52447fe0021d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/package-receipt.json",
+      "producer_sha256": "0619899395696dfb3bc2336c4a6724eb8950bdd9851a8ddb70cb52447fe0021d",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/harness-source-review.json",
+      "bytes": 4601,
+      "sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/harness-source-review.json",
+      "producer_sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/frozen-inputs.json.gz",
+      "bytes": 25912,
+      "sha256": "eee951392d83ceeb6024d95317357c90f2d19bde6379e85fc8a98c5ecc99a6ce",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/frozen-inputs.json",
+      "producer_sha256": "c71ae564e7fe9d4e2908d052d955aff000d163283d8793bb38bd1df8d611f9da",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/canonical/rrt-fourcans-canister.build.json",
+      "bytes": 2477,
+      "sha256": "534350e4265bd2d928eb9c2249919c316e5ba5e93a7507c51449facbaafb2392",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "producer_sha256": "534350e4265bd2d928eb9c2249919c316e5ba5e93a7507c51449facbaafb2392",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 626,
+      "sha256": "69ad6d3d9856c2be285e109bd685fc90614ed8ec3e78a422c5e4543ca1f91bed",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "producer_sha256": "69ad6d3d9856c2be285e109bd685fc90614ed8ec3e78a422c5e4543ca1f91bed",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "0505296f1dc10ae9a81f89382fa22c0dcd4644bb8437fba79959b2ee42e4cc29",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "producer_sha256": "0505296f1dc10ae9a81f89382fa22c0dcd4644bb8437fba79959b2ee42e4cc29",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "7033608f237429fe4df865f0ac9ea35f9b988435f6b67e0882b1ad189a959c31",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "producer_sha256": "7033608f237429fe4df865f0ac9ea35f9b988435f6b67e0882b1ad189a959c31",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/canonical/rrt-fourcans-canister.did",
+      "bytes": 14927,
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.did",
+      "producer_sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/build-events.jsonl.gz",
+      "bytes": 761,
+      "sha256": "4245b8125363e01b39d5dcccc6eadf3be10818b19c2ee66022809074e6e36a51",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/stages/events.jsonl",
+      "producer_sha256": "318574692e0dfc00d7f9a5a93f778c780ca64f8b5438729a960dcfd24f2accfc",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/full8-comparison.json",
+      "bytes": 4849,
+      "sha256": "2c6fd38e20c4b7db0426bb132529e6ef7f7f1509dd7fd4a52615f152726fc2e7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/full8-comparison.json",
+      "producer_sha256": "2c6fd38e20c4b7db0426bb132529e6ef7f7f1509dd7fd4a52615f152726fc2e7",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full16-comparison.json",
+      "bytes": 4860,
+      "sha256": "d74d5b375b0c2be61d1fe09602cd7473fb7d685342da82eb487703de0e471ad2",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/full16-comparison.json",
+      "producer_sha256": "d74d5b375b0c2be61d1fe09602cd7473fb7d685342da82eb487703de0e471ad2",
+      "gzip": false
+    },
+    {
+      "path": "chat/launch.json",
+      "bytes": 1885,
+      "sha256": "76c4f0eec395c743f8ffde2fcc87904a8eb240fc7b4a3f312380b3808f65f54d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/launch.json",
+      "producer_sha256": "76c4f0eec395c743f8ffde2fcc87904a8eb240fc7b4a3f312380b3808f65f54d",
+      "gzip": false
+    },
+    {
+      "path": "chat/process-receipt.json",
+      "bytes": 2042,
+      "sha256": "ee921f3372614556459ffaa58f5856f0db4ecf1b9d472c36c079c30ac0354a73",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/process-receipt.json",
+      "producer_sha256": "ee921f3372614556459ffaa58f5856f0db4ecf1b9d472c36c079c30ac0354a73",
+      "gzip": false
+    },
+    {
+      "path": "chat/package-receipt.json",
+      "bytes": 566,
+      "sha256": "54ed413a2e20ef593145979f8b937eaf02b65fef6f4186d59fadbb474e35cb76",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/package-receipt.json",
+      "producer_sha256": "54ed413a2e20ef593145979f8b937eaf02b65fef6f4186d59fadbb474e35cb76",
+      "gzip": false
+    },
+    {
+      "path": "chat/harness-source-review.json",
+      "bytes": 5163,
+      "sha256": "7a3b6b34895bfb9226d05bdba3000081350786a884d0da2c85dd3e473f033801",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/harness-source-review.json",
+      "producer_sha256": "7a3b6b34895bfb9226d05bdba3000081350786a884d0da2c85dd3e473f033801",
+      "gzip": false
+    },
+    {
+      "path": "chat/frozen-inputs.json.gz",
+      "bytes": 24347,
+      "sha256": "2c721e0a075bdcdaeaad17179c03d97ad5aca657ed3e1784c522279f6256aae0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/frozen-inputs.json",
+      "producer_sha256": "9fc5f70cdce1c07d3bbabe01dc4ddaab0e66512ee4f6aafb25f31fcc2eae65a8",
+      "gzip": true
+    },
+    {
+      "path": "chat/canonical/rrt-chat-canister.build.json",
+      "bytes": 2456,
+      "sha256": "250e171a3c254f4693b51eb44d63f7c851a1442b03ab1e4762fd5f7fe545e9b2",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.build.json",
+      "producer_sha256": "250e171a3c254f4693b51eb44d63f7c851a1442b03ab1e4762fd5f7fe545e9b2",
+      "gzip": false
+    },
+    {
+      "path": "chat/canonical/rrt-chat-canister.memory.json",
+      "bytes": 626,
+      "sha256": "476982e98dd9e91f71b68106405af8a421362c70f3f855675ddf4151dbcee761",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.memory.json",
+      "producer_sha256": "476982e98dd9e91f71b68106405af8a421362c70f3f855675ddf4151dbcee761",
+      "gzip": false
+    },
+    {
+      "path": "chat/canonical/rrt-chat-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "944d6687a028d57de072414740d69474ef774ccd301adeddd3b47a048b9d35e3",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.inspect.json",
+      "producer_sha256": "944d6687a028d57de072414740d69474ef774ccd301adeddd3b47a048b9d35e3",
+      "gzip": false
+    },
+    {
+      "path": "chat/canonical/rrt-chat-canister.SHA256SUMS",
+      "bytes": 563,
+      "sha256": "2610b9153b6995953ec92563137c70a8233f6bf27c76530f124d3d8d7a897e55",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.SHA256SUMS",
+      "producer_sha256": "2610b9153b6995953ec92563137c70a8233f6bf27c76530f124d3d8d7a897e55",
+      "gzip": false
+    },
+    {
+      "path": "chat/canonical/rrt-chat-canister.did",
+      "bytes": 6802,
+      "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.did",
+      "producer_sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+      "gzip": false
+    },
+    {
+      "path": "chat/build-events.jsonl.gz",
+      "bytes": 765,
+      "sha256": "26b6044778f5e3e27cd37e4f643e141917a78d2cc783191cba4c5d209fbde432",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/stages/events.jsonl",
+      "producer_sha256": "43731f1ef204fe17d6a60864d4baadae9acdf9b2d818c9a60b18ed1f61fe7083",
+      "gzip": true
+    },
+    {
+      "path": "chat/comparison.json",
+      "bytes": 123608,
+      "sha256": "1af389003c414e5ded0ca3865220ef777788366b6fb23984d7033a46bb7048a4",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/comparison.json",
+      "producer_sha256": "1af389003c414e5ded0ca3865220ef777788366b6fb23984d7033a46bb7048a4",
+      "gzip": false
+    },
+    {
+      "path": "chat/canonical-equality.json",
+      "bytes": 257,
+      "sha256": "87a04b357aecc12c1f08f2931213476e80b1d5067cfc1851e8e5674364e884c9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical-equality.json",
+      "producer_sha256": "87a04b357aecc12c1f08f2931213476e80b1d5067cfc1851e8e5674364e884c9",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full8-ordinary.json.gz",
+      "bytes": 31484,
+      "sha256": "aab47c6834abb882c94f97a1a9b424895496c53d339ac30927070e34ab4f8b54",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-52a61a83.json",
+      "producer_sha256": "42f273265a19cfb3496930344cb73b2174b882255c42f1c3fbc17c45bb3522c2",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/full8-ordinary-launch.json",
+      "bytes": 945,
+      "sha256": "65e07176f1ffa2b954fcab934cc0ee04e21b3e88fe7fa6884fb35b21c39ee870",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-8/launch.json",
+      "producer_sha256": "65e07176f1ffa2b954fcab934cc0ee04e21b3e88fe7fa6884fb35b21c39ee870",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full8-ordinary-process-receipt.json",
+      "bytes": 1026,
+      "sha256": "ca36d89b76ab820d5d1d9eb0c0a9759363c6ae55d09c9e367a708ff1c799dca0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-8/process-receipt.json",
+      "producer_sha256": "ca36d89b76ab820d5d1d9eb0c0a9759363c6ae55d09c9e367a708ff1c799dca0",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full8-observer.json.gz",
+      "bytes": 42751,
+      "sha256": "7f3213ae63088016f544d890c8b5b6f6c7bf4f97ee457ccd10ddf49d9fbe37b1",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2a325171.json",
+      "producer_sha256": "dc9f994c6c66ead52810e54dbf3923e0abd5c11e16fc250db4105c794189eb71",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/full8-observer-launch.json",
+      "bytes": 952,
+      "sha256": "b8be02fb18eff05951847210cf5be4d63f0102b9b45a687efb6cd2310f7c8167",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-8/launch.json",
+      "producer_sha256": "b8be02fb18eff05951847210cf5be4d63f0102b9b45a687efb6cd2310f7c8167",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full8-observer-process-receipt.json",
+      "bytes": 1033,
+      "sha256": "11e47e7100ad995928a447b614d3b0494d4a44748766bb4cb81e92815572de78",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-8/process-receipt.json",
+      "producer_sha256": "11e47e7100ad995928a447b614d3b0494d4a44748766bb4cb81e92815572de78",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full16-ordinary.json.gz",
+      "bytes": 31744,
+      "sha256": "a38da0c1fb53c270b23522a0380fea8528108bb871072d9138c8bc5e1353aac8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-52a61a83.json",
+      "producer_sha256": "50814268d2cbcb2c0d4903aa51e5125dde783933653240216dea9cd8b6a366d0",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/full16-ordinary-launch.json",
+      "bytes": 947,
+      "sha256": "be25aee3a2030e9e5507e807c46235d874829c9e0cd1eb48094df95c84078c5a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-16/launch.json",
+      "producer_sha256": "be25aee3a2030e9e5507e807c46235d874829c9e0cd1eb48094df95c84078c5a",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full16-ordinary-process-receipt.json",
+      "bytes": 1028,
+      "sha256": "5fb1dfdfbff8455367c8dadc3aedf96255b539ac49e7ff0fcbd4f4f6dbf4a72f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-ordinary-16/process-receipt.json",
+      "producer_sha256": "5fb1dfdfbff8455367c8dadc3aedf96255b539ac49e7ff0fcbd4f4f6dbf4a72f",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full16-observer.json.gz",
+      "bytes": 46855,
+      "sha256": "702a8ebeb5c89a44359712cff2948c49d06de34ab98a3841939edb53899f67ab",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2a325171.json",
+      "producer_sha256": "b95415f6bc2168464177e2bf9f90e9aa9e70eca0b126d4e326fa04a4a30820fe",
+      "gzip": true
+    },
+    {
+      "path": "fourcans/full16-observer-launch.json",
+      "bytes": 954,
+      "sha256": "7c21eb05064e054128d45523b97ed3c14a19111189faa967849b3b53506356cc",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-16/launch.json",
+      "producer_sha256": "7c21eb05064e054128d45523b97ed3c14a19111189faa967849b3b53506356cc",
+      "gzip": false
+    },
+    {
+      "path": "fourcans/full16-observer-process-receipt.json",
+      "bytes": 1035,
+      "sha256": "35fcec679051bdba68aef53bf75969e6266d9836df95289b2c86b710cd968f96",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-full-observer-16/process-receipt.json",
+      "producer_sha256": "35fcec679051bdba68aef53bf75969e6266d9836df95289b2c86b710cd968f96",
+      "gzip": false
+    },
+    {
+      "path": "chat/ordinary.json.gz",
+      "bytes": 364957,
+      "sha256": "0335eb2b247c15307aa6ec317211b03b982827d246c2fce486449367d1d166a7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-ordinary-100k-250/2026-10-19T06-33-22-175Z-100000users-250rate-333ms.json",
+      "producer_sha256": "620ad476cf88a4aec0ccf8193bed6ccf5c06ec895dd773372413305a2971f79e",
+      "gzip": true
+    },
+    {
+      "path": "chat/ordinary-launch.json",
+      "bytes": 1323,
+      "sha256": "64f5d13516f76cd0be534e883326a5cdddffb9652af3031c258a1be315726845",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-ordinary-100k-250/launch.json",
+      "producer_sha256": "64f5d13516f76cd0be534e883326a5cdddffb9652af3031c258a1be315726845",
+      "gzip": false
+    },
+    {
+      "path": "chat/ordinary-process-receipt.json",
+      "bytes": 1453,
+      "sha256": "19638ba75f06a7beb2c3f2d5a4dcf78b58bac2662224fa5351dc6a43ea64f1f7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-ordinary-100k-250/process-receipt.json",
+      "producer_sha256": "19638ba75f06a7beb2c3f2d5a4dcf78b58bac2662224fa5351dc6a43ea64f1f7",
+      "gzip": false
+    },
+    {
+      "path": "chat/observer.json.gz",
+      "bytes": 396188,
+      "sha256": "890a7c39153664a4a4a9163a45f6f4fea62c9f37b0a48343e0517afc4dedfd1d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-observer-100k-250/2026-10-19T06-33-22-166Z-100000users-250rate-333ms.json",
+      "producer_sha256": "745da47662e24cfc6253dcf15e1774a6f26008ac7355cdbbc2115ee6e00743c6",
+      "gzip": true
+    },
+    {
+      "path": "chat/observer-launch.json",
+      "bytes": 1355,
+      "sha256": "236f986ec97431f021dd0d3e38b779bf7e279fe9d184c626214c6dab8008cd95",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-observer-100k-250/launch.json",
+      "producer_sha256": "236f986ec97431f021dd0d3e38b779bf7e279fe9d184c626214c6dab8008cd95",
+      "gzip": false
+    },
+    {
+      "path": "chat/observer-process-receipt.json",
+      "bytes": 1486,
+      "sha256": "528eb73e661bb0d49b6905ea227cf2cbf21f63a5c29b2c5909fc4fbdde2a3076",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-observer-100k-250/process-receipt.json",
+      "producer_sha256": "528eb73e661bb0d49b6905ea227cf2cbf21f63a5c29b2c5909fc4fbdde2a3076",
+      "gzip": false
+    },
+    {
+      "path": "chat/correctness.json.gz",
+      "bytes": 1096,
+      "sha256": "536d4f16722422e7d48d482314d77f318e947b9a274305fcc8e1265bfb31424c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-correctness/correctness-2026-10-19T06-33-21-648Z.json",
+      "producer_sha256": "378ed9dadaf678067880cbc4ae2e136ad998e0faa1c5e2cdefaaecd5d17c1c94",
+      "gzip": true
+    },
+    {
+      "path": "chat/correctness-process.json",
+      "bytes": 1033,
+      "sha256": "389e7bd3b1d4595b3c86057cdea233cd0e63de642ae642a77f748cfc35ddbe84",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-correctness/process-receipt.json",
+      "producer_sha256": "389e7bd3b1d4595b3c86057cdea233cd0e63de642ae642a77f748cfc35ddbe84",
+      "gzip": false
+    },
+    {
+      "path": "memory-and-artifact-summary.json",
+      "bytes": 14918,
+      "sha256": "ecf6bec2a4a04b978b279e4a29e2c40959db0195779ffe59cd0faba1c19bdb2e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/memory-and-artifact-summary.json",
+      "producer_sha256": "ecf6bec2a4a04b978b279e4a29e2c40959db0195779ffe59cd0faba1c19bdb2e",
+      "gzip": false
+    },
+    {
+      "path": "native/receipt.json",
+      "bytes": 1398,
+      "sha256": "f6f87596d03e443e887f2e8c6ac212687d0336fa11a4260d695cc7e8a261bc77",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-focused/receipt.json",
+      "producer_sha256": "f6f87596d03e443e887f2e8c6ac212687d0336fa11a4260d695cc7e8a261bc77",
+      "gzip": false
+    },
+    {
+      "path": "native/source-before.json.gz",
+      "bytes": 18909,
+      "sha256": "5241120ed5c19cae29647dbc94cc5a0c645de02088a97e84e6edc2c089d44834",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-focused/source-before.json",
+      "producer_sha256": "162bebd004c1a9449bb9b391a47756c7220339b34a9ae9ad7986f891cf2e2a41",
+      "gzip": true
+    },
+    {
+      "path": "native/gate-1.log.gz",
+      "bytes": 749,
+      "sha256": "891c69bf3cb4a674a2460e4c07107af35908a07e348cb210386ebb84ae8ea5ea",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-focused/gate-1.log",
+      "producer_sha256": "20f162c01541942279173aafaa3adf5dfe59a23fd96dcce104d9b5ad4cd09a3c",
+      "gzip": true
+    },
+    {
+      "path": "native/gate-2.log.gz",
+      "bytes": 1574,
+      "sha256": "c48a95743a64dfa7a63ad3d8ad6cfc5d89fe0f3a844344ef801234c3ae96e19a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-focused/gate-2.log",
+      "producer_sha256": "b7eb8f2b222e34d34ba46760b916cb50c257854e9ac10164d097c722cb16f8dc",
+      "gzip": true
+    },
+    {
+      "path": "native/gate-0.log.gz",
+      "bytes": 967,
+      "sha256": "cee576b449ccb65ced1cf89a8ff447858847f5c01468ad53769f8b792d90c0ee",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-focused/gate-0.log",
+      "producer_sha256": "b5679d1b864a99be6cc18f0f4a7aeadbe781c95253c93c429cb5dfa8785f0dee",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/reactor/build-receipt.json.gz",
+      "bytes": 25915,
+      "sha256": "b818a7f40d5695a7b2acb3baae50a12871cecaa766b52506377e5a6c8a5914a5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/build-receipt.json",
+      "producer_sha256": "8130442e97a6d2e185d8efd28ddf02670d815161ab599b1be13e299ba3737b7c",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/reactor/source-before.json.gz",
+      "bytes": 24893,
+      "sha256": "7d7ebed09e40b3ef873b76cab98b6dd140aba243fb31955b79b772967785f9fe",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/source-before.json",
+      "producer_sha256": "e08291d5180c8a679319d02e33463d9ba0a600b29f27ff41af7100d2dd7f7e8b",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/reactor/v1/rrt-reactor-probe.build.json",
+      "bytes": 2488,
+      "sha256": "97bf978b600c495aac7588d2b38c7ff60543bb93cbfb509db599097fbce78701",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.build.json",
+      "producer_sha256": "97bf978b600c495aac7588d2b38c7ff60543bb93cbfb509db599097fbce78701",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v1/rrt-reactor-probe.memory.json",
+      "bytes": 626,
+      "sha256": "fa746a953e68933443f4cd288d53b44ba5a0da8ae242c4f7e8cf40e03d925e8e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.memory.json",
+      "producer_sha256": "fa746a953e68933443f4cd288d53b44ba5a0da8ae242c4f7e8cf40e03d925e8e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v1/rrt-reactor-probe.inspect.json",
+      "bytes": 60,
+      "sha256": "e78694835ef69bcdc0e7bbcfb233cfbcb7a42593bef4aca0dcf7253d4c3cbff8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.inspect.json",
+      "producer_sha256": "e78694835ef69bcdc0e7bbcfb233cfbcb7a42593bef4aca0dcf7253d4c3cbff8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v1/rrt-reactor-probe.SHA256SUMS",
+      "bytes": 563,
+      "sha256": "d526d9b7e08b9ab159ea3f265115bb3703db9873d820e8a8bde6369b9fa96434",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.SHA256SUMS",
+      "producer_sha256": "d526d9b7e08b9ab159ea3f265115bb3703db9873d820e8a8bde6369b9fa96434",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v1/rrt-reactor-probe.did",
+      "bytes": 2618,
+      "sha256": "5212192a7b6c5df455f3780aa3beba8974521c60a3dc0ed78b93ed832b959190",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.did",
+      "producer_sha256": "5212192a7b6c5df455f3780aa3beba8974521c60a3dc0ed78b93ed832b959190",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v1/events.jsonl.gz",
+      "bytes": 757,
+      "sha256": "29cc044ba0e9571e4103bfe5582a2655999152efb07d878b16906898d9f9db39",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/stages-v1/events.jsonl",
+      "producer_sha256": "3d2b72670836c5dbea58ea360193297649054f12101be52d869c9defd480322d",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/reactor/v2/rrt-reactor-probe.build.json",
+      "bytes": 2618,
+      "sha256": "9af9268b9ee62531e5dde8fdd543c5f1585bb55e1b56f31616b087d598861b88",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.build.json",
+      "producer_sha256": "9af9268b9ee62531e5dde8fdd543c5f1585bb55e1b56f31616b087d598861b88",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v2/rrt-reactor-probe.memory.json",
+      "bytes": 626,
+      "sha256": "fa746a953e68933443f4cd288d53b44ba5a0da8ae242c4f7e8cf40e03d925e8e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.memory.json",
+      "producer_sha256": "fa746a953e68933443f4cd288d53b44ba5a0da8ae242c4f7e8cf40e03d925e8e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v2/rrt-reactor-probe.inspect.json",
+      "bytes": 60,
+      "sha256": "e78694835ef69bcdc0e7bbcfb233cfbcb7a42593bef4aca0dcf7253d4c3cbff8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.inspect.json",
+      "producer_sha256": "e78694835ef69bcdc0e7bbcfb233cfbcb7a42593bef4aca0dcf7253d4c3cbff8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v2/rrt-reactor-probe.SHA256SUMS",
+      "bytes": 563,
+      "sha256": "63f30f6198c19d8c7914c71574f5c1c8d45e1df303a8bb91d629f6dd415c9536",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.SHA256SUMS",
+      "producer_sha256": "63f30f6198c19d8c7914c71574f5c1c8d45e1df303a8bb91d629f6dd415c9536",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v2/rrt-reactor-probe.did",
+      "bytes": 2618,
+      "sha256": "5212192a7b6c5df455f3780aa3beba8974521c60a3dc0ed78b93ed832b959190",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.did",
+      "producer_sha256": "5212192a7b6c5df455f3780aa3beba8974521c60a3dc0ed78b93ed832b959190",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/v2/events.jsonl.gz",
+      "bytes": 762,
+      "sha256": "c28aea0af80cd91c920fafc340810c4f76842b90d1c69f94334c5b31764c77ab",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/stages-v2/events.jsonl",
+      "producer_sha256": "3490cfd6b7a56a7570615c0bf6cb59dd536ac6c11b2cd6bafa065cd76b6c46f3",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/reactor/ic-results.json",
+      "bytes": 4774,
+      "sha256": "643b9c84bbf16b82c7b849c3799a6ca76c08fe2011d6f8433d06b4411cc5136e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/ic/results.json",
+      "producer_sha256": "643b9c84bbf16b82c7b849c3799a6ca76c08fe2011d6f8433d06b4411cc5136e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/ic-launch.json",
+      "bytes": 1674,
+      "sha256": "fdff832fce2eb473643a58b5d75f8491709fa270a1bb5fc6e26caa2d1699185c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/ic/launch.json",
+      "producer_sha256": "fdff832fce2eb473643a58b5d75f8491709fa270a1bb5fc6e26caa2d1699185c",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/ic-process-receipt.json",
+      "bytes": 2013,
+      "sha256": "3ce5a30320c566fddcff1d2101aac5cab694dd8df3d442fc4de1a3994fe2327d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/ic/process-receipt.json",
+      "producer_sha256": "3ce5a30320c566fddcff1d2101aac5cab694dd8df3d442fc4de1a3994fe2327d",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/runner-build-receipt.json.gz",
+      "bytes": 520,
+      "sha256": "14d734c0a924aa34158483a5b6baa5c4847c7e01a643eed45b564eeabf1c86b0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/runner-build-receipt.json",
+      "producer_sha256": "527de5e2e85aeb70ad83f844468a2508c6920611830aad48f9d59c5f47650200",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/build-receipt.json.gz",
+      "bytes": 26198,
+      "sha256": "9ff9c71b3cdacecdc1cb542cf7779cee0daa1a0818865e8c731e72d25420025e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/build-receipt.json",
+      "producer_sha256": "9802b10a07e7e2b674cd7aa1869331473c192ea31bd51aeb979942cff5318449",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/source-before.json.gz",
+      "bytes": 24893,
+      "sha256": "7d7ebed09e40b3ef873b76cab98b6dd140aba243fb31955b79b772967785f9fe",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/source-before.json",
+      "producer_sha256": "e08291d5180c8a679319d02e33463d9ba0a600b29f27ff41af7100d2dd7f7e8b",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/v1/rrt-takt-probe.build.json",
+      "bytes": 2470,
+      "sha256": "888e90bb05f9038bc29ffee202c39d0bf04b16d8360333807993878c3c078d99",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.build.json",
+      "producer_sha256": "888e90bb05f9038bc29ffee202c39d0bf04b16d8360333807993878c3c078d99",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v1/rrt-takt-probe.memory.json",
+      "bytes": 626,
+      "sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.memory.json",
+      "producer_sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v1/rrt-takt-probe.inspect.json",
+      "bytes": 60,
+      "sha256": "5533966289c0bd09bf074cb1f35354a2f586d8dce771925be2af851361fbd5fb",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.inspect.json",
+      "producer_sha256": "5533966289c0bd09bf074cb1f35354a2f586d8dce771925be2af851361fbd5fb",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v1/rrt-takt-probe.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "2a6bbc4f9d29dea2ef6a37cd8e57e133b81ef7546852cf0a1a97131834e7c357",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.SHA256SUMS",
+      "producer_sha256": "2a6bbc4f9d29dea2ef6a37cd8e57e133b81ef7546852cf0a1a97131834e7c357",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v1/rrt-takt-probe.did",
+      "bytes": 1666,
+      "sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.did",
+      "producer_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v1/events.jsonl.gz",
+      "bytes": 760,
+      "sha256": "938ef93d91510cb96cf43cc5932411c33db092e89440c80a2135bad794cfe2a9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/stages-v1/events.jsonl",
+      "producer_sha256": "6b941fa62edcb9870f1cb3e2f26694275147601110017a1051fb66ca37b7600c",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/v2/rrt-takt-probe.build.json",
+      "bytes": 2602,
+      "sha256": "eeb91e591fa8f6ce726acac5e014380bdeba2dc3a6d54d3fe1a02906c3e440c0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.build.json",
+      "producer_sha256": "eeb91e591fa8f6ce726acac5e014380bdeba2dc3a6d54d3fe1a02906c3e440c0",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v2/rrt-takt-probe.memory.json",
+      "bytes": 626,
+      "sha256": "0ff2dc6bd2fe83901ae741e06715b158b24542e5d52a1cb0c9eb191d84154dc0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.memory.json",
+      "producer_sha256": "0ff2dc6bd2fe83901ae741e06715b158b24542e5d52a1cb0c9eb191d84154dc0",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v2/rrt-takt-probe.inspect.json",
+      "bytes": 61,
+      "sha256": "e88cfd5a22571f7d3131f2b1b727fae405db36ff83659e6df73cf05eb06cfe23",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.inspect.json",
+      "producer_sha256": "e88cfd5a22571f7d3131f2b1b727fae405db36ff83659e6df73cf05eb06cfe23",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v2/rrt-takt-probe.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "ff2a30da2248626273e8cac05aef136b02ef15158012535b1cc1531b65054580",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.SHA256SUMS",
+      "producer_sha256": "ff2a30da2248626273e8cac05aef136b02ef15158012535b1cc1531b65054580",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v2/rrt-takt-probe.did",
+      "bytes": 1666,
+      "sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.did",
+      "producer_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/v2/events.jsonl.gz",
+      "bytes": 772,
+      "sha256": "6ba721671b9aff6592281bc01dc2a1a318a3cce62e9e384c390ea18ffb887b32",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/stages-v2/events.jsonl",
+      "producer_sha256": "f6df97794faabaab7a958fec69bd2211c08c01499b3ab905122df1e56cbd4838",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/bad/rrt-takt-probe.build.json",
+      "bytes": 2603,
+      "sha256": "54eb7ac58b0e1721bae103afd54ef504ad59551db267ffe11fc6bd11b105f97d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.build.json",
+      "producer_sha256": "54eb7ac58b0e1721bae103afd54ef504ad59551db267ffe11fc6bd11b105f97d",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/bad/rrt-takt-probe.memory.json",
+      "bytes": 626,
+      "sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.memory.json",
+      "producer_sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/bad/rrt-takt-probe.inspect.json",
+      "bytes": 60,
+      "sha256": "9b155c6268329226d36b611faa2ede44f341bcc6b1178967921e46ab4d2ff3b8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.inspect.json",
+      "producer_sha256": "9b155c6268329226d36b611faa2ede44f341bcc6b1178967921e46ab4d2ff3b8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/bad/rrt-takt-probe.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "a827bdc4117278b502cb90002d2707d55bf46a13112714427cf36f80df6fe209",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.SHA256SUMS",
+      "producer_sha256": "a827bdc4117278b502cb90002d2707d55bf46a13112714427cf36f80df6fe209",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/bad/rrt-takt-probe.did",
+      "bytes": 1666,
+      "sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.did",
+      "producer_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/bad/events.jsonl.gz",
+      "bytes": 766,
+      "sha256": "c95f0e12156421916d2620f7f135ed9219f52688d7e0eb1c3b40418d902673e5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/stages-bad/events.jsonl",
+      "producer_sha256": "8c87a612312d0f59fc506a22be84e8b067491f24e1c4bd952597ea08d3ccf6c0",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/changed/rrt-takt-probe.build.json",
+      "bytes": 2629,
+      "sha256": "e236cdc78bd6cf95fb933b900116a3fe1f0858e3f1da8736ddc2f97d684da8d5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.build.json",
+      "producer_sha256": "e236cdc78bd6cf95fb933b900116a3fe1f0858e3f1da8736ddc2f97d684da8d5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/changed/rrt-takt-probe.memory.json",
+      "bytes": 626,
+      "sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.memory.json",
+      "producer_sha256": "f67606c23983a9dd5835b83015c87b465dd5b02ccab4098d1221b2be0c1352b8",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/changed/rrt-takt-probe.inspect.json",
+      "bytes": 60,
+      "sha256": "09b9dfd2d6ac387dd6142ad8c6022073f798b3b4ae9e436bc165c9020ff702e2",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.inspect.json",
+      "producer_sha256": "09b9dfd2d6ac387dd6142ad8c6022073f798b3b4ae9e436bc165c9020ff702e2",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/changed/rrt-takt-probe.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "982db299625eadfa82531e0d4a100a4f0192d02017de8b7b55b61e389e56468e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.SHA256SUMS",
+      "producer_sha256": "982db299625eadfa82531e0d4a100a4f0192d02017de8b7b55b61e389e56468e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/changed/rrt-takt-probe.did",
+      "bytes": 1666,
+      "sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.did",
+      "producer_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/changed/events.jsonl.gz",
+      "bytes": 777,
+      "sha256": "1fbb38ca15931b1b1eb31582388eb6fa1507dab9f8625b85135d7e86274f9295",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/stages-changed/events.jsonl",
+      "producer_sha256": "2e101e6cda8054eaaf56a648ef6a1b20b0f5fe1fc08bdc8934242bb628ec5f29",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/takt/ic-results.json",
+      "bytes": 4028,
+      "sha256": "0dcaa6b9c704956f0725335503a6d5c8aa9b22309904a10b5a6c0523b6910984",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/ic/results.json",
+      "producer_sha256": "0dcaa6b9c704956f0725335503a6d5c8aa9b22309904a10b5a6c0523b6910984",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/ic-launch.json",
+      "bytes": 2523,
+      "sha256": "afd74c0c808805f313a3562d9c65621d99236ccbaa4e6f069b729a33d65a427e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/ic/launch.json",
+      "producer_sha256": "afd74c0c808805f313a3562d9c65621d99236ccbaa4e6f069b729a33d65a427e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/ic-process-receipt.json",
+      "bytes": 2860,
+      "sha256": "3efb4ef9cb8c6c1859253a2fed34fa2c8eab101252bd722effe8954d62788a1c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/ic/process-receipt.json",
+      "producer_sha256": "3efb4ef9cb8c6c1859253a2fed34fa2c8eab101252bd722effe8954d62788a1c",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/takt/runner-build-receipt.json.gz",
+      "bytes": 640,
+      "sha256": "d23969ba275814220d7fcbac0f16cb9686dfb0d8599268a0b08a05cb645e5973",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/runner-build-receipt.json",
+      "producer_sha256": "e7769cb442abaac1b9e8241d64312f19bc908bc3733f774658ee3fc0cd0f230c",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/build-receipt.json.gz",
+      "bytes": 26060,
+      "sha256": "9e501ebdb98b0091438a89bdb7b2625cb947ff232c05c86b90e8a39b4cfde292",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/build-receipt.json",
+      "producer_sha256": "080679510836c82289f70a617134dac6bdb06403b8f0b79eb65882974a461f95",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/source-before.json.gz",
+      "bytes": 24893,
+      "sha256": "8892dd222b7e71ad8ea908a3d2b6c0f15ee071bf0ce5e88542e08be7b0c47143",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/source-before.json",
+      "producer_sha256": "f2e48362a12145e5c31cee601ef6672be70a291f52e075d42ef0ad0081eeb155",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/v1/value-slot-lifecycle.build.json",
+      "bytes": 2515,
+      "sha256": "d6c21fe8e0227c23c087a915e4e8aad06ded80d8a860ffba6e858db101958d60",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.build.json",
+      "producer_sha256": "d6c21fe8e0227c23c087a915e4e8aad06ded80d8a860ffba6e858db101958d60",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/v1/value-slot-lifecycle.memory.json",
+      "bytes": 626,
+      "sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.memory.json",
+      "producer_sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/v1/value-slot-lifecycle.inspect.json",
+      "bytes": 58,
+      "sha256": "47114c8fae8d6117eae283f02876c2ecd526b9aa33fed0d334a5098a077ae453",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.inspect.json",
+      "producer_sha256": "47114c8fae8d6117eae283f02876c2ecd526b9aa33fed0d334a5098a077ae453",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/v1/value-slot-lifecycle.SHA256SUMS",
+      "bytes": 581,
+      "sha256": "924df85706fa434de65e02901eeb8253abe0e769fdbd6621c31d47c67080d3f1",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.SHA256SUMS",
+      "producer_sha256": "924df85706fa434de65e02901eeb8253abe0e769fdbd6621c31d47c67080d3f1",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/v1/value-slot-lifecycle.did",
+      "bytes": 751,
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.did",
+      "producer_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/v1/events.jsonl.gz",
+      "bytes": 764,
+      "sha256": "664e43de54a40291c47fe0c272d28b158f51266e2e658aa028710a06cdb56c02",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/stages-v1/events.jsonl",
+      "producer_sha256": "4df2e65e4958d0408b2384653f27aacd6536a173ed3cc6931afb4a1c4c8d0b3c",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/replacement/value-slot-lifecycle.build.json",
+      "bytes": 2677,
+      "sha256": "d39639684e81c1967ee608d6d53321755effa8574b7a1a3197128241c15d76c6",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.build.json",
+      "producer_sha256": "d39639684e81c1967ee608d6d53321755effa8574b7a1a3197128241c15d76c6",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/replacement/value-slot-lifecycle.memory.json",
+      "bytes": 626,
+      "sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.memory.json",
+      "producer_sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/replacement/value-slot-lifecycle.inspect.json",
+      "bytes": 58,
+      "sha256": "47114c8fae8d6117eae283f02876c2ecd526b9aa33fed0d334a5098a077ae453",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.inspect.json",
+      "producer_sha256": "47114c8fae8d6117eae283f02876c2ecd526b9aa33fed0d334a5098a077ae453",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/replacement/value-slot-lifecycle.SHA256SUMS",
+      "bytes": 581,
+      "sha256": "2280558ace720061413de6bb04dcd54007d8d21deef199ad93cee6ba5d916348",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.SHA256SUMS",
+      "producer_sha256": "2280558ace720061413de6bb04dcd54007d8d21deef199ad93cee6ba5d916348",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/replacement/value-slot-lifecycle.did",
+      "bytes": 751,
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.did",
+      "producer_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/replacement/events.jsonl.gz",
+      "bytes": 770,
+      "sha256": "71dd08b0d6934306e877d1018d630071e759ea9d081de7cc1b120849cc2ca78a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/stages-replacement/events.jsonl",
+      "producer_sha256": "7ac7a13883e80f9963fe54ecbf441491c45382454bdb453ded83d77209d2f4d7",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/incompatible/value-slot-lifecycle.build.json",
+      "bytes": 2654,
+      "sha256": "f5819ca540c6f3a25f6a1a160b1d71ace1ab23c25c52068690823e1e17693bcd",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.build.json",
+      "producer_sha256": "f5819ca540c6f3a25f6a1a160b1d71ace1ab23c25c52068690823e1e17693bcd",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/incompatible/value-slot-lifecycle.memory.json",
+      "bytes": 626,
+      "sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.memory.json",
+      "producer_sha256": "cefb6b990edd1082b10478b66439d46b6a8dcc3f4f326c078f2ac300cf3788fb",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/incompatible/value-slot-lifecycle.inspect.json",
+      "bytes": 58,
+      "sha256": "2baaa9e64b7f59d3dab62d5519966531c5a30017fc5c3c1b39f634914294880b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.inspect.json",
+      "producer_sha256": "2baaa9e64b7f59d3dab62d5519966531c5a30017fc5c3c1b39f634914294880b",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/incompatible/value-slot-lifecycle.SHA256SUMS",
+      "bytes": 581,
+      "sha256": "42aedd3f22746cd448d9f18e79eee482e9ec33c48202b315bcfc1c4b705d4041",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.SHA256SUMS",
+      "producer_sha256": "42aedd3f22746cd448d9f18e79eee482e9ec33c48202b315bcfc1c4b705d4041",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/incompatible/value-slot-lifecycle.did",
+      "bytes": 751,
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.did",
+      "producer_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/incompatible/events.jsonl.gz",
+      "bytes": 767,
+      "sha256": "88e8b88fcdc618d95e7ed2ac5a9afed6e44a38baed59a31ebd969c86283f26f7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/stages-incompatible/events.jsonl",
+      "producer_sha256": "77cd12e1d0234a6864d3f656fad6702ae6d504f5b04f9f5f11c4e19ccadfd52d",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/value/actual-ic-receipt.json",
+      "bytes": 124916,
+      "sha256": "f3289c05d46ca3a9bce689aaf96bd0b834ae360787f2c12b7198e980dc976c41",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/actual-ic-receipt.json",
+      "producer_sha256": "f3289c05d46ca3a9bce689aaf96bd0b834ae360787f2c12b7198e980dc976c41",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/run-launch.json",
+      "bytes": 730,
+      "sha256": "cae85e3ae9d9521e2736d0f9d86393e65aa7301acd91b3e7ae8d2739df3efafa",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/run-launch.json",
+      "producer_sha256": "cae85e3ae9d9521e2736d0f9d86393e65aa7301acd91b3e7ae8d2739df3efafa",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/value/run-process.json",
+      "bytes": 810,
+      "sha256": "8f7b11b6fe8abde51f2e8f625457bc31f43acd149f1676e2e5ff15e29b0594cf",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/run-process.json",
+      "producer_sha256": "8f7b11b6fe8abde51f2e8f625457bc31f43acd149f1676e2e5ff15e29b0594cf",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/build-receipt.json.gz",
+      "bytes": 26258,
+      "sha256": "9812cd65f5cc84fbbe685554f0758eb627d8229ca4e6f0b888bd2ec09843966f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/build-receipt.json",
+      "producer_sha256": "a2904bec0e417209808da19989a0a719e5558fb956a7bb028d5591dde4a74b4f",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/abi/source-before.json.gz",
+      "bytes": 24893,
+      "sha256": "8892dd222b7e71ad8ea908a3d2b6c0f15ee071bf0ce5e88542e08be7b0c47143",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/source-before.json",
+      "producer_sha256": "f2e48362a12145e5c31cee601ef6672be70a291f52e075d42ef0ad0081eeb155",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/abi/new-small/value-slot-abi.build.json",
+      "bytes": 2499,
+      "sha256": "70fa8b4a0ad2cf09bf5b748b27520304ee7e83027b227d4f9781ddf66e93334a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.build.json",
+      "producer_sha256": "70fa8b4a0ad2cf09bf5b748b27520304ee7e83027b227d4f9781ddf66e93334a",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-small/value-slot-abi.memory.json",
+      "bytes": 626,
+      "sha256": "b509138f735c0c21c3c3edfec541d1e956a1059e56d2921cc4c6a50c9cadeb5c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.memory.json",
+      "producer_sha256": "b509138f735c0c21c3c3edfec541d1e956a1059e56d2921cc4c6a50c9cadeb5c",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-small/value-slot-abi.inspect.json",
+      "bytes": 58,
+      "sha256": "cda441ad3ab819986d815d5256de1391e662c5dfbc18e36694d6345e161ebd9d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.inspect.json",
+      "producer_sha256": "cda441ad3ab819986d815d5256de1391e662c5dfbc18e36694d6345e161ebd9d",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-small/value-slot-abi.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "9034986b64659fa30f6e18ef59099c1aec1dc104b8932a6ef1a9d9ceed0ddbe9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.SHA256SUMS",
+      "producer_sha256": "9034986b64659fa30f6e18ef59099c1aec1dc104b8932a6ef1a9d9ceed0ddbe9",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-small/value-slot-abi.did",
+      "bytes": 97,
+      "sha256": "116b7de470cefec4408faff288001750abbf2c0c351cfd38ff6dfeecc716bcde",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.did",
+      "producer_sha256": "116b7de470cefec4408faff288001750abbf2c0c351cfd38ff6dfeecc716bcde",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-small/events.jsonl.gz",
+      "bytes": 765,
+      "sha256": "06e988a55c728cc1a9ac5c43107dacfde5a8c98bf6a38f8c6896c72419bc8b9a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/stages-new-small/events.jsonl",
+      "producer_sha256": "fc5e11f51a416530060ef2a11143a8c13d05d613422e4fca50bee9a416768542",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/abi/new-medium/value-slot-abi.build.json",
+      "bytes": 2629,
+      "sha256": "2554e9a62cc67b364107d7fc958cef100234e5b971a1fa5aa0bd134477940909",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.build.json",
+      "producer_sha256": "2554e9a62cc67b364107d7fc958cef100234e5b971a1fa5aa0bd134477940909",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-medium/value-slot-abi.memory.json",
+      "bytes": 626,
+      "sha256": "b509138f735c0c21c3c3edfec541d1e956a1059e56d2921cc4c6a50c9cadeb5c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.memory.json",
+      "producer_sha256": "b509138f735c0c21c3c3edfec541d1e956a1059e56d2921cc4c6a50c9cadeb5c",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-medium/value-slot-abi.inspect.json",
+      "bytes": 58,
+      "sha256": "dad96a26625fbbb20407da292b16b33198b637dcfc6c408041f9a7376f1d4d3a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.inspect.json",
+      "producer_sha256": "dad96a26625fbbb20407da292b16b33198b637dcfc6c408041f9a7376f1d4d3a",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-medium/value-slot-abi.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "23b92920ae12aae208bf9e66625dd9a9e0a916d81d555b6479a81a5f60fc6836",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.SHA256SUMS",
+      "producer_sha256": "23b92920ae12aae208bf9e66625dd9a9e0a916d81d555b6479a81a5f60fc6836",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-medium/value-slot-abi.did",
+      "bytes": 97,
+      "sha256": "116b7de470cefec4408faff288001750abbf2c0c351cfd38ff6dfeecc716bcde",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.did",
+      "producer_sha256": "116b7de470cefec4408faff288001750abbf2c0c351cfd38ff6dfeecc716bcde",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/new-medium/events.jsonl.gz",
+      "bytes": 770,
+      "sha256": "510fce3cfe49db593841a2c331cd765c421f1a59676ef7a1a2d226cf131ea412",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/stages-new-medium/events.jsonl",
+      "producer_sha256": "d22e0bd6e70827f0c2f70edea824856d960db572b210e6dd006dce6e100b54f2",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/abi/abi-rejection-receipt.json",
+      "bytes": 4147,
+      "sha256": "bfdbcdcfe2dd48c10942788b1f46ea95a6f84c34d184173b5d602d24f207ba71",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/abi-rejection-receipt.json",
+      "producer_sha256": "bfdbcdcfe2dd48c10942788b1f46ea95a6f84c34d184173b5d602d24f207ba71",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/run-launch.json",
+      "bytes": 732,
+      "sha256": "9e362c1facfce34111091ed4c6aed26da57b10f11ba0bac3a614300f229dd8ce",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/run-launch.json",
+      "producer_sha256": "9e362c1facfce34111091ed4c6aed26da57b10f11ba0bac3a614300f229dd8ce",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/abi/run-process.json",
+      "bytes": 813,
+      "sha256": "35796d1387be33fe124ef0edcaec27c1c913f4e91ea779311371c9aa2d9609f0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/run-process.json",
+      "producer_sha256": "35796d1387be33fe124ef0edcaec27c1c913f4e91ea779311371c9aa2d9609f0",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/build-receipt.json.gz",
+      "bytes": 25928,
+      "sha256": "a27b442815e2a70f9382d53fff563105520c22e3c0750fe2555570559c5ab9b7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/build-receipt.json",
+      "producer_sha256": "2167093f50a2d6208dda280e6b93505b1d23f0629fd6712906adb1aa712cc4dc",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/partial/source-before.json.gz",
+      "bytes": 24893,
+      "sha256": "8892dd222b7e71ad8ea908a3d2b6c0f15ee071bf0ce5e88542e08be7b0c47143",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/source-before.json",
+      "producer_sha256": "f2e48362a12145e5c31cee601ef6672be70a291f52e075d42ef0ad0081eeb155",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/partial/v1/partial-join-lifecycle.build.json",
+      "bytes": 2526,
+      "sha256": "031dc4330e83b35a97a3d9bbd88631f6b15af62495585f7eebdb7639e4f54ff3",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.build.json",
+      "producer_sha256": "031dc4330e83b35a97a3d9bbd88631f6b15af62495585f7eebdb7639e4f54ff3",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/v1/partial-join-lifecycle.memory.json",
+      "bytes": 626,
+      "sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.memory.json",
+      "producer_sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/v1/partial-join-lifecycle.inspect.json",
+      "bytes": 60,
+      "sha256": "328f96c7812f204c5706983f2a2cef119e9474fc9585ebd9567502c25060163e",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.inspect.json",
+      "producer_sha256": "328f96c7812f204c5706983f2a2cef119e9474fc9585ebd9567502c25060163e",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/v1/partial-join-lifecycle.SHA256SUMS",
+      "bytes": 593,
+      "sha256": "16d2a67dac86ca27effa9afe5d7bf9e933c83d7240a3422410534bcaf02ae3d5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.SHA256SUMS",
+      "producer_sha256": "16d2a67dac86ca27effa9afe5d7bf9e933c83d7240a3422410534bcaf02ae3d5",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/v1/partial-join-lifecycle.did",
+      "bytes": 462,
+      "sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.did",
+      "producer_sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/v1/events.jsonl.gz",
+      "bytes": 766,
+      "sha256": "f08079b348232a3b7cc95240e53fbff513d18df1236abb52bb1e37f49f482c2c",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/stages-v1/events.jsonl",
+      "producer_sha256": "0f3103c60c2e5e1f6dc7739df42c89385bbf527e363e9fe7af9be361b09a4356",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/partial/replacement/partial-join-lifecycle.build.json",
+      "bytes": 2689,
+      "sha256": "dc8a1eda1e5ea871191c634de65606e5b09609f0dad3453a8c316668688e8ca7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.build.json",
+      "producer_sha256": "dc8a1eda1e5ea871191c634de65606e5b09609f0dad3453a8c316668688e8ca7",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/replacement/partial-join-lifecycle.memory.json",
+      "bytes": 626,
+      "sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.memory.json",
+      "producer_sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/replacement/partial-join-lifecycle.inspect.json",
+      "bytes": 60,
+      "sha256": "a59e1fec53522766138651c3a2d2908922d576f3e0d4e1fb244db851484a57d7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.inspect.json",
+      "producer_sha256": "a59e1fec53522766138651c3a2d2908922d576f3e0d4e1fb244db851484a57d7",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/replacement/partial-join-lifecycle.SHA256SUMS",
+      "bytes": 593,
+      "sha256": "05b3648a65a5204c4d7aec8648cf2de9b09c4ec0d6ba5d81880e47b7123b9130",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.SHA256SUMS",
+      "producer_sha256": "05b3648a65a5204c4d7aec8648cf2de9b09c4ec0d6ba5d81880e47b7123b9130",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/replacement/partial-join-lifecycle.did",
+      "bytes": 462,
+      "sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.did",
+      "producer_sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/replacement/events.jsonl.gz",
+      "bytes": 779,
+      "sha256": "5d72f31eb8830c1aa2f707bdb683ea7dee47b8a11fd30a4ad52a1ced0a14c5e6",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/stages-replacement/events.jsonl",
+      "producer_sha256": "67a2a1de1ad66333d7fdda4c06737ca4748938b130f8bfa0cb53918c3a66fbe1",
+      "gzip": true
+    },
+    {
+      "path": "lifecycle/partial/actual-ic-receipt.json",
+      "bytes": 117613,
+      "sha256": "35db655da38af4b0501a0d71fd48ffae803cdcfd8de070bc1f7c77d67e509558",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/actual-ic-receipt.json",
+      "producer_sha256": "35db655da38af4b0501a0d71fd48ffae803cdcfd8de070bc1f7c77d67e509558",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/run-launch.json",
+      "bytes": 734,
+      "sha256": "73da62281532bb7367fed58dcfd573e89f93259d26083e8e677e81888f915aea",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/run-launch.json",
+      "producer_sha256": "73da62281532bb7367fed58dcfd573e89f93259d26083e8e677e81888f915aea",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/partial/run-process.json",
+      "bytes": 815,
+      "sha256": "1cd428b18f9ddbbae0f8d00bd7b0a758c69333347569f5a741615bd07e02d2f1",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/run-process.json",
+      "producer_sha256": "1cd428b18f9ddbbae0f8d00bd7b0a758c69333347569f5a741615bd07e02d2f1",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/old-body-rejection.json",
+      "bytes": 2945,
+      "sha256": "57e5e398e18a11ea2df2c115143cb3ce7bed6f6e3dc89761ba4ac265ac630669",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/old-body-rejection.json",
+      "producer_sha256": "57e5e398e18a11ea2df2c115143cb3ce7bed6f6e3dc89761ba4ac265ac630669",
+      "gzip": false
+    },
+    {
+      "path": "lifecycle/reactor/inline-positive.json",
+      "bytes": 2531,
+      "sha256": "d4306b7d8ae6a0ddd32353750f355109c08f1d799b03a411628e450cd35afdcc",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/inline-positive.json",
+      "producer_sha256": "d4306b7d8ae6a0ddd32353750f355109c08f1d799b03a411628e450cd35afdcc",
+      "gzip": false
+    },
+    {
+      "path": "failed-fixture-lock/build-v1.log.gz",
+      "bytes": 579,
+      "sha256": "62c27529568db43bd07d71322fad25ceaa41940139503dff219ca30d2990f5f7",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle-invalid-lock/build-v1.log",
+      "producer_sha256": "6c0ea0482e538cba481c08d9d7051b408691a7d0b76ce84ced6f19df65b14759",
+      "gzip": true
+    },
+    {
+      "path": "failed-fixture-lock/build-receipt.json.gz",
+      "bytes": 25653,
+      "sha256": "6eed08893d51effada318647548672131f32cba7baa57d856d0b1fb5c129ef29",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle-invalid-lock/build-receipt.json",
+      "producer_sha256": "ae97c7a8a07ad609e5a31d9cb58f0b4c7a8c775d6d6f5ccf9c4553320afd3296",
+      "gzip": true
+    },
+    {
+      "path": "failed-fixture-lock/events.jsonl",
+      "bytes": 2810,
+      "sha256": "6e443677f5e32959eec116679200d777d0d1d5566ff0206a8fcaabe7a7cf74dc",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle-invalid-lock/stages-v1/events.jsonl",
+      "producer_sha256": "6e443677f5e32959eec116679200d777d0d1d5566ff0206a8fcaabe7a7cf74dc",
+      "gzip": false
+    },
+    {
+      "path": "independent/source-review.json",
+      "bytes": 4804,
+      "sha256": "be18d0c0a009efd08a9322c1b904676169a3b5f1ba1a56e3b60e4336107eb66a",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-source-review.json",
+      "producer_sha256": "be18d0c0a009efd08a9322c1b904676169a3b5f1ba1a56e3b60e4336107eb66a",
+      "gzip": false
+    },
+    {
+      "path": "independent/full8-independent-review.json",
+      "bytes": 8730,
+      "sha256": "27c0309af912e7aba68bca1bd3f2a85b157cc62e5068475c0957801e1882afdd",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-full8-independent-review.json",
+      "producer_sha256": "27c0309af912e7aba68bca1bd3f2a85b157cc62e5068475c0957801e1882afdd",
+      "gzip": false
+    },
+    {
+      "path": "independent/full16-independent-review.json",
+      "bytes": 8729,
+      "sha256": "e4af6182c7f960a8c3bd87a7a81b7566db4fef150e8b61ce1822fd98dbfac515",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-full16-independent-review.json",
+      "producer_sha256": "e4af6182c7f960a8c3bd87a7a81b7566db4fef150e8b61ce1822fd98dbfac515",
+      "gzip": false
+    },
+    {
+      "path": "independent/chat-independent-review.json",
+      "bytes": 11070,
+      "sha256": "40df3f62adb734154799d365503227f2f76c33b721dd18595f2b8aea7585f7d0",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-chat-independent-review.json",
+      "producer_sha256": "40df3f62adb734154799d365503227f2f76c33b721dd18595f2b8aea7585f7d0",
+      "gzip": false
+    },
+    {
+      "path": "independent/reactor-lifecycle-independent-review.json",
+      "bytes": 2123,
+      "sha256": "8e3bddbe218c73671f4fe8369a408c2b6f7b1d2929d2a159f3b05f50c3fd7859",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-reactor-lifecycle-independent-review.json",
+      "producer_sha256": "8e3bddbe218c73671f4fe8369a408c2b6f7b1d2929d2a159f3b05f50c3fd7859",
+      "gzip": false
+    },
+    {
+      "path": "independent/takt-lifecycle-independent-review.json",
+      "bytes": 1847,
+      "sha256": "2b3659c5d0361337ae7718dda89ebacb92010c8a3c5fa334d6235f59796e46ca",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-takt-lifecycle-independent-review.json",
+      "producer_sha256": "2b3659c5d0361337ae7718dda89ebacb92010c8a3c5fa334d6235f59796e46ca",
+      "gzip": false
+    },
+    {
+      "path": "independent/value-partial-independent-review.json",
+      "bytes": 2693,
+      "sha256": "5708c1a01702d1fa0827a57e13b2f5ae545eb2ff216a16b3bbdca7a8676d826f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-compact-body-value-partial-independent-review.json",
+      "producer_sha256": "5708c1a01702d1fa0827a57e13b2f5ae545eb2ff216a16b3bbdca7a8676d826f",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/build-canonical.py",
+      "bytes": 3340,
+      "sha256": "00612840fe8bdc02170b1253a98ce39ac8f4116b853ff5d7890ab23b8a307cba",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/build-canonical.py",
+      "producer_sha256": "00612840fe8bdc02170b1253a98ce39ac8f4116b853ff5d7890ab23b8a307cba",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/package-fourcans.py",
+      "bytes": 5182,
+      "sha256": "8a6467e4346ae895ee305fdc88e00903b071a2054e953aa9ac74527bdbfdb19b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/package-fourcans.py",
+      "producer_sha256": "8a6467e4346ae895ee305fdc88e00903b071a2054e953aa9ac74527bdbfdb19b",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/run-full-fourcans.py",
+      "bytes": 2417,
+      "sha256": "0e8999b5609fca6f606cba341efaa1b8f776dfcf2f1f1929177b2a5d013869e3",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/run-full-fourcans.py",
+      "producer_sha256": "0e8999b5609fca6f606cba341efaa1b8f776dfcf2f1f1929177b2a5d013869e3",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/audit-fourcans.py",
+      "bytes": 5801,
+      "sha256": "6874b4a01615d22210ae3bcc836d52acbf20f5c85e0e014d768b930a55a657f9",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/audit-fourcans.py",
+      "producer_sha256": "6874b4a01615d22210ae3bcc836d52acbf20f5c85e0e014d768b930a55a657f9",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/build-chat.py",
+      "bytes": 3322,
+      "sha256": "1ac8bf16722c38a393ae3602c792f0dc84206c197be97f50b15ca28b491600e3",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/build-chat.py",
+      "producer_sha256": "1ac8bf16722c38a393ae3602c792f0dc84206c197be97f50b15ca28b491600e3",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/run-chat.py",
+      "bytes": 5473,
+      "sha256": "a6f3541e9b14ab83b3c90cfd201c211e5792b8de92e2f998685fc03332402c50",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/run-chat.py",
+      "producer_sha256": "a6f3541e9b14ab83b3c90cfd201c211e5792b8de92e2f998685fc03332402c50",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/audit-chat.py",
+      "bytes": 5459,
+      "sha256": "515a3f88e6c906a9e7c21e34872aeed7c029715d7925e1eacef06e25c2e58282",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/audit-chat.py",
+      "producer_sha256": "515a3f88e6c906a9e7c21e34872aeed7c029715d7925e1eacef06e25c2e58282",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/focused.py",
+      "bytes": 1664,
+      "sha256": "78f47fb55fdfb3e56c34588c99cc12c78804b356c194e06d8922c3e34800348b",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/focused.py",
+      "producer_sha256": "78f47fb55fdfb3e56c34588c99cc12c78804b356c194e06d8922c3e34800348b",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/build-lifecycles.py",
+      "bytes": 5148,
+      "sha256": "aa91296d49bd31fb40535009d83b563e3c6e21f75aeac4774831607443423dfa",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/build-lifecycles.py",
+      "producer_sha256": "aa91296d49bd31fb40535009d83b563e3c6e21f75aeac4774831607443423dfa",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/build-value-lifecycles.py",
+      "bytes": 5152,
+      "sha256": "7efb7b411000fe9827a836d9137b5872bf70165bd08351a9ce011bda01af22eb",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/build-value-lifecycles.py",
+      "producer_sha256": "7efb7b411000fe9827a836d9137b5872bf70165bd08351a9ce011bda01af22eb",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/run-rrt-lifecycle.py",
+      "bytes": 3575,
+      "sha256": "ef12dd48f944d3d015c3c7ad195ae2cc349a52eb0381943c41ba714424322a9d",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/run-rrt-lifecycle.py",
+      "producer_sha256": "ef12dd48f944d3d015c3c7ad195ae2cc349a52eb0381943c41ba714424322a9d",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/run-js-lifecycle.py",
+      "bytes": 1572,
+      "sha256": "592a94b92285e6468d8d11999dac9686b1ade17157db0ae9d9d36930168299b5",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/run-js-lifecycle.py",
+      "producer_sha256": "592a94b92285e6468d8d11999dac9686b1ade17157db0ae9d9d36930168299b5",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/inline-positive.mjs",
+      "bytes": 5801,
+      "sha256": "e181cf37a3b005b57f6742a5445764c0efc527713c1dafb5815069d7fe80abd6",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/inline-positive.mjs",
+      "producer_sha256": "e181cf37a3b005b57f6742a5445764c0efc527713c1dafb5815069d7fe80abd6",
+      "gzip": false
+    },
+    {
+      "path": "reproduce/reject-old-body.mjs",
+      "bytes": 5478,
+      "sha256": "f9187c81d27d6984cfb5e10cb73a4f95dbbe6d867e6b7f10cf2cf64b62b4fc0f",
+      "producer_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/reject-old-body.mjs",
+      "producer_sha256": "f9187c81d27d6984cfb5e10cb73a4f95dbbe6d867e6b7f10cf2cf64b62b4fc0f",
+      "gzip": false
+    },
+    {
+      "path": "README.md",
+      "bytes": 1621,
+      "sha256": "7ed25801fb812731dda32aabd3bc22cf7f0f5c2be56e4e29b5c6fc0c7a0655c0",
+      "producer_path": null,
+      "producer_sha256": "7ed25801fb812731dda32aabd3bc22cf7f0f5c2be56e4e29b5c6fc0c7a0655c0",
+      "gzip": false
+    }
+  ],
+  "external_immutable_artifacts_and_reused_controls": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/source-before.json.gz",
+      "bytes": 1186213,
+      "sha256": "c755aa351db12016af3373a3dcac887d3eafaeccd57d9785dca22f9398ff6fff",
+      "scope": "Full frozen source bytes; source files also available at exact compiled Git revision623f8d6b. Guard and immutable source audits are archived here."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-fourcans-canonical/canonical/rrt-fourcans-canister.wasm",
+      "bytes": 6061972,
+      "sha256": "52a61a836c6e635e690b77ea377b98a5c9545c695782fb3c1887fbfbdf3b5673",
+      "scope": "New canonical final623 ordinary artifact; six-file marker metadata archived, bytes retained in shared immutable output."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/source-before.json.gz",
+      "bytes": 1177751,
+      "sha256": "687f7e72cdd41e27e7d9b25f99f9951743c190fde55ca5584fe103b525fb2fff",
+      "scope": "Full frozen source bytes; source files also available at exact compiled Git revision623f8d6b. Guard and immutable source audits are archived here."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/canonical/rrt-chat-canister.wasm",
+      "bytes": 4029809,
+      "sha256": "c10003143bbcd1cdd0b89567809524f825091674b36c5ed55a4237e23d8f5df5",
+      "scope": "New canonical final623 ordinary artifact; six-file marker metadata archived, bytes retained in shared immutable output."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a33fe548.json",
+      "bytes": 240453,
+      "sha256": "8c79e729a1d5a06e71959456eb83f4824d5398d63737416a984d8bd9ead4f3cf",
+      "scope": "Unchanged selected8b full-workload control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+      "bytes": 383146,
+      "sha256": "50389135e96e8507eaa939ef3cef0c9445612eeec63e7aebf055a0f12cc7450f",
+      "scope": "Unchanged selected8b full-workload control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a33fe548.json",
+      "bytes": 260161,
+      "sha256": "5b94fbb4ae3d8a89383a4db3bcd22cdbe4cc98fb9855fc65d8c08ab3bde345d5",
+      "scope": "Unchanged selected8b full-workload control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+      "bytes": 488790,
+      "sha256": "681c4f1b4733e00f7231bd6d43e36bc71271124b9772ba05fdcb6616c7be9c5d",
+      "scope": "Unchanged selected8b full-workload control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-chat-ordinary-100k-250/2026-10-19T05-06-29-189Z-100000users-250rate-333ms.json",
+      "bytes": 6495574,
+      "sha256": "74e4f69df6f20f805dfad9974caca302da8f27a47e456fa63a0c2d98a37820bf",
+      "scope": "Unchanged selected8b Chat control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-chat-observer-100k-250/2026-10-19T05-06-29-189Z-100000users-250rate-333ms.json",
+      "bytes": 7186627,
+      "sha256": "2345021aaf7b2fd5735f19b3bb802eca917383fede27183650fffd37112bb511",
+      "scope": "Unchanged selected8b Chat control, already qualified/archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.wasm",
+      "bytes": 2224865,
+      "sha256": "b4ab2f4a57f9fc7a8c63c5d1da96852572b8af0f3189ee22f1821314cfa11193",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.wasm",
+      "bytes": 2224865,
+      "sha256": "c5e61d0e441c0d5c92fa08b2b26587a84f530ef2ab5b7a3b9287c98dfc0e9114",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v1/rrt-takt-probe.wasm",
+      "bytes": 2625792,
+      "sha256": "681e78257871196e0c68b89b31402b9e7dbfcb6c8a2269b0aad3f69754119872",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/v2/rrt-takt-probe.wasm",
+      "bytes": 3139975,
+      "sha256": "3274dc4503dd2f893aab5a2fe6a8bde0cc002cb6b43e58c8e2c157714fefc259",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/bad/rrt-takt-probe.wasm",
+      "bytes": 2625850,
+      "sha256": "186e615ff92553ab39c3b2f98bbb6ae32c9494df7ea3eb371d018e3c3ebbc871",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/changed/rrt-takt-probe.wasm",
+      "bytes": 2625796,
+      "sha256": "fe6b40f1cb2b08f9a976bb78b21a71ddad8a759b7a6cf1436edf3c5a8f9713ed",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/v1/value-slot-lifecycle.wasm",
+      "bytes": 944660,
+      "sha256": "7e041ba730a80b1ef80e872ebcef835893efa3206c0e2fca42a42c417f57566d",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/replacement/value-slot-lifecycle.wasm",
+      "bytes": 944660,
+      "sha256": "6051bf24513cb2172a680bdc2e69dbf58795fa325743f0474609d8214f0e53a6",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle/incompatible/value-slot-lifecycle.wasm",
+      "bytes": 944655,
+      "sha256": "2aa7939f89bc452f47768c7c6b9a9514d3399ecf165267cfe6fd4f5edfe233e1",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-small/value-slot-abi.wasm",
+      "bytes": 750900,
+      "sha256": "9208658b0638545a6ea6543548c8b7df33457f01870893bdc8aba0abfd57be05",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-abi-lifecycle/new-medium/value-slot-abi.wasm",
+      "bytes": 751687,
+      "sha256": "226d5bbe19309d20cc6900f9386065741c6dec7a881bcee63287d82c98cd9cd3",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/v1/partial-join-lifecycle.wasm",
+      "bytes": 1383640,
+      "sha256": "72d82b677956ebfc0516417a487676740c4266587d96401b31e78191e5f4db6e",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-partial-lifecycle/replacement/partial-join-lifecycle.wasm",
+      "bytes": 1382982,
+      "sha256": "e2418dd68e2eab76ee756709fa897339653c217b865da90cec023681636106d9",
+      "scope": "New final623 canonical lifecycle artifact, retained in shared immutable output; all canonical hashes/metadata archived."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/compact-values-lifecycle/old-small/value-slot-abi.wasm",
+      "bytes": 751057,
+      "sha256": "b77a07055fc3b8817908307169720dc0d0090a6d224714066cf3a273547f890b",
+      "scope": "Reused archived ABI1 control; no legacy runtime in candidate."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/compact-values-lifecycle/old-small/value-slot-abi.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "0a0515adc5499c07245eb22f79d495f3012890246706a67b2658c6d1176aa5a8",
+      "scope": "Reused archived ABI1 control; no legacy runtime in candidate."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/compact-values-lifecycle/old-medium/value-slot-abi.wasm",
+      "bytes": 776774,
+      "sha256": "fb83012b15f56ccccb7e95fd9012fc9e249562d13b86b5ef6e912df236eac809",
+      "scope": "Reused archived ABI1 control; no legacy runtime in candidate."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/compact-values-lifecycle/old-medium/value-slot-abi.SHA256SUMS",
+      "bytes": 545,
+      "sha256": "32bbecdf721eddc626d317d6944ab3ebefdafabf900572fba82561a8741538fd",
+      "scope": "Reused archived ABI1 control; no legacy runtime in candidate."
+    }
+  ],
+  "scope": "Whole final composition, all workload settings/work/bytes/ordering/ACK/retry/ownership held fixed. No held saved-wire/writer/e210/graph-pool/request/tiny-vector experiment. No new build or run for evidence packaging."
+}

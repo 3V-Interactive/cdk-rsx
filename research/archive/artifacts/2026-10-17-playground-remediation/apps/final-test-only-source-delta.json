@@ -1,0 +1,45 @@
+{
+  "schema": "cdk-rsx.final-test-only-source-delta.v1",
+  "recorded_at": "2026-10-17T15:38:55.425229+00:00",
+  "original_report_sha256": "716405c0d33154286310b1ca4c77db905a6a867d326ea3d906326b2a9e5bd4f0",
+  "original_source_manifest": "source-before-qualification.sha256",
+  "original_source_manifest_sha256": "a95d0f3a6d6c647c5a082da05fe7d2918ecd464655d5146727a8cb945ca494fc",
+  "original_success_receipts_preserved": true,
+  "source_files_checked": 347,
+  "added_inputs": [],
+  "removed_inputs": [],
+  "final_source_manifest": "source-after-final-test-adjustments.sha256",
+  "final_source_manifest_sha256": "ce26b908ed819b02ad285e5cdb573a3efd22828aebeb0a77f67481d05e3cb903",
+  "final_source_archive": "source-after-final-test-adjustments.tar.gz",
+  "final_source_archive_sha256": "7dd46357e357b15865e4acb5e4b3c179c6ad871a9b64f0020988ec7a349e0e99",
+  "final_source_archive_bytes": 713871,
+  "archive_contents_verified": true,
+  "changes": [
+    {
+      "path": "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+      "measured_sha256": "dbbaf89aa7d6b9047b4aea02926512248dc95e4f592e533f156dd0f4675d7bd3",
+      "final_sha256": "78f6989345609f2ba7a84b574dc35b8b7a50d59893f6f2c979a2d9b0a83b9d2c",
+      "classification": "Only the final #[cfg(test)] mod tests changes; all bytes before that module are identical to measured sources."
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/recursive_contract.rs",
+      "measured_sha256": "e32ca34d1bcd9f4b39977a966c6a7a860642ab6030b2d121db258298045a3362",
+      "final_sha256": "adf7596b62419dad7fa64763a9c3960237c61fa776b0f9504de90fc03535d266",
+      "classification": "Only adds the derive-feature crate gate to a native integration test."
+    },
+    {
+      "path": "ver1/tools/check-codec-contracts.py",
+      "measured_sha256": "a48c0d6b54ac30e75f0f6d75a9bf288c7f60068006334903109200e72e925b98",
+      "final_sha256": "00e8e089fe8a0dcae61381b6620e2fef8ccf8b36a3dd08994305179815dbcf5b",
+      "classification": "Static compile-probe expected diagnostic and synthetic recursion limit changes; not invoked by Wasm building or the actual runtime runner."
+    }
+  ],
+  "derive_non_test_prefix_byte_identical": true,
+  "derive_non_test_prefix_bytes": 19224,
+  "derive_non_test_prefix_sha256": "e9e6298211f721a5ad1d89c20675fcfa4686ebd7956bb945279000f9b1340dab",
+  "other_manifested_files_byte_identical": true,
+  "production_rust_items_application_builder_and_harness_unchanged": true,
+  "other_native_only_fix_outside_manifest": "ver1/tests/codecs.rs golden wire header correction; this file is absent from the artifact-source inventory.",
+  "rerun_performed": false,
+  "interpretation": "The original successful actual-Wasm qualification and its original before/after source receipts remain unchanged. Final edits alter native tests or static compile probes only. One SDK source file changed exclusively inside its cfg(test) module; all production Rust items, application sources, build tooling used to create these Wasms and runtime harness sources are unchanged. No new actual-Wasm run is claimed."
+}

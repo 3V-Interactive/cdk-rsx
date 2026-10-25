@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": "new-retained",
+      "artifact": "bench/artifacts/api/map-retained.wasm",
+      "placement": "retained",
+      "trials": 3,
+      "provenance": "research/artifacts/2026-10-16-compact-access-fanout/source-before-build.json"
+    },
+    {
+      "id": "new-stable",
+      "artifact": "bench/artifacts/api/map-stable.wasm",
+      "placement": "stable",
+      "trials": 3,
+      "provenance": "research/artifacts/2026-10-16-compact-access-fanout/source-before-build.json"
+    }
+  ]
+}

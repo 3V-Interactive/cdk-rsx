@@ -1,0 +1,12 @@
+{
+  "sdk_source_inventory_v2_sha256": "0ace7e0859fb139988f59186793405cbc69d83c881e6ae8e1d28429140b0d48b",
+  "v2_producer": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/research/experiments/2026-10-17-store-next/upgrade/evidence/headroom8",
+  "v1_source_mode": "dense8",
+  "v1_sdk_source_inventory_sha256": "48bd9e3b9772bd16e4d4a8cd9e78b9ee1c3547a419644f6b352d9e7a224a9979",
+  "artifacts": {
+    "stable-v2.wasm": "3856f5f8a4752c7a30a425642d219674f6e028fc29a825a18f77d85094321646",
+    "retained-v1.wasm": "ded88d0f9a0da4394c6c0fa6c4319cde1c185bf2ddea09dd4e2bc329a055b978",
+    "retained-v2.wasm": "d0f00f845b08a84d7aecd4217e257c8a47428d9f51118d59a38374acfdf29223",
+    "stable-v1.wasm": "cc0e75929beb5cd950f449a620653f4480e89cbc998e6982549f1e4ff6a0ecc2"
+  }
+}

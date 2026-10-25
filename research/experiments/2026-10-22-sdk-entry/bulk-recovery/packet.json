@@ -1,0 +1,1646 @@
+{
+  "format": "c5-bounded-qualification-publication-v1",
+  "source": "c5c905dc2b3b7da6b9888336bd084d38c244cad3",
+  "mainReceiptHead": "904f811d1ee35693267eb85229d629210eb165ab",
+  "archive": {
+    "path": "evidence/c5-qualification-2026-10-22.tar.xz",
+    "bytes": 29474844,
+    "sha256": "58ef05a651c7cf1c8b5ed54b1599fc692f8387419ca1ad74ece4ca0bc45e5d6f"
+  },
+  "inputManifestSha256": "3153dbae2d6d9c00172e62e7763ce019112dca5a14ffee4d19237b7f6df9a429",
+  "members": [
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/README.md",
+      "bytes": 4673,
+      "sha256": "6ac96aa4773382adbec90833ea7513ae801871f70dc1415e15771c00af8ce55c",
+      "member": "README.md"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/actual-hylix-receipt.json",
+      "bytes": 1120,
+      "sha256": "8d285d0b1d69b682fa9f868a8d4df19d3549447cb2bce831585ed0bdc582f925",
+      "member": "actual-hylix-receipt.json"
+    },
+    {
+      "role": "original actual fixture host log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/actual-hylix.log",
+      "bytes": 623,
+      "sha256": "5fd1310126adfec4f1f03003f945d476e7f5cd863008682c6b5a1a29c87738b7",
+      "member": "actual-hylix.log"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/actual-root-receipt.json",
+      "bytes": 1251,
+      "sha256": "b05f9cc34f5b556f3601dc3b65066efe57aedde108dcd09fc625740fb593596a",
+      "member": "actual-root-receipt.json"
+    },
+    {
+      "role": "original actual fixture host log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/actual-root.log",
+      "bytes": 525,
+      "sha256": "6228541caaed3e65fe6493d3072acb4cd26d0d53bf4411ad880182a7bfe3850c",
+      "member": "actual-root.log"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/hylix-normal/hylix-probe.SHA256SUMS",
+      "bytes": 1654,
+      "sha256": "7325558cb0c7a2c1317811918af58bab69224a8f05ff07afc237bae121a716a6",
+      "member": "artifacts/hylix-normal/hylix-probe.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/hylix-normal/hylix-probe.manifest.json",
+      "bytes": 2290156,
+      "sha256": "165141f0dcf275e8d1ffc1db6784002e8c27456bbb3d004463e0c0164b3cb492",
+      "member": "artifacts/hylix-normal/hylix-probe.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/hylix-normal/hylix-probe.memory.json",
+      "bytes": 1268,
+      "sha256": "36d91c0f114d51caba36a3d0fd6c70ea9a8e4fe9bba4ba179cab93324549fb3e",
+      "member": "artifacts/hylix-normal/hylix-probe.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/hylix-normal/hylix-probe.wire.json",
+      "bytes": 14507,
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "member": "artifacts/hylix-normal/hylix-probe.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-normal/root-authoring-probe.SHA256SUMS",
+      "bytes": 1816,
+      "sha256": "2cfae4ff8194ae12244dbef854541635de56a5a76811ad4123e6ae9b127a0f15",
+      "member": "artifacts/root-normal/root-authoring-probe.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-normal/root-authoring-probe.manifest.json",
+      "bytes": 2290335,
+      "sha256": "ed045f05bddb50cac9e6eb4bba1575814d0be49b1a3752bc8818677c1f8ee550",
+      "member": "artifacts/root-normal/root-authoring-probe.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-normal/root-authoring-probe.memory.json",
+      "bytes": 1268,
+      "sha256": "4bf6dc93365229d0f150b391daace0681a70c7938323d0e73cae2e59d8fcb5d8",
+      "member": "artifacts/root-normal/root-authoring-probe.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-normal/root-authoring-probe.wire.json",
+      "bytes": 4063,
+      "sha256": "96126c801013f53ba0a35f224ad160f702057c0b7de6b250123c3154a87da6ce",
+      "member": "artifacts/root-normal/root-authoring-probe.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-trap/root-authoring-probe.SHA256SUMS",
+      "bytes": 1816,
+      "sha256": "733fc768c10529dd8f736ffd8f991169ee00fee9c9e4908ac0e811a5d2543869",
+      "member": "artifacts/root-trap/root-authoring-probe.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-trap/root-authoring-probe.manifest.json",
+      "bytes": 2290428,
+      "sha256": "f8dd963437de0e03d4f2c4ecf8707afb92eb4fb19cebcbff0197ed83dc19e09f",
+      "member": "artifacts/root-trap/root-authoring-probe.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-trap/root-authoring-probe.memory.json",
+      "bytes": 1268,
+      "sha256": "1bc2a9b644c98ac77097da4509f0c320e6603551ed38478f04cc203dd8dacb0d",
+      "member": "artifacts/root-trap/root-authoring-probe.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/artifacts/root-trap/root-authoring-probe.wire.json",
+      "bytes": 4063,
+      "sha256": "96126c801013f53ba0a35f224ad160f702057c0b7de6b250123c3154a87da6ce",
+      "member": "artifacts/root-trap/root-authoring-probe.wire.json"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/build-fixtures.py",
+      "bytes": 6573,
+      "sha256": "cd85a7ca481f58781337908e13921fb3205b528da4ea63697acf2781143a965d",
+      "member": "build-fixtures.py"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/bulk-only-vs-af832.patch",
+      "bytes": 39137,
+      "sha256": "c7ab9fea3157f1011b65fdbd0feab070c715131720497901b20f9ec3bd193dd2",
+      "member": "bulk-only-vs-af832.patch"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/candidate.patch",
+      "bytes": 137561,
+      "sha256": "2f6c943a03f11fba753655788105d2759ce57eaeff23361fcc973fa13ceb8d2c",
+      "member": "candidate.patch"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/canonical-fixture-builds.json",
+      "bytes": 21714,
+      "sha256": "1e63e40bacd5dbd33dc3f0a1781446d20001812db41ab40bb0f77072f36855b0",
+      "member": "canonical-fixture-builds.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/comment-only-proof.json",
+      "bytes": 1192,
+      "sha256": "e3382c28bec9a7ece6feda5f61731af35e2195e1169bef4188c57c0fc1b94b9e",
+      "member": "comment-only-proof.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/final-comment-only.patch",
+      "bytes": 1287,
+      "sha256": "5aef26c358e4570cca102ef62b3b5c84111ed781c12d021915dd247f3afa3f7e",
+      "member": "final-comment-only.patch"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/fixture-call-pins.json",
+      "bytes": 17815,
+      "sha256": "f0dbafce6fd35bcea1c7ff61316578fbd8febdd4e188e6712d06c0b7da0f2592",
+      "member": "fixture-call-pins.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/fixture-postguard.json",
+      "bytes": 17887,
+      "sha256": "67b4c3fdb27ae72a97650913b8435767a6b322fb7293ca18adc1c8cb8c62c2c8",
+      "member": "fixture-postguard.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/fixture-qualification.json",
+      "bytes": 1658,
+      "sha256": "ac8c8f9467ae9aabdf572c262cd89d66f4fdd4c11a6715bdb204ae7a4feb55ee",
+      "member": "fixture-qualification.json"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/hylix-loan-fences.mjs",
+      "bytes": 5964,
+      "sha256": "c00c95f1a935aabc420f320c3df4f4a93cf4e25f62148c9f9f51ed0072a930b6",
+      "member": "hylix-loan-fences.mjs"
+    },
+    {
+      "role": "original actual fixture result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/lifecycle/hylix/result.json",
+      "bytes": 6532,
+      "sha256": "ecdd0db4cc6dc8d720dd2ab8e340f54287ecd2a914bf167bc60431a9b8bcae81",
+      "member": "lifecycle/hylix/result.json"
+    },
+    {
+      "role": "original actual fixture result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/lifecycle/root/result.json",
+      "bytes": 6221,
+      "sha256": "23992ea1bb9b75d6face3fef0706b73ce6c300463e8119ab336ffcb8887636fd",
+      "member": "lifecycle/root/result.json"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate.py",
+      "bytes": 15411,
+      "sha256": "b9f706b5bebda4de51d205eb31ab17127bdc56fd111b2913b23a6d7492f07d46",
+      "member": "main-gate.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/BENCHMARK.md",
+      "bytes": 5851,
+      "sha256": "c633cfd54b275bc79e322857bcaf844c899e8033ec413968991e15df80031dd3",
+      "member": "main-gate/BENCHMARK.md"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/adapter-policy-proof.py",
+      "bytes": 3838,
+      "sha256": "f317b15ddaf937e788e414e949da7301f3c475ff80d1e04a78530f1126d3ee7a",
+      "member": "main-gate/adapter-policy-proof.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/adapter-proof-adaptation.patch",
+      "bytes": 1436,
+      "sha256": "99359e205b9d2cf519a83012765288a99b11618f845548bbfec37e776cd1661b",
+      "member": "main-gate/adapter-proof-adaptation.patch"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/all-functions.csv",
+      "bytes": 163742,
+      "sha256": "4ebeffc26080b5749ad983bd3a60a06e7afebd174085bb079f6561c9f1a4ea2a",
+      "member": "main-gate/all-functions.csv"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-callback.json",
+      "bytes": 5885,
+      "sha256": "e0a483db9ebc510099caf7199e8b6d384a5e8d79c3d86f4f1638dc92782494f8",
+      "member": "main-gate/artifact-callback.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-core-reject.json",
+      "bytes": 5593,
+      "sha256": "11855f0d2f1920a612ea9bd3266a8bc92aba0dc04274f53fa944a2d25fe3a905",
+      "member": "main-gate/artifact-core-reject.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-core.json",
+      "bytes": 5460,
+      "sha256": "da497d1c501738a35f692482b6cd3620d4e52f11a0be78f205aaac78ff05b532",
+      "member": "main-gate/artifact-core.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-hylix.json",
+      "bytes": 6091,
+      "sha256": "e16130e3000138026dcf413b360682b932104f8e52a1885649a7c803f2d3ae83",
+      "member": "main-gate/artifact-hylix.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-nyxus.json",
+      "bytes": 6091,
+      "sha256": "c5b2f42deee41e7498300ebdd8071cca2d4998cd2d5e138d5b4c693b61d854f7",
+      "member": "main-gate/artifact-nyxus.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-papers-io.json",
+      "bytes": 5574,
+      "sha256": "53094479bc7a43b1f95b81780457329deddf8f55ab79050e3d2bc472a7b6106f",
+      "member": "main-gate/artifact-papers-io.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-papers-reject.json",
+      "bytes": 5650,
+      "sha256": "10a79d0891b30232f0c845f365b90b75da8d4d6748e48e058c56a0f128e2ce80",
+      "member": "main-gate/artifact-papers-reject.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-papers.json",
+      "bytes": 5517,
+      "sha256": "d19fc300cd76933cc71174714bc1d9e78b300ae06172ffa780e94baf7db4d889",
+      "member": "main-gate/artifact-papers.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-source-build-proofs.json",
+      "bytes": 141672,
+      "sha256": "8dec0de94ea593b0b5f2c31a44f174dc26b7fb5a18cd42252dbad04b00689a66",
+      "member": "main-gate/artifact-source-build-proofs.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-writes-reject.json",
+      "bytes": 5648,
+      "sha256": "95a2b9ee5e6b3f34872a4dff56c1300b29e4cc1ffd0b4ba35277dac12313dc02",
+      "member": "main-gate/artifact-writes-reject.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifact-writes.json",
+      "bytes": 5515,
+      "sha256": "09e62c6aa83f514ff300d12c1690cf84a551ed3449730d56fd2420e94c2f2d87",
+      "member": "main-gate/artifact-writes.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/callback/manifest.json",
+      "bytes": 3304174,
+      "sha256": "773b0ab3d241dea0a26a5fa5bf7f602afcb18b6d22ce9253ca29f482bb356bbf",
+      "member": "main-gate/artifacts/callback/manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/callback/reactor_cell.SHA256SUMS",
+      "bytes": 1672,
+      "sha256": "5703e97e58f86f13f213e2edef0e8336e8b58f85d75d567e7f941e9b08afadf0",
+      "member": "main-gate/artifacts/callback/reactor_cell.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/callback/reactor_cell.manifest.json",
+      "bytes": 3301667,
+      "sha256": "708fc1fc4d96862702cecb3ca45a34dc5295b0322a10bbc67ff338a9bd741efe",
+      "member": "main-gate/artifacts/callback/reactor_cell.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/callback/reactor_cell.memory.json",
+      "bytes": 1388,
+      "sha256": "c1ee0c1414158775b2ccabd252485367d9f06bbcbdf6627bf3268b5bc1864e5c",
+      "member": "main-gate/artifacts/callback/reactor_cell.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/callback/reactor_cell.wire.json",
+      "bytes": 11988,
+      "sha256": "463e72735375593fa53aea40eac92f1274488addfb2f86ea39963cfd89b70b88",
+      "member": "main-gate/artifacts/callback/reactor_cell.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core-reject/minima-bench-canister.SHA256SUMS",
+      "bytes": 1834,
+      "sha256": "57462b6dd2bef3c1e980e066cc50bea718b02dce3aafffa921bdb0e5adba0345",
+      "member": "main-gate/artifacts/core-reject/minima-bench-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core-reject/minima-bench-canister.manifest.json",
+      "bytes": 2284677,
+      "sha256": "79cf91afffa7a27306b27559e9c03a7fdfa944e49431bb0fe32843b05a071ba8",
+      "member": "main-gate/artifacts/core-reject/minima-bench-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core-reject/minima-bench-canister.memory.json",
+      "bytes": 1269,
+      "sha256": "bb931000970865e9fab6526c3074a11852769262fe99abd888bc374498106f6e",
+      "member": "main-gate/artifacts/core-reject/minima-bench-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core-reject/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+      "member": "main-gate/artifacts/core-reject/minima-bench-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core/minima-bench-canister.SHA256SUMS",
+      "bytes": 1834,
+      "sha256": "680df38fe6d6eae0a1fcd001bfd4e3e6ba2fbeca24c12e1a7776c5ee8f1b96b5",
+      "member": "main-gate/artifacts/core/minima-bench-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core/minima-bench-canister.manifest.json",
+      "bytes": 2284457,
+      "sha256": "51fe1f25fbbe8f9cb40a18aa4ffd4b345e6eacfdf2aadecb5eb2cd9d52b80994",
+      "member": "main-gate/artifacts/core/minima-bench-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core/minima-bench-canister.memory.json",
+      "bytes": 1269,
+      "sha256": "bb931000970865e9fab6526c3074a11852769262fe99abd888bc374498106f6e",
+      "member": "main-gate/artifacts/core/minima-bench-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+      "member": "main-gate/artifacts/core/minima-bench-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/manifest.json",
+      "bytes": 3292326,
+      "sha256": "bd6c57b897d78bd7e4319c27983b27827c5c2ac05e5708ad9bcbe1784624cad0",
+      "member": "main-gate/artifacts/hylix/manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/reactor_cell.SHA256SUMS",
+      "bytes": 1672,
+      "sha256": "f79e22366978aa95ecbf5a4a22b9109cef566518e58542b764974675e9884baa",
+      "member": "main-gate/artifacts/hylix/reactor_cell.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/reactor_cell.manifest.json",
+      "bytes": 3289325,
+      "sha256": "dc424168cead38c1e63513010e4b60da07217fca05c1ba8e8c04de88e7931ad7",
+      "member": "main-gate/artifacts/hylix/reactor_cell.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/reactor_cell.memory.json",
+      "bytes": 1332,
+      "sha256": "ef8a1797d1b4ef1cb37c1b72d0c46e3b3a907b5014830935bbdce1c8fb2f9056",
+      "member": "main-gate/artifacts/hylix/reactor_cell.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/reactor_cell.wire.json",
+      "bytes": 106082,
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+      "member": "main-gate/artifacts/hylix/reactor_cell.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/manifest.json",
+      "bytes": 3304589,
+      "sha256": "a3326ca603d63ff2949a3fcf19da2e87200f9da35012df9597a6a0586a954feb",
+      "member": "main-gate/artifacts/nyxus/manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/reactor_cell.SHA256SUMS",
+      "bytes": 1672,
+      "sha256": "fe190e9ea405dbe4cd3c14f4d6c09faec9c42206392d699fb972a3e1cb1aa5a4",
+      "member": "main-gate/artifacts/nyxus/reactor_cell.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/reactor_cell.manifest.json",
+      "bytes": 3301592,
+      "sha256": "12b0d3f6fce8569d56e40c4491688fafda3f151e43bd73e23e64825734cf81b7",
+      "member": "main-gate/artifacts/nyxus/reactor_cell.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/reactor_cell.memory.json",
+      "bytes": 1332,
+      "sha256": "eff736fdaf2114fbc07c3aa6d679816d166830c9f7e646af3183f70a4a5970e9",
+      "member": "main-gate/artifacts/nyxus/reactor_cell.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/reactor_cell.wire.json",
+      "bytes": 106082,
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+      "member": "main-gate/artifacts/nyxus/reactor_cell.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-io/minima-papers-canister.SHA256SUMS",
+      "bytes": 1852,
+      "sha256": "aabc265857cd58f28bf5a6181c6a957b00be4f10fcf80ae858a05e5fc5ebeb43",
+      "member": "main-gate/artifacts/papers-io/minima-papers-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-io/minima-papers-canister.manifest.json",
+      "bytes": 2282957,
+      "sha256": "c9555671990c61772e0ad8c8e4165d6b2b460d06a6d673a56473f1c13d49e94e",
+      "member": "main-gate/artifacts/papers-io/minima-papers-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-io/minima-papers-canister.memory.json",
+      "bytes": 1269,
+      "sha256": "1f3ecb2c0e4d16f82ca1c1a7949ed906d847c64bf31f2be0f3fefb93b78c6ee1",
+      "member": "main-gate/artifacts/papers-io/minima-papers-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-io/minima-papers-canister.wire.json",
+      "bytes": 11564,
+      "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+      "member": "main-gate/artifacts/papers-io/minima-papers-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-reject/minima-papers-canister.SHA256SUMS",
+      "bytes": 1852,
+      "sha256": "206cde556015484594a395998f6967f9edf4d7618145fb8bbc73212b68e32234",
+      "member": "main-gate/artifacts/papers-reject/minima-papers-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-reject/minima-papers-canister.manifest.json",
+      "bytes": 2283043,
+      "sha256": "e2154f0c7fb73e6e277a3800699a7ed4bed695715456954cc1f428ecaaa8d44b",
+      "member": "main-gate/artifacts/papers-reject/minima-papers-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-reject/minima-papers-canister.memory.json",
+      "bytes": 1269,
+      "sha256": "1f3ecb2c0e4d16f82ca1c1a7949ed906d847c64bf31f2be0f3fefb93b78c6ee1",
+      "member": "main-gate/artifacts/papers-reject/minima-papers-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers-reject/minima-papers-canister.wire.json",
+      "bytes": 11564,
+      "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+      "member": "main-gate/artifacts/papers-reject/minima-papers-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers/minima-papers-canister.SHA256SUMS",
+      "bytes": 1852,
+      "sha256": "aa77be051f4d6ecdc670a38fe46b8344aa0fc819368591b192d96e17d52186f4",
+      "member": "main-gate/artifacts/papers/minima-papers-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers/minima-papers-canister.manifest.json",
+      "bytes": 2282821,
+      "sha256": "c919c7a01b0450428d017a5f89cee26c1510e284812d8fcb8354beb40a3711e2",
+      "member": "main-gate/artifacts/papers/minima-papers-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers/minima-papers-canister.memory.json",
+      "bytes": 1269,
+      "sha256": "1f3ecb2c0e4d16f82ca1c1a7949ed906d847c64bf31f2be0f3fefb93b78c6ee1",
+      "member": "main-gate/artifacts/papers/minima-papers-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/papers/minima-papers-canister.wire.json",
+      "bytes": 11564,
+      "sha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+      "member": "main-gate/artifacts/papers/minima-papers-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes-reject/minima-writes-canister.SHA256SUMS",
+      "bytes": 1852,
+      "sha256": "296607ebb2a1215137d8abd9a5a011543940541acf0dc61c4bc318bbbc658a62",
+      "member": "main-gate/artifacts/writes-reject/minima-writes-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes-reject/minima-writes-canister.manifest.json",
+      "bytes": 2283440,
+      "sha256": "19698b946a5bfc314dd4c208a4d77358e74afa146285a15fa0c15355c37e0569",
+      "member": "main-gate/artifacts/writes-reject/minima-writes-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes-reject/minima-writes-canister.memory.json",
+      "bytes": 1268,
+      "sha256": "15121c010684c91dcf7d9f34279397f81c1a911e5ddfbea2a04c72106b068fff",
+      "member": "main-gate/artifacts/writes-reject/minima-writes-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes-reject/minima-writes-canister.wire.json",
+      "bytes": 3892,
+      "sha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+      "member": "main-gate/artifacts/writes-reject/minima-writes-canister.wire.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes/minima-writes-canister.SHA256SUMS",
+      "bytes": 1852,
+      "sha256": "ad1ab9b98e63b0f71eee0230f4facbbfaba0f77921865a0710a5813944aa477d",
+      "member": "main-gate/artifacts/writes/minima-writes-canister.SHA256SUMS"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes/minima-writes-canister.manifest.json",
+      "bytes": 2283216,
+      "sha256": "2e3fa64fb2273ef3ba63819fe6cfc97e4f97133b1adb56c560a2ff97803b8e0c",
+      "member": "main-gate/artifacts/writes/minima-writes-canister.manifest.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes/minima-writes-canister.memory.json",
+      "bytes": 1268,
+      "sha256": "15121c010684c91dcf7d9f34279397f81c1a911e5ddfbea2a04c72106b068fff",
+      "member": "main-gate/artifacts/writes/minima-writes-canister.memory.json"
+    },
+    {
+      "role": "canonical artifact metadata only; binaries/capsules excluded",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/writes/minima-writes-canister.wire.json",
+      "bytes": 3892,
+      "sha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+      "member": "main-gate/artifacts/writes/minima-writes-canister.wire.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/audit_context.py",
+      "bytes": 1002,
+      "sha256": "d6255591dbda1388e40da5f34b3c2ca49dfd45725d4eb64771ca476c238776ad",
+      "member": "main-gate/audit_context.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/audited-candidate-default156.json",
+      "bytes": 2510356,
+      "sha256": "6cdcd727a89b7acbac245aa4b0f2e89b760ace06102621ec52e6464919a76678",
+      "member": "main-gate/audited-candidate-default156.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/audited-candidate-slot8.json",
+      "bytes": 277806,
+      "sha256": "548a9df040c3e3e862d93d089d6f146d139cf40c3a510f699d0e62b1487a125f",
+      "member": "main-gate/audited-candidate-slot8.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-callback-receipt.json",
+      "bytes": 1122,
+      "sha256": "9b59af7464cb9f9b2a30af8c6b71fd41386691cd64c0e08256ac2ee73e1109de",
+      "member": "main-gate/build-callback-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-complete.json",
+      "bytes": 114,
+      "sha256": "8cb559b68777f5282bab0f685eff225cbce81aaebecdef0fca30ddadbb28cc8d",
+      "member": "main-gate/build-complete.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-core-receipt.json",
+      "bytes": 802,
+      "sha256": "ec78e6e38ba4e5df3cf0d67cfc4fb2ca60c68180b1e8df0a15eea835012c3b48",
+      "member": "main-gate/build-core-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-core-reject-receipt.json",
+      "bytes": 850,
+      "sha256": "21572f2f558df2404102aa916abdf854b501d8c86845cc6114be0939bb31881a",
+      "member": "main-gate/build-core-reject-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-hylix-receipt.json",
+      "bytes": 1118,
+      "sha256": "bf015da95923f9357d80f991b550a9dacf2d3955096551289481a17c4479faf8",
+      "member": "main-gate/build-hylix-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-nyxus-receipt.json",
+      "bytes": 1117,
+      "sha256": "311b24065098a85b46e58fcd73052fd15f24791411af54365db038e21bfb983b",
+      "member": "main-gate/build-nyxus-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-papers-io-receipt.json",
+      "bytes": 848,
+      "sha256": "5f26171d7f1238989c32fa93b520a8b783fe861f8b42e819df5bf7785712e71c",
+      "member": "main-gate/build-papers-io-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-papers-receipt.json",
+      "bytes": 812,
+      "sha256": "39f52071fa4299fa8efab4d1427b8a167564b1d9eba57bb8e583f1548d5746fa",
+      "member": "main-gate/build-papers-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-papers-reject-receipt.json",
+      "bytes": 860,
+      "sha256": "b44b24ffda5e2f38d4aa1e96271c076ddf0cacd8ce6e9770b0cc4e03c32f2958",
+      "member": "main-gate/build-papers-reject-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-writes-receipt.json",
+      "bytes": 811,
+      "sha256": "f7f0441624958eac487da6ee6423df9c30098dfff0a2fc1e32dfcfd9c9bac62e",
+      "member": "main-gate/build-writes-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/build-writes-reject-receipt.json",
+      "bytes": 859,
+      "sha256": "1c839c75d3c582019bdd606a827dbb702c0f34678a03d1c96e552c31fb6ab203",
+      "member": "main-gate/build-writes-reject-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/callback-receipt.json",
+      "bytes": 757,
+      "sha256": "ede6b4d7d847326e638649015602b77163a5a04ca14f204cfb822c66f833e631",
+      "member": "main-gate/callback-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/capacity-comparison.csv",
+      "bytes": 8096,
+      "sha256": "7d5f8e6c7721d6dfb608f8e61aa14c742df69e59f99d98217a00e708abed9198",
+      "member": "main-gate/capacity-comparison.csv"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/capture-full.py",
+      "bytes": 1475,
+      "sha256": "042e305f1acc0dbe0eba822660a7ff08c7984a82bb7153c2e863d1f77467f045",
+      "member": "main-gate/capture-full.py"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/batches.results.json.gz",
+      "bytes": 22952,
+      "sha256": "21fff3f8b38e6452101322d5625d2318c7af7e23d901d00344c8e035ea808fda",
+      "member": "main-gate/compact-primary/batches.results.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/core.results.json.gz",
+      "bytes": 59957,
+      "sha256": "854488e8f5b896ce35d232bf8038e0e2b3b2b4f013121b78b4001c4922e40a77",
+      "member": "main-gate/compact-primary/core.results.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/hylix.heavy-audit.json.gz",
+      "bytes": 1496,
+      "sha256": "8e3c5723ef78c45e94f8c257aafb031e8701a034c9c2dd33288bbd1ba5e9613c",
+      "member": "main-gate/compact-primary/hylix.heavy-audit.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/hylix.heavy-process.json.gz",
+      "bytes": 173,
+      "sha256": "a6a9e73eeb47c82b2cc34384150a748c65b4287fbf94778896a45dce5e83e3a3",
+      "member": "main-gate/compact-primary/hylix.heavy-process.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/hylix.heavy-result.json.gz",
+      "bytes": 1157959,
+      "sha256": "9242262f9e7cf2124a238c6b1c0998487e6079d41209ee1a7bb75b43f6ad0c59",
+      "member": "main-gate/compact-primary/hylix.heavy-result.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/manifest.json",
+      "bytes": 438571,
+      "sha256": "3345d559fc28f506a791835a075229062ea1d9579a131e2e2889ccb544e9f64d",
+      "member": "main-gate/compact-primary/manifest.json"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/nyxus.heavy-audit.json.gz",
+      "bytes": 1455,
+      "sha256": "bb012d025834b866f233f645d6bf37bfbf97af59276393d982fdcf393dc03fff",
+      "member": "main-gate/compact-primary/nyxus.heavy-audit.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/nyxus.heavy-process.json.gz",
+      "bytes": 172,
+      "sha256": "f475f6dd7a701359ce4fd06467fc2ed0b30a4270db5be5f9b3aebfce45fa9357",
+      "member": "main-gate/compact-primary/nyxus.heavy-process.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/nyxus.heavy-result.json.gz",
+      "bytes": 1030809,
+      "sha256": "da26079bafd7cdefa137b6572494c4fcbbec35c900b6187f395d7d9a01fd11c0",
+      "member": "main-gate/compact-primary/nyxus.heavy-result.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/operations.results.json.gz",
+      "bytes": 25724,
+      "sha256": "bb5cc2d2bf2ff86ece1c894e1166e3becff04faa6bb5a336faaa63f9a641e693",
+      "member": "main-gate/compact-primary/operations.results.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/papers.result.json.gz",
+      "bytes": 132146,
+      "sha256": "a72362df8862fda9f3ce0eaff19441018d4b1184555c3f21587c8c876b2ce997",
+      "member": "main-gate/compact-primary/papers.result.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/primary-executions.csv.gz",
+      "bytes": 636721,
+      "sha256": "fd0d8b737e73c737947eb1f3f219e16e8195c1ceffd05cb3693dd85efd03fd23",
+      "member": "main-gate/compact-primary/primary-executions.csv.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/primary-trace-headers.jsonl.gz",
+      "bytes": 38638136,
+      "sha256": "feb3898c86f974d29aa64271e10ca0350fc4f2d9f7ce8d11e8cc810c27c90c83",
+      "member": "main-gate/compact-primary/primary-trace-headers.jsonl.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/sketches.results.json.gz",
+      "bytes": 48835,
+      "sha256": "95cf24aa5262a5d6744762b09a9bc272b5c340f7a2432b4dd967bb2adbbd8709",
+      "member": "main-gate/compact-primary/sketches.results.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/slot.result.json.gz",
+      "bytes": 11970,
+      "sha256": "05e2267b4a2c27373f2615006479e9a6909aa44c257279abc319526037a1ae3b",
+      "member": "main-gate/compact-primary/slot.result.json.gz"
+    },
+    {
+      "role": "compact original JSON or complete derived primary ledger",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compact-primary/writes.result.json.gz",
+      "bytes": 189925,
+      "sha256": "eeec1b1acd2b2b2876b4f2656130169148c9dc93e83f4eacba6eab65bee02649",
+      "member": "main-gate/compact-primary/writes.result.json.gz"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/compare-one-heavy.py",
+      "bytes": 3698,
+      "sha256": "101135036270b9557ea1af5c1a90bfc292c21be74f3f5bcd35d0807d3166a65a",
+      "member": "main-gate/compare-one-heavy.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/comparison-tool.patch",
+      "bytes": 1840,
+      "sha256": "83af12b9b95fbd055591de185317dbf9f882fd60a98e7234f181001c1aea20d8",
+      "member": "main-gate/comparison-tool.patch"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/engine-queue.py",
+      "bytes": 1250,
+      "sha256": "813c8d8735835ddc1de0d9272255c2e7b8e9123b3c059b6988230997ad824d0b",
+      "member": "main-gate/engine-queue.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/executed-host-policy-proof.json",
+      "bytes": 7193,
+      "sha256": "ccaa7c0b429f2fb233d18ed59e94e532ce891a54951688e002e84e3482b77f47",
+      "member": "main-gate/executed-host-policy-proof.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/existing-config.json",
+      "bytes": 166369,
+      "sha256": "4775e06e21486cace4a022b6a8a32a9dd389a09158dc41842dc3280409efceeb",
+      "member": "main-gate/existing-config.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/existing426-sdk.py",
+      "bytes": 22075,
+      "sha256": "e2d39dd47cbbbe4ebee68bb26f6eed1ec2827e5f448f95d77cfd51d0fcca6092",
+      "member": "main-gate/existing426-sdk.py"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/export-compact.py",
+      "bytes": 6527,
+      "sha256": "f76e505048d50d892b245afb35229514ce9535b8d9e7ef6880849ede5931e424",
+      "member": "main-gate/export-compact.py"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/final-report.py",
+      "bytes": 15989,
+      "sha256": "c777a89bbb0faba2ecce76fb844cc3a32bc20c8f3e0c0d65daabd259aa1cc752",
+      "member": "main-gate/final-report.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/finish-adaptation.patch",
+      "bytes": 2007,
+      "sha256": "aee817fc0b73e91f3561f9955ae0173c62a7b76d27ff750b7a655f0f1d6d68f8",
+      "member": "main-gate/finish-adaptation.patch"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/finish.py",
+      "bytes": 7827,
+      "sha256": "4cdcc47039cd776b5d9a617e461c603a5722ae861948eb35134ef6b61757e4c3",
+      "member": "main-gate/finish.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/fixture-changes.patch",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "main-gate/fixture-changes.patch"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/fixture-default156.json",
+      "bytes": 2749,
+      "sha256": "4b55938b4415e16206dd6224ec3a59eb732267dc7be492982185739e3d7c8d85",
+      "member": "main-gate/fixture-default156.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/fixture-slot8.json",
+      "bytes": 2744,
+      "sha256": "9975248470bfa6bae7e912313ede7db0324c2d51227cc2baf90146900070694d",
+      "member": "main-gate/fixture-slot8.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/focused-core-executed-source.json",
+      "bytes": 2491,
+      "sha256": "092dcd1bc186fd1bed849740e34d12cc91f8b80de76e1f1e667317b15d2e4177",
+      "member": "main-gate/focused-core-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/focused-core-receipt.json",
+      "bytes": 1704,
+      "sha256": "e45ae7e7e83396da2ee6d9968a8cdedaac5553edc402ab1076beface6ef658ff",
+      "member": "main-gate/focused-core-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/freeze.json",
+      "bytes": 309838,
+      "sha256": "1f2018f8a9f2257485703f71194c7cd07047cf2a2f02492240ac73b10b8bc504",
+      "member": "main-gate/freeze.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/full-audit-summary.json",
+      "bytes": 6296,
+      "sha256": "8e868d52a2306e4b7156746623558c03ead55381b56e87429ca28a4355191788",
+      "member": "main-gate/full-audit-summary.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/full-capture-postguard.json",
+      "bytes": 4303,
+      "sha256": "e97b3c2bda1c5aad316ce8832fe2a89d4a9e11a741b4fbcb73d8d05b0d2f7611",
+      "member": "main-gate/full-capture-postguard.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/full-profile-components.json",
+      "bytes": 305909,
+      "sha256": "6f2c98756741c14ca1c86254cb172b1aa5727a003c78b373586f56a57f714712",
+      "member": "main-gate/full-profile-components.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/full-profile-components.py",
+      "bytes": 9715,
+      "sha256": "5d19b409e9bfe7d5fd4a1602301eb49b5b19655b8137f0898767e01c4f236567",
+      "member": "main-gate/full-profile-components.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/full-profile-ledgers.csv",
+      "bytes": 6222,
+      "sha256": "4e04f27edda60f0134311701b4860338e9ff96e47a5891dd5407731a16b16df5",
+      "member": "main-gate/full-profile-ledgers.csv"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/heavy-comparison-adaptation.patch",
+      "bytes": 2506,
+      "sha256": "4bb07b68b26e5e43cf539bc1ea39bc2ea57eecbe0582a8c73124e6aac3f43315",
+      "member": "main-gate/heavy-comparison-adaptation.patch"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/heavy-comparison-receipt.json",
+      "bytes": 604,
+      "sha256": "da9d164471609b98ad87d9413a1f158c9be09c8b1eddf0aa689655c6b53bf279",
+      "member": "main-gate/heavy-comparison-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/heavy-comparison.json",
+      "bytes": 38094,
+      "sha256": "a0262afba6110f2944725ca881c71f71bea1c2efd2295836171fc8d90b49cde8",
+      "member": "main-gate/heavy-comparison.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-capture-postguard.json",
+      "bytes": 1210,
+      "sha256": "86d0aeb96c18fca0e4d53a32f8e82ce0bd9d3b131a1699f202cb610fc845a6e9",
+      "member": "main-gate/hylix-capture-postguard.json"
+    },
+    {
+      "role": "qualified per-engine original comparison",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-early-comparison.json",
+      "bytes": 8301,
+      "sha256": "79458f29f7549e6f524a8054748e9e8bfbc34b58e007ac2f0e01c1277e3c11ad",
+      "member": "main-gate/hylix-early-comparison.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-heavy-receipt.json",
+      "bytes": 847,
+      "sha256": "4729f29a4e5deb9833bec13b087d726aa448de7a442ec9e7ede7cb619bf7495a",
+      "member": "main-gate/hylix-heavy-receipt.json"
+    },
+    {
+      "role": "original exact Heavy command/source pin",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-heavy/launch.json",
+      "bytes": 2579068,
+      "sha256": "d65af144e8481151255dbf18dc31e262751037359744321597d30d9dcd60d3bc",
+      "member": "main-gate/hylix-heavy/launch.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-lifecycle-receipt.json",
+      "bytes": 788,
+      "sha256": "d704900887a86753e719e1a51d54a421135f532b569aa18284ae65fb5a29a1e5",
+      "member": "main-gate/hylix-lifecycle-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/incremental-heavy-vs-c865.json",
+      "bytes": 3203,
+      "sha256": "9c1d2a8ee5d541dcc122bda50314ad0e11ac35cdd577f058cba7ed3819247683",
+      "member": "main-gate/incremental-heavy-vs-c865.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/incremental-vs-c865.csv",
+      "bytes": 73702,
+      "sha256": "4ac9ad59edcafa318124d9556c2d38d57e937ce1f1b5c80a2ba3679bbb06685f",
+      "member": "main-gate/incremental-vs-c865.csv"
+    },
+    {
+      "role": "original actual callback/timer result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/lifecycle/callback/actual-ic.json",
+      "bytes": 11085,
+      "sha256": "76345bccfd86242ad749400029eaf3658c23912b333d4f56f935f07124d47a0f",
+      "member": "main-gate/lifecycle/callback/actual-ic.json"
+    },
+    {
+      "role": "original full engine root lifecycle result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/lifecycle/hylix/result.json",
+      "bytes": 7324,
+      "sha256": "1678cf70cb80598010d00bf6d7228c7ed1809a50a9aeff318e0df3640c7478df",
+      "member": "main-gate/lifecycle/hylix/result.json"
+    },
+    {
+      "role": "original full engine root lifecycle result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/lifecycle/nyxus/result.json",
+      "bytes": 7324,
+      "sha256": "16d23aa582bf0091e978ea334c09d4b8501a9b58aa16cbcac6eaa7813dfbaae7",
+      "member": "main-gate/lifecycle/nyxus/result.json"
+    },
+    {
+      "role": "original actual callback/timer result",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/lifecycle/timer/actual-ic.json",
+      "bytes": 3490,
+      "sha256": "8632a96041559002fa215b07552ab9c92151e98d549da3de84355b0681f3ae97",
+      "member": "main-gate/lifecycle/timer/actual-ic.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-batches-executed-source.json",
+      "bytes": 2307,
+      "sha256": "144e4f6dfe09e1dd05228aea5c8268ee93d85c5904803f15012aa523365fe7a9",
+      "member": "main-gate/minima-batches-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-batches-receipt.json",
+      "bytes": 1540,
+      "sha256": "5a75f5b04c96700b4611a2cc95cf68f6e5b6423b76655df6ba6d2503c93440ec",
+      "member": "main-gate/minima-batches-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-core-executed-source.json",
+      "bytes": 2443,
+      "sha256": "b344be0ea5bf3fece0689984dc1031384b15cd2dd4eeb1f581530eaa5b9cfe24",
+      "member": "main-gate/minima-core-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-core-receipt.json",
+      "bytes": 1673,
+      "sha256": "ea57247d3ee4defc0d3d31a653f17f4a1ab9ca6c7deb5aa0b58244a27ee7e52e",
+      "member": "main-gate/minima-core-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-operations-executed-source.json",
+      "bytes": 2313,
+      "sha256": "10086a752fcb87a3a6b12c8b10b63d1c44a6ad8b67b2c508f43e17a7ad181987",
+      "member": "main-gate/minima-operations-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-operations-receipt.json",
+      "bytes": 1549,
+      "sha256": "529780afe9fc2476b8653c310a4138efd5fa377a3bab4f3cfd7892f781669b5a",
+      "member": "main-gate/minima-operations-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-papers-executed-source.json",
+      "bytes": 2593,
+      "sha256": "f940e56ae339d2c1c7677efa05fc1789b3bc11befcea6dd2d136f3f2d850fac2",
+      "member": "main-gate/minima-papers-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-papers-receipt.json",
+      "bytes": 1826,
+      "sha256": "a1a0d43d8897dbcf04e34ab61426bfacc9f01ee251d58ab1239158133a81d96c",
+      "member": "main-gate/minima-papers-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-sketches-executed-source.json",
+      "bytes": 2452,
+      "sha256": "6980fae824a41daa5d94c05d2fa74aa00383b7734fe3a8568c2b44389500fbb1",
+      "member": "main-gate/minima-sketches-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-sketches-receipt.json",
+      "bytes": 1687,
+      "sha256": "ebd74d2a170875ad5f31349e8923e57e243b12f437ca34a2358891f04e849c82",
+      "member": "main-gate/minima-sketches-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-slot-executed-source.json",
+      "bytes": 2515,
+      "sha256": "1186c0a27a0548a434d01b6dd0a3eb699867991e0e4cd62c283cc76c812d0064",
+      "member": "main-gate/minima-slot-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-slot-receipt.json",
+      "bytes": 1746,
+      "sha256": "cdd85e3decbed5b5591099bec60f562364b3a51990bca26c5e74549fadfb7d71",
+      "member": "main-gate/minima-slot-receipt.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-writes-executed-source.json",
+      "bytes": 2456,
+      "sha256": "352150fd2f5d52537a007c37093fca82362f3808ebe71ce6cb4e3f47d43495d2",
+      "member": "main-gate/minima-writes-executed-source.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/minima-writes-receipt.json",
+      "bytes": 1689,
+      "sha256": "1c68a8c793f81ccfbf419f3f1d7026c852e27f03b493dfa4e51ffe3d58fdcfdf",
+      "member": "main-gate/minima-writes-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/native-to-main-proof.json",
+      "bytes": 1407,
+      "sha256": "aefc1cc0877636f79ff714fb1e9ec072ec25cc49540915aa1aa4660751072270",
+      "member": "main-gate/native-to-main-proof.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-capture-postguard.json",
+      "bytes": 1210,
+      "sha256": "fbf88fa44b5f2d8b2d06690722f6dd1b53facc3f8529a66021468e4409bc92bd",
+      "member": "main-gate/nyxus-capture-postguard.json"
+    },
+    {
+      "role": "qualified per-engine original comparison",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-early-comparison.json",
+      "bytes": 8142,
+      "sha256": "128bc175afdf19fa56c1a5ae5c6d68a25ecae2a5a431b252ace078cdd0d7d955",
+      "member": "main-gate/nyxus-early-comparison.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-heavy-receipt.json",
+      "bytes": 848,
+      "sha256": "c05905746c0b507e94df150d2d9e23d8c7ec95249dd2d565c3a364ef8352c5f7",
+      "member": "main-gate/nyxus-heavy-receipt.json"
+    },
+    {
+      "role": "original exact Heavy command/source pin",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-heavy/launch.json",
+      "bytes": 2587380,
+      "sha256": "aa6cd0be721b65434b337b18274f807a51f17816475d19e8a9c0b881818afa79",
+      "member": "main-gate/nyxus-heavy/launch.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-lifecycle-receipt.json",
+      "bytes": 786,
+      "sha256": "8aad39d3df68a0882eccec9014542d5eb87c6a19ee712eda53f5f306c82882cc",
+      "member": "main-gate/nyxus-lifecycle-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/offline-auditor-reuse.json",
+      "bytes": 1673,
+      "sha256": "0667abbe8e7d47299eda7294ab1df3b6192fd45967938baa74578de957d156ee",
+      "member": "main-gate/offline-auditor-reuse.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/offline_guard.py",
+      "bytes": 1955,
+      "sha256": "19d6c366b5b22ab1e4f18075a9ef5c8edd47f0bc49e70bcb2354448cc85c1723",
+      "member": "main-gate/offline_guard.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/parallel-papers-handoff.json",
+      "bytes": 1610,
+      "sha256": "8f17b60717d35ab514523a59328e21e9e91c763b0d6f5b44ef9259aa58593300",
+      "member": "main-gate/parallel-papers-handoff.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/parallel-papers-postguard.json",
+      "bytes": 683,
+      "sha256": "3529d55c8f8a7f19debcb933635962a1a7cbf50d3c863cf0699435e0528132b7",
+      "member": "main-gate/parallel-papers-postguard.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/parallel-papers.py",
+      "bytes": 1680,
+      "sha256": "78548c27344cc27a2d9dc115f4a1ecc76dcce19d32c155dd2b87d5146b6eb0fb",
+      "member": "main-gate/parallel-papers.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/policy-negative-controls.json",
+      "bytes": 799,
+      "sha256": "e080b74b71ac31e1cc6ca6d267f96ef72f2e127dfdf1cdf284bab2a5c1fb66e8",
+      "member": "main-gate/policy-negative-controls.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/preparation.json",
+      "bytes": 16541,
+      "sha256": "3f50ebf3e3c7be699db410bc8c97e6a2ba2945e698d9fb2b1a2fdf57a1df1d97",
+      "member": "main-gate/preparation.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/prepare-adaptation.patch",
+      "bytes": 6777,
+      "sha256": "392290d401450c0c61c1c4e909fc4285a7b7f2ddbfe48189b92d3b60bdac2cf0",
+      "member": "main-gate/prepare-adaptation.patch"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/prepare.py",
+      "bytes": 13273,
+      "sha256": "190cee57be043d4174de04fd11794033a5eb7022a89ee4b5f9bb99a4315632f2",
+      "member": "main-gate/prepare.py"
+    },
+    {
+      "role": "full original426 raw comparison output",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-existing426/comparison.json",
+      "bytes": 6443906,
+      "sha256": "46c44a5fe6311cbb3040430c55c0f86bb1551ce9462ee2a310a167105e0727c7",
+      "member": "main-gate/primary-existing426/comparison.json"
+    },
+    {
+      "role": "full original426 raw comparison output",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-existing426/coverage.md",
+      "bytes": 2778,
+      "sha256": "acf67d7a3c759345f5a2fb2a3f2a7f560999ce07b04f80e1e8f63de488d544ed",
+      "member": "main-gate/primary-existing426/coverage.md"
+    },
+    {
+      "role": "full original426 raw comparison output",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-existing426/functions.csv",
+      "bytes": 162878,
+      "sha256": "3813d88aad75da829b280c9bf109212b16c46b5a4ecbffec33977240d5f01931",
+      "member": "main-gate/primary-existing426/functions.csv"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-slot.json",
+      "bytes": 60507,
+      "sha256": "bf681e94fef51dfc25916604a2e4f1bcbdd1e61caf62f9acb4c061918fbd7cfb",
+      "member": "main-gate/primary-slot.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-summary.json",
+      "bytes": 36043,
+      "sha256": "f70cc74b5befd616aa385aeead6080f9c815fbd9686a3ba602818ddc6306ec55",
+      "member": "main-gate/primary-summary.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/primary-writes.json",
+      "bytes": 1141177,
+      "sha256": "4ef5fe7c0d8d96277efce938712946c9cf776ee89638eaec963184c97be964f6",
+      "member": "main-gate/primary-writes.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/qualification-final.json",
+      "bytes": 20821,
+      "sha256": "e2be91d0cd7653fe1dd70c737559f2f461156cea88df0f0276ff1136264611d1",
+      "member": "main-gate/qualification-final.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/regressions.csv",
+      "bytes": 1428,
+      "sha256": "768cfb67db7ae002cb4ed4bf7966ce5b4881cef9718c310f9779a918d2eec599",
+      "member": "main-gate/regressions.csv"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/release-source.py",
+      "bytes": 3078,
+      "sha256": "3157a3ba58bc79cb75847789f5436592ed88fab22f38eacbcd4e5ea11e661209",
+      "member": "main-gate/release-source.py"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/sdk-source.patch",
+      "bytes": 235690,
+      "sha256": "9cda93a20adfb7246666e5770a62ef1f42bd973950ef2715e5f17264a23b25e6",
+      "member": "main-gate/sdk-source.patch"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/sdk_policy.py",
+      "bytes": 3751,
+      "sha256": "5d776fec2331bb0f60e1d454d1424dcfae9cf8ba986275633c68cb32529458cc",
+      "member": "main-gate/sdk_policy.py"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/seal-parallel-capture.py",
+      "bytes": 2521,
+      "sha256": "7445a2b479cc1f5704955b0b1f4c67ae80d195822b648c161533b7ec85e0c14e",
+      "member": "main-gate/seal-parallel-capture.py"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/serial-coordinator-handoff-receipt.json",
+      "bytes": 1422,
+      "sha256": "1b33c26f598c1e496bfa6a98a38d93d97091d39a0dcb66c251fcb7d637d2194d",
+      "member": "main-gate/serial-coordinator-handoff-receipt.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/source-policy.json",
+      "bytes": 17233,
+      "sha256": "5536ab2fc3a7ec47ca6c5a2e5251c7e32a6a70b5f194327d7578b0c537039103",
+      "member": "main-gate/source-policy.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/source-release.json",
+      "bytes": 8372,
+      "sha256": "a98a582a409f8c841862fcde143299cebb3af5db7f3e628a0d5e3a65bf487471",
+      "member": "main-gate/source-release.json"
+    },
+    {
+      "role": "actual Main report/audit/source/host policy proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/strict-sdk-replies.json",
+      "bytes": 134,
+      "sha256": "911832689afc895030a80e7f9a39b92497a8fe494d912a31f65125ab6d9a89e5",
+      "member": "main-gate/strict-sdk-replies.json"
+    },
+    {
+      "role": "original actual Main producer/command/postguard identity",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/timer-receipt.json",
+      "bytes": 757,
+      "sha256": "a3f5d9dc201cdc92cae6bdd7e4beeca983cfacb2bbe50fcf65380928094b1735",
+      "member": "main-gate/timer-receipt.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-index-stage.json",
+      "bytes": 3673,
+      "sha256": "ef8efef0b95f0b2a4068338006c4b14372b5bd032d757cff65acd9ba0ceffd63",
+      "member": "main-index-stage.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-initial-closure-preflight.json",
+      "bytes": 391,
+      "sha256": "f4af8be1e0bdff71f87626d767b2e8e01d7575974fa3f81efcfefea1a47784eb",
+      "member": "main-initial-closure-preflight.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-product-apply.json",
+      "bytes": 2232,
+      "sha256": "51215446482a5f13f09977df60f2147f24ea98a5aa00f9b0a8aff25883cf6840",
+      "member": "main-product-apply.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-product.patch",
+      "bytes": 128650,
+      "sha256": "8ef7b2ead8a79d8fff351ef2f0ca53ba3949f53c28975893213876caa8a371e3",
+      "member": "main-product.patch"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-bench-allocator-affinity.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-bench-allocator-affinity.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-bench-minima-papers.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-bench-minima-papers.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-bench-minima-writes.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-bench-minima-writes.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-bench-minima.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-bench-minima.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-hrrt-before-lock-fix.log",
+      "bytes": 262,
+      "sha256": "6909c0beecfa66b3629812d4d8497af3b434d929012ed4fda7f7864354e0324d",
+      "member": "metadata-hrrt-before-lock-fix.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-hrrt.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-hrrt.log"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-preflight.json",
+      "bytes": 2440,
+      "sha256": "89f95377c4e8ceb19aee646f55e13f93e82ae09076aa04dd5c99153804076bf1",
+      "member": "metadata-preflight.json"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-rrt.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-rrt.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-rrts.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-rrts.log"
+    },
+    {
+      "role": "original locked-offline graph receipt, including preserved first hrrt failure",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/metadata-ver1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "metadata-ver1.log"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-commands.json",
+      "bytes": 1919,
+      "sha256": "f606a936c468e294b55cba05a2ac312486aa1a1b1f677db492c84ee72d7d2cac",
+      "member": "native-final-commands.json"
+    },
+    {
+      "role": "exact-final native original log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-environment.log",
+      "bytes": 101,
+      "sha256": "50e56e120ca4d7e5aca85f107b431f070720c0ca69d81568923e7a33f9fa0b00",
+      "member": "native-final-environment.log"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-postguard.json",
+      "bytes": 2407,
+      "sha256": "b14e842141edbe37eaa7c4af0b8883b7b6e166903e35377ce26dd2e25af9d96c",
+      "member": "native-final-postguard.json"
+    },
+    {
+      "role": "exact-final native original log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-profile.log",
+      "bytes": 6840,
+      "sha256": "0be92f64a7aedb563b859d4e62bae6a5dafcfd0ead8636b3196e14b2500e066a",
+      "member": "native-final-profile.log"
+    },
+    {
+      "role": "exact-final native original log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-root-isolated.log",
+      "bytes": 1866,
+      "sha256": "5047da69ecb73a5247939a31227be3cb4bd5b0489c19f9d8c37de713d87b20a4",
+      "member": "native-final-root-isolated.log"
+    },
+    {
+      "role": "exact-final native original log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-root-v2.log",
+      "bytes": 2297,
+      "sha256": "efccddff040f34c91e20a41f977985636ed3a19c4c193453a76bd8ef0ae38161",
+      "member": "native-final-root-v2.log"
+    },
+    {
+      "role": "exact-final native original log",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-sdk.log",
+      "bytes": 49898,
+      "sha256": "5425e89edf9e97cb8e2c7085cdbd40a63faaa8d9ebdcb3efc8b3ae62c92934fa",
+      "member": "native-final-sdk.log"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final-summary.json",
+      "bytes": 1428,
+      "sha256": "c6e26ff2bb2a0ec1f5160bafd30488951d2901581e9e6dc917e758e2acd32a2b",
+      "member": "native-final-summary.json"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native-final.py",
+      "bytes": 3538,
+      "sha256": "48f4edbabc9329ac15ad5a32f0ed4a886aa0e433183ea9ad92e23e354e09ab00",
+      "member": "native-final.py"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/native.py",
+      "bytes": 3520,
+      "sha256": "87e1c046c4122ed88a8568e0da6de71e6848159951a7bbc0c70f234a450f75f5",
+      "member": "native.py"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/preflight.py",
+      "bytes": 1606,
+      "sha256": "acf7c3edb660d56fd23e4e431b876bb978768d99310014bac44abf4ca96d927f",
+      "member": "preflight.py"
+    },
+    {
+      "role": "reproducible fixture/build/native orchestration",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/run-fixtures.py",
+      "bytes": 5680,
+      "sha256": "26fad6cf57ef6f60b6d5d186f3136511b8b0404bcbcd40b2437955971492def1",
+      "member": "run-fixtures.py"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/source-freeze.json",
+      "bytes": 304036,
+      "sha256": "5d53b23c5a0cf1f94c6697bde2eaaea05e93aacbc6b94e88e9c80f4972fd8016",
+      "member": "source-freeze.json"
+    },
+    {
+      "role": "final source/native/bounded actual fixture proof",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/tested-source.tar.gz",
+      "bytes": 2910938,
+      "sha256": "67b18de2602e9892310b338493865961b58361fa933b102c37ff95779e47f5e3",
+      "member": "tested-source.tar.gz"
+    },
+    {
+      "role": "independent closed-model/source review",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/ic/affinity-production-source-peer-review.json",
+      "bytes": 13787,
+      "sha256": "23a8ecdc609defbec4e7b4b73e68879eed00df713b6de9bbef1eef30226be6c9",
+      "member": "peer/affinity-production-source-peer-review.json"
+    },
+    {
+      "role": "independent closed-model/source review",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/ic/bulk-affinity-source-peer-review.json",
+      "bytes": 14725,
+      "sha256": "a78b97b4f3e438dbcf90517560b2e30a8f5ff310c00e426dbd6b6af9374d381a",
+      "member": "peer/bulk-affinity-source-peer-review.json"
+    },
+    {
+      "role": "independent closed-model/source review",
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/ic/upgrade-leak-recovery.md",
+      "bytes": 7959,
+      "sha256": "6a75b42067cf1254c742890f0588aa1c0371360666a298c26263ca53cb8e17a9",
+      "member": "peer/upgrade-leak-recovery.md"
+    }
+  ],
+  "scope": "Closed original233-file qualification input set. Includes original compact results, complete derived18880execution/header ledgers, source/native/lifecycle proofs and metadata. Full raw trace module dictionaries and canonical binary/debug/source capsules are excluded and pinned by original receipts; the supplied tested-source.tar.gz is a source snapshot, not those canonical capsules. Derived ledgers do not reconstruct complete raw traces. Existing c865 controls remain external, already published.",
+  "verification": "PASS_ALL_233_ORIGINAL_MEMBERS"
+}

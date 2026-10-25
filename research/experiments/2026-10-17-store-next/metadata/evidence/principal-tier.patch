@@ -1,0 +1,34 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/map.rs b/ver1/crates/cdk-rsx-collections/src/map.rs
+index c9d1fd7..65ffc60 100644
+--- a/ver1/crates/cdk-rsx-collections/src/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map.rs
+@@ -27,7 +27,7 @@ pub use bulk::{BulkProgress, RetainProgress};
+ pub use navigation::MapReverseCursor;
+ 
+ const KIND: u32 = 1;
+-const MAP_SCHEMA: u64 = 0x4d41_505f_5350_0004;
++const MAP_SCHEMA: u64 = 0x4d41_505f_5350_0005;
+ const MAGIC: u32 = 0x534d_5042;
+ const HEADER: usize = 48;
+ const MAX_KEY_BYTES: usize = 512;
+@@ -271,7 +271,7 @@ impl<K: Codec, V: Codec> Profile<K, V> {
+         // Fixed separators are binary-searched, so wider branches can remove
+         // whole tree levels. Variable separators retain a bounded linear scan.
+         let (branch_width, branch_limit) = match K::FIXED_SIZE {
+-            Some(width) => (width, 128),
++            Some(width) => (width, if width > 16 && width <= 32 { 32 } else { 128 }),
+             None => (K::MAX_SIZE, 32),
+         };
+         // Map nodes use ordinary allocations; their private links carry exact
+diff --git a/ver1/crates/cdk-rsx-store/src/codec/principal.rs b/ver1/crates/cdk-rsx-store/src/codec/principal.rs
+index 641dfda..6e40dc6 100644
+--- a/ver1/crates/cdk-rsx-store/src/codec/principal.rs
++++ b/ver1/crates/cdk-rsx-store/src/codec/principal.rs
+@@ -6,6 +6,7 @@ use ic_principal::Principal;
+ impl Codec for Principal {
+     const SCHEMA: u64 = hash_schema_name("icrustmem.v1.ic-principal.length-padded-29");
+     const MAX_SIZE: usize = 30;
++    const FIXED_SIZE: Option<usize> = Some(Self::MAX_SIZE);
+     const REFERENCE_DEPTH: Option<u32> = Some(0);
+     fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
+         let bytes = self.as_slice();

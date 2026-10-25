@@ -1,0 +1,2 @@
+2026-10-17T04:11:29.333705Z  INFO pocket_ic_server: The PocketIC server is listening on port 37695
+PASS selected-stable: 30 actual query observations, trap/retry and KEEP

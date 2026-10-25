@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join,resolve,basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+import {checkInterface} from '../../bench/minima-papers/run.mjs';
+import {N,STARTS,Oracle,matrix,checkDifference} from '../../bench/minima-papers/oracles.mjs';
+import {createSession,traceCall,inspectCanister,json} from '../../bench/minima/measurement.mjs';
+import {stats,executionRows} from '../../bench/minima/run.mjs';
+import {extractPaperProfile} from '../../bench/minima-papers/profile.mjs';
+import {createWireActor,encodeWireInit} from '../../ver1/tools/wire-client.mjs';
+
+// Historical controls use their hash-bound source archive, not today's README
+// or working tree. All other records, including tool binaries and outputs,
+// retain exact byte checks. No stale-input exception or unchecked fallback.
+async function loadArtifact(directory,label){
+  const stem=join(resolve(directory),'minima-papers');
+  const manifestBytes=await readFile(stem+'.manifest.json'),manifest=JSON.parse(manifestBytes);
+  assert.equal(manifest.format,'cdk-rsx-typed-root-artifacts-v1');
+  assert.equal(manifest.sourceUnchangedDuringBuild,true);
+  const records=new Map();
+  function collect(value){
+    if(!value||typeof value!=='object')return;
+    if(typeof value.path==='string'&&typeof value.sha256==='string'){
+      assert.notEqual(basename(value.path),'game_of_compute_and_memory.md');
+      if(records.has(value.path))assert.equal(records.get(value.path).sha256,value.sha256);
+      records.set(value.path,value);
+    }
+    for(const child of Object.values(value))if(child&&typeof child==='object')collect(child);
+  }
+  collect(manifest);
+  const archived=manifest.outputs.find(x=>x.path.endsWith('.source-archive.json.gz'));assert.ok(archived);
+  const archiveBytes=await readFile(archived.path);
+  assert.equal(hash(archiveBytes),archived.sha256);assert.equal(archiveBytes.length,archived.bytes);
+  const archive=JSON.parse(gunzipSync(archiveBytes));assert.equal(archive.format,'cdk-rsx-exact-source-v1');
+  const frozen=new Map();
+  for(const entry of archive.files){
+    assert.notEqual(basename(entry.path),'game_of_compute_and_memory.md');
+    const bytes=Buffer.from(entry.contents_base64,'base64');
+    assert.equal(hash(bytes),entry.sha256);assert.equal(bytes.length,entry.bytes);
+    frozen.set(resolve(archive.recorded_build_root,entry.path),bytes);
+  }
+  let archivedInputs=0;
+  for(const record of records.values()){
+    const bytes=frozen.has(record.path)?(archivedInputs++,frozen.get(record.path)):await readFile(record.path);
+    assert.equal(hash(bytes),record.sha256,record.path);assert.equal(bytes.length,record.bytes,record.path);
+  }
+  const wasm=await readFile(stem+'.wasm'),ifaceBytes=await readFile(stem+'.wire.json'),iface=JSON.parse(ifaceBytes);
+  assert.equal(hash(wasm),manifest.wasmSha256);checkInterface(iface);
+  return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,wasmSha256:hash(wasm),manifestSha256:hash(manifestBytes),
+    interfaceSha256:hash(ifaceBytes),archiveSha256:hash(archiveBytes),filesChecked:records.size,archivedInputs,
+    commit:manifest.commit,scope:'Frozen canonical source archive checked against every manifest source record; nonarchived inputs and all outputs checked from original paths.'}};
+}
+
+const args={};
+for(let i=2;i<process.argv.length;i+=2)args[process.argv[i].slice(2)]=process.argv[i+1];
+assert.ok(args.artifact&&args.out);
+const out=resolve(args.out);await mkdir(out);
+const save=(name,value)=>writeFile(join(out,name),JSON.stringify(value,json,2)+'\n',{flag:'wx'});
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+await save('driver.json',{path:fileURLToPath(import.meta.url),sha256:hash(await readFile(fileURLToPath(import.meta.url))),args,
+  scope:'Matched populated trial; setup differs from full qualification. Complete endpoints, no subtraction. Separate physical updates; first measured operation and 32 warmed varied operations retained.'});
+const artifact=await loadArtifact(args.artifact,args.name??'trial');
+await save('artifact.json',artifact.receipt);
+let session;const rows=[],profiles=[];
+try {
+  session=await createSession({outputDir:out});
+  const id=await session.pic.createCanister({cycles:100_000_000_000_000_000n});
+  await session.pic.installCode({canisterId:id,wasm:artifact.wasm,arg:artifact.init});
+  const actor=createWireActor({pic:session.pic,canisterId:id,interface:artifact.iface});
+  for(let start=0;start<N;start+=32)assert.equal((await actor.seed(start,32)).found,32);
+  await actor.freeze();
+  for(let i=0;i<64;i++){if((await actor.graph_flush(4)).state===1)break;assert.ok(i<63);}
+  for(let i=0;i<1024;i++){
+    if((await actor.status()).rateless_state===2)break;
+    await actor.measure(1,0,0n,4096);assert.ok(i<1023);
+  }
+  checkDifference(await actor.rateless_difference());
+  const phobic=[];
+  for(let start=0;start<N;start+=128)phobic.push(...(await actor.phobic_indices(start,128)).map(Number));
+  assert.deepEqual([...phobic].sort((a,b)=>a-b),Array.from({length:N},(_,i)=>i));
+  const oracle=new Oracle({phobic}),baseline=await actor.status();
+  await save('baseline.json',{state:baseline,memory:await inspectCanister(session,id,{label:'populated'})});
+  const noops=[];await actor.noop();
+  const noop=await traceCall(session,{canisterId:id,label:'noop',expectedCalls:32,invoke:async()=>{for(let i=0;i<32;i++)noops.push(await actor.noop());}});
+  const ne=executionRows(noop,'noop',32);
+  rows.push({label:'noop',count:0,instructions:stats(ne.map(x=>x.instructions)),heapFees:stats(ne.map(x=>x.pageAccessInstructions)),accessed:stats(ne.map(x=>x.accessedPages)),dirty:stats(ne.map(x=>x.dirtyPages)),tracePath:noop.tracePath});
+  const selected=args.labels?new Set(args.labels.split(',')):null;
+  const cases=matrix().filter(row=>!selected||selected.has(row.label));
+  if(selected)assert.equal(cases.length,selected.size);
+  for(const row of cases){
+    if(row.kind===1)await actor.rateless_reset();
+    const first=await traceCall(session,{canisterId:id,label:`first-${row.label}`,expectedCalls:1,invoke:()=>actor.measure(row.kind,row.mode,STARTS[0],row.count)});
+    oracle.check(first.value,row,STARTS[0]);
+    if(row.kind===1)await actor.rateless_reset();
+    const replies=[];
+    const captured=await traceCall(session,{canisterId:id,label:row.label,expectedCalls:32,invoke:async()=>{
+      for(const start of STARTS){const r=await actor.measure(row.kind,row.mode,start,row.count);oracle.check(r,row,start);replies.push(r);}
+    }});
+    const e=executionRows(captured,'measure',32);
+    const result={...row,starts:STARTS,replies,first:first.summary,firstReply:first.value,
+      instructions:stats(e.map(x=>x.instructions)),body:stats(replies.map(x=>x.body_instructions)),
+      heapFees:stats(e.map(x=>x.pageAccessInstructions)),accessed:stats(e.map(x=>x.accessedPages)),dirty:stats(e.map(x=>x.dirtyPages)),tracePath:captured.tracePath};
+    rows.push(result);await writeFile(join(out,'rows.ndjson'),JSON.stringify(result,json)+'\n',{flag:'a'});
+  }
+  for(const label of (args.profiles??'phobic-query,ribbon-query,aeris-point,qsketch-estimate').split(',').filter(Boolean)){
+    const row=matrix().find(x=>x.label===label);assert.ok(row&&row.kind!==1);
+    const captured=await traceCall(session,{canisterId:id,label:`profile-${label}`,expectedCalls:1,profile:true,invoke:()=>actor.measure(row.kind,row.mode,STARTS[0],1)});
+    oracle.check(captured.value,{...row,count:1},STARTS[0]);
+    profiles.push({label,profile:extractPaperProfile(captured),tracePath:captured.tracePath});
+  }
+  await save('result.json',{status:'PASS',artifact:artifact.receipt,rows,profiles,final:await actor.status(),memory:await inspectCanister(session,id,{label:'final'})});
+  console.log(JSON.stringify({status:'PASS',rows:rows.length,profiles:profiles.length},json));
+}catch(error){await save('failure.json',{status:'FAIL',error:String(error),stack:error.stack,rows,profiles});throw error;}
+finally{if(session)await session.shutdown();}

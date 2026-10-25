@@ -1,0 +1,5974 @@
+{
+  "cases": [
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          512,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          512,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "retained",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271442,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174227,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272590,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174249,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273294,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173486,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 249064,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173516,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 250024,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173540,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250792,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203942,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182734,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203967,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182759,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203996,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262788,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181526,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194382,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181551,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194407,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181580,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194436,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271344,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174129,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272492,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174151,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273196,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173388,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 248966,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173418,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 249926,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173442,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250694,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203869,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182661,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203898,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262690,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181428,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194284,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181453,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194309,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181482,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194338,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 180439,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 177353,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 180859,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 340501,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 337455,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 256535,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 337834,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 337518,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 635089,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 519304,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 632865,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 527577,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 649946,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 631322,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 521595,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 492768,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 534640,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 501039,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 542076,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 523611,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 0,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          512,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          512,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "retained",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271442,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174227,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272590,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174249,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273294,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173486,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 249064,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173516,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 250024,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173540,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250792,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203942,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182734,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203967,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182759,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203996,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262788,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181526,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194382,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181551,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194407,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181580,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194436,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271344,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174129,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272492,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174151,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273196,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173388,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 248966,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173418,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 249926,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173442,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250694,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203869,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182661,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203898,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262690,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181428,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194284,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181453,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194309,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181482,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194338,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 180439,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 177353,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 180859,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 340501,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 337455,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 256535,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 337834,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 337518,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 635089,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 519304,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 632865,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 527577,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 649946,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 631322,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 521595,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 492768,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 534640,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 501039,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 542076,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 523611,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 1,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          512,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          1328128,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          512,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "retained",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271442,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174227,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272590,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174249,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273294,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173486,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 249064,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173516,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 250024,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173540,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250792,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203942,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182734,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203967,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182759,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203996,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262788,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181526,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194382,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181551,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194407,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181580,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194436,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 174195,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271344,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 174129,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272492,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 174151,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 273196,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 173388,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 248966,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 173418,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 249926,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 173442,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 250694,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 203844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 182636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 203869,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 182661,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 203898,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 262690,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181428,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194284,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 181453,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194309,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 181482,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194338,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 180439,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 177353,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 180859,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 340501,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 337455,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 256535,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 337834,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 337518,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 635089,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 519304,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 632865,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 527577,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 649946,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 631322,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 521595,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 492768,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 534640,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 501039,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 542076,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 523611,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 2,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "placement": "retained",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 363026,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254589,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364174,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254611,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364878,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333848,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420648,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333878,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421608,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333902,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422376,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204304,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573536,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204329,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573561,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204358,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573590,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181888,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603284,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261913,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603309,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261942,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683338,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 362928,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254491,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364076,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254513,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364780,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333750,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420550,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333780,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421510,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333804,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422278,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204206,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573438,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204231,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573463,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204260,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573492,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181790,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603186,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261815,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603211,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683240,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513596,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 508801,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513563,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 513658,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 427316,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 427991,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 427242,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 427379,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 780785,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 680324,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 793094,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 689413,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 801365,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 782769,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 602001,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 574156,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 695046,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 663243,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 783867,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 604017,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 0,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "placement": "retained",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 363026,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254589,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364174,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254611,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364878,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333848,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420648,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333878,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421608,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333902,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422376,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204304,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573536,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204329,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573561,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204358,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573590,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181888,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603284,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261913,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603309,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261942,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683338,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 362928,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254491,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364076,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254513,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364780,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333750,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420550,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333780,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421510,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333804,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422278,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204206,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573438,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204231,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573463,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204260,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573492,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181790,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603186,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261815,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603211,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683240,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513596,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 508801,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513563,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 513658,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 427316,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 427991,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 427242,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 427379,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 780785,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 680324,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 793094,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 689413,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 801365,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 782769,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 602001,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 574156,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 695046,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 663243,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 783867,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 604017,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 1,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "before": {
+        "stable_capacity_bytes": "65536",
+        "store_stats": [
+          2376704,
+          355,
+          1305344,
+          9,
+          0,
+          2376192,
+          512,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "19202048"
+      },
+      "placement": "retained",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 363026,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254589,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364174,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254611,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364878,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333848,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420648,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333878,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421608,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333902,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422376,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204304,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573536,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204329,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573561,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204358,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573590,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181888,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603284,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261913,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603309,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261942,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683338,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88457,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103864,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 254557,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 362928,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 254491,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 364076,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 254513,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 364780,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 333750,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 420550,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 333780,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 421510,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 333804,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 422278,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204206,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10573438,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204231,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10573463,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204260,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10573492,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 181790,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3603186,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 261815,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3603211,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 261844,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3683240,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 88359,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 103766,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513596,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 508801,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 180839,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 177621,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513563,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 513658,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 427316,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 427991,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 337878,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 256803,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 427242,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 427379,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 780785,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 680324,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 793094,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 689413,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 801365,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 782769,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 602001,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 574156,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 695046,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 663243,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 783867,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 604017,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 2,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          1327616,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          1327616,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271148,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95386,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272168,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95472,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174543,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247858,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174509,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248754,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174469,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249458,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204840,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263368,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204737,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263265,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204830,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263358,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182216,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194808,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182177,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194769,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182142,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194734,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271089,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95288,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272070,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95374,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174445,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247760,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174411,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248656,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174371,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249360,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204742,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263270,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204639,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263167,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204732,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263260,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182118,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194710,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182079,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194671,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182044,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 341763,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 178895,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 341962,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 341761,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 338571,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 177847,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 338793,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 338506,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 785035,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 684950,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788411,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 690340,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 806623,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 786955,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 520144,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 497664,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 530306,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 503052,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 536902,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 522032,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 0,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          1327616,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          1327616,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271148,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95386,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272168,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95472,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174543,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247858,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174509,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248754,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174469,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249458,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204840,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263368,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204737,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263265,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204830,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263358,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182216,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194808,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182177,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194769,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182142,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194734,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271089,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95288,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272070,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95374,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174445,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247760,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174411,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248656,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174371,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249360,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204742,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263270,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204639,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263167,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204732,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263260,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182118,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194710,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182079,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194671,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182044,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 341763,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 178895,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 341962,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 341761,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 338571,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 177847,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 338793,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 338506,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 785035,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 684950,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788411,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 690340,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 806623,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 786955,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 520144,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 497664,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 530306,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 503052,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 536902,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 522032,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 1,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          55,
+          76544,
+          9,
+          0,
+          1327616,
+          1327616,
+          32,
+          17808,
+          49152
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "1376256",
+        "store_stats": [
+          2655232,
+          52,
+          64256,
+          9,
+          0,
+          1327616,
+          1327616,
+          30,
+          16560,
+          36864
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 100,
+      "samples": [
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271148,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95386,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272168,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95472,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174543,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247858,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174509,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248754,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174469,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249458,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204840,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263368,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204737,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263265,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204830,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263358,
+          "count": 100,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182216,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194808,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182177,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194769,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182142,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194734,
+          "count": 100,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 95482,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 271089,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 95288,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 272070,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 95374,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 352838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 174445,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 247760,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 174411,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 248656,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 174371,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 249360,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 204742,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 263270,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204639,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 263167,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 204732,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 263260,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182118,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 194710,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182079,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 194671,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182044,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 194636,
+          "count": 100,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 341763,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 178895,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 341962,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 341761,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 338571,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 177847,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 338793,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 338506,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 785035,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 684950,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788411,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 690340,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 806623,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 786955,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 520144,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 497664,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 530306,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 503052,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 536902,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 522032,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 2,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359916,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175660,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175746,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441704,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94817,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496626,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94783,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417522,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94743,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418226,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205114,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519786,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 205011,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519683,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285104,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519776,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182490,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629326,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182451,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629287,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182416,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629252,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359857,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175562,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175648,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441606,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94719,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496528,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94685,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417424,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94645,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418128,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205016,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519688,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204913,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519585,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285006,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519678,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182392,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629228,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182353,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629189,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182318,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629154,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513477,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 509132,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513316,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 673475,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 667234,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 748092,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 667096,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 667169,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 779209,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 685956,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788635,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 692162,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 795826,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 941129,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 840462,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 898876,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 690624,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 745080,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 938184,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 842350,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 0,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359916,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175660,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175746,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441704,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94817,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496626,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94783,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417522,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94743,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418226,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205114,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519786,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 205011,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519683,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285104,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519776,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182490,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629326,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182451,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629287,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182416,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629252,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359857,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175562,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175648,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441606,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94719,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496528,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94685,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417424,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94645,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418128,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205016,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519688,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204913,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519585,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285006,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519678,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182392,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629228,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182353,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629189,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182318,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629154,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513477,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 509132,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513316,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 673475,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 667234,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 748092,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 667096,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 667169,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 779209,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 685956,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788635,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 692162,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 795826,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 941129,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 840462,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 898876,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 690624,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 745080,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 938184,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 842350,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 1,
+      "values_and_population_verified": true
+    },
+    {
+      "after": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1956,
+          1194624,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "before": {
+        "stable_capacity_bytes": "2424832",
+        "store_stats": [
+          3703808,
+          355,
+          1305344,
+          9,
+          0,
+          1327616,
+          2376192,
+          1950,
+          1190880,
+          1277952
+        ],
+        "wasm_capacity_bytes": "18153472"
+      },
+      "placement": "stable",
+      "population": 10000,
+      "samples": [
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359916,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175660,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360936,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175746,
+          "count": 1,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441704,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94817,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496626,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94783,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417522,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94743,
+          "count": 1,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418226,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205114,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519786,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 205011,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519683,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285104,
+          "count": 32,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519776,
+          "count": 10000,
+          "mode": "query",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182490,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629326,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182451,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629287,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182416,
+          "count": 32,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629252,
+          "count": 10000,
+          "mode": "query",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89378,
+          "count": 1,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188195,
+          "count": 32,
+          "mode": "query",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 175756,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 359857,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_get"
+        },
+        {
+          "body_instructions": 175562,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 360838,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_get"
+        },
+        {
+          "body_instructions": 175648,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 441606,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_get"
+        },
+        {
+          "body_instructions": 94719,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 496528,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_get"
+        },
+        {
+          "body_instructions": 94685,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 417424,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_get"
+        },
+        {
+          "body_instructions": 94645,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 418128,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_get"
+        },
+        {
+          "body_instructions": 205016,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 10519688,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_deque_scan"
+        },
+        {
+          "body_instructions": 204913,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 10519585,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_ring_scan"
+        },
+        {
+          "body_instructions": 285006,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 10519678,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "principal_log_scan"
+        },
+        {
+          "body_instructions": 182392,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 3629228,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_deque_scan"
+        },
+        {
+          "body_instructions": 182353,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 3629189,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_ring_scan"
+        },
+        {
+          "body_instructions": 182318,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 3629154,
+          "count": 10000,
+          "mode": "update_read",
+          "operation": "u64_log_scan"
+        },
+        {
+          "body_instructions": 89280,
+          "count": 1,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 188097,
+          "count": 32,
+          "mode": "update_read",
+          "operation": "scalar_get"
+        },
+        {
+          "body_instructions": 513477,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 509132,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 342070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 339070,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 513316,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 673475,
+          "count": 1,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 667234,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 748092,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 338901,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 338022,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 667096,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 667169,
+          "count": 1,
+          "mode": "update",
+          "operation": "u64_log_append"
+        },
+        {
+          "body_instructions": 779209,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_back"
+        },
+        {
+          "body_instructions": 685956,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_back"
+        },
+        {
+          "body_instructions": 788635,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_push_front"
+        },
+        {
+          "body_instructions": 692162,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_deque_pop_front"
+        },
+        {
+          "body_instructions": 795826,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_ring_push"
+        },
+        {
+          "body_instructions": 941129,
+          "count": 32,
+          "mode": "update",
+          "operation": "principal_log_append"
+        },
+        {
+          "body_instructions": 840462,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_back"
+        },
+        {
+          "body_instructions": 898876,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_back"
+        },
+        {
+          "body_instructions": 690624,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_push_front"
+        },
+        {
+          "body_instructions": 745080,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_deque_pop_front"
+        },
+        {
+          "body_instructions": 938184,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_ring_push"
+        },
+        {
+          "body_instructions": 842350,
+          "count": 32,
+          "mode": "update",
+          "operation": "u64_log_append"
+        }
+      ],
+      "trial": 2,
+      "values_and_population_verified": true
+    }
+  ],
+  "measure": "performance_counter(0) delta around the root read/write scope; excludes ingress decoding and reply serialization",
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "status": "complete",
+  "store_stats_fields": [
+    "logical_bytes",
+    "allocated_blocks",
+    "allocated_bytes",
+    "live_resources",
+    "retired_resources",
+    "retained_logical_bytes",
+    "stable_logical_bytes",
+    "private_slots",
+    "private_slot_bytes",
+    "pool_reserved_bytes"
+  ],
+  "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/principal/research/experiments/2026-10-17-store-next/principal/evidence/sequence-object-only/wasm/principal-sequence.wasm",
+  "wasm_sha256": "6cf32224568cae4dd36b6771086e46d7cdff8b1127254c64e64436a1d22c6849"
+}

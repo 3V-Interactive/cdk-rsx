@@ -1,0 +1,271 @@
+{
+  "status": "complete",
+  "qualification_only_not_performance_comparison": true,
+  "pocketic_version": "pocket-ic-server 16.0.0",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wasm64_artifacts": 12,
+  "cases_passed": 10,
+  "ordinary_collection_lifecycle_cases": 8,
+  "typed_root_child_conversion_cases": 2,
+  "compiler_input_closures": 12,
+  "source_inputs": 450,
+  "source_archive_members": 453,
+  "source_archive_sha256": "41e955d3efba24e11f26f4e94f8d110804d7ec22fc284a1026b3e3292feed3d9",
+  "source_archive_bytes": 786031,
+  "receipts": {
+    "build-execution.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/build-execution.json",
+      "sha256": "a9ae9cb9a099eea9c9169f03096197d1d8450c479d24893e99a546d3a93656fe"
+    },
+    "sources.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/sources.json",
+      "sha256": "8b626b0dcd253f5377e016705e8a0ce0645ade6c3d989d8a24784127280c08be"
+    },
+    "artifacts.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/artifacts.json",
+      "sha256": "99b90257c7db31333a462f11dfa925353373b51076d727a0a34998977c6684ec"
+    },
+    "compiler-inputs.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/compiler-inputs.json",
+      "sha256": "33b3dcd5eda836ecc1de76125bee5a8bdb1c90b1c79dc2f29922d97859dc4341"
+    },
+    "source-archive.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/source-archive.json",
+      "sha256": "a97628847713d4940dbba398704f14634c96a9366cf109e49225d44e74834fd3"
+    },
+    "execution.json": {
+      "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/execution.json",
+      "sha256": "bba32fa62ecd2f64fab3a650f283961399e35b3457b654fa9acd32af89756a80"
+    }
+  },
+  "cleanup": {
+    "drivers_reaped": 10,
+    "temporary_directories_removed": 10,
+    "remaining_owned_servers": 0
+  },
+  "cases": [
+    {
+      "label": "radix-map-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/radix-map-retained.json",
+        "sha256": "00de275f881c2ea2ebaaef7dfb90ee6ff894aeaec4ce5499d76288860aea1636"
+      },
+      "kind": "radix-map",
+      "placement": "retained",
+      "exact_entries": 1152,
+      "boundary_values": [
+        4097,
+        4096,
+        4095,
+        4096
+      ]
+    },
+    {
+      "label": "radix-map-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/radix-map-stable.json",
+        "sha256": "18e23e0d9b2431f4266cef8397cca39ed5dbcf59e7770305d873c4fde1a4333c"
+      },
+      "kind": "radix-map",
+      "placement": "stable",
+      "exact_entries": 1152,
+      "boundary_values": [
+        4097,
+        4096,
+        4095,
+        4096
+      ]
+    },
+    {
+      "label": "hash-map-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/hash-map-retained.json",
+        "sha256": "10533e191b35fd1d71f48a3b3951137825dc20b40c40dd957642d18f2bed48c0"
+      },
+      "kind": "hash-map",
+      "placement": "retained",
+      "exact_entries": 1152,
+      "boundary_values": [
+        4080,
+        17,
+        128,
+        1
+      ]
+    },
+    {
+      "label": "hash-map-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/hash-map-stable.json",
+        "sha256": "882f579c24a78ce750ad32bf3fb234022f6fc78b39e99ca1ca6918ba8cbd4010"
+      },
+      "kind": "hash-map",
+      "placement": "stable",
+      "exact_entries": 1152,
+      "boundary_values": [
+        4080,
+        17,
+        128,
+        1
+      ]
+    },
+    {
+      "label": "hash-set-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/hash-set-retained.json",
+        "sha256": "cd70c7cbb0cba73dad99fc761afd639628a5bf7cc1c21f0fe7f356365bef3232"
+      },
+      "kind": "hash-set",
+      "placement": "retained",
+      "exact_entries": 1152,
+      "boundary_values": [
+        64,
+        32,
+        32
+      ]
+    },
+    {
+      "label": "hash-set-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/hash-set-stable.json",
+        "sha256": "d7230030257987f270ded5c5c4e902a31e5204e0c5a92bcf6a1e04311059373f"
+      },
+      "kind": "hash-set",
+      "placement": "stable",
+      "exact_entries": 1152,
+      "boundary_values": [
+        64,
+        32,
+        32
+      ]
+    },
+    {
+      "label": "bloom-filter-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/bloom-filter-retained.json",
+        "sha256": "6e20e914550ae7b87fa9e4bc34c37de417dac656d81391971780c1e6e3d84e35"
+      },
+      "kind": "bloom-filter",
+      "placement": "retained",
+      "exact_entries": null,
+      "boundary_values": [
+        32,
+        512,
+        512,
+        0,
+        256
+      ]
+    },
+    {
+      "label": "bloom-filter-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/bloom-filter-stable.json",
+        "sha256": "1ad16e566fbf04dcbfcc42f051684d6a4baa1100d532279d8505d994228a83ae"
+      },
+      "kind": "bloom-filter",
+      "placement": "stable",
+      "exact_entries": null,
+      "boundary_values": [
+        32,
+        512,
+        512,
+        0,
+        256
+      ]
+    },
+    {
+      "label": "conversion-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/conversion-retained.json",
+        "sha256": "f0d872449a44deccecb247496c5e327da1577b39ca81de95b9e3be1c1837ad39"
+      },
+      "kind": "conversion",
+      "placement": "retained",
+      "conversion_after_mutation_and_reopen": [
+        2,
+        66,
+        6,
+        8496,
+        2468,
+        74496,
+        8468
+      ],
+      "derived_wire_map": {
+        "v1_profile": [
+          8,
+          28,
+          31,
+          0
+        ],
+        "v2_profile": [
+          16,
+          44,
+          31,
+          0
+        ],
+        "v1_v2_late_trap_and_same_input_retry": true,
+        "v1_v2_populated_keep": true,
+        "typed_conversion": true,
+        "exact_sorted_values_and_tags": true
+      }
+    },
+    {
+      "label": "conversion-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/conversion-stable.json",
+        "sha256": "10c46dca8f526711b1dbd41f3533f24a29e1829a2439dbebb0338597550effec"
+      },
+      "kind": "conversion",
+      "placement": "stable",
+      "conversion_after_mutation_and_reopen": [
+        2,
+        66,
+        6,
+        8496,
+        2468,
+        74496,
+        8468
+      ],
+      "derived_wire_map": {
+        "v1_profile": [
+          8,
+          28,
+          31,
+          1
+        ],
+        "v2_profile": [
+          16,
+          44,
+          31,
+          1
+        ],
+        "v1_v2_late_trap_and_same_input_retry": true,
+        "v1_v2_populated_keep": true,
+        "typed_conversion": true,
+        "exact_sorted_values_and_tags": true
+      }
+    }
+  ],
+  "compiled_profile_coverage": {
+    "derived_value_object_widths": [
+      8,
+      16
+    ],
+    "hash_with_u64_key": "inline to external during typed V1-to-V2 conversion",
+    "radix": "inline to inline during typed V1-to-V2 conversion",
+    "historical_internal_format_conversion": false,
+    "map_derived_record": "canonical wire values 28 to 44 bytes during typed V1-to-V2 conversion; object widths 8/16 are codec capabilities, not stored representation"
+  },
+  "limits": [
+    "Eight ordinary cases reopen the same artifact/contract; two conversion cases use distinct V1/V2 artifacts.",
+    "Temporary boundary resources are not persisted across upgrades.",
+    "Retained rollback compares logical values, references, counters and capacities, not a full Wasm memory image.",
+    "Bloom entry cardinality is unavailable and remains null."
+  ],
+  "final_source_alignment": {
+    "manifest": "research/artifacts/2026-10-17-round8/qualification/source.json",
+    "sha256": "39856fd5597f5923ce1750b2614f5fcecb69dc2eeffa9653d014806a54d705f5",
+    "matching_shared_inputs": 232
+  },
+  "derived_wire_map_late_traps": 4,
+  "derived_wire_map_same_contract_keep": 4
+}

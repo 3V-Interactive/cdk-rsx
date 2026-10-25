@@ -1,0 +1,28 @@
+  (func $_RNvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5get64 (type 5) (param i64 i64 i64) (result i64)
+    (local i64)
+    local.get 2
+    i64.const 8
+    i64.add
+    local.set 3
+    block  ;; label = @1
+      block  ;; label = @2
+        local.get 2
+        i64.const -9
+        i64.gt_u
+        br_if 0 (;@2;)
+        local.get 3
+        local.get 1
+        i64.le_u
+        br_if 1 (;@1;)
+      end
+      local.get 2
+      local.get 3
+      local.get 1
+      i64.const 1110096
+      call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+      unreachable
+    end
+    local.get 0
+    local.get 2
+    i64.add
+    i64.load align=1)

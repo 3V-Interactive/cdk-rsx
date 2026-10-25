@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "bench/benchmark.mjs",
+    "--users=100000",
+    "--rates-per-subnet=250",
+    "--subnets=8",
+    "--canisters-per-subnet=8",
+    "--channels=2000",
+    "--seed=42",
+    "--payload-bytes=128",
+    "--warmup-rounds=40",
+    "--measure-rounds=80",
+    "--round-ms=333",
+    "--max-drain-rounds=300",
+    "--batch-items=1024",
+    "--batch-bytes=1900000",
+    "--instruction-budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=130",
+    "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "--build-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250"
+  ],
+  "workingDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/chat-outer-harness",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer",
+  "results": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250",
+  "startedAt": "2026-10-19T00:16:25.227193+00:00",
+  "compilationPerformed": false,
+  "returncode": 0,
+  "processHostSeconds": 361.2234449699754,
+  "finishedAt": "2026-10-19T00:22:26.450763+00:00"
+}

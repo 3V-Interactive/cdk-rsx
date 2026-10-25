@@ -1,0 +1,13 @@
+[package]
+name = "app-scenarios-upstream-protocol"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "app_scenarios_protocol"
+path = "../../protocol/src/lib.rs"
+
+[dependencies]
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }

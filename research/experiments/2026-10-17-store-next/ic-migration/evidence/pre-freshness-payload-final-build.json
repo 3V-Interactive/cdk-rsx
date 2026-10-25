@@ -1,0 +1,31 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/ver1",
+  "sdk_git_head": "00fd490426f612f3987d1d3580110691a30a2f5f",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/canister",
+  "sdk_source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "fixture_inputs": {
+    "Cargo.lock": "75c967aecebd05ea2776666c65dc23e2a8561b856c0779eedcf4c54ba8955ed6",
+    "Cargo.toml": "a05b92698c009bb7b22ab205e5f51958a13b3455fb36b83ca15981e8bcbdb105",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "d7d027072a96a6443170d470e0f5012e43da3978974ddc5d05d7f7e2bca7c90e",
+    "src/lib.rs": "c7cc104d2dd72dee63cad44b82146baf6f7f5a0868f58072dbf41e9b428f207f",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "built_versions": [
+    "v2"
+  ],
+  "artifacts": {
+    "retained-v1.wasm": "58eccb2aeac2a6dc8c86a76e8df625ceb6f9a6f05b07c19975bdfae47a68182e",
+    "retained-v2.wasm": "df0084d12751446369526edf32d691cc4b808de4f1af06a0ead872d57a4a5d5e",
+    "stable-v1.wasm": "a23c6de8c3777ad6b9445d80e6cad4e116dda3eb360b058f285bd2e42b62a8a2",
+    "stable-v2.wasm": "981c0d2821889e2f09528a3962f456d050565549c64466eae8ca709a59f2e442"
+  },
+  "v1_source_mode": "payload-topology128",
+  "v1_sdk_source_inventory_sha256": "afb815dbd01436c85df5465384a55842a69c40e5c873282e09dcee99f9268ce1",
+  "qualification": "final integrated SDK; V1 explicitly reused from frozen prior source"
+}

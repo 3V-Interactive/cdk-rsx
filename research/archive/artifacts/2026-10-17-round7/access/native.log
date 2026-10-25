@@ -1,0 +1,165 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.05s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/b39896e54ac1a981/out/cdk_rsx_store-b39896e54ac1a981)
+
+running 53 tests
+test codec::contract::tests::const_sha256_matches_standard_vector ... ok
+test codec::memory_version_tests::memory_revisions_use_only_the_terminal_module_component ... ok
+test memory::tests::a_single_backing_has_no_stable_allocation_domain ... ok
+test memory::tests::hybrid_identity_must_match_both_domains ... ok
+test memory::tests::hybrid_routes_equal_offsets_to_independent_backings ... ok
+test memory::tests::hybrid_rejects_crossing_or_overflowing_the_storage_tag ... ok
+test codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected ... ok
+test module::upgrade::engine::tests::cursor_frame_rejects_encoded_lengths_outside_its_compiled_bound ... ok
+test module::upgrade::engine::tests::cursor_frames_use_exact_compiled_bounds_in_both_slots ... ok
+test storage::hybrid_allocator_tests::inline_cache_promotes_and_replaces_without_losing_entries ... ok
+test binding::tests::collection_author_capability_preserves_query_and_update_authority ... ok
+test module::migration::birth_tests::constructor_reachability_tracks_duplicate_edges_and_explicit_retirement ... ok
+test module::migration::birth_tests::discarded_new_resource_cannot_commit_even_if_error_is_caught ... ok
+test module::migration::birth_tests::caught_source_write_rejects_the_command_and_rolls_back_births ... ok
+test module::upgrade::engine::tests::corrupt_alias_cycle_and_node_tag_are_rejected ... ok
+test module::tests::default_root_attachment_is_independent_of_representation_and_type_name ... ok
+test module::tests::forced_name_hash_collision_never_binds_or_overwrites_another_instance ... ok
+test storage::directory::tests::metadata_insert_update_and_owner_creation_roll_back ... ok
+test storage::directory::tests::maximum_depth_lookup_has_a_fixed_validation_cost ... ok
+test storage::hybrid_allocator_tests::publication_preflight_rejects_bounds_and_revision_overflow_before_writing ... ok
+test module::migration::disposal_tests::converted_object_still_aliased_inside_adopted_container_does_not_block_upgrade_cleanup ... ok
+test module::upgrade::engine::tests::alias_metadata_has_no_retaining_edges_and_retires_with_engine ... ok
+test module::migration::birth_tests::constructor_accepts_new_nested_graph_and_adopts_frozen_handles ... ok
+test module::migration::birth_tests::constructor_cannot_reclaim_or_recursively_dispose_adopted_source ... ok
+test module::migration::disposal_tests::abort_preserves_source_until_its_last_root_reference_is_removed ... ok
+test module::migration::disposal_tests::explicit_disposal_of_adopted_handle_finishes_then_waits_for_last_alias ... ok
+test module::migration::disposal_tests::old_root_disposal_reclaims_removed_descendants_and_preserves_adopted_alias ... ok
+test module::upgrade::engine::tests::full_identity_distinguishes_store_slot_and_serial ... ok
+test module::upgrade::engine::tests::compiled_frame_extents_reopen_in_both_backings_and_reject_mismatches ... ok
+test storage::graph::tests::reverse_pointer_stale_incarnation_is_rejected ... ok
+test storage::graph::tests::reverse_pointer_foreign_owner_is_rejected ... ok
+test storage::graph::tests::reverse_pointer_wrong_target_is_rejected ... ok
+test storage::graph::tests::broken_reverse_neighbors_prevent_unlink ... ok
+test storage::hybrid_allocator_tests::freed_interior_headers_do_not_regain_authority_in_reused_extents ... ok
+test storage::hybrid_allocator_tests::immutable_admission_preserves_bounds_and_control_kind ... ok
+test storage::pool::tests::unclaimed_reused_slab_bytes_are_not_public_payload ... ok
+test storage::pool::tests::private_release_control_cache_rejects_retirement_and_resource_reuse ... ok
+test storage::pool::tests::active_slab_is_not_dirtied_when_full_slabs_become_reusable ... ok
+test storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries ... ok
+test storage::pool::tests::active_and_listed_empty_slabs_share_one_retention_budget ... ok
+test storage::pool::tests::promoted_pool_metadata_revokes_cached_public_payload_authority ... ok
+test storage::pool::tests::capacity_one_slabs_cycle_between_full_and_reusable ... ok
+test storage::pool::tests::private_release_requires_exact_control_and_class_on_cache_miss ... ok
+test storage::pool::tests::valid_looking_slot_bytes_do_not_create_public_allocation_authority ... ok
+test module::upgrade::engine::tests::aliases_reopen_and_replace_without_allocating_or_changing_other_entries ... ok
+test storage::pool::tests::slab_retirement_does_not_follow_a_reclaimed_control ... ok
+test storage::placement::tests::group_return_threshold_preserves_small_fragments_and_returns_large_results ... ok
+test storage::directory::tests::exact_keys_zero_values_and_all_branch_bits_survive_reopen ... ok
+test storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena ... ok
+test storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image ... ok
+test module::upgrade::engine::tests::every_key_bit_can_form_a_bounded_branch ... ok
+test storage::pool::tests::slab_address_resolution_works_after_first_arena ... ok
+test storage::hybrid_allocator_tests::compact_authority_bands_cross_boundaries_and_reject_metadata ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.85s
+
+     Running tests/bindings.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/353059d9ed9d4dae/out/bindings-353059d9ed9d4dae)
+
+running 8 tests
+test opaque_codec_is_identical_and_visits_its_child ... ok
+test generated_constructor_keeps_injected_dependency_and_configuration ... ok
+test construct_return_use_and_attach_across_distinct_operations ... ok
+test shared_service_identity_and_pure_child_rejection ... ok
+test moving_handles_preserves_identity_but_transient_services_do_not_pin ... ok
+test bound_actor_admission_rejects_frozen_and_replaced_catalogs ... ok
+test nested_access_inside_edit_rejected_before_snapshot_writeback ... ok
+test bound_actor_admission_remains_store_specific ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/object_access.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/ea717b7881c5fd1c/out/object_access-ea717b7881c5fd1c)
+
+running 8 tests
+test admission_never_blesses_another_layout_or_out_of_bounds_range ... ok
+test retirement_and_descriptor_reuse_reject_previously_admitted_identity ... ok
+test root_removal_and_logical_size_changes_invalidate_admission ... ok
+test freed_then_reused_root_cannot_revive_old_block_authority ... ok
+test root_relocation_updates_already_admitted_aliases ... ok
+test typed_and_full_payload_writes_are_immediately_visible_through_aliases ... ok
+test nested_callbacks_keep_outer_bytes_valid_for_direct_and_copying_backends ... ok
+test admitted_offsets_remain_valid_when_native_backing_moves ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/object_preflight.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/68ea627550f9e664/out/object_preflight-68ea627550f9e664)
+
+running 8 tests
+test cold_invalid_identity_layout_and_range_never_reach_the_callback ... ok
+test cold_fixed_field_fuses_stable_admission_in_both_scopes_then_reads_narrowly ... ok
+test distant_fields_use_bounded_header_and_narrow_payload_reads ... ok
+test nested_cold_projections_do_not_replace_outer_scratch ... ok
+test cold_preflight_checks_allocation_capacity_identity_and_owner ... ok
+test typed_full_record_and_fixed_field_writes_share_current_object_bytes ... ok
+test write_aliases_see_mutation_and_relocation_after_prior_admission ... ok
+test fused_write_admission_does_not_survive_free_retirement_or_reuse ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/read_admission.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/00f2f7097e38d17f/out/read_admission-00f2f7097e38d17f)
+
+running 1 test
+test read_admission_preserves_facts_and_identity_through_spill_eviction_and_new_scopes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/root_admission.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/ed980abc6864dae1/out/root_admission-ed980abc6864dae1)
+
+running 3 tests
+test only_the_current_root_skips_bitmap_admission_in_cold_read_and_write_paths ... ok
+test root_authority_still_requires_current_owner_and_live_resource_incarnation ... ok
+test freeing_current_root_revokes_saved_block_identity_before_same_scope_reuse ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/storage_access.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/9c999751ecc1995f/out/storage_access-9c999751ecc1995f)
+
+running 7 tests
+test allocation_link_publication_preserves_graph_and_every_metadata_field ... ok
+test typed_metadata_updates_preserve_unmodified_fields_and_ignore_supplied_revision ... ok
+test initialized_allocation_overwrites_reused_bytes_and_zeroes_only_its_tail ... ok
+test copying_backend_reuses_scratch_and_nested_callbacks_keep_owned_results ... ok
+test batch_publication_is_one_revision_and_preserves_graph_and_allocation_links ... ok
+test later_invalid_batch_range_aborts_and_host_restores_all_bytes ... ok
+test private_decoding_preserves_nested_lends_on_direct_and_copying_backends ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/storage_invariants.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/bc0e789a72373191/out/storage_invariants-bc0e789a72373191)
+
+running 27 tests
+test formatting_existing_store_is_rejected ... ok
+test unknown_memory_is_not_silently_formatted ... ok
+test allocation_writes_and_frees_invalidate_resource_revision ... ok
+test block_contents_and_handles_survive_reopen ... ok
+test descriptor_ownership_survives_reopen ... ok
+test every_retention_count_change_invalidates_both_resource_revisions ... ok
+test free_space_is_reused_across_allocation_sizes ... ok
+test caught_mutation_errors_still_abort_the_whole_command ... ok
+test collection_mutation_error_traps_and_restores_prior_writes ... ok
+test freed_block_handle_never_aliases_a_replacement ... ok
+test retiring_source_releases_edges_before_target_can_retire ... ok
+test error_rolls_back_created_resources_and_metadata ... ok
+test warmed_read_caches_still_validate_complete_resource_and_block_identities ... ok
+test block_extent_checks_prevent_adjacent_resource_corruption ... ok
+test panic_rolls_back_before_unwinding_to_caller ... ok
+test interleaved_owner_retirement_queues_resume_without_false_zero ... ok
+test rollback_restores_writes_frees_and_allocation_state ... ok
+test counted_retention_edges_block_retirement_until_released ... ok
+test aborted_retirement_restores_both_durable_and_cached_queue_heads ... ok
+test retirement_is_bounded_durable_and_owner_scoped ... ok
+test reference_cycles_and_cross_owner_edges_are_rejected ... ok
+test backing_write_failures_leave_preexisting_data_consistent ... ok
+test retention_tree_handles_branching_and_nonsequential_removal ... ok
+test mixed_size_churn_preserves_all_live_blocks_across_reopen ... ok
+test freeing_head_tail_and_root_preserves_unrelated_metadata ... ok
+test repeated_payload_writes_preserve_metadata_and_persist_current_revision ... ok
+test write_cache_rejects_freed_retired_and_reused_identities ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+

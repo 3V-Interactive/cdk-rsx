@@ -1,0 +1,499 @@
+{
+  "actual_pocketic": {
+    "all_16_snapshot_lookups_and_16_vote_lookups_preserved": true,
+    "check_groups": 7,
+    "checks": [
+      "fresh V1 install, real controller/nonmember rejection, votes, grant reservation and insufficient funds",
+      "old Ballots snapshot and new proposal disagree with current Membership exactly as intended",
+      "V1-to-V2 KEEP preserves four proposal summaries, all 16 sampled weights/votes, changed Membership and Treasury grant",
+      "removed snapshot member can abstain, new current member cannot vote old proposal, new openings use injected current Membership",
+      "post-upgrade decisions use old weights and retained votes; local grant outcomes commit exactly once with bound pages",
+      "same-version V2 KEEP preserves abstention, descriptions, completed grants and current service injection",
+      "fresh V2 install binds empty independent services"
+    ],
+    "final_budget": {
+      "available": 10,
+      "grants": 4,
+      "reserved": 290
+    },
+    "fresh_v1_and_v2": true,
+    "result_path": "pocketic-results.json",
+    "result_sha256": "fb34cd62da2a124145c32c958c810406d8daab5609ddd4766457d415eb96be2f",
+    "same_v2_keep": true,
+    "status": "passed",
+    "v1_to_v2_keep": true,
+    "version": "16.0.0"
+  },
+  "app": {
+    "change": "remove explicit Store Principal feature; no app Rust/schema/algorithm changes",
+    "changes_from_pre_fix_backup": [
+      "Cargo.toml"
+    ],
+    "feature_tree_sha256": "139396d104c84a84f83b0f442c3b5a4b39a7714e87c276d56e0db1d8adce8f06",
+    "frozen_memory_contracts_unchanged": true,
+    "principal_feature_proof": "principal-features.txt",
+    "source_manifest": "source-before.json",
+    "source_manifest_sha256": "bb8db049fa251120f0524d304dd5cdbe8ed03a208f3a1f04266a6392e2ea63e2"
+  },
+  "artifacts": {
+    "v1": {
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [],
+        "features": [],
+        "library": "community_dao",
+        "manifest_path": "/srv/shared/code/icrustmem/playground/dao/Cargo.toml",
+        "package": "community-dao",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/community_dao.wasm",
+        "raw_wasm_sha256": "93f3a6872eeb8bf59e321cfd5c0fad8f016fa730358512a9eaa278c4c84ce69d",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bundle_manifest_sha256": "a5c05b516615db5276d672e608aeb1f09b2f24e4288dc46d1b7baca6d1644a63",
+      "bytes": 1410968,
+      "candid_sha256": "70663b264df577ac7787f5ebc34027de56ff239ea8881bd031265fff10cd5841",
+      "path": "followup/artifacts/dao-b2ad-v1.wasm",
+      "sha256": "b0c743ee7fdf87bece557bf2045347f1e096879313c773c9ec638333e23d169a"
+    },
+    "v2": {
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [
+          "--features",
+          "revision-two"
+        ],
+        "features": [
+          "revision-two"
+        ],
+        "library": "community_dao",
+        "manifest_path": "/srv/shared/code/icrustmem/playground/dao/Cargo.toml",
+        "package": "community-dao",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/community_dao.wasm",
+        "raw_wasm_sha256": "d12beb974c584ace19ed1256e2858ba58db86e8b294f75955f3a9006be77467a",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bundle_manifest_sha256": "b67ae64d362298e201fc847adb5ed13d91409c3a9700ccae36787f1044d27dd2",
+      "bytes": 1692879,
+      "candid_sha256": "8791d4449eb0209f9323ae0bcd9bea35b2c7520e4812e8f8869f0dd6ceff325f",
+      "path": "followup/artifacts/dao-b2ad-v2.wasm",
+      "sha256": "bae6db93cf8631054cd9d4c7aaa188a2b2e76b9248c1bf138332967b76a87c7c"
+    }
+  },
+  "cleanup": {
+    "manual_cleanup_tested": false,
+    "obsolete_app_cleanup_forwarders": false,
+    "owned_servers": 1,
+    "port_closed_after_exit": true,
+    "proof": "Owned Child Drop kill/wait, successful runner exit and closed-port check.",
+    "reason": "DAO retains proposals/grants permanently; no bound reclaim forwarder exists.",
+    "server_port": 43103,
+    "server_stopped_and_reaped": true
+  },
+  "commands": {
+    "capture": "./followup/capture.sh",
+    "capture_script": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nsource ./env.sh\nexport CARGO_BUILD_JOBS=3\nunset CARGO_ENCODED_RUSTFLAGS\nunset RUSTFLAGS\nexport TMPDIR=\"$PWD/followup/tmp\"\nmkdir -p \"$TMPDIR\" followup/bin followup/artifacts\n# Only direct Cargo/native capture uses the temporary shared coordination lock.\nexec 9>/srv/shared/code/icrustmem/playground/followup/build.lock\nflock -x 9\ncargo generate-lockfile --manifest-path \"$PWD/followup/Cargo.toml\" --offline > followup/runner-lock.log 2>&1\npython3 followup/snapshot.py before > followup/source-check-before.log\ncargo tree --manifest-path \"$PWD/Cargo.toml\" --target \"$ICRUSTMEM_HOST_TARGET\" --locked --offline -e features -i cdk-rsx-store > followup/principal-features.txt\ncargo test --manifest-path \"$PWD/Cargo.toml\" --target \"$ICRUSTMEM_HOST_TARGET\" --lib --locked --offline > followup/native-v1.log 2>&1\ncargo test --manifest-path \"$PWD/Cargo.toml\" --target \"$ICRUSTMEM_HOST_TARGET\" --lib --features revision-two --locked --offline > followup/native-v2.log 2>&1\ncargo build --manifest-path \"$PWD/followup/Cargo.toml\" --target \"$ICRUSTMEM_HOST_TARGET\" --offline --locked --message-format=json-render-diagnostics > followup/runner-build.jsonl 2> followup/runner-build.log\npython3 - <<'PY'\nimport json,os,shutil\nfrom pathlib import Path\nmessages=[json.loads(line) for line in Path('followup/runner-build.jsonl').read_text().splitlines() if line.startswith('{')]\nexecutables=[m['executable'] for m in messages if m.get('reason')=='compiler-artifact' and m['target']['name']=='dao-followup' and m.get('executable')]\nassert len(executables)==1,executables\nshutil.copy2(executables[0],Path('followup/bin/dao-followup'))\nos.chmod('followup/bin/dao-followup',0o755)\nPY\npython3 followup/snapshot.py after-native > followup/source-check-after-native.log\nflock -u 9\n# Canonical builders coordinate their own application/tool/destination captures.\n# Same-app revisions can overlap safely; they keep distinct output stems.\npython3 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path \"$PWD/Cargo.toml\" --out-dir \"$PWD/followup/artifacts\" --name dao-b2ad-v1 --locked --offline > followup/build-v1.log 2>&1 &\nv1_pid=$!\npython3 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path \"$PWD/Cargo.toml\" --out-dir \"$PWD/followup/artifacts\" --name dao-b2ad-v2 --features revision-two --locked --offline > followup/build-v2.log 2>&1 &\nv2_pid=$!\nstatus=0\nwait \"$v1_pid\" || status=$?\nwait \"$v2_pid\" || status=$?\nif [[ \"$status\" -ne 0 ]]; then exit \"$status\"; fi\npython3 followup/snapshot.py after > followup/source-check-after.log\n(cd followup/artifacts && sha256sum --check dao-b2ad-v1.SHA256SUMS && sha256sum --check dao-b2ad-v2.SHA256SUMS) > followup/artifact-checks.log\n",
+    "capture_script_sha256": "2f13f83a63b57f6b010de066c90e7d8f4945fb78339dd4a440a7edd09b10e820",
+    "coordination": "Direct Cargo+private runner capture under playground/followup/build.lock; canonical builds use their own locks; execution outside all build locks.",
+    "execute": "./followup/run.sh",
+    "native_flags": "Pinned compiler, explicit host, jobs=3, no incremental/debug; inherited CARGO_ENCODED_RUSTFLAGS and RUSTFLAGS unset.",
+    "run_script": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nsource ./env.sh\nexport CARGO_BUILD_JOBS=3\nunset CARGO_ENCODED_RUSTFLAGS\nunset RUSTFLAGS\nexport TMPDIR=\"$PWD/followup/tmp\"\nexport DAO_RUN_LABEL=followup\n# The captured binary executes without Cargo or any build lock.\npython3 followup/snapshot.py before-pocketic > followup/source-check-before-pocketic.log\n(cd followup/artifacts && sha256sum --check dao-b2ad-v1.SHA256SUMS && sha256sum --check dao-b2ad-v2.SHA256SUMS) > followup/artifact-checks-before-pocketic.log\n./followup/bin/dao-followup > followup/pocketic.log 2>&1\npython3 followup/snapshot.py after-pocketic > followup/source-check-after-pocketic.log\n",
+    "run_script_sha256": "7ee993390eac4a3a865999ef655dd62753abfbf708ce41027d8995b5a41289a1",
+    "summarize": "python3 followup/summarize.py"
+  },
+  "converter_review": {
+    "ballots": "reads own frozen weight/vote maps and tallies, initializes abstain count to zero",
+    "enforcement_limit": "Source/privacy/convention review plus behavioral evidence, not a runtime locality tracker",
+    "membership_or_treasury_reads_during_conversion": false,
+    "proposals": "reads own next_id/entry map and values; delegates opaque Ballots handles",
+    "root": "reads own saved attachment fields; adopts Membership/Treasury opaque handles and delegates Proposals",
+    "startup_injection": "Root bind recreates shared Rc services and injects them into Proposals after conversion"
+  },
+  "developer_experience": {
+    "improvements": [
+      "Principal persistence works without explicit canister feature selection.",
+      "The compiled named-child/shared-dependency recipe clarifies borrowed views and owner-local conversion.",
+      "Overlapping canonical V1/V2 calls completed correctly using builder-owned capture/publication locks."
+    ],
+    "remaining_sdk_opportunity": "Generic durable Engine/Job staging remains a separate optimization opportunity; no recurring leak claimed.",
+    "remaining_small_friction": [
+      "A concise discoverable nested StoreResult<Outcome<T>> domain-error example would still help.",
+      "V2 builds warn about the intentionally retained V1 Ballots constructor."
+    ]
+  },
+  "measurements": {
+    "counter_scope": "Existing app benchmark queries enclose complete root::read scope; excludes argument decode, controller guard and reply encoding. Correctness samples only, no old-SDK speedup claim.",
+    "limits": [
+      "Small fresh four-proposal graph; not a repeated scale or throughput benchmark.",
+      "V1 versus V2 query costs compare application representations, not an isolated SDK-policy change.",
+      "No paired old-SDK control; no header-aware allocation saving or SDK speedup inferred.",
+      "Memory counters are committed message-boundary capacities/allocations, not transient peaks, RSS or dirty pages."
+    ],
+    "memory_boundaries": [
+      {
+        "label": "v1_before_conversion",
+        "management_total_canister_memory_bytes": 20957351,
+        "population": {
+          "budget": {
+            "available": 60,
+            "grants": 1,
+            "reserved": 40
+          },
+          "members": 2,
+          "proposals": {
+            "approved": 1,
+            "ballot_rows": 5,
+            "open": 3,
+            "proposals": 4,
+            "rejected": 0,
+            "snapshot_rows": 11
+          }
+        },
+        "stable_capacity_bytes": 1376256,
+        "store": {
+          "allocated_block_bytes": 36864,
+          "allocated_blocks": 67,
+          "allocation_groups": 0,
+          "arenas": 2,
+          "descriptor_pages": 1,
+          "group_reserved_bytes": 0,
+          "live_resources": 20,
+          "pool_reserved_bytes": 0,
+          "private_slot_bytes": 0,
+          "private_slots": 0,
+          "retained_exposed_bytes": 1327616,
+          "retired_resources": 0,
+          "stable_capacity_bytes": 1376256,
+          "store_exposed_bytes": 2703872,
+          "store_logical_high_water_bytes": 2655232
+        },
+        "wasm_linear_memory_bytes": 18153472
+      },
+      {
+        "label": "v2_after_conversion",
+        "management_total_canister_memory_bytes": 21239524,
+        "population": {
+          "budget": {
+            "available": 60,
+            "grants": 1,
+            "reserved": 40
+          },
+          "members": 2,
+          "proposals": {
+            "approved": 1,
+            "ballot_rows": 5,
+            "open": 3,
+            "proposals": 4,
+            "rejected": 0,
+            "snapshot_rows": 11
+          }
+        },
+        "stable_capacity_bytes": 1376256,
+        "store": {
+          "allocated_block_bytes": 37888,
+          "allocated_blocks": 71,
+          "allocation_groups": 0,
+          "arenas": 2,
+          "descriptor_pages": 1,
+          "group_reserved_bytes": 0,
+          "live_resources": 20,
+          "pool_reserved_bytes": 0,
+          "private_slot_bytes": 0,
+          "private_slots": 0,
+          "retained_exposed_bytes": 1327616,
+          "retired_resources": 0,
+          "stable_capacity_bytes": 1376256,
+          "store_exposed_bytes": 2703872,
+          "store_logical_high_water_bytes": 2655232
+        },
+        "wasm_linear_memory_bytes": 18153472
+      }
+    ],
+    "page_fixture": {
+      "checked_returned_rows": 2,
+      "count_basis": "Domain list collects limit+1 entries; the checked next cursor proves a lookahead row exists in this four-proposal fixture. This is not physical Btree node/byte scan instrumentation.",
+      "logical_rows_with_lookahead": 3,
+      "page_limit": 2,
+      "total_proposals": 4
+    },
+    "query_samples": [
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v1_before_conversion",
+        "operation": "current_member_hit",
+        "repetition": 0
+      },
+      {
+        "checked_id": 1,
+        "instructions": 193117,
+        "label": "v1_before_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 0
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 225749,
+        "label": "v1_before_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 0
+      },
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v1_before_conversion",
+        "operation": "current_member_hit",
+        "repetition": 1
+      },
+      {
+        "checked_id": 1,
+        "instructions": 193117,
+        "label": "v1_before_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 1
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 225749,
+        "label": "v1_before_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 1
+      },
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v1_before_conversion",
+        "operation": "current_member_hit",
+        "repetition": 2
+      },
+      {
+        "checked_id": 1,
+        "instructions": 193117,
+        "label": "v1_before_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 2
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 225749,
+        "label": "v1_before_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 2
+      },
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v2_after_conversion",
+        "operation": "current_member_hit",
+        "repetition": 0
+      },
+      {
+        "checked_id": 1,
+        "instructions": 273698,
+        "label": "v2_after_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 0
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 304007,
+        "label": "v2_after_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 0
+      },
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v2_after_conversion",
+        "operation": "current_member_hit",
+        "repetition": 1
+      },
+      {
+        "checked_id": 1,
+        "instructions": 273698,
+        "label": "v2_after_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 1
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 304007,
+        "label": "v2_after_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 1
+      },
+      {
+        "checked_value": 1,
+        "instructions": 96421,
+        "label": "v2_after_conversion",
+        "operation": "current_member_hit",
+        "repetition": 2
+      },
+      {
+        "checked_id": 1,
+        "instructions": 273698,
+        "label": "v2_after_conversion",
+        "operation": "old_proposal_hit",
+        "repetition": 2
+      },
+      {
+        "checked_rows": 2,
+        "instructions": 304007,
+        "label": "v2_after_conversion",
+        "operation": "two_proposal_page",
+        "repetition": 2
+      }
+    ],
+    "query_summary": [
+      {
+        "label": "v1_before_conversion",
+        "max": 96421,
+        "median": 96421,
+        "min": 96421,
+        "operation": "current_member_hit",
+        "samples": 3
+      },
+      {
+        "label": "v1_before_conversion",
+        "max": 193117,
+        "median": 193117,
+        "min": 193117,
+        "operation": "old_proposal_hit",
+        "samples": 3
+      },
+      {
+        "label": "v1_before_conversion",
+        "max": 225749,
+        "median": 225749,
+        "min": 225749,
+        "operation": "two_proposal_page",
+        "samples": 3
+      },
+      {
+        "label": "v2_after_conversion",
+        "max": 96421,
+        "median": 96421,
+        "min": 96421,
+        "operation": "current_member_hit",
+        "samples": 3
+      },
+      {
+        "label": "v2_after_conversion",
+        "max": 273698,
+        "median": 273698,
+        "min": 273698,
+        "operation": "old_proposal_hit",
+        "samples": 3
+      },
+      {
+        "label": "v2_after_conversion",
+        "max": 304007,
+        "median": 304007,
+        "min": 304007,
+        "operation": "two_proposal_page",
+        "samples": 3
+      }
+    ]
+  },
+  "native": {
+    "v1": {
+      "failed": 0,
+      "log": "native-v1.log",
+      "log_sha256": "2f8b0ab9ba25b223a670b874b476f12243e3af19b33fd0feb1b110f8225d1f6d",
+      "passed": 8
+    },
+    "v2": {
+      "failed": 0,
+      "log": "native-v2.log",
+      "log_sha256": "f14368399498ef9e31411907cce1798d65cefb2eeb9b1bbc2d173bcadfd0f01e",
+      "passed": 8
+    }
+  },
+  "preserved_history": {
+    "archive_manifest_sha256": "5e5d1df5a895c8bef164a6acc2c04d2d0d7fb6a8d4277cd7ab7627c3b191f0db",
+    "files_verified_unchanged": 50,
+    "old_format9_wasm_reused": false,
+    "original_scale_reports_rerun": false,
+    "provisional_directory": "provisional-93e8e"
+  },
+  "runner": {
+    "bytes": 31998152,
+    "captured_path": "bin/dao-followup",
+    "freshly_built": true,
+    "package_lock_sha256": "b8f5229619cc989e4faa75157b1dbf1e7affb730192f53375dc7d618dc031036",
+    "sha256": "c901f95d5626c8eba96a6d90c7314b31cc9d0f3607d281f99b3b9c3d5983ade9",
+    "source_sha256": "46e371fb0b038975a58aef9873b71757e827dc1b466e3349b556263138b00293"
+  },
+  "sdk": {
+    "all_source_guards_equal": true,
+    "baseline_git_head": "976a31e317b35953af70900d293b7ef6d938d47f",
+    "fresh_format10_v1_to_format10_v2_keep": true,
+    "frozen_file_count": 404,
+    "frozen_inventory_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "hash_guard_phases": [
+      "before",
+      "after-native",
+      "after",
+      "before-pocketic",
+      "after-pocketic"
+    ],
+    "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "store_format": 10
+  },
+  "status": "passed",
+  "verdict": "happy-with-caveats"
+}

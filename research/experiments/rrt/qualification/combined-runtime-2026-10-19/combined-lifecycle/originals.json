@@ -1,0 +1,135 @@
+{
+  "codec/receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/receipt.json",
+    "sha256": "4fd6a7d3c30fb32b98588870c6be1f6a1c2d84f898c035982ec6fc155b891f19",
+    "bytes": 2365
+  },
+  "codec/results.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/codec-report.json",
+    "sha256": "06e3c1775f6e3ba364e081c721c1aa28eb310c31dfd037e8672ac054275aa85d",
+    "bytes": 3702
+  },
+  "takt/canister-build-receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/build-receipt.json",
+    "sha256": "8d8325cdf4137fd94f8d29e36e28574ccdcc565a48ff7bbff0baa4c47f51bd77",
+    "bytes": 1865
+  },
+  "takt/corrected-host-receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/receipt.json",
+    "sha256": "401abe93e3d454759b2f4654ea2a3b453bd638368ee7d2de29939414a0a41a85",
+    "bytes": 5983
+  },
+  "takt/results.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/results.json",
+    "sha256": "30cb2886f70cf00fac7e236a7598801d672e8268c615fc2d1668c413e2213c84",
+    "bytes": 4090
+  },
+  "takt/original-failure/receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/receipt.json",
+    "sha256": "ba1e3c8198827fcd7a96dec7274cebd0558bea0d263e7d2f29901ac9294af73d",
+    "bytes": 6074
+  },
+  "takt/original-failure/run.log": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/run-takt.log",
+    "sha256": "fe091c4bc5988477e00055f2bdb3c3e541b319c09d3e2bb7af32de5315cbe2c1",
+    "bytes": 200
+  },
+  "independent-review.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-independent-review.json",
+    "sha256": "e63e8b7cb26745f6f44bdda701418435785adb5b15ea3820cc4d79853147cb86",
+    "bytes": 10605
+  },
+  "audit-independent-lifecycle.py": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/audit-independent-lifecycle.py",
+    "sha256": "86eaf50088c1f1b57118ccd5a65023e8c43b305b9c0b92e9a08e70a15b935c09",
+    "bytes": 6979
+  },
+  "reproduce/run-takt-depth3.py": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-driver/run-takt-depth3.py",
+    "sha256": "50b942e89ddf24bd26847db4c37889994019f1c005f7fa2f95f0104325c61987",
+    "bytes": 4112
+  },
+  "reproduce/run-codec.py": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-driver/run-codec.py",
+    "sha256": "0181282c990e59feaa00448d719eb4e2234a5145aafe87922c4464384f8a4e50",
+    "bytes": 3844
+  },
+  "codec/source-inputs.json.gz": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/inputs.json",
+    "original_sha256": "c1518812fbfe58b70756d29632da779c4e1336e929a2dca2cede97ca7afc96fa",
+    "original_bytes": 64423,
+    "compression": "gzip"
+  },
+  "codec/source-manifest.sha256.gz": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/source-before-build.sha256",
+    "original_sha256": "ab47823c0ecc7d3a65a0801836c5d5dafad1b9d25754fdad85f058c5f672f603",
+    "original_bytes": 52160,
+    "compression": "gzip"
+  },
+  "takt/host-source-inputs.json.gz": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle-host-depth3/source-before.json",
+    "original_sha256": "88e745f6e314e809572be461df290dfc4ca2bd021172d1707cb239cf8105a3b4",
+    "original_bytes": 127386,
+    "compression": "gzip"
+  },
+  "takt/v1/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v1/rrt-takt-probe.build.json",
+    "sha256": "93b667c0301bf52e04ccfd5b00381281301e025b9f344f49a182949ceff0df1e",
+    "bytes": 1420
+  },
+  "takt/v1/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v1/rrt-takt-probe.SHA256SUMS",
+    "sha256": "463e28468d0b027592efdd890bac61ddeca30a7b6bba8bbc7cb8e2d3f9cb6a35",
+    "bytes": 545
+  },
+  "takt/v2/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v2/rrt-takt-probe.build.json",
+    "sha256": "1b9742ed9fd4c93e8e13b8300542b2e64c6c48d8692283fecbc88f66031ba491",
+    "bytes": 1482
+  },
+  "takt/v2/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v2/rrt-takt-probe.SHA256SUMS",
+    "sha256": "2606879e71fc3eb7ae8027289d50158486b3f0202f9e21b60ceadb4999429c6b",
+    "bytes": 545
+  },
+  "takt/bad/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/bad/rrt-takt-probe.build.json",
+    "sha256": "e7ec4cf243775b2a4e8562040fae9227162b9ef35dea5f2f0ea60d29b922aa5c",
+    "bytes": 1482
+  },
+  "takt/bad/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/bad/rrt-takt-probe.SHA256SUMS",
+    "sha256": "14b6997e2bf2dc7b2a358771cc68e8a18a30300d9e89303bc3d7f51205edd10b",
+    "bytes": 545
+  },
+  "takt/changed/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/changed/rrt-takt-probe.build.json",
+    "sha256": "c6325174777916c0cfbe5ad34a61a7870838dfb2a70c84090bf4947593cf6388",
+    "bytes": 1494
+  },
+  "takt/changed/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/changed/rrt-takt-probe.SHA256SUMS",
+    "sha256": "96418e834e9ece4829b528a2cca70e9be7863c3fab690fefb3af949ac2e5d905",
+    "bytes": 545
+  },
+  "codec/v1/async-probe-v1.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.build.json",
+    "sha256": "42ae98baf779a1b3a63b56cb2ee1972e6f5e6f8d59464bd5bbc91aef3b8e137a",
+    "bytes": 1441
+  },
+  "codec/v1/async-probe-v1.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v1.SHA256SUMS",
+    "sha256": "c96bb13db896d9d966a848754b519ce66259b22b616ce8a09885466d56a59c90",
+    "bytes": 545
+  },
+  "codec/v2/async-probe-v2.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.build.json",
+    "sha256": "538394ea17fdea1e2f27785d68f2f9e18971498fd54baa253345ac0d09ee03f9",
+    "bytes": 1503
+  },
+  "codec/v2/async-probe-v2.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/codec-lifecycle/artifacts/ic-apps/async-probe-v2.SHA256SUMS",
+    "sha256": "f09aba50f9cc2abad4484bc65f1ec56ac6621f8c271c5e67a3b82c8cded2dddb",
+    "bytes": 545
+  }
+}

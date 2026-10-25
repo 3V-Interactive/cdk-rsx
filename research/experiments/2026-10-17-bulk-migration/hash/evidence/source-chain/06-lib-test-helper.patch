@@ -1,0 +1,33 @@
+From 08a80f4f1998df726e1f7e68430b4b966c101884 Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Sun, 18 Oct 2026 00:41:31 +0000
+Subject: [PATCH] Update hash cursor resume tests to the saved-hash helper
+
+---
+ ver1/crates/cdk-rsx-collections/src/hash_map.rs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map.rs b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+index d733ae7..237d05c 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -2164,14 +2164,14 @@ mod tests {
+                 rows.push(row);
+             }
+             for (index, (key, _)) in rows.iter().enumerate() {
+-                let mut resumed = map.cursor_after(read, key)?;
++                let mut resumed = map.cursor_after_hash(read, key, key.stable_hash()?)?;
+                 assert_eq!(
+                     resumed.next(read)?.map(|(_, value)| value),
+                     rows.get(index + 1).map(|(_, value)| *value)
+                 );
+             }
+             assert!(matches!(
+-                map.cursor_after(read, &absent),
++                map.cursor_after_hash(read, &absent, absent.stable_hash()?),
+                 Err(Error::Corrupt("upgrade source entry disappeared"))
+             ));
+             Ok(())
+-- 
+2.50.1
+

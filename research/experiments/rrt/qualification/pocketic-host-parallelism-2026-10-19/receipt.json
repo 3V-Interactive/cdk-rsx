@@ -1,0 +1,52 @@
+{
+  "scope": "Read-only pinned PocketIC16 host concurrency review; no server fork/build/run, no changed scheduler settings.",
+  "replica_source": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+  "binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "finding": "No independently exposed host execution pool can parallelize Tick subnet loop while preserving the existing virtual scheduler and XNet ordering.",
+  "sources": {
+    "rs/pocket_ic_server/src/main.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/pocket_ic_server/src/main.rs",
+      "sha256": "efdab4dc63ee6b4cecf5da47885fc807dbcb90867d65a39ef382f84837548763"
+    },
+    "rs/state_machine_tests/src/lib.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/state_machine_tests/src/lib.rs",
+      "sha256": "543e0f6df475274c2955cd1977da93371fc35b9ac786a3a92ffd4445768059f3"
+    },
+    "packages/pocket-ic/src/common/rest.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/packages/pocket-ic/src/common/rest.rs",
+      "sha256": "b85c668a613dc60730179ff65b07741c567079a04a03a1588c14788ba15db545"
+    },
+    "rs/pocket_ic_server/src/pocket_ic.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/pocket_ic_server/src/pocket_ic.rs",
+      "sha256": "b917ce6d3773c08e3a0a0757265805a696fd3d73acc8bed1ec9e67429fc6d06f",
+      "local_archive": "research/experiments/2026-10-17-trial-investigation/ic-runtime/source/rs/pocket_ic_server/src/pocket_ic.rs"
+    },
+    "rs/execution_environment/src/scheduler.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/scheduler.rs",
+      "sha256": "ccb80d7cd8e41da5c7eaa5959832cc96cb3a99a0fc0b4b13135cd608cb7e083d",
+      "local_archive": "research/experiments/2026-10-17-trial-investigation/ic-runtime/source/rs/execution_environment/src/scheduler.rs"
+    },
+    "rs/config/src/subnet_config.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/subnet_config.rs",
+      "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+      "local_archive": "research/experiments/2026-10-17-trial-investigation/ic-runtime/source/rs/config/src/subnet_config.rs"
+    },
+    "rs/config/src/embedders.rs": {
+      "url": "https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/embedders.rs",
+      "sha256": "6934d663261e600c5b89ca0533f0feb922c8a4cd1be79ce55a34ad9e15e63de9",
+      "local_archive": "research/experiments/2026-10-17-trial-investigation/ic-runtime/source/rs/config/src/embedders.rs"
+    }
+  },
+  "boundaries": [
+    "main.rs Args66\u201398 no pool option;174\u2013179 hardcodes Tokio16workers/16blocking.",
+    "pocket_ic.rs Tick::compute4336\u20134360 serial subnet loop;state_machine_builder640\u2013746 uses SubnetConfig defaults.",
+    "scheduler.rs174\u2013178 scoped threadpool size equals scheduler_cores;506\u2013520 partitions schedule by cores and667\u2013704 executes partitions.",
+    "state_machine_tests lib.rs844\u2013878 XNet refill uses current peer certified slices;1908\u20131950 refill before per-subnet payload;2037 executes payload.",
+    "InstanceConfig and SubnetSpec rest.rs723\u2013760 have no independent physical execution pool setting."
+  ],
+  "limits": [
+    "Source inspection is not a complete physical profiler; no expected walltime gain quantified.",
+    "OS CPU affinity or unrelated query/compile/page-copy pools do not turn the explicit Tick serial subnet loop into parallel execution.",
+    "A future server-only scheduling redesign would need deterministic payload/XNet barriers and ordering equivalence proof; it is outside authorized no-server-change review."
+  ]
+}

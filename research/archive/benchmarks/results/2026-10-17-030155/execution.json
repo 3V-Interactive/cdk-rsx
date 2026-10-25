@@ -1,0 +1,296 @@
+{
+  "status": "complete",
+  "jobs": 24,
+  "effective_jobs": 6,
+  "started_unix_ms": 1792206144203,
+  "workers": [
+    {
+      "id": "radix-map-retained-100000",
+      "status": "complete",
+      "pid": 2154818,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144229,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0001/api.json",
+      "driver_cleanup": {
+        "pid": 2154818,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2154970,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pgpe3zizs",
+      "samples": 51,
+      "sha256": "1f3ed985a07521ded7126eda3604b465177b70e2edd5bfc9cde0cca5fc47018c",
+      "finished_unix_ms": 1792206162816
+    },
+    {
+      "id": "radix-map-stable-100000",
+      "status": "complete",
+      "pid": 2154819,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144229,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0002/api.json",
+      "driver_cleanup": {
+        "pid": 2154819,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2154987,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p2empcsqw",
+      "samples": 51,
+      "sha256": "dd804ec646e2eee80555b00947cd7b7454bc05cecac3256e5048dca02c391f7c",
+      "finished_unix_ms": 1792206162720
+    },
+    {
+      "id": "radix-map-retained-10000",
+      "status": "complete",
+      "pid": 2154823,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144230,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0003/api.json",
+      "driver_cleanup": {
+        "pid": 2154823,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2155038,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p29iocc_8",
+      "samples": 51,
+      "sha256": "9cb4827c220876858c222f0262241659a9af6e9c223cd95dde3ff61584837ea7",
+      "finished_unix_ms": 1792206149205
+    },
+    {
+      "id": "radix-map-stable-10000",
+      "status": "complete",
+      "pid": 2154822,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144231,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0004/api.json",
+      "driver_cleanup": {
+        "pid": 2154822,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2155052,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmr8kw8a8",
+      "samples": 51,
+      "sha256": "d853020e33eca73415e8653115585be3e4ead65311764ccce1d36b8db943080c",
+      "finished_unix_ms": 1792206149304
+    },
+    {
+      "id": "radix-map-retained-100",
+      "status": "complete",
+      "pid": 2154824,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144232,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0005/api.json",
+      "driver_cleanup": {
+        "pid": 2154824,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2155057,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pl0l9s7m4",
+      "samples": 51,
+      "sha256": "7b9d896fca806601b45b3a92e870c8a7fe0eaa058f0c897579dc8fe23306f6fa",
+      "finished_unix_ms": 1792206148207
+    },
+    {
+      "id": "radix-map-stable-100",
+      "status": "complete",
+      "pid": 2154825,
+      "exit_code": 0,
+      "started_unix_ms": 1792206144233,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0006/api.json",
+      "driver_cleanup": {
+        "pid": 2154825,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2155093,
+          "start": "30605394",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pdse5zzu6",
+      "samples": 51,
+      "sha256": "369bf9402d8a91cb4ecf6478dac58995851dc829083a6591f378733df8f28d13",
+      "finished_unix_ms": 1792206148108
+    }
+  ],
+  "errors": [],
+  "plan_sha256": "5c22ee1da89df12159b664203ce03f04ebe04234da27b8358c4b50b18abac2c5",
+  "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+  "before": {
+    "checked_unix_ms": 1792206144203,
+    "status": "verified",
+    "plan_sha256": "5c22ee1da89df12159b664203ce03f04ebe04234da27b8358c4b50b18abac2c5",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "5394cc360c816df4725dedb0ac0f92481d06ca94769998b3c5eb0be4ab86cf8f",
+    "source_manifest_sha256": "ddbcbeef8b5e1448c7968abf0fe86fe7e040faa3a5e9848d7077a109ace5565e",
+    "artifacts": {
+      "artifacts/api/radix-map-retained.wasm": "0d77bdcec708495a588694eaf0ba0741a97dda3408a3df710206097de8b3773b",
+      "artifacts/api/radix-map-stable.wasm": "fb0577bdc4272ac3f037a9fb16222a5ad4fe1436ce47b1effa18816f3cddc597"
+    },
+    "source_files": 412
+  },
+  "after": {
+    "checked_unix_ms": 1792206162816,
+    "status": "verified",
+    "plan_sha256": "5c22ee1da89df12159b664203ce03f04ebe04234da27b8358c4b50b18abac2c5",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "5394cc360c816df4725dedb0ac0f92481d06ca94769998b3c5eb0be4ab86cf8f",
+    "source_manifest_sha256": "ddbcbeef8b5e1448c7968abf0fe86fe7e040faa3a5e9848d7077a109ace5565e",
+    "artifacts": {
+      "artifacts/api/radix-map-retained.wasm": "0d77bdcec708495a588694eaf0ba0741a97dda3408a3df710206097de8b3773b",
+      "artifacts/api/radix-map-stable.wasm": "fb0577bdc4272ac3f037a9fb16222a5ad4fe1436ce47b1effa18816f3cddc597"
+    },
+    "source_files": 412
+  },
+  "finished_unix_ms": 1792206162840
+}

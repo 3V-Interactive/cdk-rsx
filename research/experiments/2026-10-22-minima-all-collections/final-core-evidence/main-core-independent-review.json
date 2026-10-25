@@ -1,0 +1,1180 @@
+{
+  "status": "PASS_INDEPENDENT_FINAL_ORIGIN_AND_PREPAID_COMPOSITION_REVIEW",
+  "scope": "All17 exact bounded Main core snapshots against E. Not every dynamic execution, not varied-row means, and not an isolated engine counterfactual.",
+  "artifacts": {
+    "e": {
+      "manifestCommit": "8dd48fb1df8aac12439fc923ab53dd971390e53b",
+      "installedSha256": "f6a5080a94d8d9f448593d113fa0e5ac4759b18b66d51c871b2f13486260c233",
+      "outputsVerified": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wasm",
+          "bytes": 772790,
+          "sha256": "f6a5080a94d8d9f448593d113fa0e5ac4759b18b66d51c871b2f13486260c233"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.raw.wasm",
+          "bytes": 19686890,
+          "sha256": "ab70d57d51d0faeef87f1c403e11017734472fbd314c0379da4002c39395aae4"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.json",
+          "bytes": 16718,
+          "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.ts",
+          "bytes": 22409,
+          "sha256": "a891c72647129ce5cc8b5ec22116ba7c1c3d0beab2d17903d6607c3421b0486e"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.memory.json",
+          "bytes": 1115,
+          "sha256": "2c3f97c7901e3b3c5f443cbe09cf34aaf211d211230a7b97c8904cb3d6d9eee0"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.inspect.json",
+          "bytes": 119,
+          "sha256": "d937e1b0e1dce25fd105ed4103e5a2c419a05b37f94a7d943a2b9e19f13784d2"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.build.json",
+          "bytes": 3444,
+          "sha256": "d5966760afe08e3444cf98dd82747510ef61991e6a2109f6433e372580f4094f"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.metadata.json.gz",
+          "bytes": 63371,
+          "sha256": "a6d6d7bf0aa464e98c3b7091e6d05c3bb0d1fb6f8795142659498d67482b2f31"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.source-before.json",
+          "bytes": 2209150,
+          "sha256": "25d52f89c61896c9d3f7203838aab35904b072910ec1a004e280d559a06f22a4"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.source-archive.json.gz",
+          "bytes": 29943051,
+          "sha256": "a7b4457181f5923ae85844878d39b73e6cdb3f60aade0cd859123f0dc904f6fd"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wasm-tool",
+          "bytes": 4303024,
+          "sha256": "6bfc3ebce449c8c2388408184fc5d92712e9ac8077e3d0342811fc12e0566803"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.runtime.ts",
+          "bytes": 15550,
+          "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.stripped.raw.wasm",
+          "bytes": 754527,
+          "sha256": "8a036c3337b12b260b1946589b9cfc885454b09298d7858425841742f34dbe69"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.origin.json",
+          "bytes": 359559,
+          "sha256": "bca14e3853e30e450151c882b99e0377eca8f5d42cb767c29c7914c97f1af338"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.debug-sources.json.gz",
+          "bytes": 30064871,
+          "sha256": "4c8189c16e1d059ae800e5867414ca642f9e8897d34aeb3da3b2cde9bad9fcf1"
+        }
+      ],
+      "nameTools": [
+        {
+          "path": "/nix/store/c31n43vcpaifspwl0zk8cw9sga16prwp-llvm-19.1.7/bin/llvm-readobj",
+          "sha256": "e435978b821d9eb87d8d90aab840111dad118f759a5efdb7a43ba01312b341cd",
+          "version": "LLVM (http://llvm.org/):\n  LLVM version 19.1.7\n  Optimized build.\n"
+        },
+        {
+          "path": "/nix/store/42pzy4ahwk8p41hwfmz2nldgvsdws8q1-binutils-2.44/bin/c++filt",
+          "sha256": "86150c72c189cbc5293d6fe849682025c7c2ee584bd071a9ab237a811e3057c7",
+          "version": "GNU c++filt (GNU Binutils) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      ]
+    },
+    "main": {
+      "manifestCommit": "dd4971587eda9cb802a88cb58cf32cc173fde86f",
+      "installedSha256": "5055592b1e1de7c277df596e19f689de3786fbb7c7ec9a59cd39eeec6562ef6f",
+      "outputsVerified": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wasm",
+          "bytes": 772839,
+          "sha256": "5055592b1e1de7c277df596e19f689de3786fbb7c7ec9a59cd39eeec6562ef6f"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.raw.wasm",
+          "bytes": 19687320,
+          "sha256": "6e1e1111aef2bf4468431fcf5ac8deb0aefaca47627e0df1eb788997dcc46a02"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.json",
+          "bytes": 16718,
+          "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.ts",
+          "bytes": 22409,
+          "sha256": "a891c72647129ce5cc8b5ec22116ba7c1c3d0beab2d17903d6607c3421b0486e"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.memory.json",
+          "bytes": 1115,
+          "sha256": "023332bc9b5c9745c68543a361304b4798236b4fe827fa7b55eb4417b9564e23"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.inspect.json",
+          "bytes": 119,
+          "sha256": "019acddf5861e94100fc43e0d82f583a643d56efd8d637c3dc1613605e6d9aba"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.build.json",
+          "bytes": 3315,
+          "sha256": "147eefd116881a48d75b583b7aaf9290277adcb2bd525d9a5cf50acc34f1b110"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.metadata.json.gz",
+          "bytes": 62731,
+          "sha256": "0af8cd2695dc1e38b4bacac0f7ddb7342f18f8500009b6b0b26dc28f055f8810"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.source-before.json",
+          "bytes": 2190230,
+          "sha256": "52a96b419aececaaf81ba016ee0ffe26da56514d49c8b586dc9cd34ac6ed88ba"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.source-archive.json.gz",
+          "bytes": 29943091,
+          "sha256": "695f997d8d95117226fb3e873cff4bb96a91ef0e62dbdeee30efb0c5ff1e32e0"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wasm-tool",
+          "bytes": 4303024,
+          "sha256": "6bfc3ebce449c8c2388408184fc5d92712e9ac8077e3d0342811fc12e0566803"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.runtime.ts",
+          "bytes": 15550,
+          "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.stripped.raw.wasm",
+          "bytes": 754576,
+          "sha256": "e078ee22f9972f5281151e57de17978356a8eebb8947610cf604ab12e1b94f7e"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.origin.json",
+          "bytes": 359559,
+          "sha256": "3ec600a00212f4be65bff6d962ef1525b67e440d1de38ecb6bcf553f02f4ac26"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.debug-sources.json.gz",
+          "bytes": 30063959,
+          "sha256": "bc22ad16da00c28db21bf831eff22b8aa5b2c1e4248fd6032842c184d4f4da1a"
+        }
+      ],
+      "nameTools": [
+        {
+          "path": "/nix/store/c31n43vcpaifspwl0zk8cw9sga16prwp-llvm-19.1.7/bin/llvm-readobj",
+          "sha256": "e435978b821d9eb87d8d90aab840111dad118f759a5efdb7a43ba01312b341cd",
+          "version": "LLVM (http://llvm.org/):\n  LLVM version 19.1.7\n  Optimized build.\n"
+        },
+        {
+          "path": "/nix/store/42pzy4ahwk8p41hwfmz2nldgvsdws8q1-binutils-2.44/bin/c++filt",
+          "sha256": "86150c72c189cbc5293d6fe849682025c7c2ee584bd071a9ab237a811e3057c7",
+          "version": "GNU c++filt (GNU Binutils) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      ]
+    }
+  },
+  "allExactProjectSourceInputsEqualMainE": false,
+  "allRustCargoProjectSourceInputsEqualMainE": true,
+  "projectSourceChanges": [
+    {
+      "path": "bench/minima/README.md",
+      "eSha256": "f39f055d670e7dc429956b259f4acfc64658eb52e03cf74b371c9d8493166884",
+      "mainSha256": "8e732bf1c0331a621b1c8fb285266e804029d4746ff9a449f33e9a0ce163e6a0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/README.md",
+      "eSha256": "005c88a229c36533a3ac91b963b8866828d088fa73e3c7d575f08f5f6f6403d7",
+      "mainSha256": "d38932479d568211e3ad8f868497cd7f70165472bbb9b4346b7ec04f101400a0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/README.md",
+      "eSha256": "9ff6891c03b4eb9d06f07626e4b10f381042fb33c849de6badc7799ec9e79b6b",
+      "mainSha256": "2fb4e7488acb0c1a3fb70ad4e8c4c087d97f33aa0ec17fbdee5af5c3117ce3c8"
+    }
+  ],
+  "projectSourceCount": 440,
+  "projectSourceHashesSha256": "fc9a9f5cdd259589cd6b13328cf493756272681f4de78f7e5bf6e81b34ac402f",
+  "canonicalOwnerSourceMatchesReviewedCommit": {
+    "commit": "3a8e681eaac1f6b50e33f13554dfc70fc5a3b1a7",
+    "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+    "sha256": "49678a2613a6facfa3185c10894fd380a03da0e704bdd80672f6f414a607c235"
+  },
+  "frozenSourceMatchesReviewedNativeCandidates": true,
+  "comparisons": [
+    {
+      "label": "profile-bitmap-distant-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-distant-1-scalar/trace.json.gz",
+        "bytes": 4902116,
+        "sha256": "32276752e057bd0a66bc36a436d6f4e2fb33118380762f34aa4229e55e674fef"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-distant-1-scalar/trace.json.gz",
+        "bytes": 4902170,
+        "sha256": "9a043ab9900a4722610720fd20a4ff1eb52af9c126a13548cee28cb773092a50"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "8948",
+        "dynamic_instructions": "4310",
+        "api_instructions": "3206",
+        "stable_api_instructions": "21",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "736485",
+        "reported_instructions": "736485",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-bitmap-distant-32-grouped",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-distant-32-grouped/trace.json.gz",
+        "bytes": 4910257,
+        "sha256": "6362fbdebf9fa70181dd9c2f59894b9993db01b7212e25d840e6551fe304a675"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-distant-32-grouped/trace.json.gz",
+        "bytes": 4910271,
+        "sha256": "60d7fe9ff846d2435e7236bcc642d5511313e4b0462bbb283e16f258dc2472d7"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "21287",
+        "dynamic_instructions": "4598",
+        "api_instructions": "3206",
+        "stable_api_instructions": "18550",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "767641",
+        "reported_instructions": "767641",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-bitmap-repeat-32-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-repeat-32-scalar/trace.json.gz",
+        "bytes": 4902865,
+        "sha256": "945161fe117453ce0d726241353412c7ac31a943a111adf0d0415b154dee0ac1"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-repeat-32-scalar/trace.json.gz",
+        "bytes": 4902910,
+        "sha256": "e0fca276ca6aabc79190769309bf546397455b890420452fbd766735730b72e6"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "29190",
+        "dynamic_instructions": "4310",
+        "api_instructions": "3206",
+        "stable_api_instructions": "672",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "80000",
+        "other_known_instructions": "0",
+        "raw_instructions": "837378",
+        "reported_instructions": "837378",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-bloom-99miss-32-grouped",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bloom-99miss-32-grouped/trace.json.gz",
+        "bytes": 4922424,
+        "sha256": "88211dfd5485936331c72677923a2c7cc91f904ad3cfd93f5266c7b03bf07a8b"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bloom-99miss-32-grouped/trace.json.gz",
+        "bytes": 4922375,
+        "sha256": "9a309bba345258998dddee8b78a0fdb5119388a6e349fcc62ed4e8e84c5d66c9"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "47423",
+        "dynamic_instructions": "4351",
+        "api_instructions": "3656",
+        "stable_api_instructions": "12344",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "867774",
+        "reported_instructions": "867774",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-bloom-99miss-32-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bloom-99miss-32-scalar/trace.json.gz",
+        "bytes": 4906793,
+        "sha256": "2d2566d3a17ce8fa85928dd26a73e3f7fe38793b5d7642eb65c6dc41d54afee2"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bloom-99miss-32-scalar/trace.json.gz",
+        "bytes": 4906828,
+        "sha256": "ebfd6024f2b54c18534157d4cd22bb2f13bb8cd770835152702b054c027e495b"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "29241",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "5780",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "160000",
+        "other_known_instructions": "0",
+        "raw_instructions": "1002996",
+        "reported_instructions": "1002996",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-fixed-vec-distant-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-distant-1-scalar/trace.json.gz",
+        "bytes": 4901527,
+        "sha256": "3077d722e4095d5b6f23fae31a1f7683f0b0a8475ffb10bc6d7ce31087ef4b82"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-distant-1-scalar/trace.json.gz",
+        "bytes": 4901563,
+        "sha256": "9e538b50ab540648b4ffa1549439e4c4021132527f1a260a036a2ce6a9034dda"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "8864",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "28",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "736867",
+        "reported_instructions": "736867",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-fixed-vec-distant-32-grouped",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-distant-32-grouped/trace.json.gz",
+        "bytes": 4905115,
+        "sha256": "e82ffbdc6268ca7a13a83d47bea9676df738b56662d44387801cbeb89319201d"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-distant-32-grouped/trace.json.gz",
+        "bytes": 4905147,
+        "sha256": "7475a5488f4cfb642c01841850fd9a49cc17a7cb59519bfdad8adba07901ee07"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "30553",
+        "dynamic_instructions": "4575",
+        "api_instructions": "3656",
+        "stable_api_instructions": "896",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "759680",
+        "reported_instructions": "759680",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-fixed-vec-repeat-32-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-repeat-32-scalar/trace.json.gz",
+        "bytes": 4902258,
+        "sha256": "237dfb3db2b1d2a63c19c65a671cce3813ed68fd3b2038b2307a18e1d214e208"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-repeat-32-scalar/trace.json.gz",
+        "bytes": 4902283,
+        "sha256": "a6ab7a3273749bcadfc79638c332bb171fea2e9726275b9f2069552c4d5337ec"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "21821",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "896",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "80000",
+        "other_known_instructions": "0",
+        "raw_instructions": "830692",
+        "reported_instructions": "830692",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-fixed-vec-scan-32",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-scan-32/trace.json.gz",
+        "bytes": 4898214,
+        "sha256": "abfd462fb6bbc09b3986a2e705145ecc50bc48e5a07e54e0b0121b714d174934"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-scan-32/trace.json.gz",
+        "bytes": 4898253,
+        "sha256": "92f0e0bfdd01eefa571e397531e2af8c1c94a647cee5dbb473d7c15c37e520dc"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "8281",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3654",
+        "stable_api_instructions": "296",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "736550",
+        "reported_instructions": "736550",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-hash-distant-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-distant-1-scalar/trace.json.gz",
+        "bytes": 4902458,
+        "sha256": "92d03c1000d43a9fe2006fa5ae5b5da41b24ff0839038c4787553924aeaa6a8b"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-distant-1-scalar/trace.json.gz",
+        "bytes": 4902508,
+        "sha256": "01b14043bf3a6719f5b5256732e4917f9b538bbe2654b3ae1cc65b6a3035aaa6"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "9451",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "821542",
+        "reported_instructions": "821542",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-hash-repeat-32-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-repeat-32-scalar/trace.json.gz",
+        "bytes": 4903254,
+        "sha256": "9e6a87428f16ec211fd40e7c397b34fa72949121d372f823e9171f0e1cd3c13c"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-repeat-32-scalar/trace.json.gz",
+        "bytes": 4903289,
+        "sha256": "8703aaf052bba866d7cc44e18c6bdeef763e38e472195967caccf9e5535cda4a"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "40791",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "131712",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "80000",
+        "other_known_instructions": "0",
+        "raw_instructions": "1060478",
+        "reported_instructions": "1060478",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-hash-set-distant-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-set-distant-1-scalar/trace.json.gz",
+        "bytes": 4901621,
+        "sha256": "d515d2e3fab5c06b773425b840d2bed1f59ed869195d9d6d16dd36c0b977fb8a"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-set-distant-1-scalar/trace.json.gz",
+        "bytes": 4901661,
+        "sha256": "d82b36040c42a2c9c0a9565b253a7dd071b400b743cdb14b206b59ec7000b68b"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "9195",
+        "dynamic_instructions": "4310",
+        "api_instructions": "3206",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "820827",
+        "reported_instructions": "820827",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-sorted-distant-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-distant-1-scalar/trace.json.gz",
+        "bytes": 4904437,
+        "sha256": "854d5ede086d7e4e88041df434753ecaffea7943010c5d143f4c70306efc0bc3"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-distant-1-scalar/trace.json.gz",
+        "bytes": 4904469,
+        "sha256": "e700401a6f997c35afecc2bbda49981a659a83e9f65fb7aeabf3b33bab1d3b65"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "10639",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "12348",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "830962",
+        "reported_instructions": "830962",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-sorted-repeat-32-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-repeat-32-scalar/trace.json.gz",
+        "bytes": 4905255,
+        "sha256": "2c54bc6b53232ba4b91c56eff5162c3897f4378e1fccfba8e5184bcca51c98ca"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-repeat-32-scalar/trace.json.gz",
+        "bytes": 4905285,
+        "sha256": "e33ba324f883ed8753ea17e263024df7a725af158a708dab6acdfd9ebcf9ffad"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "78807",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3656",
+        "stable_api_instructions": "395136",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "160000",
+        "other_known_instructions": "0",
+        "raw_instructions": "1441918",
+        "reported_instructions": "1441918",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-frozen-sorted-scan-32",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-scan-32/trace.json.gz",
+        "bytes": 4900233,
+        "sha256": "ad6d0ea32e52202ebc4ff07806210d252a1668360380d32c2eb4034746f1746e"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-scan-32/trace.json.gz",
+        "bytes": 4900200,
+        "sha256": "9088697b399d47ff7677934ce5ec67993fbbea27de192004c343795b1a569a95"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "10908",
+        "dynamic_instructions": "4319",
+        "api_instructions": "3654",
+        "stable_api_instructions": "12348",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "831229",
+        "reported_instructions": "831229",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-hll-p12-duplicate-1-scalar",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-hll-p12-duplicate-1-scalar/trace.json.gz",
+        "bytes": 4902846,
+        "sha256": "f77320643f89f61b214c70e1033ad9cd65b32481ea25b8ded1704c50814bf1eb"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-hll-p12-duplicate-1-scalar/trace.json.gz",
+        "bytes": 4902889,
+        "sha256": "396b5c783aefc80fa50445dc2d644285bca43f4b7786d94739cbda1a008fa150"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "8837",
+        "dynamic_instructions": "4102",
+        "api_instructions": "3205",
+        "stable_api_instructions": "21",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "736165",
+        "reported_instructions": "736165",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    },
+    {
+      "label": "profile-hll-p16-duplicate-32-batch",
+      "mainTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-hll-p16-duplicate-32-batch/trace.json.gz",
+        "bytes": 4911583,
+        "sha256": "04b308b0f7e2d46618f74e732dda2ab434fad98cc5b65f73e1967ccf63f57664"
+      },
+      "eTracePin": {
+        "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-hll-p16-duplicate-32-batch/trace.json.gz",
+        "bytes": 4911601,
+        "sha256": "64f56bf16eda50b99e550d424ea0834f9605f79afc84a8e3ac5a1d316c27674b"
+      },
+      "ledgerEqual": true,
+      "allObservedPhysicalFunctionStaticTotalsEqual": true,
+      "allObservedPrepaidBlockLocalRangesWeightsAndHitsEqual": true,
+      "allPageOperatorLocalBodyLocationsAndArchivedSourceContextsEqual": true,
+      "ledger": {
+        "static_instructions": "29567",
+        "dynamic_instructions": "4230",
+        "api_instructions": "3205",
+        "stable_api_instructions": "14852",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "771854",
+        "reported_instructions": "771854",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      }
+    }
+  ],
+  "interpretation": [
+    "Main reproduces E page source contexts, complete instruction ledgers and every observed prepaid local static block/function cost in all17 bounded core profiles. Physical function/block/origin indices can change between the two binaries and are matched through exact-artifact physical names and local body offsets.",
+    "The qualified old FixedVec extra80k read-only heap region96 fault is a retained Block-directory Root Rc pointer-field load. Main/E remove that event using dense private Page ownership; it is not a scratch clearing or SDK startup saving.",
+    "Root validation decreases99 to79 static instructions/read in the selected scalar path versus A. Main/E FixedVec and Bitmap endpoint remainders nevertheless increase16/11 respectively versus qualified dd because containing fixture/cleanup code shape also changes. Do not multiply either endpoint delta by stable-call count.",
+    "All original artifact hashes, native fault addresses, original indices/PCs and crate identities stay in exact input reports/traces. Crate disambiguator hashes alone are removed for physical-name correspondence. Cross-artifact equality compares original function-local body offsets, ordinals/weights, heap region/kind/fee and exact archived source frames; raw/native PCs and binary-specific IDs are not claimed identical.",
+    "Prepaid block charges do not count executed individual operators. Source inline frames are compiler context, not reconstructed dynamic callers. Page traces identify a64KiB region and faulting operator, not the exact in-region byte address.",
+    "Independent semantic/raw auditors and lifecycle runners remain separate evidence. This review performs no builds, source edits, servers or canister calls."
+  ],
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-distant-1-scalar/trace.json.gz",
+      "bytes": 4902170,
+      "sha256": "9a043ab9900a4722610720fd20a4ff1eb52af9c126a13548cee28cb773092a50"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-distant-32-grouped/trace.json.gz",
+      "bytes": 4910271,
+      "sha256": "60d7fe9ff846d2435e7236bcc642d5511313e4b0462bbb283e16f258dc2472d7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bitmap-repeat-32-scalar/trace.json.gz",
+      "bytes": 4902910,
+      "sha256": "e0fca276ca6aabc79190769309bf546397455b890420452fbd766735730b72e6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bloom-99miss-32-grouped/trace.json.gz",
+      "bytes": 4922375,
+      "sha256": "9a309bba345258998dddee8b78a0fdb5119388a6e349fcc62ed4e8e84c5d66c9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-bloom-99miss-32-scalar/trace.json.gz",
+      "bytes": 4906828,
+      "sha256": "ebfd6024f2b54c18534157d4cd22bb2f13bb8cd770835152702b054c027e495b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-distant-1-scalar/trace.json.gz",
+      "bytes": 4901563,
+      "sha256": "9e538b50ab540648b4ffa1549439e4c4021132527f1a260a036a2ce6a9034dda"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-distant-32-grouped/trace.json.gz",
+      "bytes": 4905147,
+      "sha256": "7475a5488f4cfb642c01841850fd9a49cc17a7cb59519bfdad8adba07901ee07"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-repeat-32-scalar/trace.json.gz",
+      "bytes": 4902283,
+      "sha256": "a6ab7a3273749bcadfc79638c332bb171fea2e9726275b9f2069552c4d5337ec"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-fixed-vec-scan-32/trace.json.gz",
+      "bytes": 4898253,
+      "sha256": "92f0e0bfdd01eefa571e397531e2af8c1c94a647cee5dbb473d7c15c37e520dc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-distant-1-scalar/trace.json.gz",
+      "bytes": 4902508,
+      "sha256": "01b14043bf3a6719f5b5256732e4917f9b538bbe2654b3ae1cc65b6a3035aaa6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-repeat-32-scalar/trace.json.gz",
+      "bytes": 4903289,
+      "sha256": "8703aaf052bba866d7cc44e18c6bdeef763e38e472195967caccf9e5535cda4a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-hash-set-distant-1-scalar/trace.json.gz",
+      "bytes": 4901661,
+      "sha256": "d82b36040c42a2c9c0a9565b253a7dd071b400b743cdb14b206b59ec7000b68b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-distant-1-scalar/trace.json.gz",
+      "bytes": 4904469,
+      "sha256": "e700401a6f997c35afecc2bbda49981a659a83e9f65fb7aeabf3b33bab1d3b65"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-repeat-32-scalar/trace.json.gz",
+      "bytes": 4905285,
+      "sha256": "e33ba324f883ed8753ea17e263024df7a725af158a708dab6acdfd9ebcf9ffad"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-frozen-sorted-scan-32/trace.json.gz",
+      "bytes": 4900200,
+      "sha256": "9088697b399d47ff7677934ce5ec67993fbbea27de192004c343795b1a569a95"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-hll-p12-duplicate-1-scalar/trace.json.gz",
+      "bytes": 4902889,
+      "sha256": "396b5c783aefc80fa50445dc2d644285bca43f4b7786d94739cbda1a008fa150"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/traces/profile-hll-p16-duplicate-32-batch/trace.json.gz",
+      "bytes": 4911601,
+      "sha256": "64f56bf16eda50b99e550d424ea0834f9605f79afc84a8e3ac5a1d316c27674b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.build.json",
+      "bytes": 3444,
+      "sha256": "d5966760afe08e3444cf98dd82747510ef61991e6a2109f6433e372580f4094f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.debug-sources.json.gz",
+      "bytes": 30064871,
+      "sha256": "4c8189c16e1d059ae800e5867414ca642f9e8897d34aeb3da3b2cde9bad9fcf1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.inspect.json",
+      "bytes": 119,
+      "sha256": "d937e1b0e1dce25fd105ed4103e5a2c419a05b37f94a7d943a2b9e19f13784d2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.manifest.json",
+      "bytes": 2300592,
+      "sha256": "7e2b319cb37e64f071ca534b6018e73218e30c7b401d13e3bd41ef58603106f1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.memory.json",
+      "bytes": 1115,
+      "sha256": "2c3f97c7901e3b3c5f443cbe09cf34aaf211d211230a7b97c8904cb3d6d9eee0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.metadata.json.gz",
+      "bytes": 63371,
+      "sha256": "a6d6d7bf0aa464e98c3b7091e6d05c3bb0d1fb6f8795142659498d67482b2f31"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.origin.json",
+      "bytes": 359559,
+      "sha256": "bca14e3853e30e450151c882b99e0377eca8f5d42cb767c29c7914c97f1af338"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.raw.wasm",
+      "bytes": 19686890,
+      "sha256": "ab70d57d51d0faeef87f1c403e11017734472fbd314c0379da4002c39395aae4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.source-archive.json.gz",
+      "bytes": 29943051,
+      "sha256": "a7b4457181f5923ae85844878d39b73e6cdb3f60aade0cd859123f0dc904f6fd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.source-before.json",
+      "bytes": 2209150,
+      "sha256": "25d52f89c61896c9d3f7203838aab35904b072910ec1a004e280d559a06f22a4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.stripped.raw.wasm",
+      "bytes": 754527,
+      "sha256": "8a036c3337b12b260b1946589b9cfc885454b09298d7858425841742f34dbe69"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wasm",
+      "bytes": 772790,
+      "sha256": "f6a5080a94d8d9f448593d113fa0e5ac4759b18b66d51c871b2f13486260c233"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wasm-tool",
+      "bytes": 4303024,
+      "sha256": "6bfc3ebce449c8c2388408184fc5d92712e9ac8077e3d0342811fc12e0566803"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.runtime.ts",
+      "bytes": 15550,
+      "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core/minima-bench-canister.wire.ts",
+      "bytes": 22409,
+      "sha256": "a891c72647129ce5cc8b5ec22116ba7c1c3d0beab2d17903d6607c3421b0486e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/core-page-origin/e-page-origins.json",
+      "bytes": 964875,
+      "sha256": "04912caefed39d675b04af4e0bc7c7493d1d0c30a373590713226f0e7887d6b5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/core-page-origin/main-page-origins.json",
+      "bytes": 964926,
+      "sha256": "26268f666f15b5bdff11efdef31d71e8be27d3967877d56ad7e7995b43405987"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/final-core-review.py",
+      "bytes": 11884,
+      "sha256": "bcb1572083ec994455eaffb1b67a1208306b1ed0f382a2c4beb773ea2a370ae2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/thin-canonical-owner-review.json",
+      "bytes": 4258,
+      "sha256": "9ff54b8ebcd851db19e01f782c96cafbc4d9f0429394abd15bcd063f5ed91124"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-distant-1-scalar/trace.json.gz",
+      "bytes": 4902116,
+      "sha256": "32276752e057bd0a66bc36a436d6f4e2fb33118380762f34aa4229e55e674fef"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-distant-32-grouped/trace.json.gz",
+      "bytes": 4910257,
+      "sha256": "6362fbdebf9fa70181dd9c2f59894b9993db01b7212e25d840e6551fe304a675"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bitmap-repeat-32-scalar/trace.json.gz",
+      "bytes": 4902865,
+      "sha256": "945161fe117453ce0d726241353412c7ac31a943a111adf0d0415b154dee0ac1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bloom-99miss-32-grouped/trace.json.gz",
+      "bytes": 4922424,
+      "sha256": "88211dfd5485936331c72677923a2c7cc91f904ad3cfd93f5266c7b03bf07a8b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-bloom-99miss-32-scalar/trace.json.gz",
+      "bytes": 4906793,
+      "sha256": "2d2566d3a17ce8fa85928dd26a73e3f7fe38793b5d7642eb65c6dc41d54afee2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-distant-1-scalar/trace.json.gz",
+      "bytes": 4901527,
+      "sha256": "3077d722e4095d5b6f23fae31a1f7683f0b0a8475ffb10bc6d7ce31087ef4b82"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-distant-32-grouped/trace.json.gz",
+      "bytes": 4905115,
+      "sha256": "e82ffbdc6268ca7a13a83d47bea9676df738b56662d44387801cbeb89319201d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-repeat-32-scalar/trace.json.gz",
+      "bytes": 4902258,
+      "sha256": "237dfb3db2b1d2a63c19c65a671cce3813ed68fd3b2038b2307a18e1d214e208"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-fixed-vec-scan-32/trace.json.gz",
+      "bytes": 4898214,
+      "sha256": "abfd462fb6bbc09b3986a2e705145ecc50bc48e5a07e54e0b0121b714d174934"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-distant-1-scalar/trace.json.gz",
+      "bytes": 4902458,
+      "sha256": "92d03c1000d43a9fe2006fa5ae5b5da41b24ff0839038c4787553924aeaa6a8b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-repeat-32-scalar/trace.json.gz",
+      "bytes": 4903254,
+      "sha256": "9e6a87428f16ec211fd40e7c397b34fa72949121d372f823e9171f0e1cd3c13c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-hash-set-distant-1-scalar/trace.json.gz",
+      "bytes": 4901621,
+      "sha256": "d515d2e3fab5c06b773425b840d2bed1f59ed869195d9d6d16dd36c0b977fb8a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-distant-1-scalar/trace.json.gz",
+      "bytes": 4904437,
+      "sha256": "854d5ede086d7e4e88041df434753ecaffea7943010c5d143f4c70306efc0bc3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-repeat-32-scalar/trace.json.gz",
+      "bytes": 4905255,
+      "sha256": "2c54bc6b53232ba4b91c56eff5162c3897f4378e1fccfba8e5184bcca51c98ca"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-frozen-sorted-scan-32/trace.json.gz",
+      "bytes": 4900233,
+      "sha256": "ad6d0ea32e52202ebc4ff07806210d252a1668360380d32c2eb4034746f1746e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-hll-p12-duplicate-1-scalar/trace.json.gz",
+      "bytes": 4902846,
+      "sha256": "f77320643f89f61b214c70e1033ad9cd65b32481ea25b8ded1704c50814bf1eb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/traces/profile-hll-p16-duplicate-32-batch/trace.json.gz",
+      "bytes": 4911583,
+      "sha256": "04b308b0f7e2d46618f74e732dda2ab434fad98cc5b65f73e1967ccf63f57664"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.build.json",
+      "bytes": 3315,
+      "sha256": "147eefd116881a48d75b583b7aaf9290277adcb2bd525d9a5cf50acc34f1b110"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.debug-sources.json.gz",
+      "bytes": 30063959,
+      "sha256": "bc22ad16da00c28db21bf831eff22b8aa5b2c1e4248fd6032842c184d4f4da1a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.inspect.json",
+      "bytes": 119,
+      "sha256": "019acddf5861e94100fc43e0d82f583a643d56efd8d637c3dc1613605e6d9aba"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2281594,
+      "sha256": "b05da406eba60cfd22edcb2b1813880fcdb51a4272d991435923b8923a663e1b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.memory.json",
+      "bytes": 1115,
+      "sha256": "023332bc9b5c9745c68543a361304b4798236b4fe827fa7b55eb4417b9564e23"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.metadata.json.gz",
+      "bytes": 62731,
+      "sha256": "0af8cd2695dc1e38b4bacac0f7ddb7342f18f8500009b6b0b26dc28f055f8810"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.origin.json",
+      "bytes": 359559,
+      "sha256": "3ec600a00212f4be65bff6d962ef1525b67e440d1de38ecb6bcf553f02f4ac26"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.raw.wasm",
+      "bytes": 19687320,
+      "sha256": "6e1e1111aef2bf4468431fcf5ac8deb0aefaca47627e0df1eb788997dcc46a02"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.source-archive.json.gz",
+      "bytes": 29943091,
+      "sha256": "695f997d8d95117226fb3e873cff4bb96a91ef0e62dbdeee30efb0c5ff1e32e0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.source-before.json",
+      "bytes": 2190230,
+      "sha256": "52a96b419aececaaf81ba016ee0ffe26da56514d49c8b586dc9cd34ac6ed88ba"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.stripped.raw.wasm",
+      "bytes": 754576,
+      "sha256": "e078ee22f9972f5281151e57de17978356a8eebb8947610cf604ab12e1b94f7e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wasm",
+      "bytes": 772839,
+      "sha256": "5055592b1e1de7c277df596e19f689de3786fbb7c7ec9a59cd39eeec6562ef6f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wasm-tool",
+      "bytes": 4303024,
+      "sha256": "6bfc3ebce449c8c2388408184fc5d92712e9ac8077e3d0342811fc12e0566803"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.runtime.ts",
+      "bytes": 15550,
+      "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.wire.ts",
+      "bytes": 22409,
+      "sha256": "a891c72647129ce5cc8b5ec22116ba7c1c3d0beab2d17903d6607c3421b0486e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/worktrees/frozen/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+      "bytes": 24145,
+      "sha256": "f8b415547b863db83243cb6fa7897d1cc07be8491292f439fa78fbb6d32235e1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/worktrees/frozen/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+      "bytes": 13688,
+      "sha256": "b9e98edd01176adfff2ed540dafd318760613fb03775a337e91e37f5eb1e421f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/tools/wasm-symbolize.py",
+      "bytes": 15618,
+      "sha256": "b127b11e9e210495d901493a24b42e668b5859fc3d709fd3406faf7072981933"
+    }
+  ]
+}

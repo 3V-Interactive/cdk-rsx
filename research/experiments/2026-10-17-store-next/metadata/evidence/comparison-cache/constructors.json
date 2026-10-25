@@ -1,0 +1,50 @@
+[
+  {
+    "trial": 0,
+    "phase": "first_page_fill",
+    "baseline": 7132388,
+    "candidate": 7131024,
+    "delta": -1364,
+    "percent": -0.01912402970786209
+  },
+  {
+    "trial": 0,
+    "phase": "next_page_construct",
+    "baseline": 9882649,
+    "candidate": 9796357,
+    "delta": -86292,
+    "percent": -0.8731666985238418
+  },
+  {
+    "trial": 1,
+    "phase": "first_page_fill",
+    "baseline": 7132388,
+    "candidate": 7131024,
+    "delta": -1364,
+    "percent": -0.01912402970786209
+  },
+  {
+    "trial": 1,
+    "phase": "next_page_construct",
+    "baseline": 9882649,
+    "candidate": 9796357,
+    "delta": -86292,
+    "percent": -0.8731666985238418
+  },
+  {
+    "trial": 2,
+    "phase": "first_page_fill",
+    "baseline": 7132388,
+    "candidate": 7131024,
+    "delta": -1364,
+    "percent": -0.01912402970786209
+  },
+  {
+    "trial": 2,
+    "phase": "next_page_construct",
+    "baseline": 9882649,
+    "candidate": 9796357,
+    "delta": -86292,
+    "percent": -0.8731666985238418
+  }
+]

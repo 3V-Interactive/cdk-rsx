@@ -1,0 +1,325 @@
+{
+  "result": "13 passed, 1 failed",
+  "source_budget": 1000000,
+  "source_test": "a reduced soft instruction budget yields without losing parallel, child or reducer work",
+  "failed_rounds": 1200,
+  "explicit_round_millis": 100,
+  "reason": "Every observed scheduler turn exhausted the whole-message absolute budget before its first application step on PocketIC16. This is preserved source control failure, not a Rust test result.",
+  "rows": [
+    {
+      "rts": {
+        "allocatedTotal": "338814288",
+        "lastMessageMutatorInstructions": "1544310",
+        "heapBytes": "150738424",
+        "lifetimeInstructions": "296299649702",
+        "memoryBytes": "268435456",
+        "reclaimedTotal": "188075864",
+        "lastMessageCollectorInstructions": "412",
+        "maxLiveBytes": "61884000"
+      },
+      "scheduler": {
+        "instructionYields": "104919",
+        "inlineRuns": "10",
+        "turns": "104909",
+        "inlineSteps": "0",
+        "deadlineArms": "0",
+        "deadline": [],
+        "permits": "0",
+        "steps": "0",
+        "drivers": "21",
+        "emptyTurns": "104909",
+        "immediateArmed": "1",
+        "immediateArms": "104909",
+        "instructionBudget": "1000000",
+        "callbackUnits": "0",
+        "ready": "10"
+      },
+      "workflow": {
+        "admitted": "10",
+        "completed": "0",
+        "attempts": "0",
+        "entered": "10",
+        "failedExecutions": "0",
+        "failed": "0",
+        "succeeded": "0"
+      },
+      "total": "0",
+      "retryBytesMatch": true,
+      "pending": "10",
+      "metrics": {
+        "sentNotifications": "0",
+        "sentRequests": "0",
+        "processedNotifications": "0",
+        "callFailures": "0",
+        "acceptedFrames": "0",
+        "sentResults": "0",
+        "processedRequests": "0",
+        "acknowledgements": "0",
+        "receivedBatches": "0",
+        "duplicateFrames": "0",
+        "sentEvents": "0",
+        "sentBatches": "0"
+      },
+      "eventWaits": "0",
+      "admitted": "10",
+      "transport": {
+        "completions": "0",
+        "incoming": "0",
+        "peakActiveCalls": "0",
+        "activeCalls": "0",
+        "outgoing": "0"
+      },
+      "fingerprints": "0",
+      "lastCaller": [],
+      "rejected": "0",
+      "counts": {
+        "deliver": "0",
+        "audit": "0",
+        "close": "0",
+        "open": "0",
+        "reserve": "0"
+      }
+    },
+    {
+      "rts": {
+        "allocatedTotal": "338814288",
+        "lastMessageMutatorInstructions": "1543971",
+        "heapBytes": "150738424",
+        "lifetimeInstructions": "296264082500",
+        "memoryBytes": "268435456",
+        "reclaimedTotal": "188075864",
+        "lastMessageCollectorInstructions": "412",
+        "maxLiveBytes": "61884000"
+      },
+      "scheduler": {
+        "instructionYields": "104919",
+        "inlineRuns": "10",
+        "turns": "104909",
+        "inlineSteps": "0",
+        "deadlineArms": "0",
+        "deadline": [],
+        "permits": "0",
+        "steps": "0",
+        "drivers": "21",
+        "emptyTurns": "104909",
+        "immediateArmed": "1",
+        "immediateArms": "104909",
+        "instructionBudget": "1000000",
+        "callbackUnits": "0",
+        "ready": "10"
+      },
+      "workflow": {
+        "admitted": "10",
+        "completed": "0",
+        "attempts": "0",
+        "entered": "10",
+        "failedExecutions": "0",
+        "failed": "0",
+        "succeeded": "0"
+      },
+      "total": "0",
+      "retryBytesMatch": true,
+      "pending": "10",
+      "metrics": {
+        "sentNotifications": "0",
+        "sentRequests": "0",
+        "processedNotifications": "0",
+        "callFailures": "0",
+        "acceptedFrames": "0",
+        "sentResults": "0",
+        "processedRequests": "0",
+        "acknowledgements": "0",
+        "receivedBatches": "0",
+        "duplicateFrames": "0",
+        "sentEvents": "0",
+        "sentBatches": "0"
+      },
+      "eventWaits": "0",
+      "admitted": "10",
+      "transport": {
+        "completions": "0",
+        "incoming": "0",
+        "peakActiveCalls": "0",
+        "activeCalls": "0",
+        "outgoing": "0"
+      },
+      "fingerprints": "0",
+      "lastCaller": [],
+      "rejected": "0",
+      "counts": {
+        "deliver": "0",
+        "audit": "0",
+        "close": "0",
+        "open": "0",
+        "reserve": "0"
+      }
+    },
+    {
+      "rts": {
+        "allocatedTotal": "338814288",
+        "lastMessageMutatorInstructions": "1543971",
+        "heapBytes": "150738424",
+        "lifetimeInstructions": "296264082508",
+        "memoryBytes": "268435456",
+        "reclaimedTotal": "188075864",
+        "lastMessageCollectorInstructions": "412",
+        "maxLiveBytes": "61884000"
+      },
+      "scheduler": {
+        "instructionYields": "104919",
+        "inlineRuns": "10",
+        "turns": "104909",
+        "inlineSteps": "0",
+        "deadlineArms": "0",
+        "deadline": [],
+        "permits": "0",
+        "steps": "0",
+        "drivers": "21",
+        "emptyTurns": "104909",
+        "immediateArmed": "1",
+        "immediateArms": "104909",
+        "instructionBudget": "1000000",
+        "callbackUnits": "0",
+        "ready": "10"
+      },
+      "workflow": {
+        "admitted": "10",
+        "completed": "0",
+        "attempts": "0",
+        "entered": "10",
+        "failedExecutions": "0",
+        "failed": "0",
+        "succeeded": "0"
+      },
+      "total": "0",
+      "retryBytesMatch": true,
+      "pending": "10",
+      "metrics": {
+        "sentNotifications": "0",
+        "sentRequests": "0",
+        "processedNotifications": "0",
+        "callFailures": "0",
+        "acceptedFrames": "0",
+        "sentResults": "0",
+        "processedRequests": "0",
+        "acknowledgements": "0",
+        "receivedBatches": "0",
+        "duplicateFrames": "0",
+        "sentEvents": "0",
+        "sentBatches": "0"
+      },
+      "eventWaits": "0",
+      "admitted": "10",
+      "transport": {
+        "completions": "0",
+        "incoming": "0",
+        "peakActiveCalls": "0",
+        "activeCalls": "0",
+        "outgoing": "0"
+      },
+      "fingerprints": "0",
+      "lastCaller": [],
+      "rejected": "0",
+      "counts": {
+        "deliver": "0",
+        "audit": "0",
+        "close": "0",
+        "open": "0",
+        "reserve": "0"
+      }
+    },
+    {
+      "rts": {
+        "allocatedTotal": "338814288",
+        "lastMessageMutatorInstructions": "1384310",
+        "heapBytes": "150738424",
+        "lifetimeInstructions": "287230209710",
+        "memoryBytes": "268435456",
+        "reclaimedTotal": "188075864",
+        "lastMessageCollectorInstructions": "412",
+        "maxLiveBytes": "61884000"
+      },
+      "scheduler": {
+        "instructionYields": "104919",
+        "inlineRuns": "10",
+        "turns": "104909",
+        "inlineSteps": "0",
+        "deadlineArms": "0",
+        "deadline": [],
+        "permits": "0",
+        "steps": "0",
+        "drivers": "21",
+        "emptyTurns": "104909",
+        "immediateArmed": "1",
+        "immediateArms": "104909",
+        "instructionBudget": "1000000",
+        "callbackUnits": "0",
+        "ready": "10"
+      },
+      "workflow": {
+        "admitted": "10",
+        "completed": "0",
+        "attempts": "0",
+        "entered": "10",
+        "failedExecutions": "0",
+        "failed": "0",
+        "succeeded": "0"
+      },
+      "total": "0",
+      "retryBytesMatch": true,
+      "pending": "10",
+      "metrics": {
+        "sentNotifications": "0",
+        "sentRequests": "0",
+        "processedNotifications": "0",
+        "callFailures": "0",
+        "acceptedFrames": "0",
+        "sentResults": "0",
+        "processedRequests": "0",
+        "acknowledgements": "0",
+        "receivedBatches": "0",
+        "duplicateFrames": "0",
+        "sentEvents": "0",
+        "sentBatches": "0"
+      },
+      "eventWaits": "0",
+      "admitted": "10",
+      "transport": {
+        "completions": "0",
+        "incoming": "0",
+        "peakActiveCalls": "0",
+        "activeCalls": "0",
+        "outgoing": "0"
+      },
+      "fingerprints": "0",
+      "lastCaller": [],
+      "rejected": "0",
+      "counts": {
+        "deliver": "0",
+        "audit": "0",
+        "close": "0",
+        "open": "0",
+        "reserve": "0"
+      }
+    }
+  ],
+  "files": {
+    "rrt/bench/fourcans-rsx/bench/workload.test.mjs": {
+      "sha256": "af0da7b1e629b6285d05177be95f7979031457b49bac8d6a8830d35f2151299e",
+      "bytes": 21614
+    },
+    "rrt/bench/fourcans-rsx/bench/support.mjs": {
+      "sha256": "17e94c145660f81a2566bd3e908c2ab800012744653ce04b9662c8aa427f381b",
+      "bytes": 8150
+    },
+    "rrt/tmp/current-motoko/takt/checks/build/reactor_cell.wasm": {
+      "sha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+      "bytes": 4205827
+    },
+    "ver1/tmp/pocketic16/pocket-ic": {
+      "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "bytes": 124304016
+    }
+  },
+  "log_sha256": "f9d02eb672fa6bdf84c0a01717e78a91786a8d4157374d5e3a262daf9e45cd47"
+}

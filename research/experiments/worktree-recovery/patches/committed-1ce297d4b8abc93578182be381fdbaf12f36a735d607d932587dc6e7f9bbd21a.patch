@@ -1,0 +1,515 @@
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs b/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
+index fb6fd726160a10699b5295009de3f8fe68aae84e..884d65adf39d6e34556e3a5815eaa0e2799a1d3e 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs
+@@ -893,6 +893,31 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+             now,
+         )?;
+         if let Some(link) = n.parent.into_option() {
++            let mut result = Some(result);
++            let saved = Mem::NodeTable::with_working(&e.nodes, self.state.scope(), |rows| {
++                let index = Mem::NodeTable::working_index(rows, link.node)
++                    .ok_or(Error::Corrupt("missing workflow join parent"))?;
++                let parent = rows.get_mut(index).unwrap();
++                let results = parent.results.as_ref().expect("joining results");
++                if results.read(self.access)?.contains_key(&link.branch) {
++                    return Err(Error::Corrupt("workflow branch completed twice"));
++                }
++                results.write(self.state.scope())?.insert(link.branch, result.take().unwrap());
++                parent.remaining = parent.remaining.checked_sub(1)
++                    .ok_or(Error::Corrupt("completed excess branch"))?;
++                if parent.remaining == 0 {
++                    Self::queue(e, parent, out);
++                }
++                Ok(Mem::NodeTable::working_index(rows, n.id).map(|index| rows.remove(index)))
++            })?;
++            if let Some(saved) = saved {
++                if let Some(saved) = saved? {
++                    unsafe { n.snapshot_handle() }.retire_changed(saved.owners());
++                    cdk_rsx_common::stable::retire(saved);
++                }
++                return Ok(());
++            }
++            let result = result.unwrap();
+             let mut parent = self
+                 .node_entry(e, link.node)?
+                 .ok_or(Error::Corrupt("missing workflow join parent"))?;
+@@ -1713,6 +1738,57 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         let Some(mut e) = self.execution(work.execution)? else {
+             return Ok(());
+         };
++        let mut out = ReadyQueue::new();
++        // The Nodes Cell loan excludes retirement of the underlying table;
++        // this temporary alias adds no edge and permits editing scalar e fields.
++        let nodes = unsafe { e.nodes.snapshot_handle() };
++        let edited = Mem::NodeTable::with_working(&nodes, self.state.scope(), |rows| -> Result<_> {
++            let Some(index) = Mem::NodeTable::working_index(rows, work.node) else {
++                return Ok(None);
++            };
++            let current = rows.get(index).unwrap();
++            if current.visit != work.visit
++                || current.wake.into_option() != Some(key)
++                || !matches!(e.status, SharedStatus::Running)
++                || !matches!(current.phase, Phase::Calling | Phase::RetryWait | Phase::Waiting)
++            {
++                return Ok(None);
++            }
++            // The old row's edges transfer to this in-place edit. Any fields
++            // replaced below are disposed only after the actual Cell loan ends.
++            let old = unsafe { current.snapshot_handle() };
++            let n = rows.get_mut(index).unwrap();
++            n.wake = (None).into();
++            let mut unresolved = false;
++            match n.phase {
++                Phase::Calling => {
++                    self.logical_finished()?;
++                    let t = n.task.as_mut().unwrap();
++                    t.uncertain = t.safety != Safety::ReadOnly;
++                    t.reply = (Some(SharedOutcome::Err(Failure::Timeout))).into();
++                    unresolved = t.external.is_some();
++                    n.phase = Phase::Received;
++                }
++                Phase::RetryWait => n.phase = Phase::Ready,
++                Phase::Waiting => {}
++                _ => unreachable!(),
++            }
++            self.trace(&mut e, n, EventKind::Received, now)?;
++            if unresolved {
++                self.blocked(&mut e, n, BlockReason::Unknown, now)?;
++            } else {
++                Self::queue(&e, n, &mut out);
++            }
++            Ok(Some((old, n.owners())))
++        })?;
++        if let Some(edited) = edited {
++            if let Some((old, owners)) = edited? {
++                old.retire_changed(owners);
++                self.save_execution(e)?;
++                self.flush(&mut out)?;
++            }
++            return Ok(());
++        }
+         let Some(mut n) = self.node_entry(&e, work.node)? else {
+             return Ok(());
+         };
+@@ -1737,7 +1813,6 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+             Phase::Waiting => {}
+             _ => return Ok(()),
+         }
+-        let mut out = ReadyQueue::new();
+         self.trace(&mut e, &n, EventKind::Received, now)?;
+         if unresolved {
+             self.blocked(&mut e, &mut n, BlockReason::Unknown, now)?;
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell.rs
+index 226aaaf0fd4f090cfa5f95e72153432c50d9ca9d..ff592455f757b4c738cd15159635fcdfb2e880fd 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell.rs
+@@ -13,6 +13,16 @@ impl<T: StableValue> Cell<T> {
+     pub(crate) fn write<'a>(&'a self, scope:&'a Scope<'_>)->cdk_rsx_store::Result<Write<'a,T>> {
+         Ok(Write { value:self.value.try_edit().map_err(cell_error)?, _loan:cdk_rsx_store::loan(scope) })
+     }
++    pub(crate) fn with_working_vec<Row:StableValue,R>(
++        &self,
++        scope:&Scope<'_>,
++        field:cdk_rsx_stable::Field<T,cdk_rsx_collections::stable::Vec<Row>>,
++        limit:usize,
++        use_rows:impl FnOnce(&mut cdk_rsx_collections::stable::WorkingVec<'_,Row>)->R,
++    )->cdk_rsx_store::Result<Option<R>> {
++        let _loan=cdk_rsx_store::loan(scope);
++        self.value.try_with_working_vec(field,limit,use_rows).map_err(cell_error)
++    }
+ }
+ fn cell_error(error:cdk_rsx_stable::Error)->cdk_rsx_store::Error {
+     match error {
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
+index bddfd57b6242a7eda6e18a2bbeea5f8855231260..b1e68bd9761d15c8567cec9129ad2deaeee99789 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
+@@ -2,9 +2,9 @@
+ //!
+ //! The common singleton allocates one row. Full sparse IDs remain keys rather
+ //! than allocation indices; larger live sets grow geometrically.
+-use super::current::{Node, NodeTable, PayloadContract};
++use super::current::{Cell, Node, NodeTable, PayloadContract};
+ use cdk_rsx_common::stable::{Vec, retire};
+-use cdk_rsx_collections::stable::{Edit, Read};
++use cdk_rsx_collections::stable::{Edit, Read, WorkingVec};
+ use std::{cmp::Ordering, ops::{Bound, RangeBounds}};
+ 
+ impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+@@ -13,6 +13,21 @@ impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+     }
+     pub(crate) fn len(&self) -> usize { self.entries.len() }
+ 
++    /// Hold the actual Nodes Cell loan, not a detached vector descriptor.
++    /// The bound selects an optimization; callers keep their point-operation
++    /// fallback for a table outside it. Only live rows are initialized.
++    pub(crate) fn with_working<R>(
++        owner: &Cell<Self>,
++        scope: &cdk_rsx_store::Scope<'_>,
++        edit: impl FnOnce(&mut WorkingVec<'_, Node<D, E>>) -> R,
++    ) -> cdk_rsx_store::Result<Option<R>> {
++        owner.with_working_vec(scope, Self::FIELDS.entries, 128, edit)
++    }
++
++    pub(crate) fn working_index(rows: &WorkingVec<'_, Node<D, E>>, id: u32) -> Option<usize> {
++        rows.as_slice().binary_search_by_key(&id, |node| node.id).ok()
++    }
++
+     fn search(&self, id: u32) -> Result<usize, usize> {
+         let (mut low, mut high) = (0, self.len());
+         while low < high {
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+index 301f15d54f64be898ada3bbe2731cd889651c795..9b586947eb7c00d5a0bc1651894c1d2af8fcdc6b 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+@@ -20,7 +20,7 @@ pub mod transform;
+ pub use cdk_rsx_stable::{Codec, Retire, StableValue};
+ pub use cdk_rsx_stable::OwnedRecord;
+ pub use map::{Iter as MapIter, Key, Map, Range as MapRange, Set};
+-pub use sequence::{Queue, Vec};
++pub use sequence::{Queue, Vec, WorkingVec};
+ pub use shared::{Blob, Cell, Shared, SharedSnapshot};
+ pub use string::String;
+ 
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+index bdb053e3bb84f918959bfdc5232f699c9cfa407a..78f34d91dc1d922efe0931390fa4128a950b0041 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+@@ -1,6 +1,6 @@
+ use super::{Edit, Read, must};
+ use cdk_rsx_stable::{
+-    Block, Codec, Error, Result, StableValue, Storage, with_storage, with_storage_read,
++    Block, Codec, ContextLoan, Error, Result, StableValue, Storage, with_storage, with_storage_read,
+ };
+ use core::marker::PhantomData;
+ 
+@@ -462,6 +462,109 @@ impl<T: StableValue> Extend<T> for Queue<T> {
+ pub struct Vec<T: StableValue> {
+     values: Queue<T>,
+ }
++
++/// An operation-local typed working set, lent by `Cell::with_working_vec`.
++/// Reads reuse initialized rows; each mutable access marks its row for one
++/// publication. Structural edits move existing owners, and removed/replaced
++/// owners leave with the caller for disposal after the owning Cell loan ends.
++pub struct WorkingVec<'a, T: StableValue> {
++    owner: &'a mut Vec<T>,
++    rows: std::vec::Vec<T>,
++    dirty: std::vec::Vec<bool>,
++    limit: usize,
++    structural: bool,
++    scope: ContextLoan,
++}
++impl<'a, T: StableValue> WorkingVec<'a, T> {
++    /// The caller holds the actual unique enclosing owner loan until the rows
++    /// and changed descriptor are published. A ContextLoan or &mut carrier
++    /// alone does not pin allocations against trusted decoded aliases.
++    pub(super) unsafe fn new(owner: &'a mut Vec<T>, limit: usize) -> Result<Self> {
++        let scope = ContextLoan::new()?;
++        let rows = with_storage_read(|storage| owner.values.read_all_in(storage))?;
++        let dirty = std::vec![false; rows.len()];
++        Ok(Self { owner, rows, dirty, limit, structural: false, scope })
++    }
++    pub fn len(&self) -> usize { self.rows.len() }
++    pub fn is_empty(&self) -> bool { self.rows.is_empty() }
++    pub fn as_slice(&self) -> &[T] { &self.rows }
++    pub fn get(&self, index: usize) -> Option<&T> { self.rows.get(index) }
++    pub fn get_mut(&mut self, index: usize) -> Option<&mut T> {
++        let value = self.rows.get_mut(index)?;
++        self.dirty[index] = true;
++        Some(value)
++    }
++    pub fn replace(&mut self, index: usize, value: T) -> T {
++        self.dirty[index] = true;
++        core::mem::replace(&mut self.rows[index], value)
++    }
++    /// Return the unchanged new owner when this optimization's capacity is
++    /// reached; the caller may finish this session and use point operations.
++    pub fn try_insert(&mut self, index: usize, value: T) -> core::result::Result<(), T> {
++        if self.len() == self.limit { return Err(value); }
++        self.rows.insert(index, value);
++        self.dirty.insert(index, true);
++        self.structural = true;
++        Ok(())
++    }
++    pub fn try_push(&mut self, value: T) -> core::result::Result<(), T> { self.try_insert(self.len(), value) }
++    pub fn remove(&mut self, index: usize) -> T {
++        let value = self.rows.remove(index);
++        self.dirty.remove(index);
++        self.structural = true;
++        value
++    }
++    fn write_rows(&self, storage: &mut dyn Storage, block: Block, all: bool) -> Result<()> {
++        if T::SIZE == 0 { return Ok(()); }
++        let window = (WINDOW_BYTES / T::SIZE).max(1);
++        let mut start = 0;
++        while start < self.len() {
++            if !all && !self.dirty[start] {
++                start += 1;
++                continue;
++            }
++            let mut end = start + 1;
++            while end < self.len() && end - start < window && (all || self.dirty[end]) {
++                end += 1;
++            }
++            T::with_encoded_slice(&self.rows[start..end], |bytes| {
++                storage.write(block, (start * T::SIZE) as u64, bytes)
++            })?;
++            start = end;
++        }
++        Ok(())
++    }
++    // Return decoded snapshots so their ordinary destructors run only after
++    // the owning Cell loan has ended. They gain no additional owning edges.
++    pub(super) fn finish(mut self) -> Result<(bool, std::vec::Vec<T>)> {
++        self.scope.check()?;
++        let descriptor_changed = self.structural;
++        with_storage(|storage| {
++            if self.structural && self.is_empty() {
++                if !self.owner.values.block.is_null() {
++                    storage.deallocate(self.owner.values.block)?;
++                }
++                self.owner.values = Queue::new();
++            } else if self.len() > self.owner.capacity() {
++                let capacity = self.len().max(self.owner.capacity().saturating_mul(2)).max(1);
++                let size = (capacity as u64).checked_mul(T::SIZE as u64).ok_or(Error::Overflow)?;
++                let block = storage.allocate(size)?;
++                self.write_rows(storage, block, true)?;
++                if !self.owner.values.block.is_null() {
++                    storage.deallocate(self.owner.values.block)?;
++                }
++                self.owner.values.block = block;
++                self.owner.values.capacity = capacity as u64;
++                self.owner.values.len = self.len() as u64;
++            } else {
++                self.write_rows(storage, self.owner.values.block, self.structural)?;
++                self.owner.values.len = self.len() as u64;
++            }
++            Ok(())
++        })?;
++        Ok((descriptor_changed, core::mem::take(&mut self.rows)))
++    }
++}
+ impl<T: StableValue> Default for Vec<T> {
+     fn default() -> Self {
+         Self::new()
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/shared.rs b/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
+index 4348e5616bdc891b8b648ac0350331413ded468c..ce96d067ddf9f964ee7dfba93bebda173634e1ea 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/shared.rs
+@@ -142,6 +142,55 @@ impl<T: StableValue> Cell<T> {
+             with_storage_read(|storage| cdk_rsx_stable::read_value(storage, self.block, 0))?;
+         Ok(Edit::with_loan(value, self.block, 0, loan))
+     }
++    /// Reuse a bounded set of live typed rows during one synchronous operation.
++    /// The exclusive Cell loan pins the vector's actual enclosing owner through
++    /// row publication and any descriptor update. The callback may access other
++    /// owners, but must leave callbacks/effects and displaced-owner disposal
++    /// until this operation returns. Raw decoded aliases must obey this loan.
++    ///
++    /// Return None without invoking the callback when the current live length
++    /// exceeds limit. This is an optimization capacity, never an admission rule.
++    /// Unchanged rows and an unchanged descriptor are not published.
++    pub fn with_working_vec<Row: StableValue, R>(
++        &self,
++        field: cdk_rsx_stable::Field<T, super::Vec<Row>>,
++        limit: usize,
++        use_rows: impl FnOnce(&mut super::WorkingVec<'_, Row>) -> R,
++    ) -> Option<R> {
++        must(self.try_with_working_vec(field, limit, use_rows))
++    }
++    pub fn try_with_working_vec<Row: StableValue, R>(
++        &self,
++        field: cdk_rsx_stable::Field<T, super::Vec<Row>>,
++        limit: usize,
++        use_rows: impl FnOnce(&mut super::WorkingVec<'_, Row>) -> R,
++    ) -> Result<Option<R>> {
++        with_storage(|_| Ok(()))?;
++        let loan = CellLoan::acquire(self.block, true)?;
++        let mut value: T = with_storage_read(|storage| cdk_rsx_stable::read_value(storage, self.block, 0))?;
++        let owner = field.get_mut(&mut value);
++        if owner.len() > limit {
++            drop(loan);
++            return Ok(None);
++        }
++        // SAFETY: the actual CellLoan excludes replacing/retiring the enclosing
++        // owner, and stays live through row and parent descriptor publication.
++        let mut rows = unsafe { super::WorkingVec::new(owner, limit) }?;
++        let result = use_rows(&mut rows);
++        // A publication failure may follow persistent writes: trap rather than
++        // return a recoverable error after a partial mutation.
++        let (descriptor_changed, snapshots) = must(rows.finish());
++        must(loan.check());
++        if descriptor_changed {
++            must(cdk_rsx_stable::with_encoded(&value, |bytes| {
++                with_storage(|storage| storage.write(self.block, 0, bytes))
++            }));
++        }
++        drop(loan);
++        drop(value);
++        drop(snapshots);
++        Ok(Some(result))
++    }
+     pub fn into_inner(self) -> T {
+         let _loan = must(CellLoan::acquire(self.block, true));
+         let value = read_value(self.block, 0);
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+index 4f12cbe97491f5f8a05d48acc576dc7025d8347e..136d7439600d463786024ec086420caf31cfe4b0 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+@@ -26,6 +26,154 @@ unsafe impl StableValue for Cold {
+ #[derive(cdk_rsx_stable::Codec, cdk_rsx_stable::StableValue)]
+ struct ProjectedRow { key: u64, cold: Cold }
+ 
++#[derive(cdk_rsx_stable::Codec, cdk_rsx_stable::StableValue)]
++struct WorkingOwner { rows: Vec<Cold>, other: u64 }
++
++#[test]
++fn working_rows_load_only_live_values_and_publish_each_touched_row_once() {
++    let (mut storage, trace) = TracedStorage::new();
++    let owner = using(&mut storage, || {
++        let mut rows = Vec::from_transient(vec![Cold([1; 1024]), Cold([2; 1024]), Cold([3; 1024])]);
++        rows.reserve_exact(125);
++        Ok(stable::Cell::new(WorkingOwner { rows, other: 19 }))
++    }).unwrap();
++    COLD_DECODES.set(0);
++    trace.reset();
++    using(&mut storage, || {
++        assert_eq!(owner.with_working_vec(WorkingOwner::FIELDS.rows, 128, |rows| {
++            assert_eq!(rows.len(), 3);
++            assert_eq!(rows.get(0).unwrap().0[0], 1);
++            rows.get_mut(1).unwrap().0[0] = 7;
++            rows.get_mut(1).unwrap().0[1] = 8;
++            assert_eq!(rows.get(1).unwrap().0[0], 7);
++            assert_eq!(trace.logical.borrow().len(), 2);
++            assert!(trace.writes.borrow().is_empty());
++            rows.len()
++        }), Some(3));
++        assert_eq!(COLD_DECODES.get(), 3);
++        assert_eq!(&*trace.writes.borrow(), &[1024]);
++        trace.reset();
++        owner.with_working_vec(WorkingOwner::FIELDS.rows, 128, |rows| {
++            assert_eq!(rows.get(1).unwrap().0[..2], [7, 8]);
++        });
++        assert!(trace.writes.borrow().is_empty());
++        trace.reset();
++        assert!(owner.with_working_vec(WorkingOwner::FIELDS.rows, 2, |_| panic!("capacity fallback invokes no work")).is_none());
++        assert_eq!(trace.logical.borrow().len(), 1);
++        assert!(trace.writes.borrow().is_empty());
++        stable::retire(owner);
++        Ok(())
++    }).unwrap();
++}
++
++#[derive(cdk_rsx_stable::Codec, cdk_rsx_stable::StableValue)]
++struct OwnedWorking { rows: Vec<Shared<Blob>> }
++
++#[test]
++fn working_structure_transfers_intermediate_owners_and_publishes_before_reopen() {
++    let (mut storage, _) = TracedStorage::new();
++    let (owner, witness) = using(&mut storage, || {
++        let first = Shared::new(Blob::from_slice(b"first"));
++        let witness = first.share();
++        Ok((stable::Cell::new(OwnedWorking { rows: Vec::from_transient(vec![first]) }), witness))
++    }).unwrap();
++    using(&mut storage, || {
++        let (first, middle, middle_witness) = owner.with_working_vec(OwnedWorking::FIELDS.rows, 4, |rows| {
++            let first = rows.replace(0, Shared::new(Blob::from_slice(b"middle")));
++            let middle = rows.replace(0, Shared::new(Blob::from_slice(b"last")));
++            let middle_witness = middle.share();
++            assert!(rows.try_insert(0, Shared::new(Blob::from_slice(b"inserted"))).is_ok());
++            assert_eq!(rows.len(), 2);
++            (first, middle, middle_witness)
++        }).unwrap();
++        // Both displaced actual owners leave the Cell loan, including a value
++        // created and replaced before ever being encoded.
++        assert_eq!(first.strong_count(), 2);
++        stable::retire(first);
++        stable::retire(middle);
++        assert_eq!(witness.strong_count(), 1);
++        assert_eq!(middle_witness.strong_count(), 1);
++        stable::retire(middle_witness);
++        Ok(())
++    }).unwrap();
++    using(&mut storage, || {
++        let removed = owner.with_working_vec(OwnedWorking::FIELDS.rows, 4, |rows| {
++            assert_eq!(rows.len(), 2);
++            assert_eq!(rows.get(0).unwrap().read().to_transient(), b"inserted");
++            rows.remove(0)
++        }).unwrap();
++        stable::retire(removed);
++        assert_eq!(owner.read().rows.get(0).unwrap().read().to_transient(), b"last");
++        let last = owner.with_working_vec(OwnedWorking::FIELDS.rows, 4, |rows| rows.remove(0)).unwrap();
++        stable::retire(last);
++        assert_eq!(owner.read().rows.capacity(), 0);
++        stable::retire(owner);
++        stable::retire(witness);
++        Ok(())
++    }).unwrap();
++}
++
++#[derive(cdk_rsx_stable::Codec, cdk_rsx_stable::StableValue)]
++struct WorkingUnits { rows: Vec<()> }
++
++#[test]
++fn working_capacity_is_a_fallback_and_zero_width_rows_keep_their_codec() {
++    let (mut storage, _) = TracedStorage::new();
++    let owner = using(&mut storage, || Ok(stable::Cell::new(WorkingUnits { rows: Vec::new() }))).unwrap();
++    using(&mut storage, || {
++        owner.with_working_vec(WorkingUnits::FIELDS.rows, 2, |rows| {
++            assert!(rows.try_push(()).is_ok());
++            assert!(rows.try_push(()).is_ok());
++            assert_eq!(rows.try_push(()), Err(()));
++        });
++        // A full session does not change the collection's supported length.
++        owner.edit().rows.push(());
++        assert!(owner.with_working_vec(WorkingUnits::FIELDS.rows, 2, |_| panic!("fallback")).is_none());
++        assert_eq!(owner.read().rows.len(), 3);
++        Ok(())
++    }).unwrap();
++    using(&mut storage, || {
++        owner.with_working_vec(WorkingUnits::FIELDS.rows, 3, |rows| {
++            assert_eq!(rows.len(), 3);
++            assert_eq!(rows.get(2), Some(&()));
++            rows.remove(1);
++        });
++        assert_eq!(owner.read().rows.len(), 2);
++        stable::retire(owner);
++        Ok(())
++    }).unwrap();
++}
++
++#[test]
++fn working_owner_loan_excludes_aliases_and_leaves_other_cells_accessible() {
++    let (mut storage, _) = TracedStorage::new();
++    let (owner, other) = using(&mut storage, || Ok((
++        stable::Cell::new(WorkingOwner { rows: Vec::from_transient(vec![Cold([1;1024])]), other: 0 }),
++        stable::Cell::new(7u64),
++    ))).unwrap();
++    let bytes = encode(&owner);
++    using(&mut storage, || {
++        owner.with_working_vec(WorkingOwner::FIELDS.rows, 128, |rows| {
++            let alias: stable::Cell<WorkingOwner> = decode(&bytes).unwrap();
++            assert!(alias.try_read().is_err());
++            assert!(alias.try_edit().is_err());
++            assert!(cdk_rsx_stable::with_storage(|storage| alias.retire(storage)).is_err());
++            let alias: stable::Cell<WorkingOwner> = decode(&bytes).unwrap();
++            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| alias.into_inner())).is_err());
++            *other.edit() += 1;
++            assert_eq!(*other.read(), 8);
++            rows.get_mut(0).unwrap().0[0] = 9;
++        });
++        assert_eq!(owner.read().rows.get(0).unwrap().0[0], 9);
++        Ok(())
++    }).unwrap();
++    using_read(&storage, || {
++        assert!(owner.try_with_working_vec(WorkingOwner::FIELDS.rows, 128, |_| ()).is_err());
++        Ok(())
++    }).unwrap();
++    using(&mut storage, || { stable::retire(owner); stable::retire(other); Ok(()) }).unwrap();
++}
++
+ #[test]
+ fn vector_field_lookup_decodes_only_the_selected_initialized_field() {
+     let (mut storage, trace) = TracedStorage::new();

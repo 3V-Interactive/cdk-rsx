@@ -1,0 +1,13 @@
+placement,trial,case,scope,baseline,candidate,delta,percent
+retained,0,0,free_last_group_member,415817,414845,-972,-0.23375667661494903
+retained,0,1,retire_and_reclaim,523546,520885,-2661,-0.5082647943065122
+retained,1,0,free_last_group_member,415817,414845,-972,-0.23375667661494903
+retained,1,1,retire_and_reclaim,523546,520885,-2661,-0.5082647943065122
+retained,2,0,free_last_group_member,415817,414845,-972,-0.23375667661494903
+retained,2,1,retire_and_reclaim,523546,520885,-2661,-0.5082647943065122
+stable,0,0,free_last_group_member,91699,91142,-557,-0.6074221092923549
+stable,0,1,retire_and_reclaim,194613,193197,-1416,-0.7275978480368761
+stable,1,0,free_last_group_member,91699,91142,-557,-0.6074221092923549
+stable,1,1,retire_and_reclaim,194613,193197,-1416,-0.7275978480368761
+stable,2,0,free_last_group_member,91699,91142,-557,-0.6074221092923549
+stable,2,1,retire_and_reclaim,194613,193197,-1416,-0.7275978480368761

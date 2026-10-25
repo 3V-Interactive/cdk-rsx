@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "1bea9e25b3770493a7061a818f1fcb8c56d033f913f3691e4f495a241cad659d",
+  "source_manifest_sha256": "88044576ab35a627d503aa6aaa6501d5b32b761117c77067d11dd151ae30ea80",
+  "artifacts": {
+    "artifacts/api/hash-map-retained.wasm": "f80cf45c3324f5d75c9defd56f54c3a59632456e5837fb235ae8a492e27c93d7",
+    "artifacts/api/hash-map-stable.wasm": "141d0645caef4fe2c7dabee9ef0d22f16769ee07f2bf3d2b4139ccc7b8e84b7d",
+    "artifacts/api/hash-set-retained.wasm": "be479e08f660c513dabf9335986040ee25e07d33941670a28e77dd376d963d98",
+    "artifacts/api/hash-set-stable.wasm": "4a4cf577b1ffa288faae7d8622845b4dd54c1c10fb9cda379bbb56c41ad6e38e"
+  },
+  "configuration": {
+    "kinds": [
+      "hash-map",
+      "hash-set"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100000
+    ],
+    "trials": 1
+  },
+  "workers": [
+    {
+      "id": "hash-map-retained-100000",
+      "kinds": [
+        "hash-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-map-stable-100000",
+      "kinds": [
+        "hash-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-set-retained-100000",
+      "kinds": [
+        "hash-set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-set-stable-100000",
+      "kinds": [
+        "hash-set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    }
+  ]
+}

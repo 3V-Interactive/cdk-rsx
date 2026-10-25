@@ -1,0 +1,16 @@
+[package]
+name = "wire-sdk-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+cdk-rsx = { path = "../../../crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../crates/cdk-rsx-store", features = ["derive"] }
+cdk-rsx-timers = { path = "../../../crates/cdk-rsx-timers" }
+serde = { version = "1", features = ["derive"] }
+[profile.release]
+lto = "thin"
+codegen-units = 1

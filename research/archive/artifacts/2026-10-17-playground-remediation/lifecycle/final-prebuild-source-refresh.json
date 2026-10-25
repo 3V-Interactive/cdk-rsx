@@ -1,0 +1,23 @@
+{
+  "refreshed_unix_ns": 1792251479175905739,
+  "reason": "Parent explicitly authorized execution after final native batch, with shared target slot free.",
+  "added": [
+    "ver1/tests/codecs.rs"
+  ],
+  "removed": [],
+  "changed": {
+    "ver1/crates/cdk-rsx-store/tests/recursive_contract.rs": {
+      "before": "e32ca34d1bcd9f4b39977a966c6a7a860642ab6030b2d121db258298045a3362",
+      "after": "adf7596b62419dad7fa64763a9c3960237c61fa776b0f9504de90fc03535d266"
+    },
+    "ver1/crates/cdk-rsx-store-derive/src/lib.rs": {
+      "before": "dbbaf89aa7d6b9047b4aea02926512248dc95e4f592e533f156dd0f4675d7bd3",
+      "after": "78f6989345609f2ba7a84b574dc35b8b7a50d59893f6f2c979a2d9b0a83b9d2c"
+    },
+    "ver1/tools/check-codec-contracts.py": {
+      "before": "a48c0d6b54ac30e75f0f6d75a9bf288c7f60068006334903109200e72e925b98",
+      "after": "00e8e089fe8a0dcae61381b6620e2fef8ccf8b36a3dd08994305179815dbcf5b"
+    }
+  },
+  "source_manifest_sha256": "4dd105861ba822d3039487234f377e9f91963d794263840f8997096db81e50b3"
+}

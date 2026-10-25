@@ -1,0 +1,141 @@
+{
+  "status": "complete",
+  "started_unix_ms": 1792201065125,
+  "effective_jobs": 2,
+  "before": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/point-jobs.json": "f4f51ae8f1dfeeb78c5e93ee5c51cd69458866ace53c097ded11564942b7e6aa",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/jobs.json": "f4f51ae8f1dfeeb78c5e93ee5c51cd69458866ace53c097ded11564942b7e6aa",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "ad034a9d219875c021f1e3ac4cba28b666f2625a608826f71fb918c3eb54fd18",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-retained.wasm": "ad034a9d219875c021f1e3ac4cba28b666f2625a608826f71fb918c3eb54fd18",
+      "/srv/shared/code/icrustmem/bench/results/2026-10-17-round2-allocator-stripes/source-before-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-retained-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "5938894922b8a4bdc0644a1003dd43e88329491287b7edfb547065fec1c6b7ee",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-stable.wasm": "5938894922b8a4bdc0644a1003dd43e88329491287b7edfb547065fec1c6b7ee",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-stable-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73"
+    },
+    "changed": []
+  },
+  "workers": [
+    {
+      "id": "new-retained",
+      "status": "complete",
+      "started_unix_ms": 1792201065233,
+      "driver_cleanup": {
+        "pid": 2016481,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2017001,
+          "start": "30097515",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p23aag57w",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-retained.wasm",
+        "new-retained",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/new-retained/results.json"
+      ],
+      "pid": 2016481,
+      "samples": 156,
+      "sha256": "23629d549ca4b34229106a94374ccb789de1775864111b8611cd862ed6c988d6",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792201082295
+    },
+    {
+      "id": "new-stable",
+      "status": "complete",
+      "started_unix_ms": 1792201065233,
+      "driver_cleanup": {
+        "pid": 2016480,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2017002,
+          "start": "30097515",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmqr0h5jg",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-stable.wasm",
+        "new-stable",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/new-stable/results.json"
+      ],
+      "pid": 2016480,
+      "samples": 156,
+      "sha256": "292bca39d1f1995cbacc8cd7ac43df579d72556ef8187d820853146da7fda673",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792201082482
+    }
+  ],
+  "errors": [],
+  "after": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/point-jobs.json": "f4f51ae8f1dfeeb78c5e93ee5c51cd69458866ace53c097ded11564942b7e6aa",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/jobs.json": "f4f51ae8f1dfeeb78c5e93ee5c51cd69458866ace53c097ded11564942b7e6aa",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "ad034a9d219875c021f1e3ac4cba28b666f2625a608826f71fb918c3eb54fd18",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-retained.wasm": "ad034a9d219875c021f1e3ac4cba28b666f2625a608826f71fb918c3eb54fd18",
+      "/srv/shared/code/icrustmem/bench/results/2026-10-17-round2-allocator-stripes/source-before-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-retained-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "5938894922b8a4bdc0644a1003dd43e88329491287b7edfb547065fec1c6b7ee",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-stable.wasm": "5938894922b8a4bdc0644a1003dd43e88329491287b7edfb547065fec1c6b7ee",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round2/allocator-stripes/points/inputs/new-stable-build.json": "1d3d7b11d021ebc1339bc13996a9b3326139a6f2bfab72ae134550757f947f73"
+    },
+    "changed": []
+  },
+  "finished_unix_ms": 1792201082587
+}

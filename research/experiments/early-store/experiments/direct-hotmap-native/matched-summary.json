@@ -1,0 +1,750 @@
+[
+  {
+    "count": 1,
+    "steps": 64,
+    "body_bytes": 0,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 670559,
+        "work_ns": 51260,
+        "verify_ns": 1500,
+        "cleanup_ns": 11020,
+        "total_ns": 738029,
+        "host_process_wall_seconds": 0.0018047079793177545
+      },
+      "store-native-map": {
+        "setup_ns": 580369,
+        "work_ns": 55080,
+        "verify_ns": 1640,
+        "cleanup_ns": 11650,
+        "total_ns": 646089,
+        "host_process_wall_seconds": 0.0017499479581601918
+      },
+      "arena-tree": {
+        "setup_ns": 45200,
+        "work_ns": 2200,
+        "verify_ns": 4820,
+        "cleanup_ns": 490,
+        "total_ns": 53340,
+        "host_process_wall_seconds": 0.0010476990137249231
+      },
+      "heap-tree": {
+        "setup_ns": 6830,
+        "work_ns": 370,
+        "verify_ns": 250,
+        "cleanup_ns": 200,
+        "total_ns": 7580,
+        "host_process_wall_seconds": 0.0009411089704371989
+      }
+    },
+    "arena_to_native_map_total": 0.08255828531363327,
+    "arena_to_native_map_work": 0.03994190268700073,
+    "arena_to_cell_total": 0.07227358274539347,
+    "arena_to_heap_total": 7.036939313984169
+  },
+  {
+    "count": 1,
+    "steps": 64,
+    "body_bytes": 32,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 636809,
+        "work_ns": 52140,
+        "verify_ns": 1640,
+        "cleanup_ns": 10860,
+        "total_ns": 700559,
+        "host_process_wall_seconds": 0.001740998006425798
+      },
+      "store-native-map": {
+        "setup_ns": 642130,
+        "work_ns": 56070,
+        "verify_ns": 1670,
+        "cleanup_ns": 9490,
+        "total_ns": 709979,
+        "host_process_wall_seconds": 0.0017680479795672
+      },
+      "arena-tree": {
+        "setup_ns": 45110,
+        "work_ns": 2850,
+        "verify_ns": 830,
+        "cleanup_ns": 760,
+        "total_ns": 49430,
+        "host_process_wall_seconds": 0.0010110090370289981
+      },
+      "heap-tree": {
+        "setup_ns": 6690,
+        "work_ns": 1110,
+        "verify_ns": 210,
+        "cleanup_ns": 160,
+        "total_ns": 7990,
+        "host_process_wall_seconds": 0.0009530390379950404
+      }
+    },
+    "arena_to_native_map_total": 0.06962177754553303,
+    "arena_to_native_map_work": 0.05082932049224184,
+    "arena_to_cell_total": 0.07055794015921571,
+    "arena_to_heap_total": 6.18648310387985
+  },
+  {
+    "count": 1,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 618750,
+        "work_ns": 50930,
+        "verify_ns": 2370,
+        "cleanup_ns": 13840,
+        "total_ns": 688130,
+        "host_process_wall_seconds": 0.0017687680083326995
+      },
+      "store-native-map": {
+        "setup_ns": 630320,
+        "work_ns": 54020,
+        "verify_ns": 2580,
+        "cleanup_ns": 14080,
+        "total_ns": 702989,
+        "host_process_wall_seconds": 0.0017604680033400655
+      },
+      "arena-tree": {
+        "setup_ns": 45060,
+        "work_ns": 2480,
+        "verify_ns": 4350,
+        "cleanup_ns": 530,
+        "total_ns": 52690,
+        "host_process_wall_seconds": 0.0009784389985725284
+      },
+      "heap-tree": {
+        "setup_ns": 6950,
+        "work_ns": 380,
+        "verify_ns": 310,
+        "cleanup_ns": 260,
+        "total_ns": 7900,
+        "host_process_wall_seconds": 0.0009210989810526371
+      }
+    },
+    "arena_to_native_map_total": 0.07495138615255716,
+    "arena_to_native_map_work": 0.04590892262125139,
+    "arena_to_cell_total": 0.07656983418830744,
+    "arena_to_heap_total": 6.669620253164557
+  },
+  {
+    "count": 1,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 648260,
+        "work_ns": 90230,
+        "verify_ns": 2380,
+        "cleanup_ns": 11830,
+        "total_ns": 752389,
+        "host_process_wall_seconds": 0.0018361880211159587
+      },
+      "store-native-map": {
+        "setup_ns": 586719,
+        "work_ns": 92549,
+        "verify_ns": 4240,
+        "cleanup_ns": 10530,
+        "total_ns": 695879,
+        "host_process_wall_seconds": 0.0017376479809172451
+      },
+      "arena-tree": {
+        "setup_ns": 40700,
+        "work_ns": 2680,
+        "verify_ns": 740,
+        "cleanup_ns": 680,
+        "total_ns": 44410,
+        "host_process_wall_seconds": 0.000991559005342424
+      },
+      "heap-tree": {
+        "setup_ns": 6210,
+        "work_ns": 980,
+        "verify_ns": 280,
+        "cleanup_ns": 140,
+        "total_ns": 7580,
+        "host_process_wall_seconds": 0.0009262090316042304
+      }
+    },
+    "arena_to_native_map_total": 0.06381856615877185,
+    "arena_to_native_map_work": 0.02895763325373586,
+    "arena_to_cell_total": 0.05902531802033257,
+    "arena_to_heap_total": 5.858839050131926
+  },
+  {
+    "count": 16,
+    "steps": 64,
+    "body_bytes": 0,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 638519,
+        "work_ns": 1443038,
+        "verify_ns": 18690,
+        "cleanup_ns": 63950,
+        "total_ns": 2196428,
+        "host_process_wall_seconds": 0.003284517035353929
+      },
+      "store-native-map": {
+        "setup_ns": 569059,
+        "work_ns": 897139,
+        "verify_ns": 3700,
+        "cleanup_ns": 11970,
+        "total_ns": 1499299,
+        "host_process_wall_seconds": 0.0024401379632763565
+      },
+      "arena-tree": {
+        "setup_ns": 46000,
+        "work_ns": 30340,
+        "verify_ns": 5050,
+        "cleanup_ns": 870,
+        "total_ns": 79300,
+        "host_process_wall_seconds": 0.0010246189776808023
+      },
+      "heap-tree": {
+        "setup_ns": 12530,
+        "work_ns": 7770,
+        "verify_ns": 770,
+        "cleanup_ns": 440,
+        "total_ns": 21550,
+        "host_process_wall_seconds": 0.000824019021820277
+      }
+    },
+    "arena_to_native_map_total": 0.05289138457372412,
+    "arena_to_native_map_work": 0.033818616736091066,
+    "arena_to_cell_total": 0.03610407443358034,
+    "arena_to_heap_total": 3.679814385150812
+  },
+  {
+    "count": 16,
+    "steps": 64,
+    "body_bytes": 32,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 633010,
+        "work_ns": 1476028,
+        "verify_ns": 19300,
+        "cleanup_ns": 62200,
+        "total_ns": 2206217,
+        "host_process_wall_seconds": 0.003272887028288096
+      },
+      "store-native-map": {
+        "setup_ns": 589459,
+        "work_ns": 912189,
+        "verify_ns": 4190,
+        "cleanup_ns": 12050,
+        "total_ns": 1511268,
+        "host_process_wall_seconds": 0.002440817013848573
+      },
+      "arena-tree": {
+        "setup_ns": 41820,
+        "work_ns": 50190,
+        "verify_ns": 1940,
+        "cleanup_ns": 4610,
+        "total_ns": 98820,
+        "host_process_wall_seconds": 0.0009315090137533844
+      },
+      "heap-tree": {
+        "setup_ns": 13530,
+        "work_ns": 13550,
+        "verify_ns": 1110,
+        "cleanup_ns": 550,
+        "total_ns": 28460,
+        "host_process_wall_seconds": 0.0008572690421715379
+      }
+    },
+    "arena_to_native_map_total": 0.0653887993393627,
+    "arena_to_native_map_work": 0.05502149225653894,
+    "arena_to_cell_total": 0.04479160481493887,
+    "arena_to_heap_total": 3.472241742796908
+  },
+  {
+    "count": 16,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 650759,
+        "work_ns": 1453628,
+        "verify_ns": 22700,
+        "cleanup_ns": 83540,
+        "total_ns": 2219528,
+        "host_process_wall_seconds": 0.003187416004948318
+      },
+      "store-native-map": {
+        "setup_ns": 616400,
+        "work_ns": 924059,
+        "verify_ns": 7360,
+        "cleanup_ns": 17180,
+        "total_ns": 1584938,
+        "host_process_wall_seconds": 0.002669036970473826
+      },
+      "arena-tree": {
+        "setup_ns": 41810,
+        "work_ns": 29890,
+        "verify_ns": 3140,
+        "cleanup_ns": 2470,
+        "total_ns": 78039,
+        "host_process_wall_seconds": 0.000893068965524435
+      },
+      "heap-tree": {
+        "setup_ns": 12980,
+        "work_ns": 7840,
+        "verify_ns": 2130,
+        "cleanup_ns": 500,
+        "total_ns": 23480,
+        "host_process_wall_seconds": 0.000831788987852633
+      }
+    },
+    "arena_to_native_map_total": 0.04923788816975806,
+    "arena_to_native_map_work": 0.032346419438585634,
+    "arena_to_cell_total": 0.03516017820004974,
+    "arena_to_heap_total": 3.3236371379897784
+  },
+  {
+    "count": 16,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 650460,
+        "work_ns": 2214777,
+        "verify_ns": 33710,
+        "cleanup_ns": 97950,
+        "total_ns": 2996147,
+        "host_process_wall_seconds": 0.003952785977162421
+      },
+      "store-native-map": {
+        "setup_ns": 611949,
+        "work_ns": 1653738,
+        "verify_ns": 22860,
+        "cleanup_ns": 64149,
+        "total_ns": 2372647,
+        "host_process_wall_seconds": 0.003364906006027013
+      },
+      "arena-tree": {
+        "setup_ns": 43380,
+        "work_ns": 56990,
+        "verify_ns": 3790,
+        "cleanup_ns": 5170,
+        "total_ns": 108350,
+        "host_process_wall_seconds": 0.0010430989786982536
+      },
+      "heap-tree": {
+        "setup_ns": 13750,
+        "work_ns": 16070,
+        "verify_ns": 2160,
+        "cleanup_ns": 630,
+        "total_ns": 32130,
+        "host_process_wall_seconds": 0.00088193902047351
+      }
+    },
+    "arena_to_native_map_total": 0.045666295913382816,
+    "arena_to_native_map_work": 0.034461323377705536,
+    "arena_to_cell_total": 0.03616311215704703,
+    "arena_to_heap_total": 3.3722377840024897
+  },
+  {
+    "count": 128,
+    "steps": 64,
+    "body_bytes": 0,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 1043859,
+        "work_ns": 34391744,
+        "verify_ns": 154530,
+        "cleanup_ns": 495170,
+        "total_ns": 36121762,
+        "host_process_wall_seconds": 0.03722483100136742
+      },
+      "store-native-map": {
+        "setup_ns": 661599,
+        "work_ns": 7421802,
+        "verify_ns": 20470,
+        "cleanup_ns": 25820,
+        "total_ns": 8128711,
+        "host_process_wall_seconds": 0.009122560964897275
+      },
+      "arena-tree": {
+        "setup_ns": 140610,
+        "work_ns": 376309,
+        "verify_ns": 11630,
+        "cleanup_ns": 1940,
+        "total_ns": 530699,
+        "host_process_wall_seconds": 0.001454309036489576
+      },
+      "heap-tree": {
+        "setup_ns": 67310,
+        "work_ns": 120850,
+        "verify_ns": 4960,
+        "cleanup_ns": 10620,
+        "total_ns": 203710,
+        "host_process_wall_seconds": 0.0010461279889568686
+      }
+    },
+    "arena_to_native_map_total": 0.06528698092477393,
+    "arena_to_native_map_work": 0.05070318502164299,
+    "arena_to_cell_total": 0.014691946644241774,
+    "arena_to_heap_total": 2.6051691129546906
+  },
+  {
+    "count": 128,
+    "steps": 64,
+    "body_bytes": 32,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 1067369,
+        "work_ns": 33902354,
+        "verify_ns": 160140,
+        "cleanup_ns": 498549,
+        "total_ns": 35583142,
+        "host_process_wall_seconds": 0.03679025999736041
+      },
+      "store-native-map": {
+        "setup_ns": 654679,
+        "work_ns": 7515712,
+        "verify_ns": 24120,
+        "cleanup_ns": 28950,
+        "total_ns": 8265752,
+        "host_process_wall_seconds": 0.009358170034829527
+      },
+      "arena-tree": {
+        "setup_ns": 180230,
+        "work_ns": 715559,
+        "verify_ns": 14350,
+        "cleanup_ns": 14930,
+        "total_ns": 924699,
+        "host_process_wall_seconds": 0.0017760380287654698
+      },
+      "heap-tree": {
+        "setup_ns": 71400,
+        "work_ns": 180679,
+        "verify_ns": 6760,
+        "cleanup_ns": 6330,
+        "total_ns": 267459,
+        "host_process_wall_seconds": 0.001145438989624381
+      }
+    },
+    "arena_to_native_map_total": 0.11187112799900117,
+    "arena_to_native_map_work": 0.09520841139202779,
+    "arena_to_cell_total": 0.025986996876217396,
+    "arena_to_heap_total": 3.457348602963445
+  },
+  {
+    "count": 128,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 0,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 1177489,
+        "work_ns": 34844353,
+        "verify_ns": 195040,
+        "cleanup_ns": 681310,
+        "total_ns": 36990061,
+        "host_process_wall_seconds": 0.038159089046530426
+      },
+      "store-native-map": {
+        "setup_ns": 748889,
+        "work_ns": 7660881,
+        "verify_ns": 48890,
+        "cleanup_ns": 37680,
+        "total_ns": 8551771,
+        "host_process_wall_seconds": 0.00959477899596095
+      },
+      "arena-tree": {
+        "setup_ns": 174710,
+        "work_ns": 377229,
+        "verify_ns": 26010,
+        "cleanup_ns": 2250,
+        "total_ns": 578259,
+        "host_process_wall_seconds": 0.001458668033592403
+      },
+      "heap-tree": {
+        "setup_ns": 73510,
+        "work_ns": 122050,
+        "verify_ns": 15900,
+        "cleanup_ns": 10720,
+        "total_ns": 221810,
+        "host_process_wall_seconds": 0.0010637390078045428
+      }
+    },
+    "arena_to_native_map_total": 0.06761862542858081,
+    "arena_to_native_map_work": 0.04924094239291799,
+    "arena_to_cell_total": 0.01563282093533179,
+    "arena_to_heap_total": 2.6070014877597942
+  },
+  {
+    "count": 128,
+    "steps": 64,
+    "body_bytes": 198,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 1197369,
+        "work_ns": 41109876,
+        "verify_ns": 285530,
+        "cleanup_ns": 878339,
+        "total_ns": 43467144,
+        "host_process_wall_seconds": 0.04459734202828258
+      },
+      "store-native-map": {
+        "setup_ns": 731040,
+        "work_ns": 13841135,
+        "verify_ns": 178310,
+        "cleanup_ns": 496859,
+        "total_ns": 15262044,
+        "host_process_wall_seconds": 0.016278522030916065
+      },
+      "arena-tree": {
+        "setup_ns": 192460,
+        "work_ns": 747219,
+        "verify_ns": 23790,
+        "cleanup_ns": 15220,
+        "total_ns": 973079,
+        "host_process_wall_seconds": 0.0019293679506517947
+      },
+      "heap-tree": {
+        "setup_ns": 75670,
+        "work_ns": 198039,
+        "verify_ns": 17160,
+        "cleanup_ns": 4640,
+        "total_ns": 295769,
+        "host_process_wall_seconds": 0.0012557490263134241
+      }
+    },
+    "arena_to_native_map_total": 0.06375810474665124,
+    "arena_to_native_map_work": 0.05398538486908769,
+    "arena_to_cell_total": 0.022386540969887507,
+    "arena_to_heap_total": 3.2899965851728883
+  },
+  {
+    "count": 1,
+    "steps": 16,
+    "body_bytes": 65537,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 683919,
+        "work_ns": 69380,
+        "verify_ns": 27360,
+        "cleanup_ns": 14150,
+        "total_ns": 795590,
+        "host_process_wall_seconds": 0.0017681479803286493
+      },
+      "store-native-map": {
+        "setup_ns": 625229,
+        "work_ns": 71010,
+        "verify_ns": 27580,
+        "cleanup_ns": 10480,
+        "total_ns": 734389,
+        "host_process_wall_seconds": 0.0017512880149297416
+      },
+      "arena-tree": {
+        "setup_ns": 127480,
+        "work_ns": 154150,
+        "verify_ns": 24720,
+        "cleanup_ns": 520,
+        "total_ns": 309670,
+        "host_process_wall_seconds": 0.0011912279878742993
+      },
+      "heap-tree": {
+        "setup_ns": 38800,
+        "work_ns": 68190,
+        "verify_ns": 27680,
+        "cleanup_ns": 5120,
+        "total_ns": 140510,
+        "host_process_wall_seconds": 0.0011189689976163208
+      }
+    },
+    "arena_to_native_map_total": 0.4216702592222923,
+    "arena_to_native_map_work": 2.1708210111251938,
+    "arena_to_cell_total": 0.38923314772684425,
+    "arena_to_heap_total": 2.203900078286243
+  },
+  {
+    "count": 16,
+    "steps": 16,
+    "body_bytes": 65537,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 666010,
+        "work_ns": 1579438,
+        "verify_ns": 444839,
+        "cleanup_ns": 99200,
+        "total_ns": 2783557,
+        "host_process_wall_seconds": 0.003928905993234366
+      },
+      "store-native-map": {
+        "setup_ns": 635519,
+        "work_ns": 1425989,
+        "verify_ns": 431989,
+        "cleanup_ns": 63510,
+        "total_ns": 2549557,
+        "host_process_wall_seconds": 0.0037514260038733482
+      },
+      "arena-tree": {
+        "setup_ns": 132209,
+        "work_ns": 1993488,
+        "verify_ns": 396369,
+        "cleanup_ns": 3180,
+        "total_ns": 2554747,
+        "host_process_wall_seconds": 0.004175594949629158
+      },
+      "heap-tree": {
+        "setup_ns": 42980,
+        "work_ns": 487360,
+        "verify_ns": 400910,
+        "cleanup_ns": 96640,
+        "total_ns": 1021919,
+        "host_process_wall_seconds": 0.0019212280167266726
+      }
+    },
+    "arena_to_native_map_total": 1.0020356477615524,
+    "arena_to_native_map_work": 1.3979687080335121,
+    "arena_to_cell_total": 0.9177994199508039,
+    "arena_to_heap_total": 2.4999505831675504
+  },
+  {
+    "count": 128,
+    "steps": 16,
+    "body_bytes": 65537,
+    "replace_every": 8,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 1218519,
+        "work_ns": 18886639,
+        "verify_ns": 3709356,
+        "cleanup_ns": 887699,
+        "total_ns": 24980104,
+        "host_process_wall_seconds": 0.028650279971770942
+      },
+      "store-native-map": {
+        "setup_ns": 820549,
+        "work_ns": 12167157,
+        "verify_ns": 3475136,
+        "cleanup_ns": 487850,
+        "total_ns": 16958052,
+        "host_process_wall_seconds": 0.02004490903345868
+      },
+      "arena-tree": {
+        "setup_ns": 223770,
+        "work_ns": 16525772,
+        "verify_ns": 3232166,
+        "cleanup_ns": 18570,
+        "total_ns": 19997798,
+        "host_process_wall_seconds": 0.027460060024168342
+      },
+      "heap-tree": {
+        "setup_ns": 97740,
+        "work_ns": 4343356,
+        "verify_ns": 3164177,
+        "cleanup_ns": 1085459,
+        "total_ns": 8873130,
+        "host_process_wall_seconds": 0.009833679010625929
+      }
+    },
+    "arena_to_native_map_total": 1.1792508950910163,
+    "arena_to_native_map_work": 1.358227891692365,
+    "arena_to_cell_total": 0.800549028939191,
+    "arena_to_heap_total": 2.2537478882874478
+  },
+  {
+    "count": 1,
+    "steps": 4,
+    "body_bytes": 2000000,
+    "replace_every": 2,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 2781777,
+        "work_ns": 2643107,
+        "verify_ns": 805199,
+        "cleanup_ns": 14790,
+        "total_ns": 6312913,
+        "host_process_wall_seconds": 0.008168191998265684
+      },
+      "store-native-map": {
+        "setup_ns": 2662287,
+        "work_ns": 2675437,
+        "verify_ns": 800829,
+        "cleanup_ns": 12990,
+        "total_ns": 6186863,
+        "host_process_wall_seconds": 0.008015560975763947
+      },
+      "arena-tree": {
+        "setup_ns": 2035318,
+        "work_ns": 2701607,
+        "verify_ns": 753679,
+        "cleanup_ns": 680,
+        "total_ns": 5512164,
+        "host_process_wall_seconds": 0.007195423007942736
+      },
+      "heap-tree": {
+        "setup_ns": 829499,
+        "work_ns": 3598286,
+        "verify_ns": 756509,
+        "cleanup_ns": 299060,
+        "total_ns": 5469974,
+        "host_process_wall_seconds": 0.006479832984041423
+      }
+    },
+    "arena_to_native_map_total": 0.8909465103720577,
+    "arena_to_native_map_work": 1.0097815796073688,
+    "arena_to_cell_total": 0.8731569720666197,
+    "arena_to_heap_total": 1.0077130165518153
+  },
+  {
+    "count": 16,
+    "steps": 4,
+    "body_bytes": 2000000,
+    "replace_every": 2,
+    "medians": {
+      "store-cell-tree": {
+        "setup_ns": 2752077,
+        "work_ns": 22568426,
+        "verify_ns": 14093995,
+        "cleanup_ns": 149580,
+        "total_ns": 39468028,
+        "host_process_wall_seconds": 0.04659069998888299
+      },
+      "store-native-map": {
+        "setup_ns": 2695947,
+        "work_ns": 21977107,
+        "verify_ns": 14769834,
+        "cleanup_ns": 102180,
+        "total_ns": 39421278,
+        "host_process_wall_seconds": 0.046193340967874974
+      },
+      "arena-tree": {
+        "setup_ns": 1975748,
+        "work_ns": 34328313,
+        "verify_ns": 12553566,
+        "cleanup_ns": 8210,
+        "total_ns": 48986818,
+        "host_process_wall_seconds": 0.05948041699593887
+      },
+      "heap-tree": {
+        "setup_ns": 888590,
+        "work_ns": 21485977,
+        "verify_ns": 12333487,
+        "cleanup_ns": 5148625,
+        "total_ns": 39965318,
+        "host_process_wall_seconds": 0.04119769699173048
+      }
+    },
+    "arena_to_native_map_total": 1.2426491601819707,
+    "arena_to_native_map_work": 1.5620032700391366,
+    "arena_to_cell_total": 1.241177238447282,
+    "arena_to_heap_total": 1.2257332219901265
+  }
+]

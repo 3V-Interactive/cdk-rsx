@@ -1,0 +1,39 @@
+
+running 34 tests
+test scheduler::priority_tests::capacity_changes_coalesce_and_known_publication_clears_only_its_owner ... ok
+test scheduler::priority_tests::typed_work_dirtiness_and_due_deadline_do_not_block_same_priority ... ok
+test tests::inline_never_reenters_driver_and_yields_to_uncertain_control ... ok
+test scheduler::priority_tests::publication_churn_keeps_one_dirty_ticket_and_balanced_counts ... ok
+test tests::network_wire_preserves_nat_and_reader_names_and_rejects_overwide_ids ... ok
+test tests::scheduler_deadlines_removal_and_control_reserved_permits ... ok
+test tests::scheduler_rotates_after_each_physical_launch_and_retains_its_permit ... ok
+test tests::scheduler_priority_fair_batches_instruction_budget_and_no_idle_poll ... ok
+test tests::authorization_shape_gap_and_budget_validate_before_admission ... ok
+test tests::cached_transport_control_publication_still_preempts_inline ... ok
+test tests::cached_transport_delayed_control_preempts_only_when_due ... ok
+test tests::contact_failure_keeps_exact_frames_and_new_traffic_cannot_reset_backoff ... ok
+test tests::cached_transport_allows_interactive_enqueue_inside_existing_scope ... ok
+test tests::scheduler_twenty_thousand_commands_complete_without_count_cap ... ok
+test tests::early_event_fence_producer_check_and_distinct_completion_block ... ok
+test tests::blocked_resume_is_once_only_and_after_older_ready_work ... ok
+test tests::deferred_receive_precedes_new_arrivals_and_upgrade_preserves_due_order ... ok
+test tests::shorter_lost_ack_retry_does_not_lower_cursor_or_repeat_effects ... ok
+test tests::unsupported_reader_is_durable_without_polling_then_resumes_after_rebind ... ok
+test tests::pagination_is_keyset_ordered_for_untrusted_absent_cursor ... ok
+test tests::subscriptions_capture_detached_bucket_and_fanout_incrementally ... ok
+test tests::saved_completion_rejects_wrong_producer_kind_route_and_duplicate_without_losing_bodies ... ok
+test tests::saved_completion_late_abort_restores_the_original_inbox_owner_before_retry ... ok
+test tests::external_publication_bytes_share_ownership_through_fanout_ack_and_reopen ... ok
+test tests::mixed_length_principal_cursors_follow_motoko_byte_order ... ok
+test tests::expired_request_replies_without_router_effect_and_oversize_send_has_no_orphan ... ok
+test tests::request_response_mailbox_and_source_bytes_survive_reopen ... ok
+test tests::borrowed_outbound_candid_preserves_every_payload_case_and_exact_values ... ok
+test tests::native_frames_stay_inline_and_prefix_ack_reuses_wrapped_queue_after_reopen ... ok
+test tests::oversized_owed_publication_retains_all_recipients_and_exact_retry_bytes ... ok
+test tests::oversized_owed_reply_commits_once_and_survives_rejection_lost_ack_and_reopen ... ok
+test tests::maximum_wire_envelope_and_1024_frames_use_the_actual_sdk_decoder ... ok
+test tests::wide_private_records_recover_across_pages_then_drain_in_key_order ... ok
+test tests::saved_completion_keeps_the_inbox_body_identity_through_reopen_and_last_detach ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.18s
+

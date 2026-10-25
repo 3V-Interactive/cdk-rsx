@@ -1,0 +1,3 @@
+PASS append-log-stable trial 1
+PASS append-log-stable trial 2
+PASS append-log-stable trial 3

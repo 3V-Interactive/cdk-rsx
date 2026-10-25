@@ -1,0 +1,2 @@
+2026-10-17T05:07:09.878292Z  INFO pocket_ic_server: The PocketIC server is listening on port 37895
+PASS pooling-stable: pooled values, ownership, IC rollback/retry, KEEP, directed Hash geometry, inline profiles and committed bounded-clear rollback/retry

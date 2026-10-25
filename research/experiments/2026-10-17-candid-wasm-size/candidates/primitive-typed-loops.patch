@@ -1,0 +1,187 @@
+--- a/src/de.rs
++++ b/src/de.rs
+@@ -832,13 +832,7 @@
+                             )));
+                         }
+                         let data = &slice[pos..pos + total_bytes];
+-                        return Ok(PreparedSeq::Primitive(PrimitiveVecAccess {
+-                            data,
+-                            offset: 0,
+-                            remaining: len,
+-                            element_size: byte_size,
+-                            prim,
+-                        }));
++                        return Ok(PreparedSeq::Primitive { data, len, prim });
+                     }
+ 
+                     #[cfg(not(target_endian = "little"))]
+@@ -1397,12 +1391,35 @@
+         let _guard = self.recursion_depth.guard()?;
+         match self.prepare_seq()? {
+             #[cfg(target_endian = "little")]
+-            PreparedSeq::Primitive(mut access) => {
++            PreparedSeq::Primitive { data, len, prim } => {
+                 let pos = self.input.position() as usize;
+-                let result = visitor.visit_seq(&mut access);
+-                // Advance by bytes actually consumed, including on visitor error.
+-                self.input.set_position((pos + access.offset) as u64);
+-                result
++                macro_rules! visit_primitive {
++                    ($ty:ty) => {{
++                        let mut access = PrimitiveVecAccess::<$ty> {
++                            data,
++                            offset: 0,
++                            remaining: len,
++                            value: std::marker::PhantomData,
++                        };
++                        let result = visitor.visit_seq(&mut access);
++                        // Retain partial-consumption behavior, including errors.
++                        self.input.set_position((pos + access.offset) as u64);
++                        result
++                    }};
++                }
++                match prim {
++                    PrimitiveType::Bool => visit_primitive!(bool),
++                    PrimitiveType::Nat8 => visit_primitive!(u8),
++                    PrimitiveType::Int8 => visit_primitive!(i8),
++                    PrimitiveType::Nat16 => visit_primitive!(u16),
++                    PrimitiveType::Int16 => visit_primitive!(i16),
++                    PrimitiveType::Nat32 => visit_primitive!(u32),
++                    PrimitiveType::Int32 => visit_primitive!(i32),
++                    PrimitiveType::Nat64 => visit_primitive!(u64),
++                    PrimitiveType::Int64 => visit_primitive!(i64),
++                    PrimitiveType::Float32 => visit_primitive!(f32),
++                    PrimitiveType::Float64 => visit_primitive!(f64),
++                }
+             }
+             PreparedSeq::Compound(style, _) => visitor.visit_seq(Compound::new(self, style)),
+         }
+@@ -1523,7 +1540,11 @@
+ // Preparation returns existing access state; no state is added to Deserializer.
+ enum PreparedSeq<'de> {
+     #[cfg(target_endian = "little")]
+-    Primitive(PrimitiveVecAccess<'de>),
++    Primitive {
++        data: &'de [u8],
++        len: usize,
++        prim: PrimitiveType,
++    },
+     // The marker also keeps the input lifetime represented on big-endian hosts.
+     Compound(Style, std::marker::PhantomData<&'de ()>),
+ }
+@@ -1557,13 +1578,45 @@
+ }
+ 
+ #[cfg(target_endian = "little")]
+-struct PrimitiveVecAccess<'de> {
++struct PrimitiveVecAccess<'de, P> {
+     data: &'de [u8],
+     offset: usize,
+     remaining: usize,
+-    element_size: usize,
+-    prim: PrimitiveType,
+-}
++    value: std::marker::PhantomData<P>,
++}
++
++#[cfg(target_endian = "little")]
++trait FixedPrimitive: Sized {
++    const WIDTH: usize;
++    fn read(bytes: &[u8]) -> Result<Self>;
++}
++
++#[cfg(target_endian = "little")]
++impl FixedPrimitive for bool {
++    const WIDTH: usize = 1;
++    fn read(bytes: &[u8]) -> Result<Self> {
++        match bytes[0] {
++            0 => Ok(false),
++            1 => Ok(true),
++            _ => Err(Error::msg("Expect 00 or 01")),
++        }
++    }
++}
++
++#[cfg(target_endian = "little")]
++macro_rules! fixed_primitive {
++    ($($ty:ty),* $(,)?) => {$(
++        impl FixedPrimitive for $ty {
++            const WIDTH: usize = std::mem::size_of::<Self>();
++            fn read(bytes: &[u8]) -> Result<Self> {
++                Ok(Self::from_le_bytes(bytes.try_into().unwrap()))
++            }
++        }
++    )*};
++}
++
++#[cfg(target_endian = "little")]
++fixed_primitive!(u8, i8, u16, i16, u32, i32, u64, i64, f32, f64);
+ 
+ /// Adapts serde's value deserializers to candid's contract in the two places they
+ /// differ from the main `Deserializer`:
+@@ -1609,7 +1662,10 @@
+ }
+ 
+ #[cfg(target_endian = "little")]
+-impl<'de> de::SeqAccess<'de> for PrimitiveVecAccess<'de> {
++impl<'de, P> de::SeqAccess<'de> for PrimitiveVecAccess<'de, P>
++where
++    P: FixedPrimitive + de::IntoDeserializer<'de, Error>,
++{
+     type Error = Error;
+ 
+     fn next_element_seed<T>(&mut self, seed: T) -> Result<Option<T::Value>>
+@@ -1620,50 +1676,9 @@
+             return Ok(None);
+         }
+         self.remaining -= 1;
+-        let bytes = &self.data[self.offset..self.offset + self.element_size];
+-        self.offset += self.element_size;
+-
+-        match self.prim {
+-            PrimitiveType::Bool => match bytes[0] {
+-                0 => seed.deserialize(newtype_compat(false)).map(Some),
+-                1 => seed.deserialize(newtype_compat(true)).map(Some),
+-                _ => Err(Error::msg("Expect 00 or 01")),
+-            },
+-            PrimitiveType::Nat8 => seed.deserialize(newtype_compat(bytes[0])).map(Some),
+-            PrimitiveType::Int8 => seed.deserialize(newtype_compat(bytes[0] as i8)).map(Some),
+-            PrimitiveType::Nat16 => {
+-                let v = u16::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Int16 => {
+-                let v = i16::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Nat32 => {
+-                let v = u32::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Int32 => {
+-                let v = i32::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Float32 => {
+-                let v = f32::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Nat64 => {
+-                let v = u64::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Int64 => {
+-                let v = i64::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-            PrimitiveType::Float64 => {
+-                let v = f64::from_le_bytes(bytes.try_into().unwrap());
+-                seed.deserialize(newtype_compat(v)).map(Some)
+-            }
+-        }
++        let bytes = &self.data[self.offset..self.offset + P::WIDTH];
++        self.offset += P::WIDTH;
++        seed.deserialize(newtype_compat(P::read(bytes)?)).map(Some)
+     }
+ 
+     fn size_hint(&self) -> Option<usize> {

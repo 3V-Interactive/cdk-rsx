@@ -1,0 +1,164 @@
+{
+  "blocked_inbox_keep": true,
+  "cross_subnet_overlimit_request": {
+    "Err": "CallRejected(CallRejected { raw_reject_code: 5, reject_message: \"Canister dllsh-pd777-77776-qaaaa-cai violated contract: attempted to send a message of size 2100023 exceeding the limit 2097152\" })"
+  },
+  "final": [
+    {
+      "canister": "dllsh-pd777-77776-qaaaa-cai",
+      "name": "a",
+      "snapshot": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "stable_memory_bytes": "65536",
+      "wasm_memory_bytes": "1079312384"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "name": "b",
+      "snapshot": [
+        1028,
+        1900089,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "stable_memory_bytes": "65536",
+      "wasm_memory_bytes": "1079312384"
+    },
+    {
+      "canister": "pi33i-pt777-77776-aaaaa-cai",
+      "name": "c",
+      "snapshot": [
+        3,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "stable_memory_bytes": "65536",
+      "wasm_memory_bytes": "1077215232"
+    },
+    {
+      "canister": "dmkut-c3777-77776-qaaaq-cai",
+      "name": "d",
+      "snapshot": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "stable_memory_bytes": "65536",
+      "wasm_memory_bytes": "1077215232"
+    }
+  ],
+  "isolated_peer_callback_trap": true,
+  "large_payload_bytes": 1899000,
+  "new_reader_keep": true,
+  "ordinary_query_bytes": 2900000,
+  "ordinary_request_response_bytes": 1900000,
+  "overlimit_query_reject": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister violated contract: ic0.msg_reply_data_append: application payload size (4300013) cannot be larger than 3145728..\\nConsider checking the response size and returning an error if it is too long. See documentation: https://docs.internetcomputer.org/references/execution-errors#msg_reply_data_append-payload-too-large\", error_code: CanisterContractViolation, certified: false }",
+  "overlimit_response": {
+    "Err": "CallRejected(CallRejected { raw_reject_code: 5, reject_message: \"IC0504: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister violated contract: ic0.msg_reply_data_append: application payload size (2100013) cannot be larger than 2097152..\\nConsider checking the response size and returning an error if it is too long. See documentation: https://docs.internetcomputer.org/references/execution-errors#msg_reply_data_append-payload-too-large\" })"
+  },
+  "owed_output_bytes": 1950001,
+  "owed_outputs_intentionally_retained": [
+    {
+      "canister": "dfj7p-ut777-77776-qaaba-cai",
+      "large_observations": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "name": "publisher",
+      "snapshot": [
+        1,
+        1950001,
+        1,
+        0,
+        2,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "canister": "xi2pc-dl777-77777-aaaaq-cai",
+      "large_observations": [
+        0,
+        5,
+        2,
+        0
+      ],
+      "name": "reply_producer",
+      "snapshot": [
+        1,
+        1950001,
+        1,
+        0,
+        1,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "canister": "pp254-cl777-77776-aaaaq-cai",
+      "large_observations": [
+        3,
+        4,
+        0,
+        0
+      ],
+      "name": "reply_recipient",
+      "snapshot": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    }
+  ],
+  "owed_publication_commit_rollback_lost_late_ack_two_keep": true,
+  "owed_reply_effect_once_rejection_lost_ack_sender_receiver_keep": true,
+  "pending_peer_permits_after_other_trap": 2,
+  "runner_sha256": "82433478f9718d8ac4bd2d9b44ed5a64d2bafa6384f45adf05fde8100f72033a",
+  "same_subnet_request_bytes": 3000000,
+  "sender_outbox_keep": true,
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "shared_lost_and_late_ack": true,
+  "shared_partial_fanout_keep": true,
+  "shared_publication_bytes": 131073,
+  "shared_publication_recipients": 3,
+  "shared_publication_rollback": true,
+  "small_frame_count": 1024,
+  "three_application_subnets": true,
+  "unsent_outbox_keep": true,
+  "unsent_prior_batches": 0,
+  "v1_bytes": 2222081,
+  "v1_sha256": "28fe3df5392a6ec7b5a92d121492df3a1dd8e6be9206175bb8867e0214ade35f",
+  "v2_bytes": 2222081,
+  "v2_sha256": "22f2a37f8466406d04e0b4f8bd28b2aa5b0ed5b217b837764263668fb98cee30"
+}

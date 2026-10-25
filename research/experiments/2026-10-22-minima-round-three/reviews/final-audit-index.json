@@ -1,0 +1,93 @@
+{
+  "status": "PASS_CANDIDATE_AND_MAIN_CORE_SKETCH_RAW_AUDITS",
+  "mainSourceCommit": "17c8cec7d6ca1dfcdcb2d53e63d7931f64a98041",
+  "scope": "Unmodified existing offline raw-trace/statistics/page/profile/saved-business-reply auditors; no new canister calls, builds, tests or benchmark server. Actual lifecycle execution was performed by root-owned runners.",
+  "cohorts": {
+    "candidate": {
+      "suites": {
+        "core": {
+          "path": "playground/minima-next-20261022/results/candidate/core-audit.json",
+          "sha256": "9eca1bec0bcbf4762fed97950ee3ad87811e678092726cc84d1add52125e4781",
+          "resultSha256": "5751eaa5533502c55af796042df03f3c4d5e87cd3e418c82cf022e49ad1cbd27",
+          "auditorSha256": "32a5df42caa3df5fc80b3c35d0c722d63e70b2e7a490ddafd4956d694d3d6ab3",
+          "commonSha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1",
+          "primaryRows": 159,
+          "savedBusinessRepliesChecked": 5056,
+          "profileCompanionRepliesChecked": 34,
+          "completeCommittedExecutions": 5122,
+          "retainedTracesAudited": 193,
+          "cleanup": "PASS"
+        },
+        "sketches": {
+          "path": "playground/minima-next-20261022/results/candidate/sketches-audit.json",
+          "sha256": "9d24b2859efdd7a5ecf0f48cc0b87e3f8f703831f7b57f604c05a5f1ca379021",
+          "resultSha256": "786e3b7cb7e81d0c67dcbdb38630d155fd617a2877b523cc3baf469b19f42f70",
+          "auditorSha256": "b38e1e09d3277481267b1514471ce038195136f4ebcc31628a4ef7ca7474972a",
+          "commonSha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1",
+          "primaryRows": 150,
+          "savedBusinessRepliesChecked": 4800,
+          "profileCompanionRepliesChecked": 18,
+          "completeCommittedExecutions": 4818,
+          "retainedTracesAudited": 168,
+          "cleanup": "PASS"
+        }
+      },
+      "totals": {
+        "primaryRows": 309,
+        "savedBusinessRepliesChecked": 9856,
+        "profileCompanionRepliesChecked": 52,
+        "completeCommittedExecutions": 9940,
+        "retainedTracesAudited": 361
+      }
+    },
+    "main": {
+      "suites": {
+        "core": {
+          "path": "playground/minima-next-20261022/results/main/core-audit.json",
+          "sha256": "eaf7864de0b8745c5c9dbd477a5cc192fc312fd65d04f08fff8eba1fc56c5a1d",
+          "resultSha256": "7258ffb18f1944f148d90f2cf939a0870d74dc563f0c7027f864c889272a10cb",
+          "auditorSha256": "32a5df42caa3df5fc80b3c35d0c722d63e70b2e7a490ddafd4956d694d3d6ab3",
+          "commonSha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1",
+          "primaryRows": 159,
+          "savedBusinessRepliesChecked": 5056,
+          "profileCompanionRepliesChecked": 34,
+          "completeCommittedExecutions": 5122,
+          "retainedTracesAudited": 193,
+          "cleanup": "PASS"
+        },
+        "sketches": {
+          "path": "playground/minima-next-20261022/results/main/sketches-audit.json",
+          "sha256": "6fc00af1c59f670ef5b405860ea049cdd2d557d3625e9dbdae4156a3a42e9437",
+          "resultSha256": "62f38a5cf5fa75f0512c3ba9d1a5e1b39540d82ee9981124d997ad11a87a764c",
+          "auditorSha256": "b38e1e09d3277481267b1514471ce038195136f4ebcc31628a4ef7ca7474972a",
+          "commonSha256": "6fdf76271bb95c80e7c5af1b38dc4ad024b01e83c11b64cb9584b8da28b9e7a1",
+          "primaryRows": 150,
+          "savedBusinessRepliesChecked": 4800,
+          "profileCompanionRepliesChecked": 18,
+          "completeCommittedExecutions": 4818,
+          "retainedTracesAudited": 168,
+          "cleanup": "PASS"
+        }
+      },
+      "totals": {
+        "primaryRows": 309,
+        "savedBusinessRepliesChecked": 9856,
+        "profileCompanionRepliesChecked": 52,
+        "completeCommittedExecutions": 9940,
+        "retainedTracesAudited": 361
+      }
+    }
+  },
+  "mainRuntimeProtection": {
+    "path": "playground/minima-next-20261022/results/ic-review/main-runtime-protection.json",
+    "sha256": "f0dae6c8cb32b9e52ef91ae6547b7e333b378f3bb35c386d715b9cb06a209abd",
+    "status": "PASS_SELECTED_MAIN_RUNTIME_PROTECTION_SOURCE_PROOF"
+  },
+  "limitations": [
+    "Core HLL correctness uses the retained bounded accuracy and scalar/batch-final-state checks; no exact register oracle is claimed.",
+    "The32 no-op primary executions in each core cohort have raw statistics checked but no modeled business reply.",
+    "Profile ledger and companion checks do not imply full physical caller-stack attribution.",
+    "KEEP/reject/trap assertions ran in the source-pinned runner; offline audit rechecks retained lifecycle snapshots and clean session shutdown.",
+    "Paper32 and operations37 independent audit receipts are owned by other reviewers and are outside this index."
+  ]
+}

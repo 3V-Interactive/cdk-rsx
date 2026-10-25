@@ -1,0 +1,3 @@
+   Compiling round6-range-trace v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round6/range-trace)
+    Finished `release` profile [optimized] target(s) in 7.54s
+     Running `ver1/target/x86_64-unknown-linux-gnu/release/round6-range-trace`

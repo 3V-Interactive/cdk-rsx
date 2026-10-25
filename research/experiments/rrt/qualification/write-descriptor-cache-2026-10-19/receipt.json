@@ -1,0 +1,191 @@
+{
+  "created_utc": "2026-10-19T01:33:08.525635+00:00",
+  "base": "e44b8efd0db109258149be613454cd68f2e127ad",
+  "frozen_source": "5388e6d2fa06e0b8d96e30b5f869261abbf8d427",
+  "status": "Isolated candidate; actual IC screen pending, no selection or overall SDK claim.",
+  "preliminary_artifacts": "All360 timing/counter processes precede unsafe Memory marker and final collision/layout tests. Cache runtime logic is unchanged; do not relabel these binaries as exact frozen-source timing artifacts. Exact58 native tests,3 compile-fail docs and locality check qualify frozen source separately.",
+  "preliminary_processes": {
+    "btree_pair": 144,
+    "fixed_three_way": 216,
+    "total": 360,
+    "all_passed": true,
+    "authority_and_scope_processes": 16
+  },
+  "layout": {
+    "native_descriptor_bytes": 280,
+    "native_cache_inline_bytes": 8,
+    "native_boxed_entries_bytes": 18432,
+    "native_boxed_alignment": 8,
+    "native_store_vec_bytes": 256,
+    "control_store_vec_bytes": 248,
+    "wasm64_status": "Provisional frozen-source Wasm64 compilation passed on2026-10-19 in356.635s; wrapper8B, array18432B and align8 compile-time assertions evaluated. This is not IC performance/lifecycle qualification."
+  },
+  "native_gate": {
+    "native_tests": 58,
+    "compile_fail_docs": 3,
+    "locality_check": "PASS",
+    "release_lto": false,
+    "release_codegen_units": 16,
+    "jobs": 4,
+    "source_guard": "frozen-source-guard.json"
+  },
+  "compiler": {
+    "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "sha256": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2",
+    "version": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+  },
+  "build_provenance": {
+    "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-descriptor-cache/rrt/tmp/target-descriptor-cache",
+    "exclusive_owner": "perf_takt",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "cargo_home": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "rustup_home": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "timing_counts": "Separate binaries; cfg instrumentation and global allocation meter are absent in timing builds."
+  },
+  "negative_alias_probe": "Prior safe Memory interface allowed an unguarded shared backing: existing control cache stale until reopen, and decoded reuse extends stale lifetime beyond control eviction. The frozen unsafe contract forbids constructing this backend; the intentionally invalid fixture is preserved only in the historical source archive.",
+  "no_further_builds": "No broad app/native recompilation was performed for packaging. Provisional IC build is guarded independently and source remains frozen.",
+  "files": {
+    "archive-replay.txt.gz": {
+      "bytes": 603,
+      "sha256": "e2aab7a637c5091709378a7a35f1f1bf7d108a42f4cb6acae375e867155f716b"
+    },
+    "authority-and-scope.json.gz": {
+      "bytes": 263,
+      "sha256": "d0a6becfde85c881b2a2fdae47ed86465b08e011776f3d8a2032bd256378155f"
+    },
+    "build-receipt.json.gz": {
+      "bytes": 3906,
+      "sha256": "eff3ebebf07a0c3251ece5234e1ad8ea4f2f544af3bcc26ce591d686683870b1"
+    },
+    "build.txt.gz": {
+      "bytes": 244,
+      "sha256": "7d2bfe61c7cf1ffc77da64e43ca859081bc75e9ee025f498f91f63753379151b"
+    },
+    "candidate-counts-build.log.gz": {
+      "bytes": 206,
+      "sha256": "234dc44b42026b5f07a1c7425306b0afb4754433272395f2872a7b3b747526c4"
+    },
+    "candidate-timing-build.log.gz": {
+      "bytes": 205,
+      "sha256": "64d6ffbe0cbafee5158ec458fcffaf0b1a938aa2109dd3517a27061f2ef7f53d"
+    },
+    "control-build.log.gz": {
+      "bytes": 538,
+      "sha256": "6d6d5dc16459a62bef132f09c860352104124b0486b2c68a274708a7ee240947"
+    },
+    "control-counts-build.log.gz": {
+      "bytes": 255,
+      "sha256": "acba70fc02ca187246d36ee21bb1fc01ae6bd5714363d45d6bd3ffff75d944de"
+    },
+    "control-timing-build.log.gz": {
+      "bytes": 178,
+      "sha256": "fb7f776ad8e72aba677f446d1798b80e4925719a780ca68628947913113b358b"
+    },
+    "failed-footprint-draft.log.gz": {
+      "bytes": 486,
+      "sha256": "a9914099b707bc3e977588a4b938aa29fa64b7aee3169802a2a3d7f639e52d91"
+    },
+    "final-collisions.log.gz": {
+      "bytes": 634,
+      "sha256": "7b6a8c78d539f08ca84ad880d9f3c2bca31906e10e3712469c627c008c1e2f7d"
+    },
+    "fixed-authority-and-scope.json.gz": {
+      "bytes": 265,
+      "sha256": "802551e69f7ff65151647027c7e7359341e99a45d24a3b950345bcc08c322deb"
+    },
+    "fixed-build.txt.gz": {
+      "bytes": 244,
+      "sha256": "3c3a6df8c50f05356905d823c88fdf7a9148e2678d0dde6a158c2254432a2c97"
+    },
+    "fixed-fresh-counts-build.log.gz": {
+      "bytes": 436,
+      "sha256": "0b4c67f97f5d836943a0e15c777c14d04cd3436ef2a11911e2d699b27a9c2223"
+    },
+    "fixed-fresh-timing-build.log.gz": {
+      "bytes": 437,
+      "sha256": "0569a76aac17994ae8cb41c3f4322af2f3aef9adb5cdae739e6a16e8e1a02b87"
+    },
+    "fixed-reused-counts-build.log.gz": {
+      "bytes": 437,
+      "sha256": "72fbf2f05a559438571c04ad7b5d7ec418e57f495c55da562e5670d5f8d58936"
+    },
+    "fixed-reused-timing-build.log.gz": {
+      "bytes": 437,
+      "sha256": "61c3f405f2de12916e2cb69d04e5f4348b90873063e4e30fbf408d80513bcb05"
+    },
+    "fixed-rows.json.gz": {
+      "bytes": 2952,
+      "sha256": "e5016a09a4c856b1f972d654a4d1f7ed4654226d1cf26c1b4889ebd001d09040"
+    },
+    "fixed-run.txt.gz": {
+      "bytes": 394,
+      "sha256": "608693fb21c2e2fe57045bffd4f49cfd011b8b267ccfb16e8dd848e94769b119"
+    },
+    "fixed-summary.json.gz": {
+      "bytes": 2008,
+      "sha256": "718eb0d0ada5a2b49a6cd6b7b69e7ebfc850eae9dfc4742e5f45466206736b68"
+    },
+    "focused-gates.json": {
+      "bytes": 1469,
+      "sha256": "3f4d34a5ca42e595e518b9357461e726254c8f21f2e076e36125d3c4cf08c8eb"
+    },
+    "footprint-final.log.gz": {
+      "bytes": 401,
+      "sha256": "ef010a311ce27aee672f79c9bf91c67d1d04ba64bdd3a7fca8bccef0fbe87376"
+    },
+    "frozen-candidate.patch.gz": {
+      "bytes": 15086,
+      "sha256": "5b4dca39ee74f2ad4b554fe67eb3d8afd320c0bf96884705a1450e8b82641184"
+    },
+    "frozen-focused-store.log.gz": {
+      "bytes": 1483,
+      "sha256": "047b549db281e7f4c7162cb1d74209105da11214ef55f888a6f54c89d9f9e484"
+    },
+    "frozen-source-guard.json": {
+      "bytes": 14756,
+      "sha256": "2de2fa4732b464858466c3a29ec60d5254e9d92b713f3366a7242d9aa069b916"
+    },
+    "identity.log.gz": {
+      "bytes": 659,
+      "sha256": "8cd91d44623f15a1c5b6be30f3c73d6c9453cd434589e8f3ab8f4fde9c4f5ed3"
+    },
+    "locality-check.log.gz": {
+      "bytes": 203,
+      "sha256": "80ff7dc90568774e34ee29b61c44b91b8fa97e2049574339fc1ba5ded426f5ce"
+    },
+    "memory-doc.log.gz": {
+      "bytes": 311,
+      "sha256": "2b792e56e7b07f33383fb307b45750f146dc7b57dc32d424ff0af84911da93ab"
+    },
+    "memory-unit.log.gz": {
+      "bytes": 444,
+      "sha256": "769296d0b196be816ec044008c34187d5315593c374d57b469dae3a690196c01"
+    },
+    "preliminary-probe-source.tar.gz": {
+      "bytes": 8598,
+      "sha256": "b86950a98cc17d9f1d1ecedd23288db649c1e4722dd13b00eb053b8200e11a8b"
+    },
+    "rows.json.gz": {
+      "bytes": 2194,
+      "sha256": "3ba49de381141c26b2c6f0323b24e9a7e7df911209d302d21fb9e22e086dce56"
+    },
+    "run.txt.gz": {
+      "bytes": 257,
+      "sha256": "7563848c2353fa55e403bb53fab91a269ac08abe3f65d54407f535c4f4423a99"
+    },
+    "rustc-vV.txt": {
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    "summary.json.gz": {
+      "bytes": 1406,
+      "sha256": "f7a8e8077451fe29eac17451ebdc1553d4adb7d076954b96f7ce2bbdd609d92b"
+    },
+    "typed-root.log.gz": {
+      "bytes": 315,
+      "sha256": "947e741e63e5dfc7a3dcc3d400b647460705d23197598ae4f8561fab0c63f6e6"
+    }
+  },
+  "failed_draft": "A layout-only unit-test draft failed to resolve unqualified VecMemory; it was fixed to crate::VecMemory, then final layout and focused gates passed. No runtime algorithm change was needed."
+}

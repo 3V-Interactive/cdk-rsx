@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "purpose": "Isolated correctness successor for pooled cutoff1024; preserve2048/2049 ordinary coverage. No timing source, memory schema or wire changes.",
+  "applied": false,
+  "built": false,
+  "baseline_manifest_sha256": "9e7742afc5415a89dbec8e000fedb736c3cf50c18da92f85b90944b1c8bc7cc7",
+  "fixture_manifest_sha256": "fd4b2c24d83ec20de9b14b861d4f0daf34fde0a65cac16269c083c46275ac1ca",
+  "patch_sha256": "8fb5d17a49f988b4480d05d1927a78120c420448e57884d6460e653d00f41fc1",
+  "changes": [
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/pooling-canister/README.md",
+      "before": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
+      "after": "d1b3ffc6db685b5d3f48a32e25cbce474bc4c4f7974032315f81b8484cd7ccc3"
+    },
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/pooling-canister/src/lib.rs",
+      "before": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
+      "after": "d4493ddf0302542d553abaefb52472d1aacf70bf11007b1280bd3c6496dd3f16"
+    },
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/mod.rs",
+      "before": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
+      "after": "dc4f778ecf1d5a3be603a702b2b6d5da1252aff1d835f3b887d17cb4585b3059"
+    },
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/pooling-canister/manifest.json",
+      "before": "9e7742afc5415a89dbec8e000fedb736c3cf50c18da92f85b90944b1c8bc7cc7",
+      "after": "fd4b2c24d83ec20de9b14b861d4f0daf34fde0a65cac16269c083c46275ac1ca"
+    }
+  ],
+  "unchanged_timing_sha256": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+  "unchanged_memory_sha256": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471"
+}

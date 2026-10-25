@@ -1,0 +1,82 @@
+{
+  "scope": "Exact active harness source captured by each original run and copied from its recorded snapshot path; file contents verified against that run manifest before archival.",
+  "records": [
+    {
+      "result": "current-control-smoke-2026-10-18/chat-common-harness.json.gz",
+      "harness": "current-control-smoke-2026-10-18/chat-common-harness.harness.json.gz",
+      "snapshot_json_sha256": "2887d17673944f3f625136812da61a7d62a886e63bd214641d2b0b58a56fccd4",
+      "compressed_sha256": "305dfb2fc95e6332c8535112c51e6205d99270cbbebcf53bfc513ff31754d9e3",
+      "files": 12
+    },
+    {
+      "result": "matched-large-2026-10-18/motoko-chat-100k-250.json.gz",
+      "harness": "matched-large-2026-10-18/motoko-chat-100k-250.harness.json.gz",
+      "snapshot_json_sha256": "50044025a65565f39fbef5cb77008013836f7ead0c9733d8a99d1a20630c23cd",
+      "compressed_sha256": "9de68e0702bce447ea489f8f8fbd0ab69a334d537ec375792a2ac61c4c5a02bf",
+      "files": 12
+    },
+    {
+      "result": "matched-large-2026-10-18/rsx-stable-first-chat-100k-250.json.gz",
+      "harness": "matched-large-2026-10-18/rsx-stable-first-chat-100k-250.harness.json.gz",
+      "snapshot_json_sha256": "f92ddf69dd6beb27996e084659fad531fcc7e47a09f588c44497ee8b7dc6a49a",
+      "compressed_sha256": "dae99d5bf675da6f46f479e165c8438ac602f4e44c58605faea0c74b599b1cd8",
+      "files": 12
+    },
+    {
+      "result": "qualification/chat-retained-first-small.json.gz",
+      "harness": "qualification/chat-retained-first-small.harness.json.gz",
+      "snapshot_json_sha256": "ab47524c870761832ada7675c4fe6dea66b73075b1df935d20a7fa220b68bb45",
+      "compressed_sha256": "563f8c24502bff1678f1a7baa294adb4d763845565f4840a4a6c2e145139388f",
+      "files": 13
+    },
+    {
+      "result": "qualification/chat-rsx-final-small.json.gz",
+      "harness": "qualification/chat-rsx-final-small.harness.json.gz",
+      "snapshot_json_sha256": "c56fc651b2b3e936cd4b22ad562fe3cb1080ace53622125e5a29e58a20f0dd79",
+      "compressed_sha256": "9ded0caeb9d99181168cf79e2c10e96803c9e30283bb7598ddbc11a9a42ee30e",
+      "files": 12
+    },
+    {
+      "result": "qualification/chat-rsx-smoke.json.gz",
+      "harness": "qualification/chat-rsx-smoke.harness.json.gz",
+      "snapshot_json_sha256": "b3baf30157e098605b19cd7c467394a36b725a65a47d8f9252b71b9a27139f85",
+      "compressed_sha256": "654f2446acc93afaec0c9bb4eb5ff2d26a81dfc2b1908b454a231c1f82e9abf0",
+      "files": 12
+    },
+    {
+      "result": "matched-large-2026-10-18/rsx-retained-first-chat-100k-250.json.gz",
+      "harness": "matched-large-2026-10-18/rsx-retained-first-chat-100k-250.harness.json.gz",
+      "snapshot_json_sha256": "ca9af19b0e7fffa7d8d72c36b6d528ae20e8b1b7258eb22a22dab9eb0158d66a",
+      "compressed_sha256": "92e19e6f38a8e524ef790070f3c05654b502e412c8e6d1b1a5d5f31d5f5e3c87",
+      "files": 13
+    },
+    {
+      "result": "matched-large-2026-10-18/motoko-chat-100k-3000-host-failed.json.gz",
+      "harness": "matched-large-2026-10-18/motoko-chat-100k-3000-host-failed.harness.json.gz",
+      "snapshot_json_sha256": "3016f0d96926faa7c1f0191f6c7ecb7acb2d1c318073ead025e71f406da98f4c",
+      "compressed_sha256": "29fb33ea84e3bfb63b351178462b67fc699d6f5d8b33b778609ade001997c052",
+      "files": 13
+    },
+    {
+      "result": "native-retained-results-2026-10-18/chat-small.json.gz",
+      "harness": "native-retained-results-2026-10-18/chat-small.harness.json.gz",
+      "snapshot_json_sha256": "b822030348230eaafd7c73b8156a2a5efa993ae34718301624725365c94ccbad",
+      "compressed_sha256": "5c6ed8f2d5aef92ac29379800981576ff9e40f154f3f02b853b33ccd3c7deeed",
+      "files": 13
+    },
+    {
+      "result": "native-retained-results-2026-10-18/chat-100k-250.json.gz",
+      "harness": "native-retained-results-2026-10-18/chat-100k-250.harness.json.gz",
+      "snapshot_json_sha256": "4becaee63ec2acb88fce9a99802cbd524d8c1d01230752e2b25797a59102b060",
+      "compressed_sha256": "3f35b2ce94c4b77527a7f5d82ec31d20d9e4ef3236d73b6db1ce52d82d3ba685",
+      "files": 13
+    },
+    {
+      "result": "native-retained-results-2026-10-18/motoko-chat-100k-3000.json.gz",
+      "harness": "native-retained-results-2026-10-18/motoko-chat-100k-3000.harness.json.gz",
+      "snapshot_json_sha256": "13ee335efdca8e051e895d7db85a924968bac6063fa03d378b7084c3366668d7",
+      "compressed_sha256": "cfd6ff92e5cb4b4cce8c3326c236f39f5a731df561047c20d60b162f10c06b82",
+      "files": 13
+    }
+  ]
+}

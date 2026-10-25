@@ -1,0 +1,14 @@
+{
+  "fourcans": {
+    "inputs": 342,
+    "unchanged_after_all_runs": true
+  },
+  "chat": {
+    "inputs": 295,
+    "unchanged_after_all_runs": true
+  },
+  "takt": {
+    "inputs": 502,
+    "unchanged_after_all_runs": true
+  }
+}

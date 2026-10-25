@@ -1,0 +1,128 @@
+{
+  "status": "complete",
+  "scope": "independent combined benchmark/comparator/cleanup and14same-app interface review",
+  "sdk_freeze_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "live_shared_inputs_checked": 356,
+  "sdk_mismatches": [],
+  "app_source_guards": [
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/source-before-build.sha256",
+      "sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "before_after_exact": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/source-before-build.sha256",
+      "sha256": "b301760ddf3a62c5df8e1b292f425fa37bbfa7f5b047786ffcdb50287a8984a0",
+      "before_after_exact": true
+    }
+  ],
+  "standalone_all_shared_inputs_match": true,
+  "candid_exact_files": 14,
+  "case_instruction_increases": 0,
+  "message_instruction_increases": 0,
+  "available_memory_changes": 0,
+  "builds_run_for_this_review": 0,
+  "sdk_edits_for_this_review": 0,
+  "files": [
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/combined-performance-review.md",
+      "sha256": "44e3d60671bdebb00e97c4ebcbdeca6791ac7e73273435858b1b479bafaf3a75",
+      "bytes": 7267
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/combined-independent-audit.json",
+      "sha256": "a87a9f1f7ad697a4c04d66d452a6852b17a4e3d17f6e2aa1e8986dd5be9bbc90",
+      "bytes": 9749
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/combined-candid-review.json",
+      "sha256": "0a649dea910a0da937535c304d937b4750102010d38ec5c9b2a7b7c133527f51",
+      "bytes": 11342
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/full-comparison/summary.json",
+      "sha256": "96f70ed457b1dc2dad1b97ed2e4e745953c388f9e3ef52180520e6bfbb027f78",
+      "bytes": 70069
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/compare.py",
+      "sha256": "2ed916f45010822e98040de51bc6c2a49251e8f96430514a9c42b0d2bcc72869",
+      "bytes": 7439
+    },
+    {
+      "path": "research/experiments/2026-10-17-round8/reporting/matched.py",
+      "sha256": "ff111383c9c18eb17de49bd7042a74a3cbbc2effea19b71a77d3eb68765c69fb",
+      "bytes": 16980
+    },
+    {
+      "path": "research/experiments/2026-10-17-round8/reporting/suite_adapter.py",
+      "sha256": "d8991dd51debf6b6603d53443a8ac95a34f923103dc2dc9a15693d623d176e55",
+      "bytes": 10939
+    },
+    {
+      "path": "research/experiments/2026-10-17-new-collections/reporting/validate_suite.py",
+      "sha256": "7d34e301c8cdc0b03f66fd363601abd65a64b1afd27803252bd1b7297e01e43f",
+      "bytes": 23265
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/source-inputs.tar.gz",
+      "sha256": "d9e432899a701fc62fac5f7e366c698d1bfa30e06018ea4e30fe7261e4555dfc",
+      "bytes": 794094
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/source-before-build.json",
+      "sha256": "db82be1f4af395e6828a89bd5ea8ec052c7d0b7aa8585e523b2af8a1263957af",
+      "bytes": 49391
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/execution.json",
+      "sha256": "4a9e90b3aed170b3bc0c164eb1d13576c7479c62ced9f14114b936da52fe2d0a",
+      "bytes": 89606
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/parallel-plan.json",
+      "sha256": "f16c41f83d6e08bb4815896a165f43a96bea8884867215b8c4f1dd7a904c1b9d",
+      "bytes": 21574
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/merged/api.json.gz",
+      "sha256": "08c1c9e476711fad0aea29fa17ecba5f9ccc0e50089a27fd03f6c117e7e8a32b",
+      "bytes": 16596373
+    },
+    {
+      "path": "bench/results/2026-10-17-215155/merged/provenance.json",
+      "sha256": "959e690f89f5bbb500e3166097fadcf4c58e2b0b4442db4ebb81557c8cc47713",
+      "bytes": 130824
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/source-inputs.tar.gz",
+      "sha256": "bc37bfb2194cf0006a490f732eb1c9458cc2def5594bc5925e7fc6e873b5b448",
+      "bytes": 803929
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/source-before-build.json",
+      "sha256": "23f7c9ffe845a540f52dd99a722732528cf55951db5bca407cb10fa4af4f338f",
+      "bytes": 50164
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/execution.json",
+      "sha256": "54618f5c516186b718d2f548504bc568f2fb4316ba57eba1a2691b80744ef244",
+      "bytes": 89582
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/parallel-plan.json",
+      "sha256": "fd5bf845a6cc6a462e214bc643064b5495f05077b523a54eac64db7de420bbcb",
+      "bytes": 21574
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/merged/api.json.gz",
+      "sha256": "bc2d39e444f4c5af58d835ad66d0fc0bb3883896faa9a1cfc9a5e2601f080ca8",
+      "bytes": 16596289
+    },
+    {
+      "path": "bench/results/2026-10-17-225442/merged/provenance.json",
+      "sha256": "728750e904da9920a8939df1ffe69ec08fad27898f63f5d5d61b66d2d64d0bb8",
+      "bytes": 131622
+    }
+  ]
+}

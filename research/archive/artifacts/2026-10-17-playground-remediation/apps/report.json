@@ -1,0 +1,337 @@
+{
+  "apps": [
+    {
+      "all_updates_guard_before_decode": true,
+      "app": "quickstart",
+      "artifacts": {
+        "candid_metadata": "icp:public candid:service",
+        "candid_query_export_absent": true,
+        "did_v1_sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "did_v2_sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+        "v1": {
+          "bytes": 827376,
+          "sha256": "4fa55f40dde126848f4a485cfe37200e84fbc59d902b8eec44b5449c907a1918"
+        },
+        "v2": {
+          "bytes": 827094,
+          "sha256": "57a55bcfeb7083100661d62d98cd4e72c89644b68c4f883fa8dbf1209640169d"
+        }
+      },
+      "canister_id": "xp3jw-ot777-77777-aaaaa-cai",
+      "controller": "cndoo-2ygyu-jvjbv-ekuru-5rqas-ppzhf-zm5l6-ioo23-pyped-sxn3b-uae",
+      "expected_rejections": 6,
+      "installed": true,
+      "memory": "one hybrid store: retained wasm64 and IC stable memory",
+      "proof": {
+        "explicit_replace_upgrade_rejected_with_old_binary_and_data_preserved": true,
+        "initial_root_empty": true,
+        "malformed_and_over_envelope_rejected": true,
+        "overwrite_count_stable": true,
+        "placement": "retained root and player map",
+        "post_upgrade_value": 81,
+        "retained_mutations_leave_stable_image_unchanged": {
+          "bytes": 65536,
+          "sha256": "c9d38b1d42c8fa94c3edac219a0b14554312881f94cb3febb2ceb2d275744a35"
+        },
+        "stable_image_preserved_across_upgrade": {
+          "bytes": 65536,
+          "sha256": "c9d38b1d42c8fa94c3edac219a0b14554312881f94cb3febb2ceb2d275744a35"
+        },
+        "unauthorized_mutation_rejected": true,
+        "values_retained_across_upgrade": [
+          79,
+          88
+        ]
+      },
+      "successful_query_calls": 13,
+      "successful_update_calls": 6,
+      "typed_cdk_endpoints": true,
+      "upgrade": "wasm_memory_persistence=keep; build_revision 1 -> 2; schema unchanged"
+    },
+    {
+      "all_updates_guard_before_decode": true,
+      "app": "shop",
+      "artifacts": {
+        "candid_metadata": "icp:public candid:service",
+        "candid_query_export_absent": true,
+        "did_v1_sha256": "e9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495",
+        "did_v2_sha256": "e9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495",
+        "v1": {
+          "bytes": 1130595,
+          "sha256": "1fe1225f3cceecbec99b04e6e04a4f594f4778bfeaaeee9830c7f97cdf0592bd"
+        },
+        "v2": {
+          "bytes": 1556310,
+          "sha256": "654409d0188524b046a539e4699696aa49dfaa0d1a1c92927355589668353721"
+        }
+      },
+      "canister_id": "xi2pc-dl777-77777-aaaaq-cai",
+      "controller": "cndoo-2ygyu-jvjbv-ekuru-5rqas-ppzhf-zm5l6-ioo23-pyped-sxn3b-uae",
+      "expected_rejections": 25,
+      "installed": true,
+      "memory": "one hybrid store: retained wasm64 and IC stable memory",
+      "proof": {
+        "banner_payload_observed_in_physical_stable_memory": true,
+        "conversion_and_cleanup_complete_before_install_returns": true,
+        "duplicate_and_over_reservation_rejected_without_state_change": true,
+        "initial_stable_settings": {
+          "bytes": 1376256,
+          "sha256": "1282cb7220afea5be759c84bb053085646309725a0f7715977a002a76b18d610"
+        },
+        "inventory_mutations_leave_stable_image_unchanged": true,
+        "migrated_branch_listing_count": 1,
+        "migrated_main_listing_count": 8,
+        "nested_blob_bytes_retained": 16384,
+        "nested_stock_value_converted_and_preserved": true,
+        "new_featured_field_defaults_false_then_updates": true,
+        "new_pricing_module_currency": "GEM",
+        "placement": "retained root/main inventory; stable branch directory, branch inventories, settings and V2 pricing",
+        "post_upgrade_remove_and_bounded_reclaim": true,
+        "post_upgrade_stable_mutation": {
+          "bytes": 1376256,
+          "sha256": "518b458537e6972081a447e320537a701849aa54999f5dfbe60e3c808e7b5009"
+        },
+        "same_version_keep_upgrade_preserves_current_root": true,
+        "schema_transition": "root V1 -> V2 delegates Branches V1 -> V2 and Inventory V1 -> V2; converted stock Cells, adopted settings/descriptions, created stable pricing",
+        "settings_banner_retained": "Winter stock",
+        "settings_name": "Mountain market",
+        "stable_image_after_schema_conversion": {
+          "bytes": 1376256,
+          "sha256": "3308894acc2aba4a1e368bee5e9f2cc61809794fc3f03fde388f3efe2a89171e"
+        },
+        "stable_image_before_schema_upgrade": {
+          "bytes": 1376256,
+          "sha256": "44bffd77bd2e41f7da64f30f0a1057ac1a01c1c399ab18765d2d582e0054d125"
+        },
+        "unauthorized_mutation_rejected": true
+      },
+      "successful_query_calls": 38,
+      "successful_update_calls": 23,
+      "typed_cdk_endpoints": true,
+      "upgrade": "wasm_memory_persistence=keep; build_revision 1 -> 2; root and inventory schema V1 -> V2; bounded copy and cleanup"
+    },
+    {
+      "all_updates_guard_before_decode": true,
+      "app": "workflow",
+      "artifacts": {
+        "candid_metadata": "icp:public candid:service",
+        "candid_query_export_absent": true,
+        "did_v1_sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "did_v2_sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+        "v1": {
+          "bytes": 975615,
+          "sha256": "d0e95d4ade1bfc3b139493f3de81bb55c359de8db33ffeb52edbac83052039cb"
+        },
+        "v2": {
+          "bytes": 975615,
+          "sha256": "1279cb0ed211273ed1c8e73c383dd2d9b9b8fac491c4f60c0b36a231b3630467"
+        }
+      },
+      "canister_id": "xbze6-vd777-77777-aaaba-cai",
+      "controller": "cndoo-2ygyu-jvjbv-ekuru-5rqas-ppzhf-zm5l6-ioo23-pyped-sxn3b-uae",
+      "expected_rejections": 6,
+      "installed": true,
+      "memory": "one hybrid store: retained wasm64 and IC stable memory",
+      "proof": {
+        "admission_changes_stable_memory": {
+          "bytes": 1376256,
+          "sha256": "fa563b273a72c926479db58b5f6f16d92100a244603112f4d4d22c7dbd151b92"
+        },
+        "completed_after_upgrade": 20,
+        "completed_before_upgrade": 5,
+        "full_payload_bytes": 65536,
+        "history_ring_entries": 16,
+        "independent_execution_preserved": true,
+        "initial_stable_workflow": {
+          "bytes": 1376256,
+          "sha256": "ff79c7e5d3c0205d381354cd42e672511d2c469ed233c28e1469608d4935ad67"
+        },
+        "input_payload_fragment_observed_in_physical_stable_memory": true,
+        "invalid_admission_rejected_without_state_change": true,
+        "placement": "retained root; stable workflow module and execution resources",
+        "post_upgrade_stable_progress": {
+          "bytes": 1376256,
+          "sha256": "fc154c64094b11660907a0e8d1545bd3aaf2431448feedf3f10f9bd27586223d"
+        },
+        "rejected_operations_leave_stable_image_unchanged": true,
+        "stable_image_preserved_across_upgrade": {
+          "bytes": 1376256,
+          "sha256": "88ea7c1c6bc891de92c8413c5ab9c9d95b71b2334cbc4178f71399304c7a3b89"
+        },
+        "unauthorized_mutation_rejected": true
+      },
+      "successful_query_calls": 9,
+      "successful_update_calls": 24,
+      "typed_cdk_endpoints": true,
+      "upgrade": "wasm_memory_persistence=keep; build_revision 1 -> 2; schema unchanged"
+    },
+    {
+      "all_updates_guard_before_decode": true,
+      "app": "world",
+      "artifacts": {
+        "candid_metadata": "icp:public candid:service",
+        "candid_query_export_absent": true,
+        "did_v1_sha256": "80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5",
+        "did_v2_sha256": "80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5",
+        "v1": {
+          "bytes": 1037824,
+          "sha256": "808b9227ef3fb67f3c9e17c21c118337a4a5287fa1a86c40a9f66606c8495d3f"
+        },
+        "v2": {
+          "bytes": 1037824,
+          "sha256": "d9ccacec446bf81cfa3ddbf462a49271aa181d118f03bc98824be36c0d1e8fe4"
+        }
+      },
+      "canister_id": "xgyck-y3777-77777-aaabq-cai",
+      "controller": "cndoo-2ygyu-jvjbv-ekuru-5rqas-ppzhf-zm5l6-ioo23-pyped-sxn3b-uae",
+      "expected_rejections": 30,
+      "installed": true,
+      "memory": "one hybrid store: retained wasm64 and IC stable memory",
+      "proof": {
+        "bounded_query_cursor_survives_upgrade": true,
+        "cursor_adversaries_leave_public_results_and_stable_memory_unchanged": true,
+        "forged_cursor_identity_shape_and_depth_rejected": true,
+        "malformed_and_stale_cursors_rejected": true,
+        "max_frame_replays_preserve_query_and_page_budgets": true,
+        "placement": "retained root, spatial index, and entity resources",
+        "post_upgrade_move_remove_and_reclaim": true,
+        "query_node_budget": 2,
+        "query_result_limit": 3,
+        "retained_mutations_leave_stable_image_unchanged": {
+          "bytes": 65536,
+          "sha256": "c9d38b1d42c8fa94c3edac219a0b14554312881f94cb3febb2ceb2d275744a35"
+        },
+        "spatial_entities_retained": 18,
+        "stable_image_preserved_across_upgrade": {
+          "bytes": 65536,
+          "sha256": "c9d38b1d42c8fa94c3edac219a0b14554312881f94cb3febb2ceb2d275744a35"
+        },
+        "unauthorized_mutation_rejected": true
+      },
+      "successful_query_calls": 99,
+      "successful_update_calls": 21,
+      "typed_cdk_endpoints": true,
+      "upgrade": "wasm_memory_persistence=keep; build_revision 1 -> 2; schema unchanged"
+    }
+  ],
+  "artifact_inspection": {
+    "async-probe-v1": {
+      "bytes": 1067327,
+      "operators": 325797,
+      "simd_operators": 8347
+    },
+    "async-probe-v2": {
+      "bytes": 1066957,
+      "operators": 325797,
+      "simd_operators": 8347
+    },
+    "quickstart-v1": {
+      "bytes": 827376,
+      "operators": 255740,
+      "simd_operators": 5764
+    },
+    "quickstart-v2": {
+      "bytes": 827094,
+      "operators": 255740,
+      "simd_operators": 5764
+    },
+    "shop-v1": {
+      "bytes": 1130595,
+      "operators": 354295,
+      "simd_operators": 8580
+    },
+    "shop-v2": {
+      "bytes": 1556310,
+      "operators": 512393,
+      "simd_operators": 13257
+    },
+    "workflow-v1": {
+      "bytes": 975615,
+      "operators": 306045,
+      "simd_operators": 7061
+    },
+    "workflow-v2": {
+      "bytes": 975615,
+      "operators": 306045,
+      "simd_operators": 7061
+    },
+    "world-v1": {
+      "bytes": 1037824,
+      "operators": 325745,
+      "simd_operators": 7592
+    },
+    "world-v2": {
+      "bytes": 1037824,
+      "operators": 325745,
+      "simd_operators": 7592
+    }
+  },
+  "artifact_sha256": "4fa55f40dde126848f4a485cfe37200e84fbc59d902b8eec44b5449c907a1918  target/ic-apps/quickstart-v1.wasm\na32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80  target/ic-apps/quickstart-v1.did\n02251f648587ae6d709fd9d7ce2c08403289bbcec472139d7ee5397c388ab722  target/ic-apps/quickstart-v1.memory.json\n38967d0c51d0024c0d76274747439b2747b58621b60ef125d87ce25d42bce17e  target/ic-apps/quickstart-v1.inspect.json\n57a55bcfeb7083100661d62d98cd4e72c89644b68c4f883fa8dbf1209640169d  target/ic-apps/quickstart-v2.wasm\na32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80  target/ic-apps/quickstart-v2.did\n02251f648587ae6d709fd9d7ce2c08403289bbcec472139d7ee5397c388ab722  target/ic-apps/quickstart-v2.memory.json\nfbac20d2918bf89116ca3de894dd1c70cfc3a22aa36dec75c32e01049eb5e387  target/ic-apps/quickstart-v2.inspect.json\n1fe1225f3cceecbec99b04e6e04a4f594f4778bfeaaeee9830c7f97cdf0592bd  target/ic-apps/shop-v1.wasm\ne9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495  target/ic-apps/shop-v1.did\ne25702c5330cbbf8327a9513b3c127160e0b6b4dbd05ab0bee2f6da83348162a  target/ic-apps/shop-v1.memory.json\ne8501305949d74afe45a63d939d4ea5826fc41e0de0086d217a1661f3dfe8387  target/ic-apps/shop-v1.inspect.json\n654409d0188524b046a539e4699696aa49dfaa0d1a1c92927355589668353721  target/ic-apps/shop-v2.wasm\ne9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495  target/ic-apps/shop-v2.did\nc821e6215762b6eff5832cd48419d6b438b586b35329bb5a8fbd934256ad46cc  target/ic-apps/shop-v2.memory.json\n5a2a6b27ed18ec67efe90cd8acbc9ec038db29b5644cdf0f3412736cd3887d65  target/ic-apps/shop-v2.inspect.json\nd0e95d4ade1bfc3b139493f3de81bb55c359de8db33ffeb52edbac83052039cb  target/ic-apps/workflow-v1.wasm\n396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65  target/ic-apps/workflow-v1.did\n3b82fd385e9dd0198ec2f2ef12a89e2f85fc85f4663d25cf8af92b09c237f69d  target/ic-apps/workflow-v1.memory.json\nc004d3f537c63067f8a52603457122e3851e9a537dadd3847a058f88c96412eb  target/ic-apps/workflow-v1.inspect.json\n1279cb0ed211273ed1c8e73c383dd2d9b9b8fac491c4f60c0b36a231b3630467  target/ic-apps/workflow-v2.wasm\n396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65  target/ic-apps/workflow-v2.did\n3b82fd385e9dd0198ec2f2ef12a89e2f85fc85f4663d25cf8af92b09c237f69d  target/ic-apps/workflow-v2.memory.json\nc004d3f537c63067f8a52603457122e3851e9a537dadd3847a058f88c96412eb  target/ic-apps/workflow-v2.inspect.json\n808b9227ef3fb67f3c9e17c21c118337a4a5287fa1a86c40a9f66606c8495d3f  target/ic-apps/world-v1.wasm\n80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5  target/ic-apps/world-v1.did\n531e57c02d8f9855c1f5c5bad3bf3713719c11b543930cc8b092be33dc728c0f  target/ic-apps/world-v1.memory.json\ne1af8cdee8534ab3af41f6ec234c928e9804f2a5bae90443a960ae8381097851  target/ic-apps/world-v1.inspect.json\nd9ccacec446bf81cfa3ddbf462a49271aa181d118f03bc98824be36c0d1e8fe4  target/ic-apps/world-v2.wasm\n80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5  target/ic-apps/world-v2.did\n531e57c02d8f9855c1f5c5bad3bf3713719c11b543930cc8b092be33dc728c0f  target/ic-apps/world-v2.memory.json\ne1af8cdee8534ab3af41f6ec234c928e9804f2a5bae90443a960ae8381097851  target/ic-apps/world-v2.inspect.json\na99f4381fd923a75d0b8a466c09b00f0014685645ff965033681e5f048882861  target/ic-apps/async-probe-v1.wasm\ne55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0  target/ic-apps/async-probe-v1.did\na4db19358c12880464d44437852e43ec856ef406e1a89ea052363810a536e3a2  target/ic-apps/async-probe-v1.memory.json\nbb4c656548377b058bd7f25f6036de699c3a0a1e8e9c652096f2a4746e113437  target/ic-apps/async-probe-v1.inspect.json\nac40ac14bdb59a9130187550ea03f9f6a8b71ba47d0e95af0b6cdb0c54eb4de1  target/ic-apps/async-probe-v2.wasm\ne55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0  target/ic-apps/async-probe-v2.did\na4db19358c12880464d44437852e43ec856ef406e1a89ea052363810a536e3a2  target/ic-apps/async-probe-v2.memory.json\ne2dbd37982763cd62076b93053eb1e7c0fe3e3d5501b7e49343d3d9403872f7e  target/ic-apps/async-probe-v2.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  target/ic-apps/toolchain.txt\n",
+  "cdk_rsx": {
+    "callback_cleanup_count": 64,
+    "callback_mutations_rolled_back_in_both_arenas": true,
+    "cross_subnet_calls": true,
+    "growth_after_rejected_pre_upgrade": [
+      5,
+      6400000,
+      1632000000
+    ],
+    "growth_after_successful_keep_upgrade": [
+      6,
+      7680000,
+      1958400000
+    ],
+    "held_store_call_rejected": true,
+    "inflight_upgrade_rejected": true,
+    "live_future_payload_bytes": 262144,
+    "peer_rejection_handled": true,
+    "post_upgrade_async_call": true,
+    "private_timer_rejects_external_call": true,
+    "sdk_cached_store_growth": {
+      "all_rooted_payload_bytes_verified": true,
+      "bytes_per_growth_per_backing": 1280000,
+      "capacity_before_discard": [
+        21299200,
+        4521984
+      ],
+      "checked_out_store_trap_after_verified_arena_growth": true,
+      "initial_capacity": [
+        18153472,
+        1376256
+      ],
+      "live_write_frame_trap": true,
+      "query_and_update_trap_preserved_exact_stable_image": true,
+      "query_and_update_trap_preserved_physical_page_counts": true,
+      "query_discard_repeats": 2,
+      "query_temporary_backend_bytes": [
+        4473344,
+        4521984,
+        6570496,
+        6619136
+      ],
+      "successful_growth_messages_before_trap": 3,
+      "successful_retry": [
+        4,
+        5120000,
+        1305600000
+      ]
+    },
+    "stop_waited_for_callback": true,
+    "stopped_keep_upgrade_preserved_both_arenas": true,
+    "store_access_between_awaits": true,
+    "timer_registration_restored": true,
+    "v1_sha256": "a99f4381fd923a75d0b8a466c09b00f0014685645ff965033681e5f048882861",
+    "v2_sha256": "ac40ac14bdb59a9130187550ea03f9f6a8b71ba47d0e95af0b6cdb0c54eb4de1"
+  },
+  "harness_sha256": {
+    "async_probe.rs": "d8910ce49c033ecb7bf5f20ebe354169beb4746967bb3c8af3cdf71ad3b268fb",
+    "main.rs": "1ec16c5d83555ebb76aa7adc8387e7cae182495de88936310745b6b45c8378a2"
+  },
+  "provenance_checked_before_execution_and_report": true,
+  "rust_toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "schema": "cdk-rsx.canister-proof.v1",
+  "scope": "Four separate application canisters plus a cross-subnet cdk-rsx async fixture. Shop performs root/inventory/stock V1 -> V2 conversion and cleanup inside atomic installation, adopting settings/blobs and creating stable pricing. The other apps perform same-contract keep upgrades. Async tests cover real callbacks, trap cleanup, Store release, timers and the upgrade drain boundary. Native tests separately check exact resource identities; low-level memory/DTS tests remain in the store qualification suite.",
+  "server": "pocket-ic-server 16.0.0",
+  "source_manifest_sha256": "2a9273e4bda62bfe93ac633d58886d91f90f3838917d6bbea3779ab963c7d579",
+  "tested_at_unix_seconds": 1792251231
+}

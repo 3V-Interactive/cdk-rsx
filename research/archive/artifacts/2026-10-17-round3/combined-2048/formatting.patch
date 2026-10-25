@@ -1,0 +1,38 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -2169,7 +2169,9 @@
+         let mut bytes = [0; 16];
+         self.store.memory.read(offset, &mut bytes)?;
+         let first = get64(&bytes, 0).checked_add(first).ok_or(Error::Overflow)?;
+-        let second = get64(&bytes, 8).checked_add(second).ok_or(Error::Overflow)?;
++        let second = get64(&bytes, 8)
++            .checked_add(second)
++            .ok_or(Error::Overflow)?;
+         put64(&mut bytes, 0, first);
+         put64(&mut bytes, 8, second);
+         self.write(offset, &bytes)
+--- a/ver1/crates/cdk-rsx-store/tests/storage_invariants.rs
++++ b/ver1/crates/cdk-rsx-store/tests/storage_invariants.rs
+@@ -953,11 +953,19 @@
+             })
+             .unwrap();
+         let mut store = Store::open(store.into_memory()).unwrap();
+-        assert_eq!(store.read(ALICE, |read| read.meta(resource)).unwrap(), expected);
+-        store.write(ALICE, |write| write.free(resource, head)).unwrap();
++        assert_eq!(
++            store.read(ALICE, |read| read.meta(resource)).unwrap(),
++            expected
++        );
++        store
++            .write(ALICE, |write| write.free(resource, head))
++            .unwrap();
+         expected.revision += 1;
+         let mut store = Store::open(store.into_memory()).unwrap();
+-        assert_eq!(store.read(ALICE, |read| read.meta(resource)).unwrap(), expected);
++        assert_eq!(
++            store.read(ALICE, |read| read.meta(resource)).unwrap(),
++            expected
++        );
+         store
+             .write(ALICE, |write| {
+                 write.retire(resource)?;

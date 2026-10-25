@@ -1,0 +1,767 @@
+{
+  "status": "PASS_ACTUAL_MAIN",
+  "scope": "Read-only source screen and actual Main48 primary windows plus3 paired bounded profiles. No supplemental KEEP/rollback qualification; paired performance interpretation remains scoped to exact saved requests.",
+  "counts": {
+    "primaryRows": 48,
+    "primaryReplies": 1536,
+    "boundedProfiles": 3,
+    "profileReplies": 6,
+    "traceCaptures": 54,
+    "committedExecutions": 1542,
+    "modeledReplyComparisons": 1542
+  },
+  "captureEpoch": {
+    "serverGeneration": "ccb6f341-6318-4e14-b594-1301bbaffa97",
+    "traceGenerationFirst": 0,
+    "traceGenerationLast": 159,
+    "monotonicDistinct": true
+  },
+  "sourceRoot": "/srv/shared/code/icrustmem",
+  "hostProvenance": {
+    "bench/minima/batches.mjs": {
+      "bytes": 7384,
+      "sha256": "b1d90f8767bf350189e1b4f91a0165f6ca58d023951a6b04137a0c41dabc75fd"
+    },
+    "bench/minima/run.mjs": {
+      "bytes": 43317,
+      "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+    },
+    "bench/minima/measurement.mjs": {
+      "bytes": 17451,
+      "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+    },
+    "bench/minima/pic-http.mjs": {
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+    },
+    "ver1/tools/wire-client.mjs": {
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    "rrt/bench/chat-rsx/package-lock.json": {
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+    }
+  },
+  "deepImportsMatchedOldQualifiedHost": [
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "bytes": 1834,
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+    }
+  ],
+  "profileLedgers": [
+    {
+      "label": "frozen-hash-repeat-32-grouped",
+      "ledger": {
+        "static_instructions": "36755",
+        "dynamic_instructions": "4831",
+        "api_instructions": "3656",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "849358",
+        "reported_instructions": "849358",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "observerInstructionDelta": "0",
+      "boundedFlagsComplete": true
+    },
+    {
+      "label": "frozen-sorted-repeat-32-grouped",
+      "ledger": {
+        "static_instructions": "34024",
+        "dynamic_instructions": "4831",
+        "api_instructions": "3656",
+        "stable_api_instructions": "12348",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "854859",
+        "reported_instructions": "854859",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "observerInstructionDelta": "0",
+      "boundedFlagsComplete": true
+    },
+    {
+      "label": "frozen-hash-set-repeat-32-grouped",
+      "ledger": {
+        "static_instructions": "34705",
+        "dynamic_instructions": "4342",
+        "api_instructions": "3206",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "800000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "846369",
+        "reported_instructions": "846369",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "observerInstructionDelta": "0",
+      "boundedFlagsComplete": true
+    }
+  ],
+  "comparatorLimits": [
+    "Primary means/pages replayed by comparator; actual Main profile ledgers and completeness/runtime/artifact pins checked separately here.",
+    "Short host provenance omits runtime.mjs and verify-build.mjs; both actual Main bytes matched the previous qualified core host here.",
+    "No generic raw-auditor or relocation-replay claim; paired Main comparisons are separately recorded."
+  ],
+  "pins": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/results.json",
+      "bytes": 536124,
+      "sha256": "7a18eea126118aab76215379f2c73554c139602ecf1d50ab7aec466d29c1bd2b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/host-receipt.json",
+      "bytes": 10905,
+      "sha256": "b60600ae7601b527fafcf45b0535d4f4327f37a43215e37374c21f65d53755ac"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/receipt.json",
+      "bytes": 1641,
+      "sha256": "7aae8a940ca3513bf23e0b36d1064b470d9b8b40ac97f87f27cdf7b9dc675c29"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "5701a6e5ddb36c2123fc7a26bd666798a165beaf1872461f9539fb216caa49dd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2282214,
+      "sha256": "1ad2ee693407caf252366a63d151cf8073448d18ec0eec9c8c705f33753e2c67"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wasm",
+      "bytes": 811162,
+      "sha256": "db29d0fb312eb0935a3f8489194a3d903e12d157c613c6c04b6cd90bae22fa36"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.wire.json",
+      "bytes": 16718,
+      "sha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/bench/minima/batches.mjs",
+      "bytes": 7384,
+      "sha256": "b1d90f8767bf350189e1b4f91a0165f6ca58d023951a6b04137a0c41dabc75fd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/bench/minima/run.mjs",
+      "bytes": 43317,
+      "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/bench/minima/measurement.mjs",
+      "bytes": 17451,
+      "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/bench/minima/pic-http.mjs",
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/tools/wire-client.mjs",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/package-lock.json",
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core-run/host-receipt.json",
+      "bytes": 3976,
+      "sha256": "c8eb8c16df19fc8f00f67085f2dc649e25104c27fd0cf0be00dcaea2af0a0362"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "bytes": 1834,
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/computation-catalog.json",
+      "bytes": 684043,
+      "sha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+      "bytes": 950,
+      "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-32-scalar/trace.json.gz",
+      "bytes": 67507,
+      "sha256": "0d04176498e122ca97ef2037caa3c99a28fea6afc70aed13f5a36586ef384bd0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-32-scalar/receipt.json",
+      "bytes": 44411,
+      "sha256": "80fe12f78c469202971f07dae874fccc9fddd545767259123be4e014a64b4946"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-32-grouped/trace.json.gz",
+      "bytes": 67580,
+      "sha256": "0f61248d0a248fe3ed09422096add999dde8ced29100edfb454ebde2c428a1a0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-32-grouped/receipt.json",
+      "bytes": 44344,
+      "sha256": "4fd1c9410f2d4311978d18deb4b16ebff6578d7c44f83bdd5dc3f826b28156f8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-32-scalar/trace.json.gz",
+      "bytes": 67857,
+      "sha256": "ef152ef2f4911a5c424b04a50eb41bc649f39fa78b3c713a81232d2349f7c6e2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-32-scalar/receipt.json",
+      "bytes": 44405,
+      "sha256": "117f13fb765423983210807b616a0626309d5f352289bc544925d78b495f3558"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-32-grouped/trace.json.gz",
+      "bytes": 67843,
+      "sha256": "5cb9ac3304a7c494e9690913537ffefc337570cafb60f52ea3309ee16260e4dd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-32-grouped/receipt.json",
+      "bytes": 44432,
+      "sha256": "7b95e76ef91bdc0e338d99cf67f79ab36a76e3182a229a5f446e7edf20c53576"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-32-scalar/trace.json.gz",
+      "bytes": 67875,
+      "sha256": "fedbbc8bdecf31aa6e0bc3eb013651a4404897fe55424e93275a37c36699bb65"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-32-scalar/receipt.json",
+      "bytes": 44513,
+      "sha256": "df29c8355ed198cce9a0acae27e0a80f53f06f14250473024ff58aa8f08ca466"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-32-grouped/trace.json.gz",
+      "bytes": 67844,
+      "sha256": "12dc69c4d746fb404e2ea54155f1a20bb46dea260a9c68f16ff7a0ae2ddc7df6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-32-grouped/receipt.json",
+      "bytes": 44442,
+      "sha256": "2b7fad8571e97f83de2c4dc08e9e53c28082a41f95a416c477fd3eb25ae5a97e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-32-scalar/trace.json.gz",
+      "bytes": 67870,
+      "sha256": "4428cbededbff534282b7b3782037288af2e824e39e9c0ef446bdbd42bba42b7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-32-scalar/receipt.json",
+      "bytes": 44537,
+      "sha256": "91f036d144f16f3496697dd6f5a8ff09cb209c44cbe2e670e67d47c842febebd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-32-grouped/trace.json.gz",
+      "bytes": 67891,
+      "sha256": "29a65ad23a6b61a49b86a5f2c6e66bff37ebd9112583776e88a2660cbc72222f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-32-grouped/receipt.json",
+      "bytes": 44538,
+      "sha256": "ee6f8bee9fdadaefeaad9e29248da2e495e35e336b534dc33e3795e7b077cc38"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-256-scalar/trace.json.gz",
+      "bytes": 67600,
+      "sha256": "9082724e455f156d854f6452ca0ea1bd3c2cbef1bd8a7a21ad63a546e0363852"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-256-scalar/receipt.json",
+      "bytes": 44537,
+      "sha256": "3ed397764bc494d9b6dfce3f288c3e70ac06ac98047193d25c4efcfe3bfffd8f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-256-grouped/trace.json.gz",
+      "bytes": 67672,
+      "sha256": "587ae2af7961e82ddf0481914d9b825230cc01dd6d4266e49369201b79816566"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-repeat-256-grouped/receipt.json",
+      "bytes": 44514,
+      "sha256": "0a261d05113c99b3727bf903d3abfe6dad24eadef524220ff32a660598166e50"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-256-scalar/trace.json.gz",
+      "bytes": 67925,
+      "sha256": "835488e5195ca780e645b57084e485dcdf098b9d3bd328dfea70aadf21ea3043"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-256-scalar/receipt.json",
+      "bytes": 44542,
+      "sha256": "f9d50b155a0ed8d40dee4acfeaedc00357c6ed39b6f41d7679ae4495a44f3568"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-256-grouped/trace.json.gz",
+      "bytes": 67894,
+      "sha256": "8fc06a135202b3a822c2d83259dc84fd57d90a7068d47beec01b47983f569c66"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-neighbor-256-grouped/receipt.json",
+      "bytes": 44541,
+      "sha256": "368664c21a765190f7dd2e29b86f443bc20f5d1148e5ef05bfac3ccf2d19f718"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-256-scalar/trace.json.gz",
+      "bytes": 67921,
+      "sha256": "af733469c7ef966193c83aacb9f846a036417d16c6e5efb3c2eb3d26241fc795"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-256-scalar/receipt.json",
+      "bytes": 44541,
+      "sha256": "9050f12d341ea475579266ba7079d3c5c65c4e8c9cc461b4a8427d58198ecf67"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-256-grouped/trace.json.gz",
+      "bytes": 67908,
+      "sha256": "7355461c6c1f5e7f9539efee69555db5ddd9832531dd0e57f104a0582e5f7660"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-distant-256-grouped/receipt.json",
+      "bytes": 44539,
+      "sha256": "ada1be2af4501bb3042e6f805033da8f37baf9c4142d53d9f63b78c90c91e542"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-256-scalar/trace.json.gz",
+      "bytes": 67867,
+      "sha256": "bd481132dd0dda015fcb2d04333468e4d9ac8893012a2e25cfae431197de19c6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-256-scalar/receipt.json",
+      "bytes": 44541,
+      "sha256": "f37fe13e83cd3806cc5b75a290ff89eed0a1be97860974d6a614f0da38820321"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-256-grouped/trace.json.gz",
+      "bytes": 67945,
+      "sha256": "94ea5f08febc2c909d5e5172e3db11f7c64d02e03dddb9de40a571840959182d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-missing-256-grouped/receipt.json",
+      "bytes": 44542,
+      "sha256": "dd091e1b776d0ec1e3c54661c160e68d09252f0840a8413d8ecfe428a770d5f0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-32-scalar/trace.json.gz",
+      "bytes": 67707,
+      "sha256": "f68ee44a379390a4ab424fb68719b8a3a8f40994c1ed0e684974d5dfe2a11451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-32-scalar/receipt.json",
+      "bytes": 44538,
+      "sha256": "6d87fa64a128eaddc05b3d4ed462833ae333e46f167c4285e053061721ccac9b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-32-grouped/trace.json.gz",
+      "bytes": 67685,
+      "sha256": "834169805caa460ba5174407d38adb22a3c809d41c79a9d074fee3605c4def01"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-32-grouped/receipt.json",
+      "bytes": 44443,
+      "sha256": "710bcb4da600dec9ea73e0234c44909f20e73d62150776e820334c68de373cea"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-32-scalar/trace.json.gz",
+      "bytes": 67740,
+      "sha256": "13a4e95f7b52a29f6756f5a8b0d91f54782e6e838dcae566b9d54b5b34450750"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-32-scalar/receipt.json",
+      "bytes": 44540,
+      "sha256": "edac52f4040892ba3d948a77ca2a81e3557af5a3365c6aacab81eadec64ea919"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-32-grouped/trace.json.gz",
+      "bytes": 67777,
+      "sha256": "8a9cee485bbaee4f905c9e5da8063982754b41a5090919fde61dc7b796d01ddf"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-32-grouped/receipt.json",
+      "bytes": 44445,
+      "sha256": "7a1da60e3b005d81f83f72ed69474caf857a1485ec7077de339777a197aba1d3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-32-scalar/trace.json.gz",
+      "bytes": 67746,
+      "sha256": "28b73d589e1ec161f11b0edb7f45e384bd650b8b42c66ca36fc8690c2a772c0a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-32-scalar/receipt.json",
+      "bytes": 44539,
+      "sha256": "6b5b8a0331027e9da2d076f96131492c92e02f5ca98bc20819280cbea09d551e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-32-grouped/trace.json.gz",
+      "bytes": 67805,
+      "sha256": "e9f8941523efa710d47070e67ce867260614f4f23bc4dc13708e1c53bd54741f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-32-grouped/receipt.json",
+      "bytes": 44540,
+      "sha256": "e6bf8c8666a2ce7f69e59025890480f0330b04e0c0d4faf3cad199a3cf375507"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-32-scalar/trace.json.gz",
+      "bytes": 67673,
+      "sha256": "4e3305f96d0309a420473d13ca40d281e2e6577786621cac971078fb6219342f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-32-scalar/receipt.json",
+      "bytes": 44538,
+      "sha256": "77ce257bf06c34f1f08c95f18c40bed6b23d8bdb89bcfbc6e9b16436b01d37c9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-32-grouped/trace.json.gz",
+      "bytes": 67819,
+      "sha256": "a6c48b28df66059b942ef0df56e6091f0f5e7185ded32beed239c919bedf1009"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-32-grouped/receipt.json",
+      "bytes": 44540,
+      "sha256": "5c718161e110eccb461f82ac59b06cb65a7325d27184b93105b162a35a6dbe29"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-256-scalar/trace.json.gz",
+      "bytes": 67732,
+      "sha256": "afde6f8c509e19c5c3988afa4aa89fb57409342653d10722ecfff180d6c8ce74"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-256-scalar/receipt.json",
+      "bytes": 44541,
+      "sha256": "7c64827aaafb4f9747db0e029f7ee6fe015d7ed7734de21bcc63b02500d07ad1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-256-grouped/trace.json.gz",
+      "bytes": 67731,
+      "sha256": "6747b435675a7d278604efe30fb029dfa20d4fe2c208a445edd2a198b6d41c35"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-repeat-256-grouped/receipt.json",
+      "bytes": 44501,
+      "sha256": "9f96ef42cbd31233d3c3852b3543336a671476a210b6c94ebf3b55f8d65cafc3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-256-scalar/trace.json.gz",
+      "bytes": 67683,
+      "sha256": "793c16a6d2b2e2a3d8a49ca1e889a9938499871cb9702a181fff5c1df00750ef"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-256-scalar/receipt.json",
+      "bytes": 44543,
+      "sha256": "c8827fc83e9b22aa17ad5871d76642d8e6375b4a62c29cd7fcec99998953f9cd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-256-grouped/trace.json.gz",
+      "bytes": 67634,
+      "sha256": "e22439c0144300de469fbaceebba8abab5d6d5ca046b4df9404474449df1f464"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-neighbor-256-grouped/receipt.json",
+      "bytes": 44543,
+      "sha256": "1ed8fade273a5e406190dd7716022a4d55fb6db1ce2cf315058d767b4299385f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-256-scalar/trace.json.gz",
+      "bytes": 67773,
+      "sha256": "fe3b98aacca0ecd220372d174140d5cd762490e9a06741a5aca26106066fa316"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-256-scalar/receipt.json",
+      "bytes": 44543,
+      "sha256": "e30ad5a3f7f345ab53a7b6172a61fe759df8782f1d15860fa2caee3426d7d1bf"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-256-grouped/trace.json.gz",
+      "bytes": 67888,
+      "sha256": "041bf49aeedeca5e8d220f40f337fb87380cb63204bc5e42c410a80997ce40fa"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-distant-256-grouped/receipt.json",
+      "bytes": 44544,
+      "sha256": "eb361c4ba58e106bf3f30cd538c2de38c48250702e445e81c19ecb0e028d31fd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-256-scalar/trace.json.gz",
+      "bytes": 67744,
+      "sha256": "e861d0d744d9670a1024a89dc781a5bca1169e815432eeb41a882c10f8d280a0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-256-scalar/receipt.json",
+      "bytes": 44543,
+      "sha256": "7bb80e1779ee1d37e9a13f56aa01642d87f3d6494a07cc2c2969c774c80993a6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-256-grouped/trace.json.gz",
+      "bytes": 67931,
+      "sha256": "0d921f6dabe99f580aa8eb0b4e648a4c152e4ca1f134767d1610080e9d8e5175"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-sorted-missing-256-grouped/receipt.json",
+      "bytes": 44617,
+      "sha256": "41c300f11710b72474c284d46c0697fa1021be1abb6e0f6d87753d401d3186c1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-32-scalar/trace.json.gz",
+      "bytes": 67602,
+      "sha256": "68c97a6f1e6255d80d20dcd9dd7c537e11434ae8a344d3033f4c15ff885eb809"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-32-scalar/receipt.json",
+      "bytes": 44637,
+      "sha256": "29b75fffbeab4bd4dbbf8eda3e71e1c815eb9e33a1470e50333a39c3cfd6c05e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-32-grouped/trace.json.gz",
+      "bytes": 67607,
+      "sha256": "b48dfcf6408d411ac67619289f78d46db223caf7810a57adecbdc63b9085a52e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-32-grouped/receipt.json",
+      "bytes": 44542,
+      "sha256": "3e71129d42296b82382432f34158b346e887d626d3f501aa314984b286c560b9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-32-scalar/trace.json.gz",
+      "bytes": 67887,
+      "sha256": "bf26c304193348a95f48c3c67ddd6b21f14fb4a496ea995f3580f25504e6dc6d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-32-scalar/receipt.json",
+      "bytes": 44621,
+      "sha256": "7b86d7b39f0bf22a18e62cc00304643800c9eded6c94dc801307092f15939707"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-32-grouped/trace.json.gz",
+      "bytes": 67835,
+      "sha256": "680735db4355d0b46f1b899fc5e78b121d6003f2f05a128a8670429e5d212fcc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-32-grouped/receipt.json",
+      "bytes": 44545,
+      "sha256": "87e422a34236af0ea1773bdf795ef29cf3dc6e2058afc6da0502e58efee90540"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-32-scalar/trace.json.gz",
+      "bytes": 67918,
+      "sha256": "9c8dc570b8cb3402c4f7962aab63972d47b545bb983eab3f7335d226b9f17dc3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-32-scalar/receipt.json",
+      "bytes": 44630,
+      "sha256": "18b673a46d38ca2aa9ea82ad1bf3ff7e580e177e6a1ba105c6133168ddb15e01"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-32-grouped/trace.json.gz",
+      "bytes": 67881,
+      "sha256": "eea10352a82b922ee302df256c43a90d2fe7df9b64ff96fa81f14e426616eae1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-32-grouped/receipt.json",
+      "bytes": 44544,
+      "sha256": "47ff39a29053ab680af2b01dbcf0aafd8954438ea7f00f6d402d34c25c43ccd3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-32-scalar/trace.json.gz",
+      "bytes": 67878,
+      "sha256": "7017564c3da89d340513cf5a8dda584d9ff5cfb247b33468d9a7f27c54b4e172"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-32-scalar/receipt.json",
+      "bytes": 44639,
+      "sha256": "5446f6fdac8d8d0e2f909602d2d1e6bfc80dfa3e84d28c5f39b01124f1db1d0c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-32-grouped/trace.json.gz",
+      "bytes": 67934,
+      "sha256": "8818c041011ed31bafb9f7fd507a495a75d3bab9e8efb134b608c8856b2440f4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-32-grouped/receipt.json",
+      "bytes": 44640,
+      "sha256": "dc08af5800680859943112a0824d727eb72472a56376c2c8c11e0127a6aa6cc9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-256-scalar/trace.json.gz",
+      "bytes": 67639,
+      "sha256": "bccc9d883c3d888c367830bc023d4d8d6b179b7c2fb0743e70c16fceb8989e87"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-256-scalar/receipt.json",
+      "bytes": 44639,
+      "sha256": "f53660f9e7d8b5e779fb84dadbecbd926b33a755024fb791cd88940b90afb65d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-256-grouped/trace.json.gz",
+      "bytes": 67659,
+      "sha256": "5bb5fad4585fead710fae3b899a39b8a73b64f59a23905c9c83ef63e5f7a374a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-repeat-256-grouped/receipt.json",
+      "bytes": 44595,
+      "sha256": "e2e1745cd1094e21330739d74bcbcd67e6a2323c8349285713d08b29caa7e1cb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-256-scalar/trace.json.gz",
+      "bytes": 67829,
+      "sha256": "a36a96d3250c2736a16aeec429875255266d276fb941e2fa7365c8394026009d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-256-scalar/receipt.json",
+      "bytes": 44643,
+      "sha256": "eff2c1deccc4178152b41d2ef47d347bddc73d955a051d15a9fabc144c4b2f94"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-256-grouped/trace.json.gz",
+      "bytes": 67911,
+      "sha256": "0fba43dba9ef5829525017a5565d444e055afb06442bdf0733f394cc191e4b81"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-neighbor-256-grouped/receipt.json",
+      "bytes": 44642,
+      "sha256": "9bee5263433df2e1dd587ea1bd424011637c7cabcde1b04bd0e63144c37a5aa4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-256-scalar/trace.json.gz",
+      "bytes": 67837,
+      "sha256": "4142669fea8ad575aa5119442c96252dea16c8eb23cd315df9a25ddf76d27ae9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-256-scalar/receipt.json",
+      "bytes": 44641,
+      "sha256": "a8db2ed86145a9d7ab281f827ba9af4e346c5b0a42f50dadbe4c43f9283bf978"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-256-grouped/trace.json.gz",
+      "bytes": 67900,
+      "sha256": "2651f82f35423d829b1e1e58078ce1029d2b95893a970878210f9d5bb7694315"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-distant-256-grouped/receipt.json",
+      "bytes": 44641,
+      "sha256": "44e24ed6753abfc00f78d99eb45d40fb2b2f0d07e25cf02518fc50dc96678db3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-256-scalar/trace.json.gz",
+      "bytes": 67805,
+      "sha256": "43b9da0007a69d3d3cc185c6854ea425ec79ea4e3086c384e3059ce14656d1f2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-256-scalar/receipt.json",
+      "bytes": 44642,
+      "sha256": "2941758702a43ba30da4ef358ba700ac762855e34b6471de9114d73256de9f5b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-256-grouped/trace.json.gz",
+      "bytes": 67906,
+      "sha256": "b3a2b42316593380326d2cf63f722608c6d28b639936671d23313a42e458a3d4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/frozen-hash-set-missing-256-grouped/receipt.json",
+      "bytes": 44643,
+      "sha256": "808cfa4c91420450b7418fea21655ad25d70eb76b8b27d2bc92f54854edae30c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-hash-repeat-32-grouped/trace.json.gz",
+      "bytes": 60529,
+      "sha256": "7533a8f566e445698f85bec448380f5f57bbcb0130bb925e1daac415371382ca"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-hash-repeat-32-grouped/receipt.json",
+      "bytes": 3920,
+      "sha256": "b39c5ea95fa6ab9c04f7baa1730bebdb2815442b61fcb7d75b1468afa0ccc28a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-hash-repeat-32-grouped/trace.json.gz",
+      "bytes": 5252939,
+      "sha256": "1982039d470e4bb0f7a1a42628cdab1233979596d4aa1e92b11a7e8c1babe02d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-hash-repeat-32-grouped/receipt.json",
+      "bytes": 3924,
+      "sha256": "aabb19054f8e0674700c4215e0d9750dab3cd5c907fb14506c2d497a29455fe4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-sorted-repeat-32-grouped/trace.json.gz",
+      "bytes": 60533,
+      "sha256": "8e5799a23d5320076dd7832ea5ce1e9d9b3794347f572f2d5d39dbcd7661366c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-sorted-repeat-32-grouped/receipt.json",
+      "bytes": 3922,
+      "sha256": "e11f284611ce4007e7c3084dea8f6309ac9a130fa8c6fdb442312c3a5c2142ac"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-sorted-repeat-32-grouped/trace.json.gz",
+      "bytes": 5254522,
+      "sha256": "f9fc16cf02086faf320665d3635d96a70d80f436c0079f16781bdb714ae91eda"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-sorted-repeat-32-grouped/receipt.json",
+      "bytes": 3926,
+      "sha256": "b0771556cac56f64980503378bf5323f5f5d8495f780fd7155e41e3d7a42115d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-hash-set-repeat-32-grouped/trace.json.gz",
+      "bytes": 60532,
+      "sha256": "765b9bd8a5f6fc36bd68716dfb7d4fa856d9d0a9bd51a89c988f854d3788c230"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/reference-frozen-hash-set-repeat-32-grouped/receipt.json",
+      "bytes": 3923,
+      "sha256": "61b0f8cd6f33749077be4891955c04f5575e610a331630c0b42382ec0e5e43eb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-hash-set-repeat-32-grouped/trace.json.gz",
+      "bytes": 5252108,
+      "sha256": "8436afc727557da4ea8a270aab7a119437bd7cc8953f1e9b090573cdcf870b6f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/traces/profile-frozen-hash-set-repeat-32-grouped/receipt.json",
+      "bytes": 3927,
+      "sha256": "2840155d8f54bd209f609fc24439074df4f5a188fab4bc0eb613f1fcbad170e7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/bench/minima/batches.mjs",
+      "bytes": 7384,
+      "sha256": "b1d90f8767bf350189e1b4f91a0165f6ca58d023951a6b04137a0c41dabc75fd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/tools/compare-batches.py",
+      "bytes": 6062,
+      "sha256": "fb3ec44876626b5f7bfaff6d06457056d65c6a2b831ad90f2e769c6e92cf74b3"
+    }
+  ]
+}

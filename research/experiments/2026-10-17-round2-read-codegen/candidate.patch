@@ -1,0 +1,18 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1434,6 +1434,7 @@
+             .read(self.node_location(offset, order)?, &mut b)?;
+         Ok(b[0] as u64)
+     }
++    #[inline(always)]
+     fn live_arena(&self, offset: u64) -> Result<Arena> {
+         let arena = self.arena(offset)?;
+         if arena.relative % MIN_BLOCK != 0 {
+@@ -1455,6 +1456,7 @@
+         self.memory.read(offset, &mut bytes)?;
+         self.decode_block(offset, arena, &bytes)
+     }
++    #[inline(always)]
+     fn decode_block(&self, offset: u64, arena: Arena, b: &[u8]) -> Result<Block> {
+         let order = u64::from(b[B_ORDER as usize]);
+         if order > MAX_ORDER || arena.relative % (MIN_BLOCK << order) != 0 {

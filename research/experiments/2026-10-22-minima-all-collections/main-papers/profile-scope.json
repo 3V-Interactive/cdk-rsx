@@ -1,0 +1,437 @@
+{
+  "status": "PASS_SAVED_PROFILE_SCOPE_EXPORT",
+  "sourceResult": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/papers-run/result.json",
+    "bytes": 2731332,
+    "sha256": "46eeefdf852251b29bacca58d3ac33020dde0a6e26b7a1f4e496af404e7ab723"
+  },
+  "normalArtifact": {
+    "label": "primary",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/papers/minima-papers-canister.manifest.json",
+    "manifestSha256": "e95fca55af6ef9a1c7da27a67eed39e5df7483ab4544ac63d2368f5625c3d288",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/papers/minima-papers-canister.wasm",
+    "wasmSha256": "79602cb7dcba246c8fe2f43b64cd9f21428214953c51fa07c5dd25ade74f89fa",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/papers/minima-papers-canister.wire.json",
+    "interfaceSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+    "filesChecked": 8313,
+    "commit": "dd4971587eda9cb802a88cb58cf32cc173fde86f",
+    "features": []
+  },
+  "primaryRows": 32,
+  "primaryReplies": 1024,
+  "profilePairs": 13,
+  "profileReplies": 26,
+  "providerDiagnosticReplies": 32,
+  "lifecycleStages": 9,
+  "rawAuditedTraces": 91,
+  "rawAuditedCommittedExecutions": 1083,
+  "profiles": [
+    {
+      "name": "ribbon",
+      "kind": 0,
+      "ledger": {
+        "static_instructions": "10238",
+        "dynamic_instructions": "201",
+        "api_instructions": "4704",
+        "stable_api_instructions": "532",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "735675",
+        "reported_instructions": "735675",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 623,
+      "capturedStackCharges": 625,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "rateless",
+      "kind": 1,
+      "ledger": {
+        "static_instructions": "17247",
+        "dynamic_instructions": "192",
+        "api_instructions": "4254",
+        "stable_api_instructions": "1140",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "160000",
+        "other_known_instructions": "0",
+        "raw_instructions": "902833",
+        "reported_instructions": "902833",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 777,
+      "capturedStackCharges": 781,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "memento",
+      "kind": 2,
+      "ledger": {
+        "static_instructions": "29884",
+        "dynamic_instructions": "692",
+        "api_instructions": "4254",
+        "stable_api_instructions": "2100",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "756930",
+        "reported_instructions": "756930",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 950,
+      "capturedStackCharges": 952,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "set-sketch",
+      "kind": 3,
+      "ledger": {
+        "static_instructions": "242266",
+        "dynamic_instructions": "192",
+        "api_instructions": "4254",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "970828",
+        "reported_instructions": "970828",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 652,
+      "capturedStackCharges": 654,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "kind": 4,
+      "ledger": {
+        "static_instructions": "9463",
+        "dynamic_instructions": "192",
+        "api_instructions": "4254",
+        "stable_api_instructions": "84",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "733993",
+        "reported_instructions": "733993",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 658,
+      "capturedStackCharges": 660,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "qsketch",
+      "kind": 5,
+      "ledger": {
+        "static_instructions": "236358",
+        "dynamic_instructions": "1212",
+        "api_instructions": "4254",
+        "stable_api_instructions": "4116",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "965940",
+        "reported_instructions": "965940",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 687,
+      "capturedStackCharges": 689,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "omni-sketch",
+      "kind": 6,
+      "ledger": {
+        "static_instructions": "36813",
+        "dynamic_instructions": "1169",
+        "api_instructions": "4304",
+        "stable_api_instructions": "3288",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "765574",
+        "reported_instructions": "765574",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 652,
+      "capturedStackCharges": 654,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "ddsketch",
+      "kind": 7,
+      "ledger": {
+        "static_instructions": "20369",
+        "dynamic_instructions": "192",
+        "api_instructions": "4254",
+        "stable_api_instructions": "3716",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "748531",
+        "reported_instructions": "748531",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 647,
+      "capturedStackCharges": 649,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "exaloglog",
+      "kind": 8,
+      "ledger": {
+        "static_instructions": "356651",
+        "dynamic_instructions": "468",
+        "api_instructions": "4254",
+        "stable_api_instructions": "1044",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "1082417",
+        "reported_instructions": "1082417",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": true,
+      "stackAttribution": "partial",
+      "capturedStacks": 293,
+      "capturedStackCharges": 592,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "zor",
+      "kind": 9,
+      "ledger": {
+        "static_instructions": "9172",
+        "dynamic_instructions": "192",
+        "api_instructions": "4254",
+        "stable_api_instructions": "2428",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "736046",
+        "reported_instructions": "736046",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 621,
+      "capturedStackCharges": 623,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "aeris",
+      "kind": 10,
+      "ledger": {
+        "static_instructions": "49361",
+        "dynamic_instructions": "3320",
+        "api_instructions": "4254",
+        "stable_api_instructions": "3120",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "780055",
+        "reported_instructions": "780055",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 977,
+      "capturedStackCharges": 979,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "graph-cutset",
+      "kind": 11,
+      "ledger": {
+        "static_instructions": "48957",
+        "dynamic_instructions": "4293",
+        "api_instructions": "4504",
+        "stable_api_instructions": "37044",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "814798",
+        "reported_instructions": "814798",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 682,
+      "capturedStackCharges": 684,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "name": "phobic",
+      "kind": 12,
+      "ledger": {
+        "static_instructions": "9090",
+        "dynamic_instructions": "193",
+        "api_instructions": "4304",
+        "stable_api_instructions": "22",
+        "heap_page_instructions": "720000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "733609",
+        "reported_instructions": "733609",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "truncated": false,
+      "pageDetailsTruncated": false,
+      "stackDetailsTruncated": false,
+      "stackAttribution": "complete",
+      "capturedStacks": 624,
+      "capturedStackCharges": 626,
+      "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    }
+  ],
+  "partialPhysicalStackProfiles": [
+    "exaloglog"
+  ],
+  "scope": "Thirteen scalar representative profiles have complete reconciled instruction/block/API/page ledgers. Bounded physical stacks and Rust source/inline origins are separate: matching external artifacts are required and unmapped origins remain unavailable. Batch primary rows retain complete endpoint/page totals but are not each separately stack-profiled. Software provider IO counters are not exhaustive IC API/page totals."
+}

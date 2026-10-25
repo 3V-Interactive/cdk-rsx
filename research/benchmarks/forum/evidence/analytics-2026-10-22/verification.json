@@ -1,0 +1,36 @@
+{
+  "sourceFiles": 473,
+  "packetFiles": 28,
+  "rows": 60,
+  "executions": 1510,
+  "profiles": 6,
+  "query": 550,
+  "replicated": 960,
+  "fixtures": {
+    "small": {
+      "rows": 30,
+      "scenarioExecutions": 675,
+      "lifecycle": 4,
+      "status": "PASS"
+    },
+    "large": {
+      "rows": 30,
+      "scenarioExecutions": 835,
+      "lifecycle": 4,
+      "status": "PASS"
+    }
+  },
+  "independentAccuracy": [
+    {
+      "fixture": "small",
+      "acceptedEvents": 9262,
+      "status": "PASS"
+    },
+    {
+      "fixture": "large",
+      "acceptedEvents": 421010,
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

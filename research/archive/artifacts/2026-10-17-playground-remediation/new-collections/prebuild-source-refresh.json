@@ -1,0 +1,13 @@
+{
+  "refreshed_unix_ns": 1792250984405882595,
+  "reason": "Parent confirmed final test-only Store assertions and codec checker source frozen before any build.",
+  "added": [],
+  "removed": [],
+  "changed": {
+    "ver1/crates/cdk-rsx-collections/tests/contracts.rs": {
+      "before": "2b720de67a1bdc647eac8cb6c7628190287cff3c561a08683e342f35901f98dd",
+      "after": "23d44ece57025e1adbaa1946b873ec698db26a0e68590df0fdeff6eee7e35b2a"
+    }
+  },
+  "source_manifest_sha256": "d69d99723c13ba0f594a150bafc1ab49f195c00f3d2ad77b1eafe9093a12d09c"
+}

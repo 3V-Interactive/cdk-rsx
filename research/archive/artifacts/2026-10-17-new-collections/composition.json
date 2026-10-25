@@ -1,0 +1,22 @@
+{
+  "base_commit": "3c6aacb62e2199a9c9277ce7dd85db4db698b943",
+  "status": "reviewed constituents integrated; final source review pending",
+  "inputs": {
+    "research/experiments/2026-10-17-new-collections/integration/combined-qualified.patch": "3caf782d623ac8b79f838abab5e7421ccad8dcdc13d1f98d0804634c00b5693d",
+    "research/experiments/2026-10-17-new-collections/integration/api-followup.patch": "279b68c22f23f962557701a04b6abb0813d25aaa762d3802020c210c2e25f62a",
+    "research/experiments/2026-10-17-new-collections/integration/combined.patch": "ce4e0fee5457f00ea8fae0764099ea574729a179ea474868c146e0a10e2b6535",
+    "research/experiments/2026-10-17-new-collections/integration/combined-manifest.json": "15b0016622a4533fe9a3b8ea30944483f2c9e5142973d9834fc651afbe334d79",
+    "research/experiments/2026-10-17-new-collections/bench/candidate.patch": "fa7170306704b883b68185464e507c71776e870e5bb6322489a06aa43f06e1d1",
+    "research/experiments/2026-10-17-new-collections/bench/README.patch": "5ede841917d7a85af87aba907e1ddd99d6531b0cb90b74849806a4fcb3427edf",
+    "research/experiments/2026-10-17-new-collections/bench/manifest.json": "643179244c05161238b26c3393b00aa0f8aaa4b61b10a9fab77495c54db56b2b",
+    "research/experiments/2026-10-17-new-collections/bench/tooling-receipt.json": "e82b2c24deb03cd2f23bc2cfc9592b4ccfdf76d0f84585c19db5b02e5989060e",
+    "bench/Cargo.lock": "a594646c929e2bd817b99339d58d8337ee3833e6fc1d3fadd5647c914b03d09d",
+    "research/artifacts/2026-10-17-new-collections/existing-qualification/source.json": "61b5904437c2bd90cb467f6289d6e52a31bf70f23fff9e5da2cd88c6f572dde0",
+    "research/artifacts/2026-10-17-new-collections/bench-source.json": "a908e906a65942e437962822a787e4fb034261eff4367ff6c784c89e5d13024c"
+  },
+  "source_counts": {
+    "existing_qualification": 331,
+    "benchmark": 411
+  },
+  "note": "Canonical bench lock regenerated offline; only four local new canister packages and Candid local dependencies added. Native discovery precedes the final Hash API followup; final qualification reruns final source."
+}

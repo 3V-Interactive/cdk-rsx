@@ -1,0 +1,9 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store)
+    Finished `release` profile [optimized] target(s) in 19.78s
+     Running unittests src/lib.rs (rrt/tmp/target-native-cell-direct/x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/5e3c0f278751735d/out/cdk_rsx_store-5e3c0f278751735d)
+
+running 1 test
+test storage::retained_tests::native_cell_value_reads_and_cached_root_reads_remain_coherent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.00s
+

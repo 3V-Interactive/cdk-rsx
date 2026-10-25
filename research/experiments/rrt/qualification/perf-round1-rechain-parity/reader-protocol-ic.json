@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "accepted": 0,
+      "archive_mode": 2,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 0
+    },
+    {
+      "accepted": 0,
+      "archive_mode": 3,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 0
+    },
+    {
+      "accepted": 1,
+      "archive_mode": 4,
+      "errors": 1,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 1
+    },
+    {
+      "accepted": 3,
+      "archive_mode": 1,
+      "errors": 0,
+      "final_physical_units": 0,
+      "held_physical_units": 4,
+      "projected": 6
+    }
+  ],
+  "runner_source_sha256": "927aa809c3c8eb640ad7018d192d474c1dcab5027e11cc6357ded5937c3253b6",
+  "scope": "Actual two-subnet Reader protocol and physical-drain qualification; no throughput claim",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wasm_bytes": 2728207,
+  "wasm_sha256": "a95d9b4e658d18866071dc8ca4b0412650456d92c3e14463c0ade5a4bf7fad91"
+}

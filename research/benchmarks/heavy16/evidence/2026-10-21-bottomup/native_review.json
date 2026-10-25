@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "utc": "2026-10-21T10:39:31.675871+00:00",
+  "actual_main_commit": "691ea2f97451e722b040b532943c5626390214fb",
+  "qualified_candidate": "5a9cee406aaa42f1b8d6df55988f4b3c2c6789f4",
+  "sealed_evidence_files": 14,
+  "summary_sha256": "079b0b378d14fd477c3cce15658f03d140b6215c60d8d58890943c8403531007",
+  "receipt_sha256": "b71c7a17f2880982f0a71d7b063aedfd83ac0bdc1ca9c3d43cde0a99aa6cf46d",
+  "native_source_snapshot_sha256": "02d78cb6529da5a4b8ff50bb62ca67ce5770ad9c57057066a45fc65a88b057bb",
+  "native_sources_verified_against_before_after_and_index": 958,
+  "five_recorded_selected_files_match_5a": true,
+  "all_production_rust_and_manifests_match_5a": true,
+  "only_crate_difference": "Collections README, already in frozen MAIN build inputs.",
+  "raw_counts": {
+    "sdk": {
+      "native": 176,
+      "doctests": 30,
+      "total": 206,
+      "groups": 26
+    },
+    "rrts": {
+      "native": 134,
+      "doctests": 5,
+      "total": 139,
+      "groups": 12
+    }
+  },
+  "total_native": 310,
+  "total_doctests": 35,
+  "total_checks": 345,
+  "failed_ignored_filtered": 0,
+  "locked_full_metadata_packages": {
+    "sdk": 138,
+    "rrt": 180,
+    "rrts": 175
+  },
+  "pinned_compiler_and_content_freshness": true,
+  "scope": "Fresh focused Hylix/Collections/Store and RRts tests on actual MAIN; no results reuse. Nyxus actual-Wasm protection and both actual-MAIN engine full/lifecycle gates remain separate pending evidence.",
+  "reviewer_action": "No build/tests run, source edits or staged changes; ignored audit receipt only."
+}

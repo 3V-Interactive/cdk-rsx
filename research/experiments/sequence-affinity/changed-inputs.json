@@ -1,0 +1,8 @@
+[
+  "ver1/crates/cdk-rsx-store/src/collections/sequence.rs",
+  "ver1/crates/cdk-rsx-store/tests/log.rs",
+  "ver1/crates/cdk-rsx-store/tests/scalar_sequence_publication.rs",
+  "ver1/crates/cdk-rsx-store/tests/sequence.rs",
+  "ver1/crates/cdk-rsx-store/tests/sequence_index.rs",
+  "ver1/crates/cdk-rsx-store/tests/typed_sequence.rs"
+]

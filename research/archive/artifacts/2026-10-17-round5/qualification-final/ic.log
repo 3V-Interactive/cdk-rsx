@@ -1,0 +1,35 @@
+2026-10-17T05:12:41.559935Z  INFO pocket_ic_server: The PocketIC server is listening on port 45491
+IC instrumented instructions, hybrid store reopen + 256 retained-map inserts: 14177761
+IC instrumented instructions, hybrid store reopen + 256 stable-placement map inserts: 17237904
+IC instrumented instructions, bench_read_hot x1000: retained=4703523, stable64=12479616
+IC instrumented instructions, bench_read_varied x1000: retained=4860935, stable64=12637028
+IC instrumented instructions, bench_update_hot x1000: retained=43453378, stable64=52772483
+IC instrumented instructions, bench_update_varied x1000: retained=45156288, stable64=54475393
+IC same-shape revision PASS: equal structural fingerprints, V2 open rejected before conversion, persisted V1 reopened after binary upgrade, atomic semantic conversion and old-version rejection
+IC typed upgrade PASS: 7 records, preserved cursor across binary upgrade, 8 resumed driver turns, 10 allocator cleanup turns; atomic budget/converter rollback and publication, 4 cleanup turns
+IC hybrid PASS: retained root -> stable module -> retained cell; whole-execution rollback across successful scopes, changed binary keep upgrade, root schema conversion preserves stable child, and both placements reclaimed
+IC typed fields PASS: mixed retained/stable generated setters, inline tail growth/shrink, duplicate child replacement, pooled sequence churn, full exposed backing rollback, keep upgrade and post-upgrade writes
+IC dynamic upgrade PASS: 32 mixed-placement children + shared alias, nested maps, converted Cells/new resources, 28 resumed turns, 13 reclaim turns
+IC stable64 high-address PASS: sparse 4295229440-byte stable backing, boundary markers, grow/trap rollback, changed binary keep upgrade
+IC scale read: 0 children, 0 retired, before_binary_upgrade, 591293 instructions
+IC scale read: 0 children, 0 retired, before_binary_upgrade, 591293 instructions
+IC scale read: 0 children, 0 retired, before_binary_upgrade, 591293 instructions
+IC scale read: 128 children, 0 retired, before_binary_upgrade, 961680 instructions
+IC scale read: 128 children, 0 retired, before_binary_upgrade, 961680 instructions
+IC scale read: 128 children, 0 retired, before_binary_upgrade, 961680 instructions
+IC scale read: 1024 children, 0 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 0 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 0 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 1024 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 1024 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 1024 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, before_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, after_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, after_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 8192 retired, after_binary_upgrade, 1037366 instructions
+IC scale read: 1024 children, 0 retired, after_reclamation, 1037366 instructions
+IC scale read: 1024 children, 0 retired, after_reclamation, 1037366 instructions
+IC scale read: 1024 children, 0 retired, after_reclamation, 1037366 instructions
+PASS: dynamic nested upgrade with 32 mixed-placement children and a shared alias, bounded reopening with 1024 nested children and 8192 retirements, sparse stable64 upgrade/rollback above 4GiB, resumable typed upgrade across binary replacement, atomic conversion rollback/publication, same-shape semantic revisions, fixed default and named roots, one mixed retained/stable graph, bidirectional cross-store references, ignored mutation errors trap and restore all earlier scopes across both stores, stable-child-preserving schema conversion, global reclamation, wasm64 retained upgrade above 4GiB, high-address growth/zeroing/rollback, changed statics/BSS, cross-message transient lifetime, allocator reuse, trap rollback, missing keep/section rejection, explicit replace rejection, corrupt anchor rejection

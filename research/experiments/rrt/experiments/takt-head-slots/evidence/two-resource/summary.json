@@ -1,0 +1,8498 @@
+[
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.03615523623539,
+      "min": 0.9608587321821764,
+      "max": 1.4366273155996672
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 690320,
+        "private-slot": 710989
+      },
+      "allocations": {
+        "map-cell": 27,
+        "private-slot": 30
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1338008,
+        "private-slot": 1338472
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "slot_write_bytes": {
+        "map-cell": 1632,
+        "private-slot": 1632
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 273,
+        "private-slot": 302
+      },
+      "read_bytes": {
+        "map-cell": 4683,
+        "private-slot": 5263
+      },
+      "writes": {
+        "map-cell": 408,
+        "private-slot": 451
+      },
+      "write_bytes": {
+        "map-cell": 42472,
+        "private-slot": 43063
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 2
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 3,
+        "private-slot": 3
+      },
+      "window_bytes_mut": {
+        "map-cell": 1920,
+        "private-slot": 320
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 1.2838406335065577,
+      "min": 1.269092650227436,
+      "max": 1.414341590612777
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 41770,
+        "private-slot": 54240
+      },
+      "allocations": {
+        "map-cell": 207,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 235952,
+        "private-slot": 395488
+      },
+      "slot_read_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_read_bytes": {
+        "map-cell": 163200,
+        "private-slot": 163200
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 17,
+        "private-slot": 116
+      },
+      "read_bytes": {
+        "map-cell": 1872,
+        "private-slot": 163440
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.3076923076923077,
+      "min": 1.282520325203252,
+      "max": 1.4157549234135667
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 4920,
+        "private-slot": 6390
+      },
+      "allocations": {
+        "map-cell": 24,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 27840,
+        "private-slot": 47424
+      },
+      "slot_read_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_read_bytes": {
+        "map-cell": 19584,
+        "private-slot": 19584
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 14,
+        "private-slot": 26
+      },
+      "read_bytes": {
+        "map-cell": 112,
+        "private-slot": 19696
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 1.3209424849992684,
+      "min": 1.2927420504776843,
+      "max": 1.3412172341066586
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 67660,
+        "private-slot": 89490
+      },
+      "allocations": {
+        "map-cell": 200,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 390400,
+        "private-slot": 553600
+      },
+      "slot_read_calls": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "slot_read_bytes": {
+        "map-cell": 326400,
+        "private-slot": 326400
+      },
+      "slot_write_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_write_bytes": {
+        "map-cell": 163200,
+        "private-slot": 163200
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 214,
+        "private-slot": 314
+      },
+      "read_bytes": {
+        "map-cell": 164112,
+        "private-slot": 327312
+      },
+      "writes": {
+        "map-cell": 100,
+        "private-slot": 200
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "private-slot": 164000
+      },
+      "regions": {
+        "map-cell": 300,
+        "private-slot": 400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 100,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 163200,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 1.3161131611316113,
+      "min": 1.2681159420289856,
+      "max": 1.3312731767614339
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 8090,
+        "private-slot": 10520
+      },
+      "allocations": {
+        "map-cell": 24,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 46848,
+        "private-slot": 66432
+      },
+      "slot_read_calls": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "slot_read_bytes": {
+        "map-cell": 39168,
+        "private-slot": 39168
+      },
+      "slot_write_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_write_bytes": {
+        "map-cell": 19584,
+        "private-slot": 19584
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38,
+        "private-slot": 50
+      },
+      "read_bytes": {
+        "map-cell": 19792,
+        "private-slot": 39376
+      },
+      "writes": {
+        "map-cell": 12,
+        "private-slot": 24
+      },
+      "write_bytes": {
+        "map-cell": 96,
+        "private-slot": 19680
+      },
+      "regions": {
+        "map-cell": 36,
+        "private-slot": 48
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 19584,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.4375,
+      "min": 0.4323529411764706,
+      "max": 0.4777947932618683
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 6800,
+        "private-slot": 3120
+      },
+      "allocations": {
+        "map-cell": 4,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 3808,
+        "private-slot": 5536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 99,
+        "private-slot": 37
+      },
+      "read_bytes": {
+        "map-cell": 2114,
+        "private-slot": 2234
+      },
+      "writes": {
+        "map-cell": 28,
+        "private-slot": 4
+      },
+      "write_bytes": {
+        "map-cell": 1756,
+        "private-slot": 40
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 20992,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.0988865453475254,
+      "min": 0.821825502061284,
+      "max": 1.374706098457017
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 616060,
+        "private-slot": 681770
+      },
+      "allocations": {
+        "map-cell": 27,
+        "private-slot": 30
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1338008,
+        "private-slot": 1338472
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "slot_write_bytes": {
+        "map-cell": 968,
+        "private-slot": 968
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 273,
+        "private-slot": 302
+      },
+      "read_bytes": {
+        "map-cell": 4683,
+        "private-slot": 5263
+      },
+      "writes": {
+        "map-cell": 407,
+        "private-slot": 451
+      },
+      "write_bytes": {
+        "map-cell": 41808,
+        "private-slot": 42399
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 2
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 3,
+        "private-slot": 3
+      },
+      "window_bytes_mut": {
+        "map-cell": 1256,
+        "private-slot": 320
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 1.042199775533109,
+      "min": 0.7770159973881815,
+      "max": 1.1436654366543666
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 44550,
+        "private-slot": 46490
+      },
+      "allocations": {
+        "map-cell": 207,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 234624,
+        "private-slot": 329088
+      },
+      "slot_read_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_read_bytes": {
+        "map-cell": 96800,
+        "private-slot": 96800
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 17,
+        "private-slot": 116
+      },
+      "read_bytes": {
+        "map-cell": 1208,
+        "private-slot": 97040
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.2139830508474576,
+      "min": 1.1804979253112033,
+      "max": 1.2882882882882882
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 4720,
+        "private-slot": 5720
+      },
+      "allocations": {
+        "map-cell": 24,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 27840,
+        "private-slot": 39456
+      },
+      "slot_read_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_read_bytes": {
+        "map-cell": 11616,
+        "private-slot": 11616
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 14,
+        "private-slot": 26
+      },
+      "read_bytes": {
+        "map-cell": 112,
+        "private-slot": 11728
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 1.3553273859619592,
+      "min": 1.274288518155054,
+      "max": 1.7725281602002503
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 61140,
+        "private-slot": 80520
+      },
+      "allocations": {
+        "map-cell": 200,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 390400,
+        "private-slot": 487200
+      },
+      "slot_read_calls": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "slot_read_bytes": {
+        "map-cell": 193600,
+        "private-slot": 193600
+      },
+      "slot_write_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_write_bytes": {
+        "map-cell": 96800,
+        "private-slot": 96800
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 214,
+        "private-slot": 314
+      },
+      "read_bytes": {
+        "map-cell": 97712,
+        "private-slot": 194512
+      },
+      "writes": {
+        "map-cell": 100,
+        "private-slot": 200
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "private-slot": 97600
+      },
+      "regions": {
+        "map-cell": 300,
+        "private-slot": 400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 100,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 96800,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 1.2272126816380449,
+      "min": 1.1732673267326732,
+      "max": 1.3022284122562675
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 7570,
+        "private-slot": 9390
+      },
+      "allocations": {
+        "map-cell": 24,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 46848,
+        "private-slot": 58464
+      },
+      "slot_read_calls": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "slot_read_bytes": {
+        "map-cell": 23232,
+        "private-slot": 23232
+      },
+      "slot_write_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_write_bytes": {
+        "map-cell": 11616,
+        "private-slot": 11616
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38,
+        "private-slot": 50
+      },
+      "read_bytes": {
+        "map-cell": 11824,
+        "private-slot": 23440
+      },
+      "writes": {
+        "map-cell": 12,
+        "private-slot": 24
+      },
+      "write_bytes": {
+        "map-cell": 96,
+        "private-slot": 11712
+      },
+      "regions": {
+        "map-cell": 36,
+        "private-slot": 48
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 11616,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.43851132686084143,
+      "min": 0.27166666666666667,
+      "max": 0.5666666666666667
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 6180,
+        "private-slot": 2710
+      },
+      "allocations": {
+        "map-cell": 4,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 3808,
+        "private-slot": 4872
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 99,
+        "private-slot": 37
+      },
+      "read_bytes": {
+        "map-cell": 2114,
+        "private-slot": 1570
+      },
+      "writes": {
+        "map-cell": 28,
+        "private-slot": 4
+      },
+      "write_bytes": {
+        "map-cell": 1756,
+        "private-slot": 40
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 20992,
+        "private-slot": 25088
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.287459807073955,
+      "min": 0.46649560840817134,
+      "max": 1.9360792694773654
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 56220,
+        "private-slot": 65420
+      },
+      "allocations": {
+        "map-cell": 34,
+        "private-slot": 37
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1339544,
+        "private-slot": 1339720
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "slot_write_bytes": {
+        "map-cell": 1632,
+        "private-slot": 1632
+      },
+      "body_built_bytes": {
+        "map-cell": 304,
+        "private-slot": 304
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 349,
+        "private-slot": 399
+      },
+      "read_bytes": {
+        "map-cell": 6641,
+        "private-slot": 7708
+      },
+      "writes": {
+        "map-cell": 470,
+        "private-slot": 529
+      },
+      "write_bytes": {
+        "map-cell": 45934,
+        "private-slot": 46834
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 2
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "window_bytes_mut": {
+        "map-cell": 2240,
+        "private-slot": 640
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 1.4266770670826834,
+      "min": 1.376008326827999,
+      "max": 1.933587786259542
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 38460,
+        "private-slot": 53750
+      },
+      "allocations": {
+        "map-cell": 206,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 235568,
+        "private-slot": 395488
+      },
+      "slot_read_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_read_bytes": {
+        "map-cell": 163200,
+        "private-slot": 163200
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 17,
+        "private-slot": 116
+      },
+      "read_bytes": {
+        "map-cell": 1872,
+        "private-slot": 163440
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.1496763754045307,
+      "min": 1.0846930846930847,
+      "max": 1.4603658536585367
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 12630,
+        "private-slot": 14040
+      },
+      "allocations": {
+        "map-cell": 64,
+        "private-slot": 76
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 39584,
+        "private-slot": 59168
+      },
+      "slot_read_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_read_bytes": {
+        "map-cell": 19584,
+        "private-slot": 19584
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 10944,
+        "private-slot": 10944
+      },
+      "reads": {
+        "map-cell": 16,
+        "private-slot": 28
+      },
+      "read_bytes": {
+        "map-cell": 496,
+        "private-slot": 20080
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 60,
+        "private-slot": 60
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 1.3757448864551458,
+      "min": 1.2604307877692424,
+      "max": 1.5990209167779261
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 66390,
+        "private-slot": 85630
+      },
+      "allocations": {
+        "map-cell": 200,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 390400,
+        "private-slot": 553600
+      },
+      "slot_read_calls": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "slot_read_bytes": {
+        "map-cell": 326400,
+        "private-slot": 326400
+      },
+      "slot_write_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_write_bytes": {
+        "map-cell": 163200,
+        "private-slot": 163200
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 214,
+        "private-slot": 314
+      },
+      "read_bytes": {
+        "map-cell": 164112,
+        "private-slot": 327312
+      },
+      "writes": {
+        "map-cell": 100,
+        "private-slot": 200
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "private-slot": 164000
+      },
+      "regions": {
+        "map-cell": 300,
+        "private-slot": 400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 100,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 163200,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 1.0952899866811963,
+      "min": 0.7364241803278688,
+      "max": 1.2305353602115003
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 79710,
+        "private-slot": 89110
+      },
+      "allocations": {
+        "map-cell": 103,
+        "private-slot": 115
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 65232,
+        "private-slot": 84816
+      },
+      "slot_read_calls": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "slot_read_bytes": {
+        "map-cell": 39168,
+        "private-slot": 39168
+      },
+      "slot_write_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_write_bytes": {
+        "map-cell": 19584,
+        "private-slot": 19584
+      },
+      "body_built_bytes": {
+        "map-cell": 3648,
+        "private-slot": 3648
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1571,
+        "private-slot": 1642
+      },
+      "read_bytes": {
+        "map-cell": 61392,
+        "private-slot": 82507
+      },
+      "writes": {
+        "map-cell": 942,
+        "private-slot": 968
+      },
+      "write_bytes": {
+        "map-cell": 46747,
+        "private-slot": 65668
+      },
+      "regions": {
+        "map-cell": 36,
+        "private-slot": 48
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 24,
+        "private-slot": 12
+      },
+      "window_bytes_mut": {
+        "map-cell": 23424,
+        "private-slot": 3840
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 27136,
+        "private-slot": 29184
+      },
+      "live_resources": {
+        "map-cell": 7,
+        "private-slot": 7
+      },
+      "retired_resources": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.701419481155164,
+      "min": 0.6734104046242775,
+      "max": 0.7577023498694517
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 19490,
+        "private-slot": 13980
+      },
+      "allocations": {
+        "map-cell": 13,
+        "private-slot": 9
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 11120,
+        "private-slot": 9536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 1632
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 384,
+        "private-slot": 306
+      },
+      "read_bytes": {
+        "map-cell": 9081,
+        "private-slot": 8503
+      },
+      "writes": {
+        "map-cell": 191,
+        "private-slot": 170
+      },
+      "write_bytes": {
+        "map-cell": 8348,
+        "private-slot": 6338
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 21504,
+        "private-slot": 25600
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.1571866886948312,
+      "min": 1.0227848101265822,
+      "max": 1.3094879518072289
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 42430,
+        "private-slot": 52170
+      },
+      "allocations": {
+        "map-cell": 34,
+        "private-slot": 37
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1339544,
+        "private-slot": 1339720
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "slot_write_bytes": {
+        "map-cell": 968,
+        "private-slot": 968
+      },
+      "body_built_bytes": {
+        "map-cell": 304,
+        "private-slot": 304
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 349,
+        "private-slot": 399
+      },
+      "read_bytes": {
+        "map-cell": 6641,
+        "private-slot": 7708
+      },
+      "writes": {
+        "map-cell": 469,
+        "private-slot": 529
+      },
+      "write_bytes": {
+        "map-cell": 45270,
+        "private-slot": 46170
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 2
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 4,
+        "private-slot": 4
+      },
+      "window_bytes_mut": {
+        "map-cell": 1576,
+        "private-slot": 640
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 1.1905537459283388,
+      "min": 1.1349353049907578,
+      "max": 1.2938320959451741
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 37790,
+        "private-slot": 44790
+      },
+      "allocations": {
+        "map-cell": 206,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 234240,
+        "private-slot": 329088
+      },
+      "slot_read_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_read_bytes": {
+        "map-cell": 96800,
+        "private-slot": 96800
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 17,
+        "private-slot": 116
+      },
+      "read_bytes": {
+        "map-cell": 1208,
+        "private-slot": 97040
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.0561609388097233,
+      "min": 1.0261382799325465,
+      "max": 1.1460373998219056
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 11710,
+        "private-slot": 12600
+      },
+      "allocations": {
+        "map-cell": 64,
+        "private-slot": 76
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 39584,
+        "private-slot": 51200
+      },
+      "slot_read_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_read_bytes": {
+        "map-cell": 11616,
+        "private-slot": 11616
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 10944,
+        "private-slot": 10944
+      },
+      "reads": {
+        "map-cell": 16,
+        "private-slot": 28
+      },
+      "read_bytes": {
+        "map-cell": 496,
+        "private-slot": 12112
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 60,
+        "private-slot": 60
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 1.289516924088071,
+      "min": 1.245904298459043,
+      "max": 1.5433057280883369
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 61440,
+        "private-slot": 79550
+      },
+      "allocations": {
+        "map-cell": 200,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 390400,
+        "private-slot": 487200
+      },
+      "slot_read_calls": {
+        "map-cell": 200,
+        "private-slot": 200
+      },
+      "slot_read_bytes": {
+        "map-cell": 193600,
+        "private-slot": 193600
+      },
+      "slot_write_calls": {
+        "map-cell": 100,
+        "private-slot": 100
+      },
+      "slot_write_bytes": {
+        "map-cell": 96800,
+        "private-slot": 96800
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 214,
+        "private-slot": 314
+      },
+      "read_bytes": {
+        "map-cell": 97712,
+        "private-slot": 194512
+      },
+      "writes": {
+        "map-cell": 100,
+        "private-slot": 200
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "private-slot": 97600
+      },
+      "regions": {
+        "map-cell": 300,
+        "private-slot": 400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 100,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 96800,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "private-slot": 26624
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "private-slot": 5
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 1.0590120160213619,
+      "min": 0.8883478654738988,
+      "max": 1.2782450238295486
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 74900,
+        "private-slot": 79320
+      },
+      "allocations": {
+        "map-cell": 103,
+        "private-slot": 115
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 65232,
+        "private-slot": 76848
+      },
+      "slot_read_calls": {
+        "map-cell": 24,
+        "private-slot": 24
+      },
+      "slot_read_bytes": {
+        "map-cell": 23232,
+        "private-slot": 23232
+      },
+      "slot_write_calls": {
+        "map-cell": 12,
+        "private-slot": 12
+      },
+      "slot_write_bytes": {
+        "map-cell": 11616,
+        "private-slot": 11616
+      },
+      "body_built_bytes": {
+        "map-cell": 3648,
+        "private-slot": 3648
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1571,
+        "private-slot": 1642
+      },
+      "read_bytes": {
+        "map-cell": 53424,
+        "private-slot": 66571
+      },
+      "writes": {
+        "map-cell": 942,
+        "private-slot": 968
+      },
+      "write_bytes": {
+        "map-cell": 46747,
+        "private-slot": 57700
+      },
+      "regions": {
+        "map-cell": 36,
+        "private-slot": 48
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 24,
+        "private-slot": 12
+      },
+      "window_bytes_mut": {
+        "map-cell": 15456,
+        "private-slot": 3840
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 27136,
+        "private-slot": 29184
+      },
+      "live_resources": {
+        "map-cell": 7,
+        "private-slot": 7
+      },
+      "retired_resources": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8193166885676741,
+      "min": 0.36260454002389486,
+      "max": 0.928428093645485
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15540,
+        "private-slot": 12490
+      },
+      "allocations": {
+        "map-cell": 13,
+        "private-slot": 9
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 11120,
+        "private-slot": 8872
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 968
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 384,
+        "private-slot": 306
+      },
+      "read_bytes": {
+        "map-cell": 9081,
+        "private-slot": 7839
+      },
+      "writes": {
+        "map-cell": 191,
+        "private-slot": 170
+      },
+      "write_bytes": {
+        "map-cell": 8348,
+        "private-slot": 6338
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 1
+      },
+      "regions_mut": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "windows": {
+        "map-cell": 1,
+        "private-slot": 1
+      },
+      "window_bytes": {
+        "map-cell": 144,
+        "private-slot": 144
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 21504,
+        "private-slot": 25600
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.07522082997742187,
+      "min": 0.06650617283950618,
+      "max": 0.09173207887755382
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 757370,
+        "private-slot": 56650
+      },
+      "allocations": {
+        "map-cell": 96,
+        "private-slot": 31
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1359336,
+        "private-slot": 1338536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "slot_write_bytes": {
+        "map-cell": 26112,
+        "private-slot": 26112
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1524,
+        "private-slot": 469
+      },
+      "read_bytes": {
+        "map-cell": 42009,
+        "private-slot": 9681
+      },
+      "writes": {
+        "map-cell": 1285,
+        "private-slot": 666
+      },
+      "write_bytes": {
+        "map-cell": 98893,
+        "private-slot": 71045
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 32
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "window_bytes_mut": {
+        "map-cell": 26544,
+        "private-slot": 464
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 54784
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.22036861679201397,
+      "min": 0.2038649114369424,
+      "max": 0.252489874987686
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1849129,
+        "private-slot": 401420
+      },
+      "allocations": {
+        "map-cell": 10768,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 7073664,
+        "private-slot": 395488
+      },
+      "slot_read_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_read_bytes": {
+        "map-cell": 2611200,
+        "private-slot": 2611200
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 5098,
+        "private-slot": 1616
+      },
+      "read_bytes": {
+        "map-cell": 3138672,
+        "private-slot": 2611440
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 54784
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.237065893866692,
+      "min": 0.2191874652168329,
+      "max": 0.25170336723610154
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 210490,
+        "private-slot": 50980
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 849792,
+        "private-slot": 47424
+      },
+      "slot_read_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_read_bytes": {
+        "map-cell": 313344,
+        "private-slot": 313344
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 626,
+        "private-slot": 206
+      },
+      "read_bytes": {
+        "map-cell": 377200,
+        "private-slot": 313456
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 54784
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.4261583869705914,
+      "min": 0.4047775602385486,
+      "max": 0.9218436438506111
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2302180,
+        "private-slot": 958720
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 7556800,
+        "private-slot": 553600
+      },
+      "slot_read_calls": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "slot_read_bytes": {
+        "map-cell": 5222400,
+        "private-slot": 5222400
+      },
+      "slot_write_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_write_bytes": {
+        "map-cell": 2611200,
+        "private-slot": 2611200
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6814,
+        "private-slot": 3314
+      },
+      "read_bytes": {
+        "map-cell": 5754512,
+        "private-slot": 5223312
+      },
+      "writes": {
+        "map-cell": 1600,
+        "private-slot": 3200
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "private-slot": 2624000
+      },
+      "regions": {
+        "map-cell": 4800,
+        "private-slot": 6400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1600,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 2611200,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 54784
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.4323784655556409,
+      "min": 0.4096398157196705,
+      "max": 0.5046941298319468
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 286520,
+        "private-slot": 120020
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 906816,
+        "private-slot": 66432
+      },
+      "slot_read_calls": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "slot_read_bytes": {
+        "map-cell": 626688,
+        "private-slot": 626688
+      },
+      "slot_write_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_write_bytes": {
+        "map-cell": 313344,
+        "private-slot": 313344
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 830,
+        "private-slot": 410
+      },
+      "read_bytes": {
+        "map-cell": 690640,
+        "private-slot": 626896
+      },
+      "writes": {
+        "map-cell": 192,
+        "private-slot": 384
+      },
+      "write_bytes": {
+        "map-cell": 1536,
+        "private-slot": 314880
+      },
+      "regions": {
+        "map-cell": 576,
+        "private-slot": 768
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 192,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 313344,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 54784
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.1916644544730555,
+      "min": 0.1657209182357493,
+      "max": 0.3051928783382789
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 73990,
+        "private-slot": 13670
+      },
+      "allocations": {
+        "map-cell": 78,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 36144,
+        "private-slot": 5536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1121,
+        "private-slot": 239
+      },
+      "read_bytes": {
+        "map-cell": 28989,
+        "private-slot": 33115
+      },
+      "writes": {
+        "map-cell": 791,
+        "private-slot": 196
+      },
+      "write_bytes": {
+        "map-cell": 32016,
+        "private-slot": 2130
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24064,
+        "private-slot": 26112
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 4.2123142250530785,
+      "min": 3.6856360837087303,
+      "max": 5.5648776152057975
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 173500,
+        "private-slot": 705060
+      },
+      "allocations": {
+        "map-cell": 96,
+        "private-slot": 31
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1359336,
+        "private-slot": 1338536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "slot_write_bytes": {
+        "map-cell": 15488,
+        "private-slot": 15488
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1524,
+        "private-slot": 427
+      },
+      "read_bytes": {
+        "map-cell": 42009,
+        "private-slot": 9369
+      },
+      "writes": {
+        "map-cell": 1269,
+        "private-slot": 595
+      },
+      "write_bytes": {
+        "map-cell": 88269,
+        "private-slot": 59288
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 32
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "window_bytes_mut": {
+        "map-cell": 15920,
+        "private-slot": 464
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 38400
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.2429987046206248,
+      "min": 0.21918811879985103,
+      "max": 0.25556494973380717
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1513940,
+        "private-slot": 369550
+      },
+      "allocations": {
+        "map-cell": 10766,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 4948368,
+        "private-slot": 329088
+      },
+      "slot_read_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_read_bytes": {
+        "map-cell": 1548800,
+        "private-slot": 1548800
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 5097,
+        "private-slot": 1616
+      },
+      "read_bytes": {
+        "map-cell": 2076032,
+        "private-slot": 1549040
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 38400
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.2556959036713493,
+      "min": 0.23831920611949556,
+      "max": 0.28383036935704514
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 175240,
+        "private-slot": 44510
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 594816,
+        "private-slot": 39456
+      },
+      "slot_read_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_read_bytes": {
+        "map-cell": 185856,
+        "private-slot": 185856
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 626,
+        "private-slot": 206
+      },
+      "read_bytes": {
+        "map-cell": 249712,
+        "private-slot": 185968
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 38400
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.4603273840095651,
+      "min": 0.41342273633674503,
+      "max": 0.48497328687699703
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1917809,
+        "private-slot": 882820
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 5432000,
+        "private-slot": 487200
+      },
+      "slot_read_calls": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "slot_read_bytes": {
+        "map-cell": 3097600,
+        "private-slot": 3097600
+      },
+      "slot_write_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_write_bytes": {
+        "map-cell": 1548800,
+        "private-slot": 1548800
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6814,
+        "private-slot": 3314
+      },
+      "read_bytes": {
+        "map-cell": 3629712,
+        "private-slot": 3098512
+      },
+      "writes": {
+        "map-cell": 1600,
+        "private-slot": 3200
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "private-slot": 1561600
+      },
+      "regions": {
+        "map-cell": 4800,
+        "private-slot": 6400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1600,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 1548800,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 38400
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.4648398234342905,
+      "min": 0.44587929333692045,
+      "max": 0.5429935608217618
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 227360,
+        "private-slot": 106360
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 651840,
+        "private-slot": 58464
+      },
+      "slot_read_calls": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "slot_read_bytes": {
+        "map-cell": 371712,
+        "private-slot": 371712
+      },
+      "slot_write_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_write_bytes": {
+        "map-cell": 185856,
+        "private-slot": 185856
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 830,
+        "private-slot": 410
+      },
+      "read_bytes": {
+        "map-cell": 435664,
+        "private-slot": 371920
+      },
+      "writes": {
+        "map-cell": 192,
+        "private-slot": 384
+      },
+      "write_bytes": {
+        "map-cell": 1536,
+        "private-slot": 187392
+      },
+      "regions": {
+        "map-cell": 576,
+        "private-slot": 768
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 192,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 185856,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "private-slot": 38400
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.1827796812155519,
+      "min": 0.16619366556930412,
+      "max": 0.2489033306255077
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 67130,
+        "private-slot": 13250
+      },
+      "allocations": {
+        "map-cell": 80,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 36640,
+        "private-slot": 4872
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 1122,
+        "private-slot": 174
+      },
+      "read_bytes": {
+        "map-cell": 29229,
+        "private-slot": 21332
+      },
+      "writes": {
+        "map-cell": 791,
+        "private-slot": 110
+      },
+      "write_bytes": {
+        "map-cell": 32016,
+        "private-slot": 1209
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24064,
+        "private-slot": 26112
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.974480740634144,
+      "min": 0.7692783425457076,
+      "max": 1.0542260464282514
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 223140,
+        "private-slot": 207000
+      },
+      "allocations": {
+        "map-cell": 275,
+        "private-slot": 154
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1408744,
+        "private-slot": 1372040
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "slot_write_bytes": {
+        "map-cell": 26112,
+        "private-slot": 26112
+      },
+      "body_built_bytes": {
+        "map-cell": 4864,
+        "private-slot": 4864
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 2750,
+        "private-slot": 2370
+      },
+      "read_bytes": {
+        "map-cell": 88073,
+        "private-slot": 68005
+      },
+      "writes": {
+        "map-cell": 2067,
+        "private-slot": 1699
+      },
+      "write_bytes": {
+        "map-cell": 151522,
+        "private-slot": 125855
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 32
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "window_bytes_mut": {
+        "map-cell": 31664,
+        "private-slot": 5584
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 71680
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.23204715661499317,
+      "min": 0.2264099859551354,
+      "max": 0.2504748697334855
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1738990,
+        "private-slot": 422100
+      },
+      "allocations": {
+        "map-cell": 10752,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 7060320,
+        "private-slot": 395488
+      },
+      "slot_read_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_read_bytes": {
+        "map-cell": 2611200,
+        "private-slot": 2611200
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 5090,
+        "private-slot": 1616
+      },
+      "read_bytes": {
+        "map-cell": 3132064,
+        "private-slot": 2611440
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 71680
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 1313280,
+    "time_ratio": {
+      "median": 0.6305498651197696,
+      "min": 0.5999960658575447,
+      "max": 0.7091068790673534
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 500940,
+        "private-slot": 310880
+      },
+      "allocations": {
+        "map-cell": 3072,
+        "private-slot": 1916
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1329408,
+        "private-slot": 540096
+      },
+      "slot_read_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_read_bytes": {
+        "map-cell": 313344,
+        "private-slot": 313344
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 175104,
+        "private-slot": 175104
+      },
+      "reads": {
+        "map-cell": 1202,
+        "private-slot": 834
+      },
+      "read_bytes": {
+        "map-cell": 497008,
+        "private-slot": 438224
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 960,
+        "private-slot": 960
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 71680
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.442129172297052,
+      "min": 0.4299770274370422,
+      "max": 0.4606090811532108
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2272639,
+        "private-slot": 1004800
+      },
+      "allocations": {
+        "map-cell": 10790,
+        "private-slot": 308
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 7554320,
+        "private-slot": 554880
+      },
+      "slot_read_calls": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "slot_read_bytes": {
+        "map-cell": 5222400,
+        "private-slot": 5222400
+      },
+      "slot_write_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_write_bytes": {
+        "map-cell": 2611200,
+        "private-slot": 2611200
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6809,
+        "private-slot": 3318
+      },
+      "read_bytes": {
+        "map-cell": 5753312,
+        "private-slot": 5223920
+      },
+      "writes": {
+        "map-cell": 1600,
+        "private-slot": 3200
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "private-slot": 2624000
+      },
+      "regions": {
+        "map-cell": 4800,
+        "private-slot": 6400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1600,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 2611200,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 71680
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.8755796683615523,
+      "min": 0.8616432127687669,
+      "max": 1.132943564909019
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1716930,
+        "private-slot": 1510870
+      },
+      "allocations": {
+        "map-cell": 3821,
+        "private-slot": 2825
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1649328,
+        "private-slot": 865488
+      },
+      "slot_read_calls": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "slot_read_bytes": {
+        "map-cell": 626688,
+        "private-slot": 626688
+      },
+      "slot_write_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_write_bytes": {
+        "map-cell": 313344,
+        "private-slot": 313344
+      },
+      "body_built_bytes": {
+        "map-cell": 58368,
+        "private-slot": 58368
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 25338,
+        "private-slot": 30892
+      },
+      "read_bytes": {
+        "map-cell": 1498259,
+        "private-slot": 1641397
+      },
+      "writes": {
+        "map-cell": 15058,
+        "private-slot": 14693
+      },
+      "write_bytes": {
+        "map-cell": 778993,
+        "private-slot": 1068809
+      },
+      "regions": {
+        "map-cell": 576,
+        "private-slot": 768
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 384,
+        "private-slot": 192
+      },
+      "window_bytes_mut": {
+        "map-cell": 374784,
+        "private-slot": 61440
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 206592,
+        "private-slot": 200704
+      },
+      "live_resources": {
+        "map-cell": 67,
+        "private-slot": 52
+      },
+      "retired_resources": {
+        "map-cell": 124,
+        "private-slot": 124
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9270331425529083,
+      "min": 0.8979516026321376,
+      "max": 0.9515509764384167
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 375650,
+        "private-slot": 344490
+      },
+      "allocations": {
+        "map-cell": 622,
+        "private-slot": 651
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 313936,
+        "private-slot": 298768
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 26112
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 7493,
+        "private-slot": 6907
+      },
+      "read_bytes": {
+        "map-cell": 186427,
+        "private-slot": 212139
+      },
+      "writes": {
+        "map-cell": 5265,
+        "private-slot": 4809
+      },
+      "write_bytes": {
+        "map-cell": 193900,
+        "private-slot": 151979
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 57344,
+        "private-slot": 59392
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 1.0236343458424102,
+      "min": 0.8101631171557266,
+      "max": 1.3529909847088708
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 200770,
+        "private-slot": 217220
+      },
+      "allocations": {
+        "map-cell": 275,
+        "private-slot": 154
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1408744,
+        "private-slot": 1372040
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "slot_write_bytes": {
+        "map-cell": 15488,
+        "private-slot": 15488
+      },
+      "body_built_bytes": {
+        "map-cell": 4864,
+        "private-slot": 4864
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 2750,
+        "private-slot": 2324
+      },
+      "read_bytes": {
+        "map-cell": 88073,
+        "private-slot": 67661
+      },
+      "writes": {
+        "map-cell": 2051,
+        "private-slot": 1618
+      },
+      "write_bytes": {
+        "map-cell": 140898,
+        "private-slot": 113948
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 32
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "window_bytes_mut": {
+        "map-cell": 21040,
+        "private-slot": 5584
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 55296
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.25687429555749314,
+      "min": 0.2290552273071589,
+      "max": 0.2678153131352241
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1522360,
+        "private-slot": 370280
+      },
+      "allocations": {
+        "map-cell": 10748,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 4939840,
+        "private-slot": 329088
+      },
+      "slot_read_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_read_bytes": {
+        "map-cell": 1548800,
+        "private-slot": 1548800
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 5088,
+        "private-slot": 1616
+      },
+      "read_bytes": {
+        "map-cell": 2071840,
+        "private-slot": 1549040
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 55296
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 1313280,
+    "time_ratio": {
+      "median": 0.6262719703977798,
+      "min": 0.5211993360077466,
+      "max": 0.6954887623136121
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 466520,
+        "private-slot": 301420
+      },
+      "allocations": {
+        "map-cell": 3072,
+        "private-slot": 1916
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1074432,
+        "private-slot": 532128
+      },
+      "slot_read_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_read_bytes": {
+        "map-cell": 185856,
+        "private-slot": 185856
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 175104,
+        "private-slot": 175104
+      },
+      "reads": {
+        "map-cell": 1202,
+        "private-slot": 834
+      },
+      "read_bytes": {
+        "map-cell": 369520,
+        "private-slot": 310736
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 960,
+        "private-slot": 960
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 55296
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.45295276288273506,
+      "min": 0.43534990520388644,
+      "max": 0.477535162840643
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1974930,
+        "private-slot": 894550
+      },
+      "allocations": {
+        "map-cell": 10786,
+        "private-slot": 308
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 5428528,
+        "private-slot": 488480
+      },
+      "slot_read_calls": {
+        "map-cell": 3200,
+        "private-slot": 3200
+      },
+      "slot_read_bytes": {
+        "map-cell": 3097600,
+        "private-slot": 3097600
+      },
+      "slot_write_calls": {
+        "map-cell": 1600,
+        "private-slot": 1600
+      },
+      "slot_write_bytes": {
+        "map-cell": 1548800,
+        "private-slot": 1548800
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6807,
+        "private-slot": 3318
+      },
+      "read_bytes": {
+        "map-cell": 3628032,
+        "private-slot": 3099120
+      },
+      "writes": {
+        "map-cell": 1600,
+        "private-slot": 3200
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "private-slot": 1561600
+      },
+      "regions": {
+        "map-cell": 4800,
+        "private-slot": 6400
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1600,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 1548800,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "private-slot": 55296
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "private-slot": 20
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.8846757579895392,
+      "min": 0.8456023818929423,
+      "max": 0.9644456456972965
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1678329,
+        "private-slot": 1490139
+      },
+      "allocations": {
+        "map-cell": 3807,
+        "private-slot": 2841
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1391200,
+        "private-slot": 861488
+      },
+      "slot_read_calls": {
+        "map-cell": 384,
+        "private-slot": 384
+      },
+      "slot_read_bytes": {
+        "map-cell": 371712,
+        "private-slot": 371712
+      },
+      "slot_write_calls": {
+        "map-cell": 192,
+        "private-slot": 192
+      },
+      "slot_write_bytes": {
+        "map-cell": 185856,
+        "private-slot": 185856
+      },
+      "body_built_bytes": {
+        "map-cell": 58368,
+        "private-slot": 58368
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 25330,
+        "private-slot": 30900
+      },
+      "read_bytes": {
+        "map-cell": 1242787,
+        "private-slot": 1388341
+      },
+      "writes": {
+        "map-cell": 15058,
+        "private-slot": 14693
+      },
+      "write_bytes": {
+        "map-cell": 778993,
+        "private-slot": 941321
+      },
+      "regions": {
+        "map-cell": 576,
+        "private-slot": 768
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 384,
+        "private-slot": 192
+      },
+      "window_bytes_mut": {
+        "map-cell": 247296,
+        "private-slot": 61440
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 206592,
+        "private-slot": 184320
+      },
+      "live_resources": {
+        "map-cell": 67,
+        "private-slot": 52
+      },
+      "retired_resources": {
+        "map-cell": 124,
+        "private-slot": 124
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7478187766972644,
+      "min": 0.5934556359146234,
+      "max": 0.9706253585771658
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 440120,
+        "private-slot": 338360
+      },
+      "allocations": {
+        "map-cell": 622,
+        "private-slot": 651
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 313936,
+        "private-slot": 298104
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 15488
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 7493,
+        "private-slot": 6816
+      },
+      "read_bytes": {
+        "map-cell": 186427,
+        "private-slot": 200091
+      },
+      "writes": {
+        "map-cell": 5265,
+        "private-slot": 4701
+      },
+      "write_bytes": {
+        "map-cell": 193900,
+        "private-slot": 150903
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 16
+      },
+      "regions_mut": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "windows": {
+        "map-cell": 16,
+        "private-slot": 16
+      },
+      "window_bytes": {
+        "map-cell": 2304,
+        "private-slot": 2304
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 57344,
+        "private-slot": 59392
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.28102533591154744,
+      "min": 0.20043307086614173,
+      "max": 0.520169094428033
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 785360,
+        "private-slot": 203640
+      },
+      "allocations": {
+        "map-cell": 940,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1624872,
+        "private-slot": 1339224
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "slot_write_bytes": {
+        "map-cell": 208896,
+        "private-slot": 208896
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 12595,
+        "private-slot": 1707
+      },
+      "read_bytes": {
+        "map-cell": 410686,
+        "private-slot": 42169
+      },
+      "writes": {
+        "map-cell": 7967,
+        "private-slot": 2278
+      },
+      "write_bytes": {
+        "map-cell": 582212,
+        "private-slot": 281882
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 256
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 18528,
+        "private-slot": 18528
+      },
+      "windows_mut": {
+        "map-cell": 134,
+        "private-slot": 7
+      },
+      "window_bytes_mut": {
+        "map-cell": 209856,
+        "private-slot": 992
+      },
+      "pair_bytes": {
+        "map-cell": 240,
+        "private-slot": 240
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 293120
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.1951046963861848,
+      "min": 0.18948632922149747,
+      "max": 0.20794032579844962
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 17019257,
+        "private-slot": 3301289
+      },
+      "allocations": {
+        "map-cell": 81934,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 55012432,
+        "private-slot": 395488
+      },
+      "slot_read_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_read_bytes": {
+        "map-cell": 20889600,
+        "private-slot": 20889600
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38981,
+        "private-slot": 12816
+      },
+      "read_bytes": {
+        "map-cell": 24899392,
+        "private-slot": 20889840
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 293120
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.20402866664700503,
+      "min": 0.20327336763233314,
+      "max": 0.24784129856914472
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2034420,
+        "private-slot": 421860
+      },
+      "allocations": {
+        "map-cell": 9832,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 6601472,
+        "private-slot": 47424
+      },
+      "slot_read_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_read_bytes": {
+        "map-cell": 2506752,
+        "private-slot": 2506752
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 4690,
+        "private-slot": 1550
+      },
+      "read_bytes": {
+        "map-cell": 2988016,
+        "private-slot": 2506864
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 293120
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3552066821690589,
+      "min": 0.34356880204143286,
+      "max": 0.5165132631171091
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 22248456,
+        "private-slot": 8113349
+      },
+      "allocations": {
+        "map-cell": 81934,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 58022032,
+        "private-slot": 553600
+      },
+      "slot_read_calls": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "slot_read_bytes": {
+        "map-cell": 41779200,
+        "private-slot": 41779200
+      },
+      "slot_write_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_write_bytes": {
+        "map-cell": 20889600,
+        "private-slot": 20889600
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 51881,
+        "private-slot": 25714
+      },
+      "read_bytes": {
+        "map-cell": 45789792,
+        "private-slot": 41780112
+      },
+      "writes": {
+        "map-cell": 12800,
+        "private-slot": 25600
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "private-slot": 20992000
+      },
+      "regions": {
+        "map-cell": 38400,
+        "private-slot": 51200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12800,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 20889600,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 293120
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.4136141741222657,
+      "min": 0.36482039884289136,
+      "max": 0.4476910378836952
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2730610,
+        "private-slot": 1136640
+      },
+      "allocations": {
+        "map-cell": 9832,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 6962624,
+        "private-slot": 66432
+      },
+      "slot_read_calls": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "slot_read_bytes": {
+        "map-cell": 5013504,
+        "private-slot": 5013504
+      },
+      "slot_write_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_write_bytes": {
+        "map-cell": 2506752,
+        "private-slot": 2506752
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6238,
+        "private-slot": 3098
+      },
+      "read_bytes": {
+        "map-cell": 5494864,
+        "private-slot": 5013712
+      },
+      "writes": {
+        "map-cell": 1536,
+        "private-slot": 3072
+      },
+      "write_bytes": {
+        "map-cell": 12288,
+        "private-slot": 2519040
+      },
+      "regions": {
+        "map-cell": 4608,
+        "private-slot": 6144
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1536,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 2506752,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 293120
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.18519639494215764,
+      "min": 0.14874994032178493,
+      "max": 0.26080716262857534
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 587050,
+        "private-slot": 108360
+      },
+      "allocations": {
+        "map-cell": 1136,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 397920,
+        "private-slot": 5536
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 10521,
+        "private-slot": 1930
+      },
+      "read_bytes": {
+        "map-cell": 340082,
+        "private-slot": 277845
+      },
+      "writes": {
+        "map-cell": 6628,
+        "private-slot": 1835
+      },
+      "write_bytes": {
+        "map-cell": 255469,
+        "private-slot": 19232
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 30720,
+        "private-slot": 30720
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 88832,
+        "private-slot": 35072
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.2801414870519217,
+      "min": 0.24948125791586948,
+      "max": 0.3411761305334355
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 709990,
+        "private-slot": 201400
+      },
+      "allocations": {
+        "map-cell": 940,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1624872,
+        "private-slot": 1339224
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "slot_write_bytes": {
+        "map-cell": 123904,
+        "private-slot": 123904
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 12595,
+        "private-slot": 1355
+      },
+      "read_bytes": {
+        "map-cell": 410686,
+        "private-slot": 39545
+      },
+      "writes": {
+        "map-cell": 7839,
+        "private-slot": 1670
+      },
+      "write_bytes": {
+        "map-cell": 497220,
+        "private-slot": 187226
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 256
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 18528,
+        "private-slot": 18528
+      },
+      "windows_mut": {
+        "map-cell": 134,
+        "private-slot": 7
+      },
+      "window_bytes_mut": {
+        "map-cell": 124864,
+        "private-slot": 992
+      },
+      "pair_bytes": {
+        "map-cell": 240,
+        "private-slot": 240
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 162048
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.1894738554932198,
+      "min": 0.18585342092650808,
+      "max": 0.19941146496237644
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15118128,
+        "private-slot": 2864490
+      },
+      "allocations": {
+        "map-cell": 81802,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 37981296,
+        "private-slot": 329088
+      },
+      "slot_read_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_read_bytes": {
+        "map-cell": 12390400,
+        "private-slot": 12390400
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38915,
+        "private-slot": 12816
+      },
+      "read_bytes": {
+        "map-cell": 16384352,
+        "private-slot": 12390640
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 162048
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.2011514558270731,
+      "min": 0.11908188731237127,
+      "max": 0.22354057073693032
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1726510,
+        "private-slot": 369990
+      },
+      "allocations": {
+        "map-cell": 9816,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 4557696,
+        "private-slot": 39456
+      },
+      "slot_read_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_read_bytes": {
+        "map-cell": 1486848,
+        "private-slot": 1486848
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 4682,
+        "private-slot": 1550
+      },
+      "read_bytes": {
+        "map-cell": 1966192,
+        "private-slot": 1486960
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 162048
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3602871720140347,
+      "min": 0.35247703681676246,
+      "max": 0.3749507774020335
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 19598437,
+        "private-slot": 7028459
+      },
+      "allocations": {
+        "map-cell": 81800,
+        "private-slot": 300
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 40990400,
+        "private-slot": 487200
+      },
+      "slot_read_calls": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "slot_read_bytes": {
+        "map-cell": 24780800,
+        "private-slot": 24780800
+      },
+      "slot_write_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_write_bytes": {
+        "map-cell": 12390400,
+        "private-slot": 12390400
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 51814,
+        "private-slot": 25714
+      },
+      "read_bytes": {
+        "map-cell": 28775312,
+        "private-slot": 24781712
+      },
+      "writes": {
+        "map-cell": 12800,
+        "private-slot": 25600
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "private-slot": 12492800
+      },
+      "regions": {
+        "map-cell": 38400,
+        "private-slot": 51200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12800,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 12390400,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 162048
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.36101398332849827,
+      "min": 0.3485933569485086,
+      "max": 0.41932876128206953
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2306610,
+        "private-slot": 823739
+      },
+      "allocations": {
+        "map-cell": 9816,
+        "private-slot": 36
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 4918848,
+        "private-slot": 58464
+      },
+      "slot_read_calls": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "slot_read_bytes": {
+        "map-cell": 2973696,
+        "private-slot": 2973696
+      },
+      "slot_write_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_write_bytes": {
+        "map-cell": 1486848,
+        "private-slot": 1486848
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 6230,
+        "private-slot": 3098
+      },
+      "read_bytes": {
+        "map-cell": 3453136,
+        "private-slot": 2973904
+      },
+      "writes": {
+        "map-cell": 1536,
+        "private-slot": 3072
+      },
+      "write_bytes": {
+        "map-cell": 12288,
+        "private-slot": 1499136
+      },
+      "regions": {
+        "map-cell": 4608,
+        "private-slot": 6144
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 1536,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 1486848,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "private-slot": 162048
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.13565550122991893,
+      "min": 0.12183459380336667,
+      "max": 0.1629861376911684
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 600910,
+        "private-slot": 87420
+      },
+      "allocations": {
+        "map-cell": 1134,
+        "private-slot": 3
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 397424,
+        "private-slot": 4872
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 10520,
+        "private-slot": 1347
+      },
+      "read_bytes": {
+        "map-cell": 339842,
+        "private-slot": 182983
+      },
+      "writes": {
+        "map-cell": 6628,
+        "private-slot": 1087
+      },
+      "write_bytes": {
+        "map-cell": 255469,
+        "private-slot": 11510
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 30720,
+        "private-slot": 30720
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 88832,
+        "private-slot": 35072
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8478905105942938,
+      "min": 0.8350069797811501,
+      "max": 1.0250175998515703
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1372349,
+        "private-slot": 1182309
+      },
+      "allocations": {
+        "map-cell": 2030,
+        "private-slot": 1497
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1932024,
+        "private-slot": 1811816
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "slot_write_bytes": {
+        "map-cell": 208896,
+        "private-slot": 208896
+      },
+      "body_built_bytes": {
+        "map-cell": 38912,
+        "private-slot": 38912
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 22230,
+        "private-slot": 20225
+      },
+      "read_bytes": {
+        "map-cell": 745336,
+        "private-slot": 658506
+      },
+      "writes": {
+        "map-cell": 14190,
+        "private-slot": 10536
+      },
+      "write_bytes": {
+        "map-cell": 1060568,
+        "private-slot": 775965
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 256
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 18528,
+        "private-slot": 18528
+      },
+      "windows_mut": {
+        "map-cell": 262,
+        "private-slot": 135
+      },
+      "window_bytes_mut": {
+        "map-cell": 250816,
+        "private-slot": 41952
+      },
+      "pair_bytes": {
+        "map-cell": 240,
+        "private-slot": 240
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 457472
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.20653052745750863,
+      "min": 0.18937594098904656,
+      "max": 0.220125213414946
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 16688758,
+        "private-slot": 3422140
+      },
+      "allocations": {
+        "map-cell": 81900,
+        "private-slot": 312
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 55004000,
+        "private-slot": 397056
+      },
+      "slot_read_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_read_bytes": {
+        "map-cell": 20889600,
+        "private-slot": 20889600
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38964,
+        "private-slot": 12820
+      },
+      "read_bytes": {
+        "map-cell": 24895312,
+        "private-slot": 20890592
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 457472
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 88952832,
+    "time_ratio": {
+      "median": 0.6351822671141205,
+      "min": 0.5906120073806757,
+      "max": 0.6672546706486054
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 4795319,
+        "private-slot": 2999569
+      },
+      "allocations": {
+        "map-cell": 24134,
+        "private-slot": 14726
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 10505488,
+        "private-slot": 4207184
+      },
+      "slot_read_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_read_bytes": {
+        "map-cell": 2506752,
+        "private-slot": 2506752
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 1400832,
+        "private-slot": 1400832
+      },
+      "reads": {
+        "map-cell": 9321,
+        "private-slot": 6297
+      },
+      "read_bytes": {
+        "map-cell": 3952000,
+        "private-slot": 3486528
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 7680,
+        "private-slot": 7680
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 457472
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3621699673593747,
+      "min": 0.35547154687490157,
+      "max": 0.4036125384959739
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 22633507,
+        "private-slot": 8263119
+      },
+      "allocations": {
+        "map-cell": 81898,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 58013104,
+        "private-slot": 554240
+      },
+      "slot_read_calls": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "slot_read_bytes": {
+        "map-cell": 41779200,
+        "private-slot": 41779200
+      },
+      "slot_write_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_write_bytes": {
+        "map-cell": 20889600,
+        "private-slot": 20889600
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 51863,
+        "private-slot": 25716
+      },
+      "read_bytes": {
+        "map-cell": 45785472,
+        "private-slot": 41780416
+      },
+      "writes": {
+        "map-cell": 12800,
+        "private-slot": 25600
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "private-slot": 20992000
+      },
+      "regions": {
+        "map-cell": 38400,
+        "private-slot": 51200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12800,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 20889600,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 457472
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.9984962808878689,
+      "min": 0.9571493735890887,
+      "max": 1.058213733656142
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 16769067,
+        "private-slot": 17172617
+      },
+      "allocations": {
+        "map-cell": 31488,
+        "private-slot": 25332
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 16981904,
+        "private-slot": 11578832
+      },
+      "slot_read_calls": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "slot_read_bytes": {
+        "map-cell": 5013504,
+        "private-slot": 5013504
+      },
+      "slot_write_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_write_bytes": {
+        "map-cell": 2506752,
+        "private-slot": 2506752
+      },
+      "body_built_bytes": {
+        "map-cell": 466944,
+        "private-slot": 466944
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 197276,
+        "private-slot": 275498
+      },
+      "read_bytes": {
+        "map-cell": 12042748,
+        "private-slot": 14391190
+      },
+      "writes": {
+        "map-cell": 113933,
+        "private-slot": 118206
+      },
+      "write_bytes": {
+        "map-cell": 6312129,
+        "private-slot": 8693325
+      },
+      "regions": {
+        "map-cell": 4608,
+        "private-slot": 6144
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 3072,
+        "private-slot": 1536
+      },
+      "window_bytes_mut": {
+        "map-cell": 2998272,
+        "private-slot": 491520
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "private-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 1823744,
+        "private-slot": 1733376
+      },
+      "live_resources": {
+        "map-cell": 515,
+        "private-slot": 388
+      },
+      "retired_resources": {
+        "map-cell": 1244,
+        "private-slot": 1244
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9557092612975606,
+      "min": 0.914808192885126,
+      "max": 1.0057104480532766
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 3534170,
+        "private-slot": 3391849
+      },
+      "allocations": {
+        "map-cell": 5962,
+        "private-slot": 6346
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 2924704,
+        "private-slot": 2907584
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 208896
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 66142,
+        "private-slot": 64685
+      },
+      "read_bytes": {
+        "map-cell": 1697085,
+        "private-slot": 2015897
+      },
+      "writes": {
+        "map-cell": 46619,
+        "private-slot": 43204
+      },
+      "write_bytes": {
+        "map-cell": 1668686,
+        "private-slot": 1312579
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 30720,
+        "private-slot": 30720
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "private-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 498944,
+        "private-slot": 445184
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7823453300853676,
+      "min": 0.7260085991108971,
+      "max": 0.8121697981497674
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1383430,
+        "private-slot": 1105290
+      },
+      "allocations": {
+        "map-cell": 2030,
+        "private-slot": 1497
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 1932024,
+        "private-slot": 1811816
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_calls": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "slot_write_bytes": {
+        "map-cell": 123904,
+        "private-slot": 123904
+      },
+      "body_built_bytes": {
+        "map-cell": 38912,
+        "private-slot": 38912
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 22230,
+        "private-slot": 19875
+      },
+      "read_bytes": {
+        "map-cell": 745336,
+        "private-slot": 655898
+      },
+      "writes": {
+        "map-cell": 14062,
+        "private-slot": 9933
+      },
+      "write_bytes": {
+        "map-cell": 975576,
+        "private-slot": 681384
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 256
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 18528,
+        "private-slot": 18528
+      },
+      "windows_mut": {
+        "map-cell": 262,
+        "private-slot": 135
+      },
+      "window_bytes_mut": {
+        "map-cell": 165824,
+        "private-slot": 41952
+      },
+      "pair_bytes": {
+        "map-cell": 240,
+        "private-slot": 240
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 326400
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.20076046258673097,
+      "min": 0.1807810705517925,
+      "max": 0.22271924409847801
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 14777798,
+        "private-slot": 2974569
+      },
+      "allocations": {
+        "map-cell": 81802,
+        "private-slot": 312
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 37981296,
+        "private-slot": 330656
+      },
+      "slot_read_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_read_bytes": {
+        "map-cell": 12390400,
+        "private-slot": 12390400
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 38915,
+        "private-slot": 12820
+      },
+      "read_bytes": {
+        "map-cell": 16384352,
+        "private-slot": 12391392
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 326400
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "body-query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 88952832,
+    "time_ratio": {
+      "median": 0.6864952580395572,
+      "min": 0.5451399565842385,
+      "max": 0.7497167253247226
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 4513370,
+        "private-slot": 2976589
+      },
+      "allocations": {
+        "map-cell": 24132,
+        "private-slot": 14708
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 8465184,
+        "private-slot": 4196000
+      },
+      "slot_read_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_read_bytes": {
+        "map-cell": 1486848,
+        "private-slot": 1486848
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 1400832,
+        "private-slot": 1400832
+      },
+      "reads": {
+        "map-cell": 9320,
+        "private-slot": 6288
+      },
+      "read_bytes": {
+        "map-cell": 2931856,
+        "private-slot": 2465088
+      },
+      "writes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "regions": {
+        "map-cell": 7680,
+        "private-slot": 7680
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 326400
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3644591281664052,
+      "min": 0.3120814628441372,
+      "max": 0.38953530303109324
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 19584196,
+        "private-slot": 7137639
+      },
+      "allocations": {
+        "map-cell": 81800,
+        "private-slot": 304
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 40990400,
+        "private-slot": 487840
+      },
+      "slot_read_calls": {
+        "map-cell": 25600,
+        "private-slot": 25600
+      },
+      "slot_read_bytes": {
+        "map-cell": 24780800,
+        "private-slot": 24780800
+      },
+      "slot_write_calls": {
+        "map-cell": 12800,
+        "private-slot": 12800
+      },
+      "slot_write_bytes": {
+        "map-cell": 12390400,
+        "private-slot": 12390400
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 51814,
+        "private-slot": 25716
+      },
+      "read_bytes": {
+        "map-cell": 28775312,
+        "private-slot": 24782016
+      },
+      "writes": {
+        "map-cell": 12800,
+        "private-slot": 25600
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "private-slot": 12492800
+      },
+      "regions": {
+        "map-cell": 38400,
+        "private-slot": 51200
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 12800,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 12390400,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "private-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "private-slot": 326400
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "private-slot": 132
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 1.0500190471016648,
+      "min": 0.9442642533356637,
+      "max": 1.1919479164623403
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15663288,
+        "private-slot": 15771977
+      },
+      "allocations": {
+        "map-cell": 31500,
+        "private-slot": 25332
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 14926416,
+        "private-slot": 11570864
+      },
+      "slot_read_calls": {
+        "map-cell": 3072,
+        "private-slot": 3072
+      },
+      "slot_read_bytes": {
+        "map-cell": 2973696,
+        "private-slot": 2973696
+      },
+      "slot_write_calls": {
+        "map-cell": 1536,
+        "private-slot": 1536
+      },
+      "slot_write_bytes": {
+        "map-cell": 1486848,
+        "private-slot": 1486848
+      },
+      "body_built_bytes": {
+        "map-cell": 466944,
+        "private-slot": 466944
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 197266,
+        "private-slot": 275498
+      },
+      "read_bytes": {
+        "map-cell": 9992844,
+        "private-slot": 12351382
+      },
+      "writes": {
+        "map-cell": 113933,
+        "private-slot": 118206
+      },
+      "write_bytes": {
+        "map-cell": 6312129,
+        "private-slot": 7673421
+      },
+      "regions": {
+        "map-cell": 4608,
+        "private-slot": 6144
+      },
+      "regions_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "windows_mut": {
+        "map-cell": 3072,
+        "private-slot": 1536
+      },
+      "window_bytes_mut": {
+        "map-cell": 1978368,
+        "private-slot": 491520
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "private-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 1823744,
+        "private-slot": 1602304
+      },
+      "live_resources": {
+        "map-cell": 515,
+        "private-slot": 388
+      },
+      "retired_resources": {
+        "map-cell": 1244,
+        "private-slot": 1244
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9897941374229267,
+      "min": 0.8454465337071964,
+      "max": 1.0925554796013779
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 3509230,
+        "private-slot": 3459380
+      },
+      "allocations": {
+        "map-cell": 5962,
+        "private-slot": 6346
+      },
+      "allocation_requested_bytes": {
+        "map-cell": 2924704,
+        "private-slot": 2906920
+      },
+      "slot_read_calls": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "slot_read_bytes": {
+        "map-cell": 0,
+        "private-slot": 123904
+      },
+      "slot_write_calls": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "slot_write_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_built_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "body_materialized_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "reads": {
+        "map-cell": 66142,
+        "private-slot": 63927
+      },
+      "read_bytes": {
+        "map-cell": 1697085,
+        "private-slot": 1919156
+      },
+      "writes": {
+        "map-cell": 46619,
+        "private-slot": 42340
+      },
+      "write_bytes": {
+        "map-cell": 1668686,
+        "private-slot": 1303908
+      },
+      "regions": {
+        "map-cell": 0,
+        "private-slot": 128
+      },
+      "regions_mut": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "windows": {
+        "map-cell": 128,
+        "private-slot": 128
+      },
+      "window_bytes": {
+        "map-cell": 30720,
+        "private-slot": 30720
+      },
+      "windows_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "window_bytes_mut": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "pair_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "private-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 498944,
+        "private-slot": 445184
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "private-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slots": {
+        "map-cell": 0,
+        "private-slot": 0
+      },
+      "private_slot_bytes": {
+        "map-cell": 0,
+        "private-slot": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,8 @@
+service : (bool, nat64) -> {
+  prepare : (nat64, nat64) -> ();
+  read_query : (nat8, nat64, nat64) -> (vec nat64) query;
+  read_update : (nat8, nat64, nat64) -> (vec nat64);
+  snapshot : () -> (vec nat64) query;
+  stats : () -> (vec nat64) query;
+  write_sample : (nat8, nat64, nat64) -> (vec nat64);
+}

@@ -1,0 +1,193 @@
+{
+  "status": "PASS_CURRENT_6A9_UNCHANGED_REACHABLE_SDK_FULL_HEAVY16_BOTH_ENGINES",
+  "time": "2026-10-24T09:35:08.565115+00:00",
+  "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "workPerEngine": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "closureProof": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/rrt-6a9-closure-proof.json",
+    "bytes": 972436,
+    "sha256": "86d2fb2dfff62643c4b5b2502878a3043599989494c2e0b79ef0b61f2ad7a414"
+  },
+  "sourceAudit": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/rrt-6a9-source-audit.json",
+    "bytes": 4594225,
+    "sha256": "b69917a13a4645141df67134d13f3958049b42530bca17f0f49478989a453122"
+  },
+  "adapterCorrection": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/control-replay/adapter-preflight-correction.json",
+    "bytes": 3303,
+    "sha256": "8b9af811659c6850fe6820fb00d38402d1558890b3d657df9d8d7ad23d4171cf"
+  },
+  "independentReview": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/control-replay-peer-review.json",
+    "bytes": 6477,
+    "sha256": "ca45cf7077986a0fbccda61eb677826a2b0028d49e2b117ee3154a0ba299ea85"
+  },
+  "controls": [
+    {
+      "engine": "nyxus",
+      "mode": "NEW_PIN_REPLAY_BINDING",
+      "originalLivePathChecker": "NOT_RUN",
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/heavy16-audit.json",
+        "bytes": 4099,
+        "sha256": "e11eb084f6366e17e2971498eb2a4b63c6aab319da99f479e03059f3b70343cb"
+      },
+      "processReceipt": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/process-receipt.json",
+        "bytes": 169,
+        "sha256": "2a28399430d8e6edb9a827da4bd264be4baefb0163568fb82a371060831e558a"
+      },
+      "launch": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/launch.json",
+        "bytes": 128849,
+        "sha256": "66625dff19d5280062227f78dc934573fb216d552225de431173cb51a2bee301"
+      },
+      "guestSha256": "6d850d1157ed7473264f849c24b27253c7d3c08d9fe845ebae4abd042cad1bcf",
+      "complete": {
+        "replicated": {
+          "executions": 25091,
+          "instructions": 91441531990,
+          "pageAccessInstructions": 47281280000,
+          "access64": 313878,
+          "dirty64": 277138,
+          "errors": 0
+        },
+        "discarded": {
+          "executions": 19181,
+          "instructions": 8706780754,
+          "pageAccessInstructions": 7891200000,
+          "access64": 98640,
+          "dirty64": 0,
+          "errors": 0
+        }
+      },
+      "primary": {
+        "replicated": {
+          "executions": 25088,
+          "instructions": 91439581956,
+          "pageAccessInstructions": 47279680000,
+          "access64": 313867,
+          "dirty64": 277129,
+          "errors": 0
+        },
+        "discarded": {
+          "executions": 762,
+          "instructions": 377155310,
+          "pageAccessInstructions": 322880000,
+          "access64": 4036,
+          "dirty64": 0,
+          "errors": 0
+        }
+      },
+      "completeMillis": 29400,
+      "physicalCalls": 2434,
+      "workflowLatencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "sourceUnchanged": true,
+      "ownedStateRoot": "/srv/shared/code/icrustmem/playground/.rrt-6a9-n-yb8gglnw",
+      "ownedStateRootGone": true,
+      "scope": "All original exact workload/result/ordinary complete trace checks passed under actual6a9. Immutable archived source/output bytes and fresh reachable closure bind the unchanged prepared guest; original current-live-path checker is not claimed. Capacity sums all16 canisters and is not live allocation or host RSS."
+    },
+    {
+      "engine": "hylix",
+      "mode": "NEW_PIN_REPLAY_BINDING",
+      "originalLivePathChecker": "NOT_RUN",
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/heavy16-audit.json",
+        "bytes": 4332,
+        "sha256": "1310caa6dad7c0352e9c9c8c189e956778cea87f6310620fec2d76e3bcfeb47a"
+      },
+      "processReceipt": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/process-receipt.json",
+        "bytes": 169,
+        "sha256": "5a6b9ff600c0873883082aae266d45da6ee71ef58392aa2ede16077276b58eb5"
+      },
+      "launch": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/launch.json",
+        "bytes": 120537,
+        "sha256": "514041d45ed33c7dc5896148c3c34d0a6535d955c76d9e2ea3ff0a276798528a"
+      },
+      "guestSha256": "7a2f7a7b9281ae6a65165a6a42311d07d648e4e3977b615ab3425fe0ecb6472b",
+      "complete": {
+        "replicated": {
+          "executions": 24220,
+          "instructions": 370896428086,
+          "pageAccessInstructions": 52249120000,
+          "access64": 348128,
+          "dirty64": 304986,
+          "errors": 0
+        },
+        "discarded": {
+          "executions": 19454,
+          "instructions": 16749259458,
+          "pageAccessInstructions": 13593680000,
+          "access64": 169921,
+          "dirty64": 0,
+          "errors": 0
+        }
+      },
+      "primary": {
+        "replicated": {
+          "executions": 24214,
+          "instructions": 370891885534,
+          "pageAccessInstructions": 52245280000,
+          "access64": 348102,
+          "dirty64": 304964,
+          "errors": 0
+        },
+        "discarded": {
+          "executions": 1032,
+          "instructions": 1579525992,
+          "pageAccessInstructions": 1320880000,
+          "access64": 16511,
+          "dirty64": 0,
+          "errors": 0
+        }
+      },
+      "completeMillis": 40200,
+      "physicalCalls": 2061,
+      "workflowLatencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 21600,
+        "p95": 28800,
+        "maximum": 31200
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 272891904
+      },
+      "sourceUnchanged": true,
+      "ownedStateRoot": "/srv/shared/code/icrustmem/playground/.rrt-6a9-h-6pc_78il",
+      "ownedStateRootGone": true,
+      "scope": "All original exact workload/result/ordinary complete trace checks passed under actual6a9. Immutable archived source/output bytes and fresh reachable closure bind the unchanged prepared guest; original current-live-path checker is not claimed. Capacity sums all16 canisters and is not live allocation or host RSS."
+    }
+  ],
+  "scope": "Qualified controls for selected app+NativeGraph reachable-byte-equivalent SDK. Optional static-config SDK guest is a distinct fresh candidate; its qualification remains pending. Old360/d34 costs remain historical. Raw SDK archives are LOCAL_ONLY."
+}

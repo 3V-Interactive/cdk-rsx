@@ -1,0 +1,288 @@
+{
+  "review": "read-only parent closeout; no build/test rerun or SDK edit",
+  "review_date": "2026-10-17",
+  "sdk_source_commit": "00fd490426f612f3987d1d3580110691a30a2f5f",
+  "sdk_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "current_all_356_SDK_input_bytes_match": true,
+  "phases": {
+    "native": {
+      "receipt": "research/artifacts/2026-10-17-store-next/final-qualification/native.json",
+      "receipt_sha256": "adc06cde70801a3bcbcd46d8a2201e9a7f8787ecb179d7b4972afedba3bb13f6",
+      "source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "source_before_after_equal": true,
+      "script_and_log_hashes_match": true,
+      "exit_code": 0,
+      "process_receipt_sha256": "e79c18e458acd11b82d92222542ac778a14acff8dcb03b7286d7aba8928282fe",
+      "remaining_owned_descendants": 0,
+      "recorded_owned_pids_absent": 6
+    },
+    "apps": {
+      "receipt": "research/artifacts/2026-10-17-store-next/final-qualification/apps.json",
+      "receipt_sha256": "200a3c9c6583c087c5e48e836c5dd71bfd058b5b3e9537864bc0ac8df69c9eab",
+      "source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "source_before_after_equal": true,
+      "script_and_log_hashes_match": true,
+      "exit_code": 0,
+      "process_receipt_sha256": "f8b2147d50caf70726392f36a54b4fb31d7186ca0eddade35e528e7beec2fe65",
+      "remaining_owned_descendants": 0,
+      "recorded_owned_pids_absent": 13,
+      "fresh_correctness_wasms": 14
+    },
+    "memory": {
+      "receipt": "research/artifacts/2026-10-17-store-next/final-qualification/memory.json",
+      "receipt_sha256": "d8d37ee6897cdf07ec0101c1791e89b4ee21ef73446cf6f3ae3817d574b74ace",
+      "source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "source_before_after_equal": true,
+      "script_and_log_hashes_match": true,
+      "exit_code": 0,
+      "process_receipt_sha256": "90a46e324f00c75a936d528d6d7bfa80035739b08f565d36dbbf2b860b192b1b",
+      "remaining_owned_descendants": 0,
+      "recorded_owned_pids_absent": 14,
+      "fresh_correctness_wasms": 3
+    },
+    "collections": {
+      "receipt": "research/artifacts/2026-10-17-store-next/final-pinned-collections/collections.json",
+      "receipt_sha256": "38c57af8c1bdb4b77e29f5f6e2836decfeb959ee1916463dc75062068c90356f",
+      "source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "source_before_after_equal": true,
+      "script_and_log_hashes_match": true,
+      "exit_code": 0,
+      "process_receipt_sha256": "cf24621d32394c6e34e43a5fab839a619eb8c1da44883884c3789288f958b957",
+      "remaining_owned_descendants": 0,
+      "recorded_owned_pids_absent": 21,
+      "fresh_correctness_wasms": 12
+    },
+    "raw": {
+      "receipt": "research/artifacts/2026-10-17-store-next/final-qualification/raw.json",
+      "receipt_sha256": "904845721d815899bf318fc3b4c8d8aec64173626aa8db926e936781b49b7418",
+      "source_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "source_before_after_equal": true,
+      "script_and_log_hashes_match": true,
+      "exit_code": 0,
+      "process_receipt_sha256": "9c930193ceef32232df0b1b5ebcce38ce66e097be22856443e925281765b1a48",
+      "remaining_owned_descendants": 0,
+      "recorded_owned_pids_absent": 3,
+      "fresh_correctness_wasms": 1
+    }
+  },
+  "total_general_correctness_wasms": 30,
+  "pinned_collections": {
+    "wasm_artifacts_verified": 12,
+    "all_artifact_files_verified": 62,
+    "compiler_input_units_verified": 12,
+    "distinct_compiler_source_inputs_verified": 141,
+    "workers_verified": 10,
+    "worker_report_hashes_and_process_cleanup_match": true,
+    "artifacts_manifest_sha256": "b1710766b8a34cec2a16bb7dab172319c0c20f6ae19784a43e97cf72d65a86ae",
+    "sources_sha256": "7d391a529b9b341d647222abe0b37eaffa812b0f5aa7ee2a781814e78ed8c312",
+    "compiler_inputs_sha256": "5da1d1f46a3940c15904c410b8058fd38c053510237b60856d32090ae9c93838",
+    "execution_sha256": "07ed2f001485deb661da1f6baa983e77747fbe2441b803ee4c514bee237cf0cb"
+  },
+  "earlier_collections_guard_failure": {
+    "receipt_sha256": "82b7690c6fe7afe5bcc23f23f1e23e0f10d1369b16c0f57da3c7f8e87878b8db",
+    "exit_code": 1,
+    "scope": "runtime cases passed, then lockfile mutation guard failed; retained as nonfinal receipt",
+    "remedy": "research infrastructure keeps locked libc0.2.190 and includes missing optional ic_principal; final pinned rerun passes",
+    "sdk_or_benchmark_source_change": false
+  },
+  "full_suite_recount": {
+    "instructions.csv": {
+      "rows": 2940,
+      "delta_instructions_counts": {
+        "0": 2850,
+        "-22": 90
+      },
+      "body_inner_delta_counts_equal": true,
+      "sha256": "4ec05c77427eb6b687d69bb5cddbb4094807fe5a9c2cf8fb2ce6c1f034f7f6be"
+    },
+    "steps.csv": {
+      "rows": 10634,
+      "delta_instructions_counts": {
+        "0": 10544,
+        "-22": 90
+      },
+      "body_inner_delta_counts_equal": true,
+      "sha256": "7624de1b2e9c23910cceb9522f62b271f35120dadcf50cdd734756124e877e14"
+    }
+  },
+  "full_suite_available_memory_comparisons": {
+    "unchanged": 177696,
+    "increased": 0,
+    "decreased": 0,
+    "added metric": 0,
+    "removed metric": 0,
+    "unavailable": 324
+  },
+  "full_suite_available_step_memory_comparisons": {
+    "unchanged": 429648,
+    "unavailable": 1072
+  },
+  "final_migration_summary_sha256": "05b19040089c8b3eebaca3c9fb3bd5254339979c7f7adcc84dd1e86b6862e891",
+  "engineering_decision": "no IC blocker; accept measured gates within stated limits",
+  "all_30_general_correctness_wasm_hashes_verified": [
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/quickstart-v1.wasm",
+      "sha256": "a2c192941fb793503c459b21258af8d463c400b3f372f836379e714ef9ee20bd",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/quickstart-v2.wasm",
+      "sha256": "50ed30ff3e9867a234c13c246e9106bdef466242ad85724a640200bd4f1ed8b6",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/shop-v1.wasm",
+      "sha256": "b75cd84dc0795f42f1a5a1093d859235245e4c59136a98526092754510f88b08",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/shop-v2.wasm",
+      "sha256": "2fd5783da0164ff2f6554ba9003ed48f72461a8d7fb4d9da0b8f5ccab8e379a1",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/workflow-v1.wasm",
+      "sha256": "ac2322d10a8691d774604606667938d9da271e4d3a3ec7da1b4c6aec9d42ccac",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/workflow-v2.wasm",
+      "sha256": "7d7e82c46534c386634414f8f72e7a4cd66d69a8e0652ec24683981e39ef809f",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/world-v1.wasm",
+      "sha256": "1e7941ce89182be23118cfe1d163f7fd3368d983c01fec9847ac2cd315b539f6",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/world-v2.wasm",
+      "sha256": "b5751ae9c9292d35be261974b09360228ede0eb2de291fc408110fe70f6a038b",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/async-probe-v1.wasm",
+      "sha256": "ba25f4e1d1c30c32e3c7c81432038b829c772e84f5ef3af2e959412e6dbc3d1b",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/canonical/async-probe-v2.wasm",
+      "sha256": "107165383f5bb1bab645f25884e57b392cef644f82a4c18f3316b5b4ef5c7168",
+      "report": "apps-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/memory-demo-artifacts/memory-demo-v1.wasm",
+      "sha256": "1c06c91cc551714a1d6c3f89ecf64906fc6b54e2da2340a117c4c8d0aba50c63",
+      "report": "memory-demo-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/memory-demo-artifacts/memory-demo-v2.wasm",
+      "sha256": "16c230008fc3481387d8cf53982cf9d527f40352c01cd875d563011900863436",
+      "report": "memory-demo-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/memory-demo-artifacts/memory-demo-stable-placement.wasm",
+      "sha256": "92040fc1e2890d889b5188aa5bca0b103ad5d202be7eef6b07769524f4a13134",
+      "report": "memory-demo-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/standalone-v1.wasm",
+      "sha256": "1241f5597460f01d215142c86a1719b6fa19459453f6e7a61a9ce8d66ce76138",
+      "report": "standalone/report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/standalone-v2.wasm",
+      "sha256": "29c5c5ec0a4558d8eafabb40438503061aef1381362fd9ca15c6f32e6a76d8f4",
+      "report": "standalone/report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/recursive-v1.wasm",
+      "sha256": "a65472f59c50f0ec835aec7dd3b7a6f5902699245e93fea11f7690b0580a61fd",
+      "report": "standalone/report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/standalone/recursive-v2.wasm",
+      "sha256": "b17fb8e2807d44e3130c75cfb365a76fc5f041e4bb535c1e0284aea54cf1c8f5",
+      "report": "standalone/report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-qualification/raw-lifetimes/raw-lifetimes.wasm",
+      "sha256": "389e910926caaf3f58e244590bf461d701b393549aee5036fe0119f3b53aeb35",
+      "report": "raw-lifetimes-report.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/bloom-filter-retained.wasm",
+      "sha256": "8e86f8e1b121efd6db28dd7dbfdd3fea979409fe2f5e72336ae83c8443944f70",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/bloom-filter-stable.wasm",
+      "sha256": "574ae081b07b774b9d001b7355a5ded95da4be37098963299f706d22da557bda",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/conversion-retained-v1.wasm",
+      "sha256": "37c47f68956f16303ac38ff4cb1524fdc4b03e2bfeab604c04fead791b123c21",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/conversion-retained-v2.wasm",
+      "sha256": "5724127e5f314b4a7aa3934a26587ed4437c125d5e03780c55df1a682be4f34e",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/conversion-stable-v1.wasm",
+      "sha256": "5fe0c5bf46101b165a5525195723ab628266d0db8ebdc5164ff175b98f99c1b2",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/conversion-stable-v2.wasm",
+      "sha256": "1fadf05b371a5bbc3d6cae94fcccb9e6737b0d1379d5120fb0c410c449b8ed2b",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/hash-map-retained.wasm",
+      "sha256": "b225ca3b4ccd424ee80eb5997f5bcacc8a00277a8048eb833640620124ee0f53",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/hash-map-stable.wasm",
+      "sha256": "006544ee6dccae6edc0ef8987900a8cf8084ba0143b5fcad1d455c2a9807fc2e",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/hash-set-retained.wasm",
+      "sha256": "9d20f370552fb5a4730c61aa8f1006f52630ba1e37e3a475dc1e9f8b9f8c7c5a",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/hash-set-stable.wasm",
+      "sha256": "a8e45b8d7f45331092b7e818dc74f3c9715eb57a1155a4857d549a7b9b4312d9",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/radix-map-retained.wasm",
+      "sha256": "20e7bf7e0e44ec36fbb52527f980a19c229745670fcd03ce1ee7db2d6576991d",
+      "report": "new-collections/artifacts.json"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-store-next/final-pinned-collections/new-collections/wasm/radix-map-stable.wasm",
+      "sha256": "a982d904d4fcee2e1a6ddedba4fd330610516f48662074e111e58de73e759792",
+      "report": "new-collections/artifacts.json"
+    }
+  ],
+  "native": {
+    "rust_test_executions": 1349,
+    "suites": 260,
+    "ignored": 3
+  },
+  "reviewed_final_document_sha256": {
+    "research/2026-10-17-store-next.md": "2d7befd40b4268ba76d6ca27bf7cb703f7604f35ab4a33c15aef410c5c435468",
+    "kernel.md": "50b90c9e1d309a00382b96266a7cc2655636f960026330fb6abda2962c05b7b4",
+    "ver1/design/kernel.md": "e84dd1828698708a64d6b9fea6a126c10bf3194ea78ce429ce6feb5f08a9752f",
+    "research/experiments/2026-10-17-store-next/upgrade/consuming-design.md": "6292bfdfb7826d76297976d46184030ada564278523df4f7e0c383c5c0f41745",
+    "research/experiments/2026-10-17-store-next/run.json": "ba1089bc3d203e8084552efac677add2a51b3174a25f64a019f8e5569d7f7200",
+    "research/artifacts/2026-10-17-store-next/qualification.json": "3db68875bfd4c87aae75429304ee51bd9ba0d72464effddcc7ca33863c544b1f"
+  },
+  "documentation_decision": "IC limits, startup-prefix versus full installation, post-capacity versus peak, rejected alternatives and deferred consuming API are correctly bounded; coordinator precision corrections reviewed"
+}

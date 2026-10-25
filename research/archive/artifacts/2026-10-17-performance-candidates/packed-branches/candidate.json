@@ -1,0 +1,16 @@
+{
+  "name": "packed-branches",
+  "composition": "standalone",
+  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "baseline_api": "bench/results/2026-10-16-234007/merged/api.json",
+  "source_build_manifest": "bench/results/2026-10-17-packed-branches/source-before-build.json",
+  "source_build_sha256": "80439e30b85a5e758ca3804d55be163f3ac2e9466dbea85191c50000a162b5d9",
+  "inputs": {
+    "research/artifacts/2026-10-17-performance-candidates/packed-branches/candidate.patch": "b42e6119defe0d9af6eefaf91f5741027a64ef2037c39f441a469c5c0f93574c",
+    "research/artifacts/2026-10-17-performance-candidates/packed-branches/native-lib.log": "de49d5890b3d9376869ef51ab97401beaa736f48416eb02cd3410343b8d395fe",
+    "research/artifacts/2026-10-17-performance-candidates/packed-branches/native-controls.log": "9b1aaf199b8b771f6a675ff958580f59f8f88c379948dd3999d74be2ac34fd87"
+  },
+  "native_passes": 47,
+  "scope": "Packed branch decode/mutation/serialization only; Store/SDK/allocator/prefix clear/pool unchanged",
+  "discovery": "Two Rust argument-borrow errors corrected before successful native build; rejected original patch/log preserved separately"
+}

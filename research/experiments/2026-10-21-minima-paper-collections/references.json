@@ -1,0 +1,424 @@
+{
+  "status": "FROZEN_REFERENCE_INDEX",
+  "scope": "Primary links, exact reviewed upstream revisions, final paper implementation hashes and note/provenance document pins. Papers and whole upstream repositories are external; no unlicensed or research-only reference implementations are redistributed.",
+  "directions": [
+    {
+      "direction": "Standard Ribbon",
+      "primaryPaper": "https://publikationen.bibliothek.kit.edu/1000191446/177619178",
+      "links": [
+        "https://publikationen.bibliothek.kit.edu/1000191446/177619178",
+        "https://github.com/lorenzhs/BuRR"
+      ],
+      "revisionPins": [
+        "2ba071ab728f77d1cebbd14d1f0b9381575730ab"
+      ],
+      "documents": [
+        {
+          "path": "playground/minima-papers-20261021/results/static/RIBBON-NOTES.txt",
+          "sha256": "d40a4fc9d022a50928739289f44b92a10595b504df60144c6e0b2664579c8946",
+          "bytes": 4354
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/static/STATIC-PROVENANCE.json",
+          "sha256": "a773004d37ce3fdedc75c0672b7eb24de96baa5b5656e76af1114ff2f6c48cde",
+          "bytes": 2863
+        }
+      ],
+      "referenceUse": "Paper implementation; reviewed reference code not copied",
+      "upstreamReference": {
+        "url": "https://github.com/lorenzhs/BuRR",
+        "revision": "2ba071ab728f77d1cebbd14d1f0b9381575730ab",
+        "license": "Apache-2.0",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs",
+        "sha256": "4627d5604a7c2b97c8c750fd4234eaa0ad5600a58c03f366cf3d122ebbebd3b5",
+        "bytes": 16041
+      }
+    },
+    {
+      "direction": "PHOBIC",
+      "primaryPaper": "https://arxiv.org/abs/2404.18497v1",
+      "links": [
+        "https://arxiv.org/abs/2404.18497v1",
+        "https://github.com/jermp/pthash/tree/phobic"
+      ],
+      "revisionPins": [
+        "e626b424f04fb93a4049cf5e66ebe08734feab2b"
+      ],
+      "documents": [
+        {
+          "path": "playground/minima-papers-20261021/results/static/PHOBIC-NOTES.txt",
+          "sha256": "86002970e8180ab2ff2be60e9a95d97b2a16c4411910ce895516582ba0a57af0",
+          "bytes": 3849
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/static/STATIC-PROVENANCE.json",
+          "sha256": "a773004d37ce3fdedc75c0672b7eb24de96baa5b5656e76af1114ff2f6c48cde",
+          "bytes": 2863
+        }
+      ],
+      "referenceUse": "Independent paper implementation; reference notice preserved",
+      "upstreamReference": {
+        "url": "https://github.com/jermp/pthash/tree/phobic",
+        "revision": "e626b424f04fb93a4049cf5e66ebe08734feab2b",
+        "license": "MIT",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/phobic.rs",
+        "sha256": "c22c9c35c52c2c4f190767ed1c1b91e9242fd88c04694ae2710d52a7aaac169a",
+        "bytes": 45458
+      }
+    },
+    {
+      "direction": "ZOR",
+      "primaryPaper": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2026.24",
+      "links": [
+        "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2026.24",
+        "https://github.com/Malfoy/ZOR"
+      ],
+      "revisionPins": [
+        "2967cc4907de2af753a7208ef2c566fe045c8d41"
+      ],
+      "documents": [
+        {
+          "path": "playground/minima-papers-20261021/results/static/ZOR-NOTES.txt",
+          "sha256": "1dd2df705698cbeccd8e908f020614f2475fa04dfa12dbeba4de235fe5f654f4",
+          "bytes": 3857
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/static/STATIC-PROVENANCE.json",
+          "sha256": "a773004d37ce3fdedc75c0672b7eb24de96baa5b5656e76af1114ff2f6c48cde",
+          "bytes": 2863
+        }
+      ],
+      "referenceUse": "Reference reviewed only; implementation not copied",
+      "upstreamReference": {
+        "url": "https://github.com/Malfoy/ZOR",
+        "revision": "2967cc4907de2af753a7208ef2c566fe045c8d41",
+        "license": "No repository redistribution license supplied",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/zor.rs",
+        "sha256": "250b29b998b066ec75ec690db4a81033d938e6131e42c681509fa6fe3dba77ed",
+        "bytes": 21618
+      },
+      "paperArchivedSource": "swh:1:dir:c5c14170dd278a99e6082a7268b740fd57d522ab"
+    },
+    {
+      "direction": "Rateless IBLT",
+      "primaryPaper": "https://arxiv.org/html/2402.02668v3",
+      "links": [
+        "https://arxiv.org/html/2402.02668v3",
+        "https://github.com/yangl1996/riblt"
+      ],
+      "revisionPins": [
+        "4afa6bc06cb2237d9ea273a51d97a7e05b3f573b"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_provenance.md",
+          "sha256": "c099f98ba4c254cc8f41895b137ff94fdb7d4d91b1c29fa1b3e8c32400312b74",
+          "bytes": 5320
+        }
+      ],
+      "referenceUse": "Mapping reference/notice declared in provenance",
+      "upstreamReference": {
+        "url": "https://github.com/yangl1996/riblt",
+        "revision": "4afa6bc06cb2237d9ea273a51d97a7e05b3f573b",
+        "license": "MIT",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs",
+        "sha256": "0c0375653bc4c436429878963487fbe4db4a13d06a283839cc8b627c1c045ff4",
+        "bytes": 23003
+      }
+    },
+    {
+      "direction": "External graph sketch",
+      "primaryPaper": "https://arxiv.org/html/2504.17563v1",
+      "links": [
+        "https://arxiv.org/html/2504.17563v1",
+        "https://people.cs.umass.edu/~mcgregor/papers/12-dynamic.pdf"
+      ],
+      "revisionPins": [],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_provenance.md",
+          "sha256": "895268777de585a8865d0b0c679c25c86e9d8e2a8553df7e727029475da4856a",
+          "bytes": 6451
+        }
+      ],
+      "referenceUse": "Paper implementation of bounded cutset sketch",
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+        "sha256": "214c317120b6ed1ebf8aab83fb34c511f73c7e370cf0a7eddbe0eb829800e1f8",
+        "bytes": 20363
+      }
+    },
+    {
+      "direction": "Memento",
+      "primaryPaper": "https://arxiv.org/abs/2408.05625v3",
+      "links": [
+        "https://arxiv.org/abs/2408.05625v3",
+        "https://github.com/n3slami/Memento_Filter"
+      ],
+      "revisionPins": [
+        "ded520cebdabfb3f3d640d838c0aee44636453e2"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/provenance/memento.md",
+          "sha256": "b562e67c6b649827c49aa1cb467743886d0634c3ee8d6752aa08f078ec352270",
+          "bytes": 2448
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/ranges/receipt.json",
+          "sha256": "0be2c6007529609ba6535f3fdee7c304df292da82072f0769825c116e461da37",
+          "bytes": 5144
+        }
+      ],
+      "referenceUse": "Metadata/license inspected; reference implementation not used",
+      "upstreamReference": {
+        "url": "https://github.com/n3slami/Memento_Filter",
+        "revision": "ded520cebdabfb3f3d640d838c0aee44636453e2",
+        "license": "GPL-3.0",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+        "sha256": "807711c1cb02325c875cc2c1708be95ed957ff8265c7002b2c826a47c988c16c",
+        "bytes": 23564
+      },
+      "paperPdfSha256": "2ed817a1f06e0b34f51ec32f4e924aa28ce81feda3f84a91172e02eb0f9b2125",
+      "paperLicense": "CC BY-SA 4.0 (arXiv license link)"
+    },
+    {
+      "direction": "Breadcrumb",
+      "primaryPaper": "https://doi.org/10.1145/3786629",
+      "links": [
+        "https://doi.org/10.1145/3786629",
+        "https://github.com/saltsystemslab/BreadcrumbFilter",
+        "https://prashantpandey.github.io/assets/pdf/uploads/sigmod26_bread.pdf"
+      ],
+      "revisionPins": [
+        "01e651db5bfd8478c28be62247bb58d7b82386c6"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/provenance/breadcrumb.md",
+          "sha256": "194e0db7463455e6fe170ef18eaeb85cdb8290f7a181bbe8e03a0fee5b096890",
+          "bytes": 2593
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/ranges/receipt.json",
+          "sha256": "0be2c6007529609ba6535f3fdee7c304df292da82072f0769825c116e461da37",
+          "bytes": 5144
+        }
+      ],
+      "referenceUse": "Independent scalar implementation; reference notice preserved",
+      "upstreamReference": {
+        "url": "https://github.com/saltsystemslab/BreadcrumbFilter",
+        "revision": "01e651db5bfd8478c28be62247bb58d7b82386c6",
+        "license": "BSD-3-Clause",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs",
+        "sha256": "0ff5777163425d069fc5e97a95b4ccbf0e684a1f5fc680ef0ff6e915c268af75",
+        "bytes": 20389
+      },
+      "paperPdfSha256": "3886c4e4f3e2ba9a953856f4cbada78441b61b77a73cd79bc9daf3661e405753",
+      "paperLicense": "CC BY 4.0"
+    },
+    {
+      "direction": "Aeris",
+      "primaryPaper": "https://doi.org/10.1145/3786621",
+      "links": [
+        "https://doi.org/10.1145/3786621",
+        "https://github.com/saltsystemslab/AerisFilter",
+        "https://prashantpandey.github.io/assets/pdf/uploads/sigmod26_skiqf.pdf"
+      ],
+      "revisionPins": [
+        "c6056288b621715e1123d43e8bd9e0c5b79f4ed6"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/provenance/aeris.md",
+          "sha256": "da7b0000a7f9800e56b0aae88214dc7004a899902fcaaab866855fee87088afd",
+          "bytes": 3522
+        },
+        {
+          "path": "playground/minima-papers-20261021/results/ranges/receipt.json",
+          "sha256": "0be2c6007529609ba6535f3fdee7c304df292da82072f0769825c116e461da37",
+          "bytes": 5144
+        }
+      ],
+      "referenceUse": "Independent scalar implementation; reference notice preserved",
+      "upstreamReference": {
+        "url": "https://github.com/saltsystemslab/AerisFilter",
+        "revision": "c6056288b621715e1123d43e8bd9e0c5b79f4ed6",
+        "license": "BSD-3-Clause",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+        "sha256": "58b653f8c2fd0087cfd8a82edf84db2dd86653879dbde12052a62ee21a14c706",
+        "bytes": 29661
+      },
+      "paperPdfSha256": "df5a97c50b100259e94d7a890ce347ed525c25835e75a96eda2d31890843ce8e",
+      "paperLicense": "CC BY 4.0; supplied skiQF URL serves Aeris paper"
+    },
+    {
+      "direction": "SetSketch",
+      "primaryPaper": "https://arxiv.org/abs/2101.00314v3",
+      "links": [
+        "https://arxiv.org/abs/2101.00314v3",
+        "https://github.com/dynatrace-research/set-sketch-paper"
+      ],
+      "revisionPins": [
+        "0341b8217388ba048dfcbcc0fa5799c19ad6c3bd"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_provenance.md",
+          "sha256": "62597f10f76503b452d70447221d1495bfcc8e1cdf255afb3f7771050e87d26c",
+          "bytes": 2578
+        }
+      ],
+      "referenceUse": "No reference code copied, translated or redistributed",
+      "upstreamReference": {
+        "url": "https://github.com/dynatrace-research/set-sketch-paper",
+        "revision": "0341b8217388ba048dfcbcc0fa5799c19ad6c3bd",
+        "license": "Research-only reference code",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+        "sha256": "4988590d8f87f82a6fca8bf042e68f32c472b593c3f8991655fded320f24a52c",
+        "bytes": 18501
+      }
+    },
+    {
+      "direction": "QSketch",
+      "primaryPaper": "https://arxiv.org/abs/2406.19143v1",
+      "links": [
+        "https://arxiv.org/abs/2406.19143v1",
+        "https://github.com/Rezerolird/QSketch"
+      ],
+      "revisionPins": [
+        "69a91a75be506c026b82a321c2f78370f22af1db"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/qsketch_provenance.md",
+          "sha256": "0c577f84e7e44bceb46625c8cdb9ff61b997f5d0fb43a3d76fb93a2bc9fc29f5",
+          "bytes": 3088
+        }
+      ],
+      "referenceUse": "No reference code copied, translated or redistributed",
+      "upstreamReference": {
+        "url": "https://github.com/Rezerolird/QSketch",
+        "revision": "69a91a75be506c026b82a321c2f78370f22af1db",
+        "license": "No repository redistribution license supplied",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+        "sha256": "a2ebc7e0ca4c7cdd06c462df01b64c545e6b21850d363aed580a7b97df58e9fe",
+        "bytes": 12226
+      }
+    },
+    {
+      "direction": "DDSketch",
+      "primaryPaper": "https://www.vldb.org/pvldb/vol12/p2195-masson.pdf",
+      "links": [
+        "https://www.vldb.org/pvldb/vol12/p2195-masson.pdf"
+      ],
+      "revisionPins": [],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+          "sha256": "1a226d230e6e8eeac31a8c478c87bad04d774ab9f41591d6475833150a27cf8d",
+          "bytes": 14113
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/provenance/ddsketch.md",
+          "sha256": "da63b64427ef15aec8b292e6d8d19b4c65921375302d7d64e9a1f723c0430ccf",
+          "bytes": 2286
+        }
+      ],
+      "referenceUse": "Independent direct logarithmic-bin paper implementation",
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+        "sha256": "1a226d230e6e8eeac31a8c478c87bad04d774ab9f41591d6475833150a27cf8d",
+        "bytes": 14113
+      }
+    },
+    {
+      "direction": "ExaLogLog",
+      "primaryPaper": "https://arxiv.org/abs/2402.13726v2",
+      "links": [
+        "https://arxiv.org/abs/2402.13726v2",
+        "https://github.com/dynatrace-research/exaloglog-paper"
+      ],
+      "revisionPins": [
+        "d55cc001d4ba521e06411cd7140475b82ee29949"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/exaloglog_provenance.md",
+          "sha256": "e0675c4c0682db3927c662e7d2ddf2fece26b8932896927802ee37ba60f69c0e",
+          "bytes": 3165
+        }
+      ],
+      "referenceUse": "No reference code copied, translated or redistributed",
+      "upstreamReference": {
+        "url": "https://github.com/dynatrace-research/exaloglog-paper",
+        "revision": "d55cc001d4ba521e06411cd7140475b82ee29949",
+        "license": "Research-only reference code",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+        "sha256": "44077317a96aa0d58801c70d3ddb1f99bf5d41725ca3252e8461d63d5a6bd7d6",
+        "bytes": 13324
+      }
+    },
+    {
+      "direction": "OmniSketch",
+      "primaryPaper": "https://link.springer.com/article/10.1007/s00778-025-00960-6",
+      "links": [
+        "https://link.springer.com/article/10.1007/s00778-025-00960-6",
+        "https://github.com/wiegerpunter/omnisketch"
+      ],
+      "revisionPins": [
+        "8dc67b5e2e4a46550424fa0d2bf8f457f6d67060"
+      ],
+      "documents": [
+        {
+          "path": "ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_provenance.md",
+          "sha256": "976d429f56420883a1fdcc68a47d89fb73d494939daf8754ed1cc958f1898fc5",
+          "bytes": 3985
+        }
+      ],
+      "referenceUse": "No reference code copied, translated or redistributed",
+      "upstreamReference": {
+        "url": "https://github.com/wiegerpunter/omnisketch",
+        "revision": "8dc67b5e2e4a46550424fa0d2bf8f457f6d67060",
+        "license": "No repository redistribution license supplied",
+        "wholeRepositoryPackaged": false
+      },
+      "implementation": {
+        "path": "ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+        "sha256": "ec9ab9032630117bbd687ce2d9f0194d5ce795ae2108ec1eb2266b981d7726ed",
+        "bytes": 17812
+      }
+    }
+  ],
+  "guestCommit": "eadeea6bb4d19470f21c2ae415290c6c0db4b039"
+}

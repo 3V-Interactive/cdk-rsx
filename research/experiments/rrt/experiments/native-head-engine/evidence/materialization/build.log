@@ -1,0 +1,21 @@
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-sys)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-macros)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/rrt/crates/cdk-rsx-takt)
+   Compiling native-head-engine-screen v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-materialization/rrt/research/experiments/native-head-engine)
+warning: unused import: `future::Future`
+  --> src/bin/materialization.rs:15:5
+   |
+15 |     future::Future,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `native-head-engine-screen` (bin "materialization") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 47s

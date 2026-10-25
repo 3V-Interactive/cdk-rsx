@@ -1,0 +1,2176 @@
+{
+  "artifacts": {
+    "retained": {
+      "bytes": 852795,
+      "path": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mixed-record/candidate-pilot/mixed-record-retained.wasm",
+      "sha256": "ff0bfc08f07777c707a731c1aaeb6b51790f023d69050ad48ee5f220c7121370"
+    },
+    "stable": {
+      "bytes": 852560,
+      "path": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/mixed-record/candidate-pilot/mixed-record-stable.wasm",
+      "sha256": "8950305630ca8bb9b544a5383dba0c4d73a412c13c1e76ab9558c73d82cac7ce"
+    }
+  },
+  "label": "candidate-pilot",
+  "lifecycle_checks": [
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "retained",
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "retained",
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "retained",
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "stable",
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "stable",
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "after_removing_first_edge": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_removing_last_duplicate_edges": {
+        "allocated_blocks": 14,
+        "allocated_bytes": 35840,
+        "counter": 7,
+        "first_marker": 23,
+        "live_resources": 4,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          23,
+          23
+        ],
+        "second_marker": 23
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "placement": "stable",
+      "trial": 3,
+      "verified": true
+    }
+  ],
+  "metric": "performance_counter(0); body includes root scope acquisition and finalization; inner includes normal service calls. DuplicateHandleWrite includes two initial field reads plus N set_primary(ChildPair { first: child, second: child }) calls, alternating two preexisting pinned children. Candid, argument validation, construction and verification excluded.",
+  "provenance": {
+    "app_source_manifest_sha256": "856c59de62f333f089500db49cb53c2a5fec883e9d411ac0572ff4246db9832d",
+    "app_sources": {
+      "Cargo.lock": "89cc4fd26b2ac6580dedcf7aff470cb7170f9ef93843ff4dbfd32f28aea91fd7",
+      "Cargo.toml": "3cb4a715166a006704cad9e76fba1c398fc33fd216d5efa807b2f2c88d7db189",
+      "src/bin/candid.rs": "164db03cdb940da22096123b70fb06f2e8e6bc2f12b9bd1dc6eaa24e6f08197c",
+      "src/child/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "src/child/memory/v1.rs": "ac3360d8887d291ed100ceaa7fce56c2cc17523913fe5fa087fced0d805eed48",
+      "src/child/mod.rs": "d5e0c0b0b40d926dc2024cf7cda406a654a084dd860b0185dd5466051ad2800e",
+      "src/lib.rs": "b2276fbaf9a7d49b77673d437741ad670fd6ed368f879d49a1196e6eed632509",
+      "src/protocol.rs": "f3f75088b840b192b229d447df942307d214e006c4e817f13102d15550a3650c",
+      "src/records/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "src/records/memory/v1.rs": "95feba93c99c98f42510a67d401eaae4bf132646cbcdde752ecba7e4a591b79e",
+      "src/records/mod.rs": "acdeadd66f35a9cf1e569fc6c9ab9bdc090d3a9ef51fcc53920487449a5bacaf",
+      "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "src/root/memory/v1.rs": "05ae5824496932704e84126610ecdffadefeb3ab524a13ec25a4843d6ec87762",
+      "src/root/mod.rs": "40497401b93fead0b46fc1b1a20b4e9713cdf85407a1a797762a58d2d1793b20"
+    },
+    "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "pocketic_version": "pocket-ic-server 16.0.0",
+    "runner_manifest_sha256": "97cdde6f48b4738f6535f32a2f3a6dbc97830d0f3575ebbaca3a0c05fd70830f",
+    "runner_protocol_sha256": "f3f75088b840b192b229d447df942307d214e006c4e817f13102d15550a3650c",
+    "runner_sha256": "a798489735e83b0a04c960d253743583a9444c37e4e39ef290d41e03ad54d7b5",
+    "runner_source_sha256": "00d896a2f819485bdee61c1471e5c9a411c790fd946f68d262f19f551db6b0b9",
+    "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+  },
+  "samples": [
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 240651,
+      "loop_instructions": 147303,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3016551,
+      "loop_instructions": 2923203,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 433091,
+      "loop_instructions": 336249,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5340103,
+      "loop_instructions": 5243261,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12536075,
+      "loop_instructions": 12439168,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 253143295,
+      "loop_instructions": 253046388,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 1,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 240651,
+      "loop_instructions": 147303,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3016551,
+      "loop_instructions": 2923203,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 433091,
+      "loop_instructions": 336249,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5340103,
+      "loop_instructions": 5243261,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12536075,
+      "loop_instructions": 12439168,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 253143295,
+      "loop_instructions": 253046388,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 2,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 240651,
+      "loop_instructions": 147303,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3016551,
+      "loop_instructions": 2923203,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 433091,
+      "loop_instructions": 336249,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5340103,
+      "loop_instructions": 5243261,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12536075,
+      "loop_instructions": 12439168,
+      "operations": 100,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": false,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 65536,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 253143295,
+      "loop_instructions": 253046388,
+      "operations": 2048,
+      "placement": "retained",
+      "trial": 3,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 334175,
+      "loop_instructions": 240138,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3330199,
+      "loop_instructions": 3236162,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 584842,
+      "loop_instructions": 487647,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5310690,
+      "loop_instructions": 5213495,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12395394,
+      "loop_instructions": 12297804,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 247072902,
+      "loop_instructions": 246975312,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 1,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 334175,
+      "loop_instructions": 240138,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3330199,
+      "loop_instructions": 3236162,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 584842,
+      "loop_instructions": 487647,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5310690,
+      "loop_instructions": 5213495,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12395394,
+      "loop_instructions": 12297804,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 247072902,
+      "loop_instructions": 246975312,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 2,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 700,
+      "instructions": 334175,
+      "loop_instructions": 240138,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 14336,
+      "instructions": 3330199,
+      "loop_instructions": 3236162,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarRead"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 1099,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 584842,
+      "loop_instructions": 487647,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 3047,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 5310690,
+      "loop_instructions": 5213495,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "ScalarWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 12395394,
+      "loop_instructions": 12297804,
+      "operations": 100,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    },
+    {
+      "after": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "after_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "before": {
+        "allocated_blocks": 16,
+        "allocated_bytes": 36352,
+        "counter": 7,
+        "first_marker": 11,
+        "live_resources": 5,
+        "neighbor": 97,
+        "payload_bytes": 8192,
+        "payload_sha256": "6d40b56c7f87dd69cbf896733d9eab8d631cb1d2a5b994236972700504273e3a",
+        "placement_stable": true,
+        "primary_markers": [
+          11,
+          11
+        ],
+        "second_marker": 23
+      },
+      "before_capacity": {
+        "stable_capacity_bytes": 1114112,
+        "wasm_capacity_bytes": 17891328
+      },
+      "checksum": 0,
+      "instructions": 247072902,
+      "loop_instructions": 246975312,
+      "operations": 2048,
+      "placement": "stable",
+      "trial": 3,
+      "verified": true,
+      "work": "DuplicateHandleWrite"
+    }
+  ],
+  "source_and_wasm_rechecked_after_run": true,
+  "status": "complete",
+  "trials": 3,
+  "workload": {
+    "operations": [
+      100,
+      2048
+    ],
+    "payload_bytes": 8192,
+    "snapshot": "restore installed populated state before every measured call",
+    "warmups": 0
+  }
+}

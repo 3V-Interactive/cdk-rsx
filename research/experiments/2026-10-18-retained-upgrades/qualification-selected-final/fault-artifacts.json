@@ -1,0 +1,46 @@
+[
+  {
+    "name": "bad-map-format",
+    "expected_error": "SchemaMismatch",
+    "source": "ver1/crates/cdk-rsx-collections/src/retained/map.rs",
+    "original_sha256": "fb2f9d4ee1188b53143d54a1504a0ad280d879fa148b534ce8d7dc24c0fd5dd2",
+    "modified_sha256": "cbe74dffdb2ac8ad6e76051fd552ea5ab6d1c84a694145c11d18c9b0d6903b20",
+    "source_diff": "diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map.rs b/ver1/crates/cdk-rsx-collections/src/retained/map.rs\nindex 6a418c3..4d18be8 100644\n--- a/ver1/crates/cdk-rsx-collections/src/retained/map.rs\n+++ b/ver1/crates/cdk-rsx-collections/src/retained/map.rs\n@@ -30,7 +30,7 @@ const LINK_SHIFT: u32 = 2;\n const LINK_LIMIT: u64 = (ADDRESS_MASK as u64) << LINK_SHIFT;\n const NONE: u32 = u32::MAX;\n const KIND: u32 = 0x524d_4150;\n-const FORMAT: u64 = 4;\n+const FORMAT: u64 = 5;\n \n struct Layout<K, V>(PhantomData<(K, V)>);\n impl<K: Retained, V: Retained> Layout<K, V> {\n",
+    "wasm_sha256": "b9230a3fe8f1291054ac39a93b51517b5ce6edb49191f390fad603da562f330a",
+    "wasm_bytes": 1422802,
+    "transformer_sha256": "3ab0ffd961921afbb41904a6ebdb1179da99705f1fbebeb2b81cffddf238788a"
+  },
+  {
+    "name": "bad-platform",
+    "expected_error": "unreachable",
+    "source": "ver1/crates/cdk-rsx-platform/src/profile.rs",
+    "original_sha256": "a66ee04f087cc5f8ebc83c7ec141c5521d258e69446e1af32e742f0b6ca39843",
+    "modified_sha256": "273ef6de4edaf7fe5183fe130a28a9daf87bbf7bb258ebb741ad265db019ea49",
+    "source_diff": "diff --git a/ver1/crates/cdk-rsx-platform/src/profile.rs b/ver1/crates/cdk-rsx-platform/src/profile.rs\nindex 4b5dedd..091c4d5 100644\n--- a/ver1/crates/cdk-rsx-platform/src/profile.rs\n+++ b/ver1/crates/cdk-rsx-platform/src/profile.rs\n@@ -12,7 +12,7 @@ pub const ARENA_BASE: usize = BOOTSTRAP_BASE;\n pub const ARENA_LIMIT: usize = 6 * 1024 * 1024 * 1024;\n pub const ANCHOR_SIZE: usize = 64;\n pub const WASM_PAGE: usize = 65536;\n-pub const PLATFORM_FORMAT: u64 = 1;\n+pub const PLATFORM_FORMAT: u64 = 2;\n \n /// Fixed words checked before startup writes or Rust runtime initialization.\n /// The remaining words at 16/24 are the dynamic logical length/complement.\n",
+    "wasm_sha256": "79319e1f3b1e95872cd4b6183e883e386b68a54a4d76447e1936f70c28b2972b",
+    "wasm_bytes": 1422797,
+    "transformer_sha256": "b45c8e26599adafe147460561da7d1a7d252f70b9087e029c18e3807649f7e81"
+  },
+  {
+    "name": "bad-allocator",
+    "expected_error": "UnsupportedFormat",
+    "source": "ver1/crates/cdk-rsx-store/src/storage.rs",
+    "original_sha256": "b04ee27681b49c1a730dd9e9f0405159ef1b457b6a4d8b7424996f7a3356649f",
+    "modified_sha256": "c06e1c93bc7a40ba9bb8bc8ca8b62d781e584b4d1744787da3504a0ed50f66f0",
+    "source_diff": "diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs\nindex 2980cf3..12dc0a6 100644\n--- a/ver1/crates/cdk-rsx-store/src/storage.rs\n+++ b/ver1/crates/cdk-rsx-store/src/storage.rs\n@@ -745,7 +745,7 @@ pub struct StorageStats {\n }\n \n const MAGIC: &[u8; 8] = b\"ICRMEM10\";\n-const FORMAT: u64 = 10;\n+const FORMAT: u64 = 11;\n const HEADER: u64 = 512;\n const SLOTS_PER_PAGE: u64 = 64;\n const DESC_SIZE: u64 = 240;\n",
+    "wasm_sha256": "ed5c20d65b785b2f74a60d2c6ba823b363fb7cb4bb0e576c2d8b84b8ac81eaa6",
+    "wasm_bytes": 1422797,
+    "transformer_sha256": "3ab0ffd961921afbb41904a6ebdb1179da99705f1fbebeb2b81cffddf238788a"
+  },
+  {
+    "name": "bad-native-geometry",
+    "expected_error": "SchemaMismatch",
+    "source": "ver1/crates/cdk-rsx-collections/src/retained/arena.rs",
+    "original_sha256": "6472b7d7b17edc7d1794c09235e74d3e5e9b1a6f7e2f0214316e829a63691801",
+    "modified_sha256": "42910affda5bfe43c8477ee0a9c27d6ae62d695301ca6bd7890f6d4b8c51e2ad",
+    "source_diff": "diff --git a/ver1/crates/cdk-rsx-collections/src/retained/arena.rs b/ver1/crates/cdk-rsx-collections/src/retained/arena.rs\nindex 521311b..5e033a0 100644\n--- a/ver1/crates/cdk-rsx-collections/src/retained/arena.rs\n+++ b/ver1/crates/cdk-rsx-collections/src/retained/arena.rs\n@@ -137,7 +137,7 @@ pub(super) const fn segment_slots(stride: usize) -> usize {\n     let maximum = if stride == 0 {\n         1 << 16\n     } else {\n-        (256 * 1024 - 64) / stride\n+        (128 * 1024 - 64) / stride\n     };\n     let maximum = if maximum == 0 { 1 } else { maximum };\n     1 << (usize::BITS - 1 - maximum.leading_zeros())\n",
+    "wasm_sha256": "947c51ba4e3f1ebbb1da5acd6bd36c251b02e794774791e43282a8142424ef03",
+    "wasm_bytes": 1422825,
+    "transformer_sha256": "3ab0ffd961921afbb41904a6ebdb1179da99705f1fbebeb2b81cffddf238788a"
+  }
+]

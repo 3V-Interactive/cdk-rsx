@@ -1,0 +1,55 @@
+from pathlib import Path
+import csv, hashlib, io, json, statistics, subprocess
+
+root=Path.cwd();out=root/'rrt/tmp/native-projection/head';out.mkdir(exist_ok=False)
+binary=root/'rrt/tmp/native-projection/fields.bin'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+paths=[p for folder in ['ver1/crates','rrt/crates','rrt/research/experiments/native-head-engine']
+       for p in (root/folder).rglob('*') if p.is_file() and p.suffix in ['.rs','.toml','.lock']]
+inputs={str(p.relative_to(root)):sha(p) for p in sorted(set(paths))}
+rows=[];runs=[]
+families={'query':['query_full','query_fields'],
+          'scalar':['scalar_full','scalar_fields','scalar_modify'],
+          'owning':['owning_full','owning_fields']}
+for pair in range(3):
+    for count in [1,16,128]:
+        for family,modes in families.items():
+            iterations=2048 if family=='query' else 512 if family=='scalar' else 128
+            order=modes[pair%len(modes):]+modes[:pair%len(modes)]
+            for mode in order:
+                command=[str(binary),mode,str(count),str(iterations)]
+                p=subprocess.run(command,capture_output=True,text=True)
+                label=f'{pair}-{count}-{mode}'
+                (out/(label+'.csv')).write_text(p.stdout)
+                (out/(label+'.stderr')).write_text(p.stderr)
+                runs.append({'pair':pair,'command':command,'status':p.returncode,'binary_sha256':sha(binary)})
+                assert p.returncode==0,(label,p.stderr)
+                parsed=list(csv.DictReader(io.StringIO(p.stdout)));assert len(parsed)==1
+                row={k:(int(v) if k!='mode' else v) for k,v in parsed[0].items()}
+                row.update(pair=pair,family=family,total_ns=row['work_ns']+row['cleanup_ns'])
+                assert row['final_retired']==0
+                rows.append(row)
+summary=[]
+for family,modes in families.items():
+    for count in [1,16,128]:
+        selected=[r for r in rows if r['family']==family and r['count']==count]
+        for mode in modes[1:]:
+            item={'family':family,'count':count,'control':modes[0],'candidate':mode}
+            for metric in ['work_ns','cleanup_ns','total_ns','allocated_bytes','retained_resources','private_slot_bytes','physical_bytes']:
+                ratios=[]
+                for pair in range(3):
+                    a=next(r for r in selected if r['pair']==pair and r['mode']==modes[0])
+                    b=next(r for r in selected if r['pair']==pair and r['mode']==mode)
+                    for invariant in ['iterations','slot_bytes','checksum','final_live','final_retired']:
+                        assert a[invariant]==b[invariant],(family,count,mode,invariant)
+                    ratios.append(b[metric]/a[metric])
+                item[metric+'_ratio_median']=statistics.median(ratios)
+            summary.append(item)
+changed=[p for p,h in inputs.items() if sha(root/p)!=h];assert not changed,changed
+for name,data in [('rows.json',rows),('runs.json',runs),('summary.json',summary),
+                  ('receipt.json',{'source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                                   'inputs':inputs,'source_unchanged':True,'binary_sha256':sha(binary),
+                                   'process_count':len(runs),'pairs':3,'scope':'host native mechanism, full per-command Module scopes and final cleanup; no IC projection'})]:
+    (out/name).write_text(json.dumps(data,indent=2)+'\n')
+for r in summary: print(r['family'],r['count'],r['candidate'],'work',round(r['work_ns_ratio_median'],4),
+                       'total',round(r['total_ns_ratio_median'],4),'allocated',r['allocated_bytes_ratio_median'],flush=True)

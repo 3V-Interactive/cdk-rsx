@@ -1,0 +1,126 @@
+{
+  "selectedCommit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "baselineCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "files": {
+    "default156-before": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/final-main-v3/writes-run/result.json",
+      "bytes": 4929930,
+      "sha256": "815e176af1326558cdb10bb86973c1a45a6a9b92192eeb81be72095237919bee"
+    },
+    "default156-before-shutdown": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/final-main-v3/writes-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "4a6b436f3e053bf2ccd32fc6a8ff9ed53965c863403cdb3ef77b7fcf6b610c72"
+    },
+    "default156-after": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/writes-run/result.json",
+      "bytes": 4930290,
+      "sha256": "865562406e39c91597bab5eeb2afe8a7b590176e4e300da0f55ec3afc114e73b"
+    },
+    "default156-after-shutdown": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/writes-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "937cb3cc4a936b91f746b47d3ceb915486ab54888c7c72e7d66f0cad278be495"
+    },
+    "default156-comparison": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/papers/report/default156-comparison.json",
+      "bytes": 1126418,
+      "sha256": "1d06afbc0d3378a8d6d679d4793f58d120561bb69fdb468ffc9d54765faaf6a1"
+    },
+    "slot8-before": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/slot-baseline-v2/result.json",
+      "bytes": 262154,
+      "sha256": "34615f58c08306336413a6e7d219a8407b461c52eb96922cb07f4d210b682037"
+    },
+    "slot8-before-shutdown": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/slot-baseline-v2/session/shutdown.json",
+      "bytes": 234,
+      "sha256": "e9b4c348f46d9a02350dae96c49b7ecffb987e6fa28b38c573c1e3449f815082"
+    },
+    "slot8-after": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/slot-run/result.json",
+      "bytes": 261896,
+      "sha256": "501710f1c6b749ef9fd3a87b9e036bb9b6899283e93f7d4f3d2481d9a6202ff9"
+    },
+    "slot8-after-shutdown": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/slot-run/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "e7e5c3c4a4e3f2edd3acfce67f1c351c21cf8b3bd0115fec00961cfc197ee187"
+    },
+    "slot8-comparison": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/papers/report/slot8-comparison.json",
+      "bytes": 59978,
+      "sha256": "1fac4b5d15d5fed2816bb1e8dae9649073050a5f59995351ec3e45955f0b75d1"
+    },
+    "comparisonTool": {
+      "path": "/srv/shared/code/icrustmem/bench/minima-writes/compare.mjs",
+      "bytes": 2628,
+      "sha256": "a1871afaf2fa1d8ad82308b36f88f21beb17123774f630b5ac78c89553cf2b38"
+    },
+    "native": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-native-v2/receipt.json",
+      "bytes": 802,
+      "sha256": "4c7bd277aab7360ef003f70f28749aeec9a757664605bc698b3ca40f684faed5"
+    },
+    "nativeLog": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-native-v2/native.log",
+      "bytes": 49348,
+      "sha256": "ccdd9d11364749677daffa8fa2e0e556e79a383f23c6573fd33f15994c165a1c"
+    },
+    "runtimeReuse": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/engine/final-main-v2-runtime-reuse.json",
+      "bytes": 12295,
+      "sha256": "4ca72a2f7cb73fb719ceadfc14844e2efe019c21bef71438d693a635f6cafdab"
+    },
+    "preliminaryComparison": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/candidate/write-comparison.json",
+      "bytes": 1126694,
+      "sha256": "220637209905702944ccdb500d2dc03713fa51a68376b7ffc3a7295a29306088"
+    },
+    "preliminaryAudit": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/sketches/candidate-raw-audit-summary.json",
+      "bytes": 5461,
+      "sha256": "cb42238c63e3d027472972aa8bb759eb8f3c57d839dbfe0e354e2b9ececa7480"
+    },
+    "scalarWatProof": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/engine/codegen/scalar-body-equivalence.json",
+      "bytes": 7485,
+      "sha256": "bcd034e710a74c996ae3c85eaa29cef50fe40af0d391ad243152a2376f5a8077"
+    },
+    "defaultFixtureProof": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/sketches/fixture-final-main-v2-default156.json",
+      "bytes": 4962,
+      "sha256": "dc0bb7ad4d3ed2a9e13fd65af99236e6a24d166d7b4a9adb3b172a94672ac1c6"
+    },
+    "slotFixtureProof": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/sketches/fixture-final-main-v2-slot8.json",
+      "bytes": 3668,
+      "sha256": "3d83e5efdca8092245685a201d3883a252fb695ec7dd69e03e538c203680502c"
+    },
+    "slotRawAudit": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/sketches/final-main-v2-slot8-raw-audit.json",
+      "bytes": 624773,
+      "sha256": "7b9d723f3fe5c930459a667cd8fa02ceb9efdeb0300cd43cf7b006c470537363"
+    },
+    "defaultRawAudit": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/sketches/final-main-v2-default156-raw-audit.json",
+      "bytes": 6238822,
+      "sha256": "fd770fecbeed4d115929c9e219604b15d5ec8e5b4e19225f12b6c89a312170af"
+    },
+    "existing426": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/comparison.json",
+      "bytes": 6289527,
+      "sha256": "84748ffc57f2148d7399dfdc87b419d0beef956625d7f0c7e4123e4f59b0029f"
+    },
+    "existing426Csv": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/functions.csv",
+      "bytes": 87210,
+      "sha256": "85f4d8d08d62b46ed4a9ba2b1424f912d7e85909dfbec3ca97d9479647a57dc8"
+    },
+    "existing426Coverage": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/bench/final-existing426-v2-comparison/coverage.md",
+      "bytes": 2694,
+      "sha256": "a3bfc4ca8eaca1eddb19cca9a5d128cdd56e28831ab751ff06b0db84126a705d"
+    }
+  }
+}

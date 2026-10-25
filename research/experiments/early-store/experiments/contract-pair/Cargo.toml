@@ -1,0 +1,5 @@
+[workspace]
+members = ["producer", "consumer"]
+resolver = "3"
+[workspace.dependencies]
+cdk-rsx-store = { path = "../../../crates/cdk-rsx-store", default-features = false }

@@ -1,0 +1,16 @@
+{
+  "status": "AUTHORIZED_FROZEN_SDK_SOURCE_HANDOFF",
+  "source_root": "/srv/shared/code/icrustmem/playground/se-bulk-reset",
+  "commit": "c5c905dc2b3b7da6b9888336bd084d38c244cad3",
+  "main_head_at_apply": "904f811d",
+  "main_product_equivalent": true,
+  "main_product_apply_receipt": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-product-apply.json",
+  "source_freeze": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/source-freeze.json",
+  "source_freeze_sha256": "5d53b23c5a0cf1f94c6697bde2eaaea05e93aacbc6b94e88e9c80f4972fd8016",
+  "native_checks": 434,
+  "source_peer": "PASS a78b97b4f3e438dbcf90517560b2e30a8f5ff310c00e426dbd6b6af9374d381a",
+  "canonical_and_actual_sdk_qualification": "IN_PROGRESS_NOT_YET_ACCEPTED",
+  "target": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target",
+  "target_lock": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/page-bins/target.lock",
+  "build_after": "Hot actual-Main canonical core/callback/Nyxus/Hylix batch releases target. App build/report must not hold up SDK merge/commit."
+}

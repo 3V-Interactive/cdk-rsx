@@ -1,0 +1,27 @@
+{
+  "phase": "memory",
+  "started_utc": "2026-10-18T00:47:08.451241+00:00",
+  "finished_utc": "2026-10-18T00:50:42.743967+00:00",
+  "exit_code": 0,
+  "source_unchanged": true,
+  "source_inventory_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "source_files": 361,
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/cleanup/run-pocketic.py",
+    "--log",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/final-qualification/memory.log",
+    "--receipt",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/final-qualification/memory-processes.json",
+    "--",
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/final-qualification/memory.sh"
+  ],
+  "qualifier_sha256": "6e1c2208d0ca7ca60f55109b241112d7e6f157e76dae8e66f4ec02df4f2728d0",
+  "process_helper_sha256": "01dae3429d101c3ad8f72822c21f7c9711fdd012010d9558fa7a4acc8f07f934",
+  "script_sha256": "7bb492a0ed0f310edc82cab26af5042f75a38db199a7448a97bda5b4cf5d59da",
+  "log_sha256": "18a8a9a7876316cabad2aa5b3b4b106e9b2abfed96531bc1386a66569c4267d0",
+  "rust_test_executions": 0,
+  "rust_suites": 0,
+  "ignored": 0
+}

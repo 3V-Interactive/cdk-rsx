@@ -1,0 +1,90 @@
+{
+  "status": "NATIVE_PASS_SOURCE_REVIEW_PASS_IC_PENDING",
+  "commit": "40f40c5665f0a4b25e1bd89207244c9c51585aa8",
+  "base": "eaf439b0da504932f3ac7558a378ce40fe9ce372",
+  "worktree": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/worktrees/ic-review",
+  "clean_worktree": true,
+  "patch_sha256": "cd8a42e446fd9915b6b6dea73eddd22912aea02951274a7b02dc5943dd829976",
+  "files": [
+    {
+      "path": "docs/runtime-memory.md",
+      "sha256": "2e9255615d873a249f0ba33982747f63e6153c171a21f10c350015ee7467a6c2"
+    },
+    {
+      "path": "docs/wire.md",
+      "sha256": "17941a23b6238bc12804390abf3dbdd1830698e8d2cde677873b751882c8d4b2"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+      "sha256": "3156a767fcda12aba0cd2fc7e4ab2daffc45bbdf9693e1b27d7ac302bd5a994b"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-macros/src/export.rs",
+      "sha256": "9bedf874f899b4e7851cdf2779ab801599351b2e9cd2cdfa216e8fe257f05ebf"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/src/lib.rs",
+      "sha256": "b39acf03b749f1dcb7815458dd490d793ef63a46ff01e78c2d8cbac190ac40ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs",
+      "sha256": "b1cf282e510bf42afeb0097cfa644e902953882c4a3d1c54935c195e8292b8f1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/memory.rs",
+      "sha256": "e007d33453cebfda25156160516ca9216256f1478ae3f9e47f2c3cea1a7d3dae"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wasm.rs",
+      "sha256": "024dac9ba8bc56503282f3d1377f09f200132e249e309069c06e6ee4b7cd2f28"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx/src/wire.rs",
+      "sha256": "850a6461b8bc7ae330a6dc52355f8304dc0851ec1fea6d65085659dc671b7b84"
+    }
+  ],
+  "tests": {
+    "packages": [
+      "cdk-rsx-ic-wire",
+      "cdk-rsx-wire",
+      "cdk-rsx-macros",
+      "cdk-rsx"
+    ],
+    "unit_integration_passed": 41,
+    "doctests_passed": 11,
+    "raw_export_recheck_passed": 1,
+    "serial": true,
+    "locked": true,
+    "offline": true,
+    "native_lock": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/native.lock",
+    "warm_target": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native",
+    "logs": [
+      {
+        "path": "inline-codec-native.log",
+        "sha256": "7686161aa2fbc318eea25a50eb68fd9c046873d0671d7e509d45f30ec260bd40"
+      },
+      {
+        "path": "inline-codec-raw-export.log",
+        "sha256": "b9c9927e33f6b5526677d3ed4cf808dfcb878ae969c8c5ffc88556dd99c8f570"
+      }
+    ],
+    "rustfmt_check": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "review": {
+    "wire_bytes": "unchanged; differential tests against independent upstream encoder",
+    "limits": "same byte, node, allocation and depth accounting; no empty/unit special case",
+    "small_request_bytes": 256,
+    "small_reply_bytes": 256,
+    "serialize_passes": 1,
+    "reply_value_drop": "before consumer, matching prior owned-encode send order",
+    "large_request": "try_reserve_exact then full initializing IC copy; allocation failure traps",
+    "large_reply": "try_reserve_exact, byte-cap bounded requests, no callback on error",
+    "borrow_lifetime": "DeserializeOwned request; callback result cannot borrow reply input (compile-fail)",
+    "profiling_scope": "WIRE_DECODE and WIRE_ENCODE preserved",
+    "transient_roots": "none added",
+    "wire_policy": "exact source identity changes; no claimed baseline-to-candidate memory compatibility",
+    "ic_page_gain": "pending exact artifact measurement",
+    "no_wasm_build_or_pocketic_call": true
+  }
+}

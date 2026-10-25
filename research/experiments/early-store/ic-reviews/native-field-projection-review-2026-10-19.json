@@ -1,0 +1,87 @@
+{
+  "scope": "Independent read-only IC memory-safety and cost review; no build, test or benchmark rerun.",
+  "source_revision": "343cc9c4e2ecfc9c2b15ff70751a6e71c439d4e5",
+  "base_revision": "830e9b5f",
+  "tree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection",
+  "result": "No remaining source-review blocker for the isolated native prototype; not IC-qualified/selected.",
+  "prior_findings": [
+    {
+      "source": "8c11cfa0",
+      "finding": "Safe public hidden Field constructor could forge a private-field token.",
+      "resolution": "Unsafe authorization constructor plus generated typed marker and source-visible token fields; E0133/E0616 compile-fail gates reported."
+    },
+    {
+      "source": "8c11cfa0",
+      "finding": "Public Record with private custom Native field risked exposing the private type via public FieldSpec associated Value.",
+      "resolution": "Marker self type includes Record, Value and index; focused public/private custom Native case reported passing."
+    }
+  ],
+  "invariants": [
+    "Current typed collection/index admission establishes full resource identity, domain, owner, serial/liveness, layout and current private address before selected reads.",
+    "Custom Native lowering finishes before current lookup; no cached private address survives arbitrary lowerer reentry. Missing-key temporaries keep ordinary Write finalization.",
+    "Identity-only modify receives detached values and no Store/arena loan; safe borrowing/unique Memory authority prevents successful overlapping mutation of this entry.",
+    "Only exact selected whole fields are read/written; compile-time same-record/distinct-index and bound checks plus existing Retained I/O preserve alignment, initialized padding and unselected bytes.",
+    "One ReferenceChanges batch nets selected aliases before ordinary positive-before-negative ownership publication; unselected multiplicities remain.",
+    "All loans end before lifting/edit/ownership work; publication reacquires current arena after possible graph growth and advances one ordinary revision. IC traps still own whole-execution rollback.",
+    "No new saved slot layout, persisted token/address, per-field runtime epoch or mutable view across await. Existing contract admission remains required on KEEP/upgrade."
+  ],
+  "cost_hypotheses": [
+    "Grouped update concretely avoids repeated index lookups/full-head lowering/publication for selected changes; no runtime overlap scan or independent field allocation.",
+    "Read projection can avoid unused field copies/custom lifts, but optimizer can already eliminate some unused full snapshots; native read-only gains are not an IC estimate.",
+    "Actual retained backend lends a zero-copy full-V-sized window; only emitted selected loads/stores determine touches. Requested loan size does not prove a copy or tracking charge.",
+    "Pinned fc218 tracking charges first64KiB access and first dirty separately; narrower logical fields do not prove fewer80k events without actual placement/access evidence.",
+    "Historical phase4 coarse Cell percentages predate selected NativeMap heads and cannot be assigned as current field API savings."
+  ],
+  "qualification_boundaries": [
+    "Author reports seven focused native cases and six compile-fail docs at343, including real duplicate project/update E0080. Reviewer did not rerun them.",
+    "Author reports final343 matched63-process host probe; Takt remaining/queued adaptation is separate later source/performance evidence.",
+    "Selected field-owning alias/trap/KEEP behavior still requires actual IC qualification; no throughput/capacity gain inferred."
+  ],
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/retained/projection.rs": "b62c9d3dc93ee043bcc230e9d7ce1992ba5f520ea6ff98803ee8615697bd9d07",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "6ba6ec308b7acf12ba73a3c0908438971870fa4f30482a7521e7c74c4bcde364",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "ee8f2929ea7db891260ceba8b6bfcea0c5ba0ee154d1efda9cd1efefc5924e55",
+    "ver1/crates/cdk-rsx-store-derive/src/native.rs": "c39a14eb6c67d29be7462195cbbacb6de185a9d3ac865c01b09338cea7f63f3c",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "86ddb782fa950bc61660acc9e1cb337ac8e2da9e868b969bca949415fad6921f",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "c50decf475a9ed29f023d70b64fb7dc031890fdbe3a75fdf73159205cf9385a8",
+    "ver1/crates/cdk-rsx-collections/tests/native_projection.rs": "3a319f7ddf7aa94c00fc403656d0585ccdd295d04a698676f1770a77fc56289a",
+    "rrt/research/native-map-field-access-2026-10-19.md": "f777e4d7aeb7c9271f3f00faab8a31e7788a5f0a9928439a68906ddea008d27b"
+  },
+  "author_reported_final_native_probe": {
+    "source": "343cc9c4",
+    "fresh_processes": 63,
+    "pairs": 3,
+    "query_iterations": 32768,
+    "scalar_iterations": 8192,
+    "owning_iterations": 2048,
+    "sizes": [
+      1,
+      16,
+      128
+    ],
+    "complete_work_cleanup_ratios": {
+      "scalar_project_update": [
+        0.7934,
+        0.781,
+        0.7671
+      ],
+      "scalar_single_lookup_modify": [
+        0.7738,
+        0.733,
+        0.7208
+      ],
+      "readonly": [
+        0.9488,
+        0.9826,
+        0.9874
+      ],
+      "owning": [
+        0.9687,
+        0.9839,
+        0.9771
+      ]
+    },
+    "all_resource_allocation_private_backing_counters_equal": true,
+    "reviewer_reexecuted": false
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "scope": "Exact small native/static qualification transcripts plus the preserved expected baseline/style/KEEP-fixture diagnostic failures. Narrow final git add -f only; no broad log unignore, no compiled binaries.",
+  "files": [
+    {
+      "path": "research/artifacts/2026-10-17-round3/allocator-lean-release/native.log",
+      "bytes": 10743,
+      "sha256": "6b719d9ebcf3245511dd407329f1a99e7c6a42b83fc551d6e06bb2517861bfe7"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/allocator-paired-counters/native.log",
+      "bytes": 10675,
+      "sha256": "4a905d9264c739780cee294af277fc12e2ce0489d0f730202890f22bbfa8ed6a"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-geometry64/native.log",
+      "bytes": 4456,
+      "sha256": "5eea3e16b39071f35283beb656ad17ec5cbc2302e7d6c4b00f99515fede0f419"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-layout/native.log",
+      "bytes": 4545,
+      "sha256": "6a3fec67b50061c056c3e74d8c3086fa5b974bdee1fe50f48ef3c4e8c23bcfed"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-reads/native.log",
+      "bytes": 4458,
+      "sha256": "9a545a24d7643d8eea6922559316ee8c15f7cd1e9e51f0f26efa529ee40d8d6f"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/object-read-fusion/native.log",
+      "bytes": 35651,
+      "sha256": "624843429731bb1a19d54c703c169e5028f09dc1e04fbf800015aca77967acd3"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/radix-pooled-values/native.log",
+      "bytes": 4710,
+      "sha256": "ba248b3bab6509535192dd0fdbe9d9078eb8d4f00932d5bc6d85c08a6a9fe7ba"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/object-read-fusion/baseline-trace-expected-failure.log",
+      "bytes": 2101,
+      "sha256": "d3be0a14bb648275f4f7aa1c593deeab103c083c6c576846899c7ebdc3435178"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/native-all.log",
+      "bytes": 89783,
+      "sha256": "2ea29cfecaffcfbe343e810faeb87ffddf87d84b246d0b14d35b33d14e0b0279"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/shop-v1.log",
+      "bytes": 1126,
+      "sha256": "5e3930f20b1a86d9c037f0af77f19faaf53f062229f434a8b4bc279863df0009"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/store-no-derive.log",
+      "bytes": 16777,
+      "sha256": "3f42a5e797d78e4e38bd3c5844182b58056423db5713b5cd4c7413b5d95d9cdd"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/collections-no-derive.log",
+      "bytes": 35996,
+      "sha256": "5e5bdc9b7306a99574dcced69aaf9e0864baf0d69cb23ba048a80d0eb482e141"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/static-contracts.log",
+      "bytes": 8808,
+      "sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/source-policy.log",
+      "bytes": 151,
+      "sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/wasm-contracts.log",
+      "bytes": 245,
+      "sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-final/affected-native.log",
+      "bytes": 4955,
+      "sha256": "6b3d959bc16954debf707be104c7c9cb71354c15e459c5467f59fbdbba6d393f"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/qualification-2048/format.log",
+      "bytes": 1556,
+      "sha256": "124bfe07d1dffcf48c1764b2aeafc794ef721c5fe26bc27c8a39d19afda89012"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/width-2048/pooling-retained.log",
+      "bytes": 566,
+      "sha256": "0191915c3062875ae261ef33a45886738bd384ff2f19828fe84bb019e37b44d9"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/width-2048/pooling-stable.log",
+      "bytes": 574,
+      "sha256": "bf4f33fab1679b711bd485116fd0adcf211563eb5b80edde0bcb7522c0081fae"
+    }
+  ],
+  "total_bytes": 237876
+}

@@ -1,0 +1,242 @@
+{
+  "format": 1,
+  "scope": "Focused combined ValueSlot actualIC lifecycle qualification; no throughput claim and no repetition of old-format controls",
+  "sdk_revision": "8efd07be36f47c0da408f5ffa4b368ff047da92f",
+  "sdk_compiled_inputs_identical_to": "3a2c1606",
+  "passed": true,
+  "actual_ic_checks": 10,
+  "actual_ic_wall_seconds": 5.339018981000001,
+  "source_files": 317,
+  "source_unchanged_after_build_and_IC": true,
+  "source_snapshot_sha256": "c126ee42cd43f4d291545a46c40340ba555b9bab341de041f7188a07968b3169",
+  "archive_sha256": "f54bdd6b022eda9296aa31358196e0f51cdc9fd3401f86b4f4d1c091282ad369",
+  "archive_bytes": 1628404,
+  "files": {
+    "actual/actual-ic-receipt.json": {
+      "sha256": "00a61b362de73987ec5107b90fc205474a49dd12f324ef23f9277ee6954684fc",
+      "bytes": 89365
+    },
+    "actual/build-receipt.json": {
+      "sha256": "cf4d8cfbe79042575992d8a581269327804fce23d8d97b27160d4c4d0c2e89bf",
+      "bytes": 42784
+    },
+    "actual/incompatible/bindings.mjs": {
+      "sha256": "62645d9cd6b4ae845225a4841a1e3ae6e28e8af28a7ad0b5e8c8ff7dbf95905a",
+      "bytes": 1273
+    },
+    "actual/incompatible/value-slot-lifecycle.SHA256SUMS": {
+      "sha256": "a1d226dcab4383f7387851d40ded3600b9bbb902a8b23ee57506e524be21c53f",
+      "bytes": 581
+    },
+    "actual/incompatible/value-slot-lifecycle.build.json": {
+      "sha256": "758a5113af9c1a9c8147042f53f64eb75bc2e1ccedb9d1da8bbe2cd783ee2512",
+      "bytes": 1503
+    },
+    "actual/incompatible/value-slot-lifecycle.did": {
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "bytes": 751
+    },
+    "actual/incompatible/value-slot-lifecycle.inspect.json": {
+      "sha256": "e9c38cf3188fd2fb9a8b0c071e7f806735d09159dd660652609dbb839d78b0fa",
+      "bytes": 58
+    },
+    "actual/incompatible/value-slot-lifecycle.memory.json": {
+      "sha256": "2231e91a8944c622c79c107e217e70d743abcd01c55d231707bf9ab3a3c78af5",
+      "bytes": 626
+    },
+    "actual/incompatible/value-slot-lifecycle.toolchain.txt": {
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "actual/incompatible/value-slot-lifecycle.wasm": {
+      "sha256": "b5f5b7bfd1140c79244d077a4a5804415b5eb8e057f2c7b92f7d6882a6c62e85",
+      "bytes": 930998
+    },
+    "actual/incompatible.log": {
+      "sha256": "52bb49f087dd9273947e2c1cca63492828451796608010246a0046774618a022",
+      "bytes": 4639
+    },
+    "actual/native-focused.log": {
+      "sha256": "f3e0d258ca7ae40baefe5c4cee7d0a4a6e9efc2d2ca6ab5087c69435bbf73846",
+      "bytes": 587
+    },
+    "actual/replacement/bindings.mjs": {
+      "sha256": "62645d9cd6b4ae845225a4841a1e3ae6e28e8af28a7ad0b5e8c8ff7dbf95905a",
+      "bytes": 1273
+    },
+    "actual/replacement/value-slot-lifecycle.SHA256SUMS": {
+      "sha256": "9e37efe60f4de5cb9099a606c4ba154855e5ac877864ee95b6c997314257dad2",
+      "bytes": 581
+    },
+    "actual/replacement/value-slot-lifecycle.build.json": {
+      "sha256": "c3b07f681d1dc9598424447d96646232d2d0a04d23bf96243e1cb11a439140ee",
+      "bytes": 1515
+    },
+    "actual/replacement/value-slot-lifecycle.did": {
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "bytes": 751
+    },
+    "actual/replacement/value-slot-lifecycle.inspect.json": {
+      "sha256": "9f826a2dc1953e204af1a5d78a1740319d32dc0841d743477eb594a52307021a",
+      "bytes": 58
+    },
+    "actual/replacement/value-slot-lifecycle.memory.json": {
+      "sha256": "2231e91a8944c622c79c107e217e70d743abcd01c55d231707bf9ab3a3c78af5",
+      "bytes": 626
+    },
+    "actual/replacement/value-slot-lifecycle.toolchain.txt": {
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "actual/replacement/value-slot-lifecycle.wasm": {
+      "sha256": "f73a7129093745c619bba2527bc2399ebb8a616d478cd933c488123890169e49",
+      "bytes": 930989
+    },
+    "actual/replacement.log": {
+      "sha256": "169a378aaa3504b36e6fd8bca6e3becaa773b1cc72e81c5a51eb5106441ea909",
+      "bytes": 4639
+    },
+    "actual/source.json.gz": {
+      "sha256": "c126ee42cd43f4d291545a46c40340ba555b9bab341de041f7188a07968b3169",
+      "bytes": 775368
+    },
+    "actual/v1/bindings.mjs": {
+      "sha256": "62645d9cd6b4ae845225a4841a1e3ae6e28e8af28a7ad0b5e8c8ff7dbf95905a",
+      "bytes": 1273
+    },
+    "actual/v1/value-slot-lifecycle.SHA256SUMS": {
+      "sha256": "dc0fec7672342c7c94b251157b941ac2a5d993c36eb34ca3c3b36db4383188b4",
+      "bytes": 581
+    },
+    "actual/v1/value-slot-lifecycle.build.json": {
+      "sha256": "a43d73a080420e3c6805b287e5e43a6ebd3159f95bf314ee2a4b62c8b6bce7a2",
+      "bytes": 1441
+    },
+    "actual/v1/value-slot-lifecycle.did": {
+      "sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9",
+      "bytes": 751
+    },
+    "actual/v1/value-slot-lifecycle.inspect.json": {
+      "sha256": "9f826a2dc1953e204af1a5d78a1740319d32dc0841d743477eb594a52307021a",
+      "bytes": 58
+    },
+    "actual/v1/value-slot-lifecycle.memory.json": {
+      "sha256": "2231e91a8944c622c79c107e217e70d743abcd01c55d231707bf9ab3a3c78af5",
+      "bytes": 626
+    },
+    "actual/v1/value-slot-lifecycle.toolchain.txt": {
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "actual/v1/value-slot-lifecycle.wasm": {
+      "sha256": "c8a81e457f23cb3ada85660cfcd8c8cc598c31bd9c225b2f768385bd3ebbcf70",
+      "bytes": 930989
+    },
+    "actual/v1.log": {
+      "sha256": "88e339e8873f976ca8685168986c90af6b5e9454ed9659443d39a56c719f7b43",
+      "bytes": 5334
+    },
+    "scripts/build.py": {
+      "sha256": "58d8702e7b2a14a0a6883d2950e081cea79c970c759a2856158d27398a92e772",
+      "bytes": 4151
+    },
+    "scripts/run.mjs": {
+      "sha256": "92607d5cb0906773b91875a93374029f8b3a04848dba321ab7e429ba9d81f61e",
+      "bytes": 10500
+    },
+    "tools/session.mjs": {
+      "sha256": "7585a63a9c3bca77b775d3c8b33a1cb80cdfe02f19a6d0637c83dd281164c6ef",
+      "bytes": 3720
+    },
+    "tools/package.json": {
+      "sha256": "71d03f7fc5be53c0158596607fb6a3ee0b0f8c52f0799c2e19988b9720cab75a",
+      "bytes": 502
+    },
+    "tools/package-lock.json": {
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9",
+      "bytes": 25396
+    }
+  },
+  "native_gate": {
+    "command": "source ver1/tools/env.sh; CARGO_TARGET_DIR=$PWD/ver1/target CARGO_BUILD_JOBS=16 RUST_MIN_STACK=16777216 cargo test --manifest-path ver1/research/experiments/value-slot-ic/canister/Cargo.toml --locked --offline --lib",
+    "passed": 1,
+    "compile_seconds": 2.92,
+    "execute_seconds": 0.17,
+    "purpose": "alias and bounded-storage mechanism; actualIC run qualifies rollback/KEEP"
+  },
+  "canonical_builds": [
+    {
+      "revision": "v1",
+      "features": [],
+      "command": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/research/experiments/value-slot-ic/canister/Cargo.toml",
+        "--package",
+        "value-slot-lifecycle",
+        "--locked",
+        "--offline",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/valueslot-safety/v1"
+      ],
+      "wall_seconds": 24.970089171023574,
+      "wasm_sha256": "c8a81e457f23cb3ada85660cfcd8c8cc598c31bd9c225b2f768385bd3ebbcf70",
+      "wasm_bytes": 930989,
+      "did_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9"
+    },
+    {
+      "revision": "replacement",
+      "features": [
+        "replacement-binary"
+      ],
+      "command": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/research/experiments/value-slot-ic/canister/Cargo.toml",
+        "--package",
+        "value-slot-lifecycle",
+        "--locked",
+        "--offline",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/valueslot-safety/replacement",
+        "--features",
+        "replacement-binary"
+      ],
+      "wall_seconds": 18.390937825024594,
+      "wasm_sha256": "f73a7129093745c619bba2527bc2399ebb8a616d478cd933c488123890169e49",
+      "wasm_bytes": 930989,
+      "did_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9"
+    },
+    {
+      "revision": "incompatible",
+      "features": [
+        "incompatible"
+      ],
+      "command": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/research/experiments/value-slot-ic/canister/Cargo.toml",
+        "--package",
+        "value-slot-lifecycle",
+        "--locked",
+        "--offline",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/valueslot-safety/incompatible",
+        "--features",
+        "incompatible"
+      ],
+      "wall_seconds": 18.50442029099213,
+      "wasm_sha256": "b5f5b7bfd1140c79244d077a4a5804415b5eb8e057f2c7b92f7d6882a6c62e85",
+      "wasm_bytes": 930998,
+      "did_sha256": "33e6c856f8420f1fb22410f8ebadef7ba02efbc3f9e792308dd7fab5f8c31fc9"
+    }
+  ],
+  "pocket_ic": {
+    "binary": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "limits": "Focused lifecycle qualification; 64KiB actual fallback, full previous Cell bound covered separately by native tests. No old-format rerun or throughput claim."
+}

@@ -1,0 +1,18 @@
+{
+  "runtime-a/Cargo.toml": "[package]\nname=\"json-input-canary\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\n",
+  "runtime-a/build.rs": "fn main(){println!(\"cargo::rerun-if-changed=input.json\");let source=std::fs::read_to_string(\"input.json\").unwrap();std::fs::write(std::path::Path::new(&std::env::var(\"OUT_DIR\").unwrap()).join(\"value.txt\"),source).unwrap();}\n",
+  "runtime-a/input.json": "1",
+  "runtime-a/src/main.rs": "fn main(){println!(\"{}\",include_str!(concat!(env!(\"OUT_DIR\"),\"/value.txt\")));}\n",
+  "runtime-b/Cargo.toml": "[package]\nname=\"json-input-canary\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\n",
+  "runtime-b/build.rs": "fn main(){println!(\"cargo::rerun-if-changed=input.json\");let source=std::fs::read_to_string(\"input.json\").unwrap();std::fs::write(std::path::Path::new(&std::env::var(\"OUT_DIR\").unwrap()).join(\"value.txt\"),source).unwrap();}\n",
+  "runtime-b/input.json": "2",
+  "runtime-b/src/main.rs": "fn main(){println!(\"{}\",include_str!(concat!(env!(\"OUT_DIR\"),\"/value.txt\")));}\n",
+  "included-a/Cargo.toml": "[package]\nname=\"json-input-canary\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\n",
+  "included-a/build.rs": "fn main(){println!(\"cargo::rerun-if-changed=input.json\");let source=include_str!(\"input.json\");std::fs::write(std::path::Path::new(&std::env::var(\"OUT_DIR\").unwrap()).join(\"value.txt\"),source).unwrap();}\n",
+  "included-a/input.json": "1",
+  "included-a/src/main.rs": "fn main(){println!(\"{}\",include_str!(concat!(env!(\"OUT_DIR\"),\"/value.txt\")));}\n",
+  "included-b/Cargo.toml": "[package]\nname=\"json-input-canary\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\n",
+  "included-b/build.rs": "fn main(){println!(\"cargo::rerun-if-changed=input.json\");let source=include_str!(\"input.json\");std::fs::write(std::path::Path::new(&std::env::var(\"OUT_DIR\").unwrap()).join(\"value.txt\"),source).unwrap();}\n",
+  "included-b/input.json": "2",
+  "included-b/src/main.rs": "fn main(){println!(\"{}\",include_str!(concat!(env!(\"OUT_DIR\"),\"/value.txt\")));}\n"
+}

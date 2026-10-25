@@ -1,0 +1,6 @@
+seed kind=0 0/100
+baseline/retained upgrade n=100, changed=0, kept=0
+
+thread 'main' (3272323) panicked at src/main.rs:101:48:
+called `Result::unwrap()` on an `Err` value: RejectResponse { reject_code: SysTransient, reject_message: "Canister xp3jw-ot777-77777-aaaaa-cai is rate limited because it executed too many instructions in the previous install_code messages. Please retry installation after several minutes.\nRetry the installation at a later time. See documentation: https://docs.internetcomputer.org/references/execution-errors#install-code-rate-limited", error_code: CanisterInstallCodeRateLimited, certified: true }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

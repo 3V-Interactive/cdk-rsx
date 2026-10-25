@@ -1,0 +1,22 @@
+{
+  "module": "632e1dc5134bf2daf57cf05c40c18a4b862819728a46bdece63fa8122383571f",
+  "origin": {
+    "origin_id": 551363,
+    "function_index": 1842,
+    "body_offset": "41",
+    "operator_ordinal": 21,
+    "weight": "2"
+  },
+  "raw_dwarf_pc": 1328972,
+  "frames": [
+    {
+      "function": "claim<cdk_rsx_platform::wasm::WasmBacking>",
+      "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+      "line": 304,
+      "column": 20,
+      "discriminator": 0,
+      "source_sha256": "c30cd18e6351588306ffba849e97208024cc731c72a46c9a16d3c92ef9b8c95b",
+      "source": "        if count > self.config.max_pages {"
+    }
+  ]
+}

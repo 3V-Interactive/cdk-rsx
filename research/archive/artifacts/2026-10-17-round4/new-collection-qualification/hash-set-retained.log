@@ -1,0 +1,2 @@
+2026-10-17T04:21:31.670321Z  INFO pocket_ic_server: The PocketIC server is listening on port 37711
+PASS hash-set-retained: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

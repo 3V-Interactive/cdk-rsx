@@ -1,0 +1,17 @@
+{
+  "command": [
+    "flock",
+    "/srv/shared/code/icrustmem/ver1/tmp/trial-fixes-build.lock",
+    "bash",
+    "-e",
+    "-o",
+    "pipefail",
+    "-c",
+    "source ver1/tools/env.sh\nunset CARGO_ENCODED_RUSTFLAGS RUSTFLAGS\ncd ver1\npython3 tools/check-wasm-contracts.py\ncd ..\ncargo test --offline --locked --all-features \\\n  --manifest-path ver1/tests/fixtures/recursive-folders/Cargo.toml \\\n  --target \"$ICRUSTMEM_HOST_TARGET\"\n"
+  ],
+  "started_at": "2026-10-17T19:41:36.760019+00:00",
+  "finished_at": "2026-10-17T19:42:58.955832+00:00",
+  "wall_seconds_including_build_lock": 82.19581841595937,
+  "exit_code": 0,
+  "log": "native-retry.log"
+}

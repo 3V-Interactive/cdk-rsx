@@ -1,0 +1,789 @@
+{
+  "status": "PASS_SELECTED_SOURCE_CAPSULE",
+  "selectedCommit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+  "qualifiedControlCommit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "initialCandidateCommit": "d524ceb03290fb0e37ea5fc68683cbce39b6d966",
+  "roundBaseCommit": "e1fae3b6e10043a7f62d105a847e17b4ad858197",
+  "records": [
+    {
+      "sourcePath": "bench/minima-papers/README.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 9136,
+      "sha256": "1dc99e51c6ec818b8428b799fec6a8d5a9f73f0df2fd238cc7963453a6d0b6a3",
+      "storedPath": "final-source/selected/bench/minima-papers/README.md"
+    },
+    {
+      "sourcePath": "bench/minima-papers/oracles.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 9419,
+      "sha256": "e4a1ad4bb215c0659e956cd5fc41f865038c30deabb1b5ff39474b5c9b62ca5a",
+      "storedPath": "final-source/selected/bench/minima-papers/oracles.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-papers/oracles.test.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1132,
+      "sha256": "80daa7e78565696c1fef4c1019d99fca3ff36112201e201bb564a54f6e070077",
+      "storedPath": "final-source/selected/bench/minima-papers/oracles.test.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-papers/profile.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 3357,
+      "sha256": "3dd01b6719d6539dd100ce63df0a3066a29276b945171ab3dbab178fa41559a8",
+      "storedPath": "final-source/selected/bench/minima-papers/profile.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-papers/profile.test.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2610,
+      "sha256": "4d7b8d86c13d145f4aa0bc1b4e1305278df47045648f0b9c6f28532afb48e01a",
+      "storedPath": "final-source/selected/bench/minima-papers/profile.test.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-papers/run.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 19890,
+      "sha256": "56616c3f8c813cf46927615ae6c0445d8c8cf079307dd5144e6991f37d6f28a2",
+      "storedPath": "final-source/selected/bench/minima-papers/run.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-papers/src/lab/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 48687,
+      "sha256": "1b80ec2a481e2a6b8f84e4d78567d87875ffa9fb2a4a3036372bdda2a1991aee",
+      "storedPath": "final-source/selected/bench/minima-papers/src/lab/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/Cargo.lock",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 13372,
+      "sha256": "a89327f60d0cd41ee43bdb0f23916259005d3b9092fcdd5a0dc3abb7bb1dd06e",
+      "storedPath": "final-source/selected/bench/minima-writes/Cargo.lock"
+    },
+    {
+      "sourcePath": "bench/minima-writes/Cargo.toml",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 789,
+      "sha256": "2dc3928fa4c73001660cb053ca7b05f2133624c9c2f5bc688e934362fb96e81d",
+      "storedPath": "final-source/selected/bench/minima-writes/Cargo.toml"
+    },
+    {
+      "sourcePath": "bench/minima-writes/README.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 10207,
+      "sha256": "606ea75ce791bf7f1e0d9f5e31d153ed87fe6e08d56bed6facdc9ab9a05ef62b",
+      "storedPath": "final-source/selected/bench/minima-writes/README.md"
+    },
+    {
+      "sourcePath": "bench/minima-writes/compare.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2628,
+      "sha256": "a1871afaf2fa1d8ad82308b36f88f21beb17123774f630b5ac78c89553cf2b38",
+      "storedPath": "final-source/selected/bench/minima-writes/compare.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/executions.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 6050,
+      "sha256": "401e88de3eb3ca5e80bf65fa2dd64fe892c7b222460d0684ac970a061f1d548c",
+      "storedPath": "final-source/selected/bench/minima-writes/executions.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/executions.test.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 3401,
+      "sha256": "b351c0d56863b0c1086365e9aafb25f4d42aa8c4c328b4108306b8a2b3e392b2",
+      "storedPath": "final-source/selected/bench/minima-writes/executions.test.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/oracles.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 5018,
+      "sha256": "3a24836d9138fd9b2d31f40f490a7ec7492c3b5545c3726ae58cd593854d6b0a",
+      "storedPath": "final-source/selected/bench/minima-writes/oracles.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/oracles.test.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2652,
+      "sha256": "573af05c0bc0b15cd08ebf3d6757eaf2be4473a2a465ad86d30aca45f812142a",
+      "storedPath": "final-source/selected/bench/minima-writes/oracles.test.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/run.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 10471,
+      "sha256": "83975eb855265efb73d5c96a77ff2ba69ee782a0508cf53887d558b388a2f79b",
+      "storedPath": "final-source/selected/bench/minima-writes/run.mjs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/api.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 603,
+      "sha256": "4a3bdec98481ac2a1c1cd4cf08142550150fb2ba32cce50216e04af6e6e8f7d6",
+      "storedPath": "final-source/selected/bench/minima-writes/src/api.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/lab/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 635,
+      "sha256": "54b0cab01a7946209435877f0666fde304ad525a50c7bc6765b566ad842ef23d",
+      "storedPath": "final-source/selected/bench/minima-writes/src/lab/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/lab/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1488,
+      "sha256": "36055f018609c8a4462e43bcc859b9e0102e90d57762001a13a372984b938a3b",
+      "storedPath": "final-source/selected/bench/minima-writes/src/lab/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/lab/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 3748,
+      "sha256": "e8463dff4c64bb558e7ca661718ff990fd6b3c8db30b55112e72a623fe362f8d",
+      "storedPath": "final-source/selected/bench/minima-writes/src/lab/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/lab/pipelines.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 36256,
+      "sha256": "34fdc6c3beba858e3c6bead5a8f830b069108a091b4401fbae950635051f55a9",
+      "storedPath": "final-source/selected/bench/minima-writes/src/lab/pipelines.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/lib.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 946,
+      "sha256": "027864812390db7d03a355bd07a2fb712ba357e03fa7ec8474fd38d309624fee",
+      "storedPath": "final-source/selected/bench/minima-writes/src/lib.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/root/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 35,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "storedPath": "final-source/selected/bench/minima-writes/src/root/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/root/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 256,
+      "sha256": "1e307b99c35ce7cbb35758e82ec6e84434f353880678077d2006c645484cdf63",
+      "storedPath": "final-source/selected/bench/minima-writes/src/root/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima-writes/src/root/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 4748,
+      "sha256": "7698e714bf467fa142b84d514b430585bab275d445fcfec894255f58aa7eefbe",
+      "storedPath": "final-source/selected/bench/minima-writes/src/root/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/README.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 9177,
+      "sha256": "8e732bf1c0331a621b1c8fb285266e804029d4746ff9a449f33e9a0ce163e6a0",
+      "storedPath": "final-source/selected/bench/minima/README.md"
+    },
+    {
+      "sourcePath": "bench/minima/batches.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 7384,
+      "sha256": "b1d90f8767bf350189e1b4f91a0165f6ca58d023951a6b04137a0c41dabc75fd",
+      "storedPath": "final-source/selected/bench/minima/batches.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/measurement.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 17451,
+      "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843",
+      "storedPath": "final-source/selected/bench/minima/measurement.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/operations.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 17757,
+      "sha256": "5f80a11a5e3a43e6857f33a5dc55befcf494cd3f3c1bc5b1c2617bf0fe2e0788",
+      "storedPath": "final-source/selected/bench/minima/operations.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/pic-http.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f",
+      "storedPath": "final-source/selected/bench/minima/pic-http.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/run.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 43317,
+      "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc",
+      "storedPath": "final-source/selected/bench/minima/run.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/sketches.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 36368,
+      "sha256": "ff553e93eb2ed17dabc82546a07559847709ee515da546e6648ed952ae7ba5cb",
+      "storedPath": "final-source/selected/bench/minima/sketches.mjs"
+    },
+    {
+      "sourcePath": "bench/minima/src/api.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 870,
+      "sha256": "b1955d3715f5b1ede2e1321c256f0c88d5821d1dbc6f4c9a9f428fb7f6b4898a",
+      "storedPath": "final-source/selected/bench/minima/src/api.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/lib.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 3517,
+      "sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+      "storedPath": "final-source/selected/bench/minima/src/lib.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/root/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 35,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "storedPath": "final-source/selected/bench/minima/src/root/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/root/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 347,
+      "sha256": "f8d6ddd773a9d9b18f1da926faf9ade6de3773b7c2a7a3c1209d0635db38a84b",
+      "storedPath": "final-source/selected/bench/minima/src/root/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/root/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 4208,
+      "sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+      "storedPath": "final-source/selected/bench/minima/src/root/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/root/operations_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 3755,
+      "sha256": "826616b0e0dfb0e1751731bd2a269da7ed6c04ff03aeac8b7137d8a096add5c5",
+      "storedPath": "final-source/selected/bench/minima/src/root/operations_tests.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/sketches/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 857,
+      "sha256": "7ca3719d034d6e657c503cc914543a156372dc381bf7c9e7b268f30297f04535",
+      "storedPath": "final-source/selected/bench/minima/src/sketches/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/sketches/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1314,
+      "sha256": "9bbad486a4e09f09ebe38f49b182cc0ee7fb43059aacb255f3fc118fd66edab4",
+      "storedPath": "final-source/selected/bench/minima/src/sketches/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/sketches/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 19522,
+      "sha256": "3a3fca1f2322be0e95b932858647aba6ae563d43c57362d000e773e3c5a87ebb",
+      "storedPath": "final-source/selected/bench/minima/src/sketches/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/baseline/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 460,
+      "sha256": "e6d2f3e69f16efb66f8044c3bf4f7d084a048ef18b5e09e439b58c07fc004491",
+      "storedPath": "final-source/selected/bench/minima/src/tables/baseline/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/baseline/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 387,
+      "sha256": "e464e200fd5f1112c0d12a26826902073a8d85b44e08ef773daaa0046e67ddb4",
+      "storedPath": "final-source/selected/bench/minima/src/tables/baseline/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/baseline/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2489,
+      "sha256": "a27df0633b81fe92cca18470e0c87bbef016959f4803c36e8dd7eba678fcfece",
+      "storedPath": "final-source/selected/bench/minima/src/tables/baseline/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/memory/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1125,
+      "sha256": "653bd0f2755743cdcb18edb6253eeb59a8df6c6f1fbf7bec215c20cd36a66d8d",
+      "storedPath": "final-source/selected/bench/minima/src/tables/memory/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/memory/v1.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 2084,
+      "sha256": "c4ec21d40576311390632e9d413ab3b4d3c4616163605d966299e15a14bb9bde",
+      "storedPath": "final-source/selected/bench/minima/src/tables/memory/v1.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/mod.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 24821,
+      "sha256": "500be29a17357373b15216070538126116558466a4cfa47f49797a2261d231c2",
+      "storedPath": "final-source/selected/bench/minima/src/tables/mod.rs"
+    },
+    {
+      "sourcePath": "bench/minima/src/tables/operations.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 11254,
+      "sha256": "47338b7aaa013751296e85ac52bcbed30c0f9ddf61d9dc88cf363f7b16fe5a35",
+      "storedPath": "final-source/selected/bench/minima/src/tables/operations.rs"
+    },
+    {
+      "sourcePath": "docs/minima.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 14827,
+      "sha256": "f08a92d2756bf0d11e3147cb9705718d20746652c181d79a150795a9abd84610",
+      "storedPath": "final-source/selected/docs/minima.md"
+    },
+    {
+      "sourcePath": "rrt/bench/chat-rsx/package-lock.json",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9",
+      "storedPath": "final-source/selected/rrt/bench/chat-rsx/package-lock.json"
+    },
+    {
+      "sourcePath": "rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1834,
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f",
+      "storedPath": "final-source/selected/rrt/bench/chat-rsx/scripts/verify-build.mjs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/README.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 17817,
+      "sha256": "c5cca60bc8e6c5bff7cbe16e7cd466762ede3b9d961068b2be855acae6a4c8d0",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/README.md"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 44262,
+      "sha256": "0dd4834b0376b1f0653b4453b33b45538305418fafed50ceddb1a5c1e83897fb",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/aeris.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/aeris_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 25871,
+      "sha256": "1c0547bfc0036f877c6f90cc82699b4c3ee6bf4440e52ddd9fb6005f6b466ea7",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/aeris_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 35256,
+      "sha256": "cff17b9b1853369ea59eeb6ff6e52457505604670065fe0d2bf74b993a83c8a0",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 16421,
+      "sha256": "42a8e999681a01f7e48afd2490361e659e96a73252f43c2c018ded8df3bd3679",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/bitmap_set_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 27825,
+      "sha256": "b7f283ad69658031216a9af9ec6999484d09420444fe9adece7814bb8a8317d5",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 24160,
+      "sha256": "3c8dac4de6557c00fd135d10d0d4ba94d7657e5cee1cc05669c476ba96a1c91e",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 27938,
+      "sha256": "1502d2a59d2ae91534034fb0e8e6045d6ec2baced5ef8290f8bee059cdb7eaec",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 27442,
+      "sha256": "45c637a896089bb1031925a6abca313212ae3791ae4ca5241c6e7adf296c0a4e",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/counting_bloom_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 34786,
+      "sha256": "0cd9ec299ff84b9375ebd330ac1f63b574e1997129aeacb1efddb7a4fba8ff31",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 18582,
+      "sha256": "170e56490d88ca3ae94e8e1cf1a0eec30802316dba37c021a4837569b03ce47b",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 39460,
+      "sha256": "48185b9938f0a0f0e6191cfbfe0e16473fea8f5750abc709784845276a19a3a9",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 18575,
+      "sha256": "6e2ab524f82e8c2593fe350a8015352e55cd884d8242998a0670d6de268e5bbf",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/ddsketch_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 20499,
+      "sha256": "9ce410718c3a0864029af6d74e318232b7cc852ddbfa6cd9d4230b4ebccd7e99",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/ddsketch_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 27044,
+      "sha256": "fa6d82d0e156aef3d5cdf6fd399909118c3864acfecdbfe9e6551cc9864d95fb",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 20459,
+      "sha256": "c48a8ce8ba53a6e62d1e5b07634d1ca9bc3de77c237e57e2658aef9c48a99a90",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 6156,
+      "sha256": "8baee4fb58a63a5a4c555794e911414ccb30ca7bbc8cf48975bf7629704f75b8",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/hash.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 21202,
+      "sha256": "bf67c7f6554cdf9f8f9790da71673fd1c2cd1d9e82a32dbec47c30802102d964",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/hll.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 38221,
+      "sha256": "35f216180195632badf6c8a45daee0882b9091615090de899446e078255a37e7",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 15915,
+      "sha256": "53472beb72dc94bcff4293967a7edce778548fd60f99d84ceb11a38506cc0770",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 52464,
+      "sha256": "4342a84cfc6410976485466f96648d5309875f0fbd55f58d189955eef6e8ae54",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/memento.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 32459,
+      "sha256": "c4c49d173582b349ceec3a8ec914c111bd544541cde989270bd095924bfecf21",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 18371,
+      "sha256": "e473a8f7b2faa2e259de20cbeab8448c01af13bbc30c4cc9c7a1fb56cc43990f",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 18842,
+      "sha256": "b206776a0e10f636da3fa2b0bb7b6047782221998e1c4fc34009472871081012",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/phobic.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 45655,
+      "sha256": "9938cca3e73be04354d10eb4c2441b5b2552d11c8f602377ac45863ad096d3a4",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/phobic.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 22666,
+      "sha256": "d37c7ed9113d96b13a222a802d8bc2558c8f1849c1c3a731b06c592479abcf4b",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 19327,
+      "sha256": "1b59f9ab8d27af61105f775e5e5f8f233397548ccffbd0801eff71aecc3e5b43",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 24164,
+      "sha256": "0dfa162f3b88a0e8cd9c09d1adb23fdb5ab90cecdfe6bf3f18cbcd7cce2007cb",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 20212,
+      "sha256": "b26ef8ee3a2662b6c5f2b5a27684771f7845cb996316b68844048941bb22a47b",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 16761,
+      "sha256": "1f4b0e032b906d212ab99e7ea266e46152d60e2354b37a9e8fc7c55643b02353",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 25638,
+      "sha256": "6180927070b2fcf1ce1deab39721f698bb0255235796b23df3ebbff982d7f730",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 18864,
+      "sha256": "06f68ae41347e9895b5d126a3b6d3152fcd85d6a3f7ea5b3958ca91d7fa42ff2",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 6295,
+      "sha256": "67530d540a85b6d51ef29163e4729c0c11c24139cb3f2e755b804e8cd17606da",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-engine-minima/README.md",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 7174,
+      "sha256": "59c9705fab7cf6f18b8a8ec60e8ff45bee438718b2ecc083e3eb65ae39fd6875",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-engine-minima/README.md"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 952,
+      "sha256": "7262c950a185fa45dc258fd464243007985ff2138fe1d2f25433bf5ecd595fd6",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-engine-minima/src/lib.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 56049,
+      "sha256": "450e999c010815a33a26f9a63c1655eab664e156f277360a83c25186ce7c5869",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-engine-minima/src/storage.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-engine-minima/tests/authority.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 13998,
+      "sha256": "867ab6324f18cd84a0c1f983f583abc2d35ee395f6f9387675b9c1c205a167d5",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 12275,
+      "sha256": "ca161703ca49e94ad57b4c888959081d340801b130d218e10fde6d96fc2c1dc1",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs"
+    },
+    {
+      "sourcePath": "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712",
+      "storedPath": "final-source/selected/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs"
+    },
+    {
+      "sourcePath": "ver1/tools/wire-client.mjs",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979",
+      "storedPath": "final-source/selected/ver1/tools/wire-client.mjs"
+    },
+    {
+      "sourcePath": null,
+      "baseCommit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 301718,
+      "sha256": "9d69417bb3708b9e438a57edf9141f68fe3e75beb0e5c218b3e491fc55d8d018",
+      "storedPath": "final-source/selected-vs-qualified.patch"
+    },
+    {
+      "sourcePath": null,
+      "baseCommit": "e1fae3b6e10043a7f62d105a847e17b4ad858197",
+      "commit": "d524ceb03290fb0e37ea5fc68683cbce39b6d966",
+      "bytes": 240129,
+      "sha256": "067f37d7fddc658c86a74395a8402e386a8c0d578951b579cddf87e711358c15",
+      "storedPath": "final-source/initial-c-vs-round-base.patch"
+    },
+    {
+      "sourcePath": null,
+      "baseCommit": "54bff30747112b7b3c2888fdf9220b65d2db3c04",
+      "commit": "f8c8d2fae2af4942bc8f41e5f56525824dde388c",
+      "bytes": 1022,
+      "sha256": "7238ca22bf711268a66218ab6d9bd70abdb2c13eb8c96676d15f1cd62651f53e",
+      "storedPath": "final-source/fixture-compile-fix.patch"
+    }
+  ],
+  "baselineFixture": {
+    "manifest": "/srv/shared/code/icrustmem/playground/minima-writes-20261022/results/baseline/writes/minima-writes-canister.manifest.json",
+    "manifestSha256": "7ac0f7a3c3d422c4e16e9d109d0401b07bff77ec9d1b08037a67ca81802e5357",
+    "records": [
+      {
+        "sourcePath": "bench/minima-writes/Cargo.lock",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 13372,
+        "sha256": "a89327f60d0cd41ee43bdb0f23916259005d3b9092fcdd5a0dc3abb7bb1dd06e",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/Cargo.lock"
+      },
+      {
+        "sourcePath": "bench/minima-writes/Cargo.toml",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 789,
+        "sha256": "2dc3928fa4c73001660cb053ca7b05f2133624c9c2f5bc688e934362fb96e81d",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/Cargo.toml"
+      },
+      {
+        "sourcePath": "bench/minima-writes/README.md",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 8831,
+        "sha256": "2fba396fc7b37c52205e88c151f1a92195e0c65639dffd0651c6f4c212e4cd82",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/README.md"
+      },
+      {
+        "sourcePath": "bench/minima-writes/compare.mjs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 2277,
+        "sha256": "cd8730385713aa2e5a3c01a477052443576deff41c81ad2f48ecaabe7f15ccea",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/compare.mjs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/oracles.mjs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 4639,
+        "sha256": "16e16ba1add548bca528a86f535d92cd4dd0efcb8237052e423079ee4f89caf8",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/oracles.mjs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/oracles.test.mjs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 2200,
+        "sha256": "98b734846cfd17c726bd2a3270ed23122f54108c28def1a6c33f63ee88a75341",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/oracles.test.mjs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/run.mjs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 9146,
+        "sha256": "c7c634cbca2bf6ded273561e60411223e629624cb84cf44a6695166bebd4d75f",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/run.mjs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/api.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 603,
+        "sha256": "4a3bdec98481ac2a1c1cd4cf08142550150fb2ba32cce50216e04af6e6e8f7d6",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/api.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/lab/memory/mod.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 635,
+        "sha256": "54b0cab01a7946209435877f0666fde304ad525a50c7bc6765b566ad842ef23d",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/lab/memory/mod.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/lab/memory/v1.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 1488,
+        "sha256": "36055f018609c8a4462e43bcc859b9e0102e90d57762001a13a372984b938a3b",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/lab/memory/v1.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/lab/mod.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 3748,
+        "sha256": "e8463dff4c64bb558e7ca661718ff990fd6b3c8db30b55112e72a623fe362f8d",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/lab/mod.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/lab/pipelines.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 32187,
+        "sha256": "46431cf6c7a958e9f5be15395edf0a568316be9b3f63298564969e38a1fa2684",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/lab/pipelines.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/lib.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 946,
+        "sha256": "027864812390db7d03a355bd07a2fb712ba357e03fa7ec8474fd38d309624fee",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/lib.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/root/memory/mod.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 35,
+        "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/root/memory/mod.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/root/memory/v1.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 256,
+        "sha256": "1e307b99c35ce7cbb35758e82ec6e84434f353880678077d2006c645484cdf63",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/root/memory/v1.rs"
+      },
+      {
+        "sourcePath": "bench/minima-writes/src/root/mod.rs",
+        "commit": "fcad5cf13a56d04a512433e0aeb73305106d780b",
+        "bytes": 4712,
+        "sha256": "44fddf3f62635d8c73c27bb0220775fd496f700b532d2b871979aa8efeae9a34",
+        "storedPath": "final-source/baseline-fixture/bench/minima-writes/src/root/mod.rs"
+      }
+    ]
+  },
+  "scope": "Exact selected changed code/fixture/host files and explicit selected/initial/compile-fix patches. Exact baseline fixture bytes copied from canonical manifest inputs. Unchanged old control source/runtime evidence is referenced separately; no worktree cleanup or full compiler/environment reconstruction."
+}

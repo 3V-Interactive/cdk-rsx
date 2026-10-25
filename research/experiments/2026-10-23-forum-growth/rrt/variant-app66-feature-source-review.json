@@ -1,0 +1,182 @@
+{
+  "status": "PASS_FINAL_SELECTED_SOURCE_PRIVACY_AND_RRT_CLOSURE_REVIEW",
+  "recordedUtc": "2026-10-23T01:01:41.497921+00:00",
+  "sourceCommit": "66bb7dbe4641cca56e8a674c7134b2b63fcea687",
+  "baselineArtifact": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/artifacts-baseline-final/forum-analytics-bench.manifest.json",
+    "manifestSha256": "016f08e7fd595758e17544e142a1908830d17633da41f17eeb9c891a6d2a1b77",
+    "wasmSha256": "75a8a13018017553e3ecabaf837928e97013aa0eaec804c46514e0bd5886c8ab",
+    "sourceUnchangedDuringBuild": true
+  },
+  "nativeEvidence": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/app-joint-combined-native.log",
+    "sha256": "33f6382b2b6b3d1a09552094232f5b8935029eaab23f6fafb7c43d084687bf61",
+    "testsPassed": 72,
+    "failed": 0,
+    "nativeSourceCommit": "eaaeb8c4",
+    "selectedProductTreeExactlyEqual": true
+  },
+  "reviewedSources": [
+    {
+      "path": "bench/forum-analytics/src/engagement/api.rs",
+      "sha256": "4e92ff7ef4f274a55010845fc3f2941a458f39bc8a4e8778baa1902d11f807f4",
+      "bytes": 3039
+    },
+    {
+      "path": "bench/forum-analytics/src/engagement/endpoints.rs",
+      "sha256": "6b0209a7254bb5bbe8dacbb7befc3bc86b02f339fa171f7481c8ab26a414cfcb",
+      "bytes": 2002
+    },
+    {
+      "path": "bench/forum-analytics/src/engagement/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35
+    },
+    {
+      "path": "bench/forum-analytics/src/engagement/memory/v1.rs",
+      "sha256": "49233c801f5ad742a44ae2d7e38d6feac7868744e1ef2a06a3ac0e83bc4159f4",
+      "bytes": 2128
+    },
+    {
+      "path": "bench/forum-analytics/src/engagement/mod.rs",
+      "sha256": "6ba4e5ec1941ecd276fc417cf1229f729ef3e3580b13c7916220d65527e130b7",
+      "bytes": 15448
+    },
+    {
+      "path": "bench/forum-analytics/src/engagement/tests.rs",
+      "sha256": "27dd7ca6b457968923554a06b2022d82edab38bc8489e2790ff5e423daf2a9de",
+      "bytes": 19575
+    },
+    {
+      "path": "bench/forum-analytics/src/forum/community.rs",
+      "sha256": "27b4731afd2cd6e70db2e3daac353f7c9b10aa7c644c13bd5778c28bbc466f53",
+      "bytes": 4365
+    },
+    {
+      "path": "bench/forum-analytics/src/forum.rs",
+      "sha256": "5ae407f613071227d7bb89f2089b2671bf3bb7b9d4096b3ccc66e92b3f2ae129",
+      "bytes": 27608
+    },
+    {
+      "path": "bench/forum-analytics/src/lib.rs",
+      "sha256": "2d67ef81691af2801baefef3ac3534ff7cf9396ce39a8d418eec122b91ef68e1",
+      "bytes": 285
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/api.rs",
+      "sha256": "94408705c9e60320d5b789c6fdff8a988bd1b487c8fae7a4d65203e50a026c2c",
+      "bytes": 3886
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/endpoints.rs",
+      "sha256": "218e3c161be5c92ba88f816006fae63cf8926adcc195b7709020632f995e94be",
+      "bytes": 4016
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/memory/v1.rs",
+      "sha256": "14e73f83f262963e3dbbe0ab9a0d03a67c268819998773150c05a226da1e6830",
+      "bytes": 3785
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/mod.rs",
+      "sha256": "992d6bd2015dadce3d41211ba9f03eae881924f18bd5387f762d39df715ecfaa",
+      "bytes": 15907
+    },
+    {
+      "path": "bench/forum-analytics/src/moderation/tests.rs",
+      "sha256": "a2d1ef37b14b1e7741b116c1c6df0da083a8864f4f38e6271390cc2858d9d80f",
+      "bytes": 18408
+    },
+    {
+      "path": "bench/forum-analytics/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35
+    },
+    {
+      "path": "bench/forum-analytics/src/root/memory/v1.rs",
+      "sha256": "555c8ffae7926fc4c64b67814830ba83d2d15a976173b5fd7fa052677826915d",
+      "bytes": 1419
+    },
+    {
+      "path": "bench/forum-analytics/src/root/mod.rs",
+      "sha256": "89db9425c20d9e95229d893461347c0637be135b42f179eb95ef4ceaa095d30b",
+      "bytes": 6371
+    },
+    {
+      "path": "bench/forum-analytics/src/tests/community.rs",
+      "sha256": "56f157473588c463d3767f94bd7b3ca4a653d04ff032971495f6945b0786f2cf",
+      "bytes": 5910
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/README.md",
+      "sha256": "ba1d1cd7d3574b49c31db2cfde6f61277fbd635c86c4b4cd3435ac6c724ab7e0",
+      "bytes": 20265
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "sha256": "26d9a4c404ae700709af12f3958f9571539bc56279a39701b675d841fa473079",
+      "bytes": 33971
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "sha256": "92e6f46990cb20596483fe9f62c025179ff8f9be656c0efe70d22a49f5984cf0",
+      "bytes": 49871
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+      "sha256": "dcaa3639829afc55d72266f18fc5d7f86dd03355393ebb8461fed90c040f9406",
+      "bytes": 31239
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "sha256": "e2dd079c5020c4509258613502bc118a0eda8eb4da9d1a710241d9a2c7b8dc13",
+      "bytes": 31856
+    }
+  ],
+  "findings": [],
+  "verifiedSemantics": [
+    "Owner-private complete memory contracts and shared stable provider; no persisted Global Vec/Box or cross-owner state access.",
+    "Facade derives registered caller and exact visible post/category/author facts and IC time; owners take immutable facts only.",
+    "Latest reader sequence replay/conflict/old rejection precedes current hidden-post checks; sketches observe accepted new sessions only.",
+    "Reading durations are explicitly unverified client reports, accepted1..3600000ms; lifetime categories bounded64, queries16 and related output10.",
+    "Lifetime exact(user,post) reports and immutable original admission/decision receipts,100000 permanent cap; pending index never evicted.",
+    "Queue, resolve, frequency and reporter/health data are moderator-gated before lookups; own-report identity comes only from authenticated caller.",
+    "Same decision retry returns original moderator/time; conflicting decision rejects; resolution itself does not alter content visibility.",
+    "CMS/HLL/SetSketch are advisory; exact records decide every admission, replay, queue transition and review decision.",
+    "Resolution DDS supports exact zero and1ns..365d; longer successful reviews increment out-of-range count and remain outside quantile samples.",
+    "DDS quantiles use lower-rank floor((n-1)*q); harness confirms its independent oracle follows that convention."
+  ],
+  "pending": [
+    "Actual selected app Small/LARGE/supplement/lifecycle/accuracy measurements and final report/table/compact-packet review; this source pass does not claim those runtime gates."
+  ],
+  "selectedArtifact": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/artifacts-candidate-01/forum-analytics-bench.manifest.json",
+    "manifestSha256": "85eebaf7823276d3a0b65190ca8b1fc2786c3c93e8a889193224b16dcb772f53",
+    "wasmSha256": "ad0aac94f49083c8233eaeec1ceb35b5e538c85a114141a02cccd1c8e1d293a6",
+    "rawWasmSha256": "89417edd527c4f27cc4211e31abbb3ba59efd718d9273e0b3fda8b1ddca61bc6",
+    "publicWireSha256": "21a505885d9285e68f6689b585d4b089f2169fd952df9395f3b311b3e96334a9",
+    "sourceUnchangedDuringBuild": true,
+    "verifiedSourceRows": 504,
+    "verifiedOutputRows": 14,
+    "publicWireIdenticalToFullFeatureBaseline": true
+  },
+  "additionalSelectedReview": [
+    "joint_many keeps scalar register and estimator order, validates bounds/provider/geometry/seed before output, and bounds transient reference payload to64KiB without retaining authority.",
+    "Related caller helper is bounded to63 peers; its4032B two-array assertion is precise, scalar0/1 peer paths retained, stable owner read guard keeps two metadata passes in the same order, and native tests compare complete Wire/float bits. No claim about total stack or multiplied page-fee savings.",
+    "CMS private4-byte scratch entries hold bounded byte offsets; static proofs cover maximum65528 and16 buckets, preserving duplicates/output order and zero early exits.",
+    "Packed64B report rows and append-only1024-row owned Nyxus chunks preserve positive IDs, absent/partial-tail lookups, permanent100000 cap, exact identities/replay/pending queue and immutable receipts; no unsafe, codec, migration or old-format adapter is introduced.",
+    "64B*1024 proves payload size; charged regions and complete operation gains require actual trace evidence. Small sparse allocation/live-capacity tradeoffs must not be inferred from dense payload geometry alone."
+  ],
+  "rrtProof": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/selected-source-exclusion.json",
+    "sha256": "636c8dec06f4c8398d382b62859e9530fe9998c993ce773400ba3c3a8569b592",
+    "sourceCommit": "66bb7dbe4641cca56e8a674c7134b2b63fcea687",
+    "exactCurrentArtifactsUnchanged": true,
+    "freshActualHeavy16BothEngines": "PASS, zero differences from each prior exact control"
+  }
+}

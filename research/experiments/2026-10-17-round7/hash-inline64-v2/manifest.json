@@ -1,0 +1,16 @@
+{
+  "base": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "baseline_benchmark": "055802",
+  "patch_sha256": "c0241cc8f106c7ae46c57fadd9eb4a260ec956108df20a3376ebb029fe08b917",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "3d0605300dede3c1bdfccabd1ebc681e67bf9002f301a2283d6214efe8f35b4c",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "8ed0bd3294979d9438e7211444246e73f2aef6b4ce4e9eeee3f7cf790bb292d7"
+  },
+  "geometry": {
+    "branch_fanout": 16,
+    "leaf_capacity": 64,
+    "node_bytes": 1552
+  },
+  "status": "test-only StoreWrite import correction; production source unchanged",
+  "supersedes": "hash-inline64"
+}

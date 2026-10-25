@@ -1,0 +1,172 @@
+{
+  "created_utc": "2026-10-19T01:55:52.741902+00:00",
+  "qualification": "Focused NativeMap actual IC ownership/lifecycle qualification. No workload throughput, full capacity or combined SDK regression claim. Candidate is separate from production selection.",
+  "passed": true,
+  "checks": 10,
+  "source": {
+    "base": "e44b8efd",
+    "primitive": "b0cf7ebd",
+    "adapter": "e757e488",
+    "rust_fixture": "15161f4a",
+    "build_script_fix": "8ea698cf",
+    "host": "d7843ce9",
+    "canonical_source_files": 322,
+    "source_unchanged": true,
+    "collections_files_exactly_match_adapter": 6,
+    "all_other_crate_files_match_phase4": true,
+    "no_Cell_or_cache_candidate": true,
+    "new_fixture_root_layout": "Fresh focused fixture; not an upgrade from earlier metered matrix application layout."
+  },
+  "actual": {
+    "checks": [
+      "two_heads_three_exact_2MB_aliases_and_external_ValueSlot_fallback",
+      "exact_multiplicity_and_last_remove_reattach_in_one_write",
+      "late_endpoint_trap_restores_publication_aliases_fallback_and_memory_size",
+      "changed_binary_first_KEEP_resets_transient_copies_and_accepts_post_KEEP_write",
+      "same_size_nested_native_value_contract_rejected_before_saved_state_interpretation",
+      "changed_binary_second_KEEP_and_post_KEEP_write",
+      "last_detach_retires_non_owning_transient_copies_while_map_owner_remains_live",
+      "three_four_payload_batches_with_live_empty_owner_reclaim_at_exact_budget_one",
+      "post_cleanup_reuse_keeps_old_copies_stale_and_new_aliases_live",
+      "final_cleanup_has_zero_pending_work"
+    ],
+    "wall_seconds": 4.062609431,
+    "expected_rejections": 2,
+    "observer": "None; three ordinary canonical modules. Expected trapping calls are behavior checks, not instruction measurements.",
+    "body_bytes_per_resource": 2000000,
+    "aliases_per_head": 3,
+    "ValueSlot_external_fallback": true,
+    "inbound_before_after": [
+      [
+        6,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "changed_binary_KEEPs": 2,
+    "same_size_incompatible_contract": "u64 marker to i64 nested NativeMap Head; identical physical slots and public DID",
+    "one_unit_cleanup_churn": [
+      44,
+      44,
+      44
+    ],
+    "final_pending": false
+  },
+  "build": {
+    "successful_replay_stage_wall_seconds": {
+      "v1": 0.8133254789863713,
+      "replacement": 36.08701369800838,
+      "incompatible": 35.46643086295808
+    },
+    "successful_replay_total_stage_wall_seconds": 72.36677003995283,
+    "initial_v1_wall_seconds": "Not captured: canonical build succeeded before host basename typo. Cargo stage timings0.12/13.41/19.83s preserved; not counted as host runtime.",
+    "native_test_cargo_seconds": 27.11,
+    "native_test_execution_seconds": 0.07,
+    "freshness": "Both checksum freshness and content fingerprint enabled;16 jobs; one owner/exclusive shared target; each canonical module has native root::candid descriptor from matching features.",
+    "earlier_failure": "Copied ValueSlot artifact basename in host packaging script; preserved failure receipt/log and successful v1 build log. Two basename strings corrected, no Rust or primitive change."
+  },
+  "artifacts": {
+    "v1": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-lifecycle/v1/native-map-lifecycle.wasm",
+      "sha256": "17b1f01db0dc4b7f905ecf9481bc08234b2391217d21e915aa08eb8f9ead5663",
+      "bytes": 1116678
+    },
+    "replacement": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-lifecycle/replacement/native-map-lifecycle.wasm",
+      "sha256": "d03fe5883cba1f3d064cfb8c76b38c56e0a36fb2968fbf0736ab16fea136a88c",
+      "bytes": 1116678
+    },
+    "incompatible": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-lifecycle/incompatible/native-map-lifecycle.wasm",
+      "sha256": "d94597887fcb553bb5e0452275763abd7832a52fda8e2ab6ac5c844ebc1b68ec",
+      "bytes": 1116671
+    }
+  },
+  "pocketIc": {
+    "binary": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "canonical_members": 24,
+  "files": {
+    "actual-ic-receipt.json": {
+      "bytes": 55331,
+      "sha256": "e001c88b4730fd4602b6acce9b7a22b402b94069696222bc598c9bb5ae6ef8ff"
+    },
+    "build-lifecycle.py": {
+      "bytes": 4210,
+      "sha256": "2f806a2d7da02f3e948307751d5426bb03646c159b022381b973d8780e7bf235"
+    },
+    "build-receipt.json": {
+      "bytes": 43455,
+      "sha256": "7c09583406d1fa2b13d0eee8a76a9c51154c87e6606ce6f5939c68011670b254"
+    },
+    "build.log.gz": {
+      "bytes": 615,
+      "sha256": "8de5a9a41addf04635369234a1997363e603dffe7045e596a426aa218224face"
+    },
+    "canonical-artifacts.tar.gz": {
+      "bytes": 908107,
+      "sha256": "f18aebf55401b3b8652f83765ea5b871be54b12df93da9874351b703e4fef41c"
+    },
+    "canonical-members.json": {
+      "bytes": 3596,
+      "sha256": "238fb2ce01c48c6c06d4e4903e0cc753ea5d82c726e8b331785adc4bcb3626ef"
+    },
+    "failed-basename-receipt.json": {
+      "bytes": 40589,
+      "sha256": "711b63ba06aa1af4a02c64f0d6d49e48cb4889c68fdb885e72e7f75cbc82cabc"
+    },
+    "failed-basename-v1-build.log.gz": {
+      "bytes": 5685,
+      "sha256": "5066f498d28665053fdb10169d1e77086f4ae10dead2c463f0332dc5c0bdc1a8"
+    },
+    "failed-basename.log.gz": {
+      "bytes": 498,
+      "sha256": "536add5d491ac04fc45c15f64a529aab808c079c139546359838baa0569513be"
+    },
+    "incompatible-build.log.gz": {
+      "bytes": 5666,
+      "sha256": "e95afa0d151a8b153b66d6b5614e2daf98aed51de16010c61a9dbbf761bf231d"
+    },
+    "native-test.log.gz": {
+      "bytes": 611,
+      "sha256": "c87c3b64f76b4b725d46ac6b701ca76f101f38420f847d5e2a6421626f77eacc"
+    },
+    "replacement-build.log.gz": {
+      "bytes": 5668,
+      "sha256": "483fec2749397453c4ff16ced184548bbccc3b4f34b2a2981cfe1c416d6f4c63"
+    },
+    "run-lifecycle.mjs": {
+      "bytes": 13043,
+      "sha256": "cfff300e431277d80aabc2efeca8ce329d70f84894483b96f5fa7bc70970107d"
+    },
+    "run.log.gz": {
+      "bytes": 799,
+      "sha256": "21b1fc6a5cf5c80571027e3fef7b95b3b4ed865a9dde32ab46dbe8a15bef0611"
+    },
+    "session.mjs": {
+      "bytes": 3720,
+      "sha256": "7585a63a9c3bca77b775d3c8b33a1cb80cdfe02f19a6d0637c83dd281164c6ef"
+    },
+    "source.json.gz": {
+      "bytes": 781352,
+      "sha256": "97d8f9d330d0d24ab34c28a6d7c040ba25d3c54ccb2d648ee4ed6e13520b167d"
+    },
+    "v1-build.log.gz": {
+      "bytes": 2673,
+      "sha256": "987ec01f7181cf8b6d83d512c2742874af22f888fd6587ba08e0b86f268231b8"
+    },
+    "independent-ic-review.json": {
+      "bytes": 1501,
+      "sha256": "9e0a70b066635704659f344b133cc19f6f1b478d830e8d5e7f924320f218dc50"
+    }
+  },
+  "independent_review": {
+    "agent": "perf_ic",
+    "status": "passed",
+    "scope": "Archived file/member/hash/marker/source/runner audit; no second execution"
+  }
+}

@@ -1,0 +1,9 @@
+# Allocator lifecycle qualification
+
+Baseline SDK: `296f6309`; candidate source and results are pending. The independent test-fixture change is `8008b224`. This lane qualifies ownership and safety; matched Heavy16 performance belongs to the experiment runner lane.
+
+Reuse the generated `async-probe` V1/V2 and the existing typed PocketIC `--codec-only` suite. Add 65 actual GlobalAlloc cases covering sizes 1–8185 bytes, alignments 1–4096, growth to 64 KiB, shrink to 31 bytes, an impossible >1 GiB grow retaining the old allocation, and zeroed allocation after release. Run these during a suspended call and again after changed-binary KEEP. Seven ordinary small general allocations remain owned by the suspended future alongside the genuine decoded compact argument. Existing cases provide compact exhaustion/fallback, interleaved updates/queries, active-codec and late traps, origin-independent realloc/free and root preservation.
+
+The first gate builds only two async Wasms from frozen candidate source and runs focused platform native tests plus this actual lifecycle suite. The existing 100→120 MiB/900 MiB runtime-heap suite is reserved for a selected candidate. No production compatibility code or replacement async executor is involved.
+
+Build lease: shared `rrt/tmp/perf-round2/targets/const-sha`, granted by the experiment runner owner; checksum freshness and the physical pinned toolchain are required. Guest artifacts and raw receipts stay under shared ignored `rrt/tmp/perf-round9/lifecycle/`, outside this sparse worktree. Current SDK and standalone harness dependency graphs resolve with locked offline metadata. Each source/artifact inventory must remain unchanged from build through execution; the final concise receipt will name the exact candidate, compiler, installed Wasms, server and host runner.

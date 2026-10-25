@@ -1,0 +1,50 @@
+{
+  "format": "minima-final-core-evidence-index-v1",
+  "status": "FROZEN",
+  "cohorts": {
+    "ops": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/ops-core-index.json",
+      "bytes": 3230,
+      "sha256": "af91ec25ab1421c1c7efd29513afe19143a249dfc9128ad52cdd39b33fed8a5d"
+    },
+    "e": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/e-core-index.json",
+      "bytes": 10529,
+      "sha256": "1271657cc54a67e13e473e589e85efefcf84f6700a2e8ceff17e0ad6236f1316"
+    },
+    "main": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/main-core-index.json",
+      "bytes": 8400,
+      "sha256": "78972386ec60714663dfa2eb5fb8ece2c327cab3066344e86add1e22193aa34b"
+    }
+  },
+  "mainComparisons": {
+    "main-to-matched-control": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/index.json",
+      "bytes": 3487,
+      "sha256": "5472d73b0e62016f14c45d94ceb4c55bbc2222cc23bda16ccec0447cb1a149f4"
+    },
+    "main-to-checkpoint": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-checkpoint/index.json",
+      "bytes": 2638,
+      "sha256": "c2aa9412cd9c8f543e81cb64712a0943047aa9c913964b166749c87b2ac2b5c2"
+    }
+  },
+  "comparatorReview": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/final-comparator-review.json",
+    "bytes": 3337,
+    "sha256": "6704b770a3d6cb437a3ac852fdbd2b019fdc9c3a21bbef6c72ce6ca46967cb0e"
+  },
+  "boundedProfileReview": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/main-core-independent-review.json",
+    "bytes": 58273,
+    "sha256": "a6de6cfbfa3b69a6e803139a29c8808708f7f3faec943c3de8ff2f97ab697148"
+  },
+  "toolingAndPortableExtension": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-operator-evidence-extension.json",
+    "bytes": 11117,
+    "sha256": "452ad9fb4358b01c8aa6ad404d4cc8b87e914b328a9f76bfa0931ee820f8374d"
+  },
+  "noActiveOperatorServers": true,
+  "noFurtherICRunsPlanned": true
+}

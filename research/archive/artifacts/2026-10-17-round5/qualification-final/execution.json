@@ -1,0 +1,71 @@
+{
+  "status": "complete",
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "workers": [
+    {
+      "label": "apps",
+      "temporary": "/srv/shared/code/icrustmem/bench/tmp/pozjnaygr",
+      "started_unix_ms": 1792213899399,
+      "runner_sha256": "318a4be042591aa38afd1d1d5f2e2d3804ff3d3dcacb55da06524b78f5b4b41a",
+      "pid": 2374512,
+      "exit_code": 0,
+      "status": "complete",
+      "report_sha256": "a23eef4f098a771826e5d836f43004fb4cf12e3e2e8ac12216d454da572ab38e",
+      "driver_cleanup": {
+        "pid": 2374512,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2374600,
+          "start": "31380913",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "remaining_owned_servers": 0,
+      "temporary_removed": true,
+      "finished_unix_ms": 1792213917373
+    },
+    {
+      "label": "ic",
+      "temporary": "/srv/shared/code/icrustmem/bench/tmp/px7jwav8v",
+      "started_unix_ms": 1792213961128,
+      "runner_sha256": "8e49daa33adeea939f59f8527416683abf101b384a0b6f494e3b757cc4070281",
+      "pid": 2375387,
+      "exit_code": 0,
+      "status": "complete",
+      "report_sha256": "3b0da4f87ddefec1f0e7816aac52a61f8e1d0abb908e43d0f13de8bb8fc66dd1",
+      "driver_cleanup": {
+        "pid": 2375387,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 2375423,
+          "start": "31387085",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "zombie",
+          "stopped": true
+        }
+      ],
+      "remaining_owned_servers": 0,
+      "temporary_removed": true,
+      "finished_unix_ms": 1792213972086
+    }
+  ],
+  "prior_attempt": {
+    "path": "research/artifacts/2026-10-17-round5/qualification-final/execution-attempt1.json",
+    "sha256": "2efdcd4ddd7c287e3c4a8809391cfe85355850c3b32b23731d9e09e399d3b1d1",
+    "reason": "IC checks completed but absolute report-output path was rejected at final publication; reran only IC runner with unchanged artifacts and default relative path. Apps successful receipt retained exactly."
+  }
+}

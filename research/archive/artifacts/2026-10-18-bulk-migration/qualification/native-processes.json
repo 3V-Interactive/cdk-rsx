@@ -1,0 +1,13 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/qualification/native.sh"
+  ],
+  "returncode": 101,
+  "started_unix": 1792283802.3490896,
+  "elapsed_seconds": 157.33864188194275,
+  "runner_pid": 3512660,
+  "signalled_owned_descendants": [],
+  "reaped_owned_descendants": [],
+  "remaining_owned_descendants": []
+}

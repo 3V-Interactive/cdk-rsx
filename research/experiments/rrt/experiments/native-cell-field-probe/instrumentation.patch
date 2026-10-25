@@ -1,0 +1,116 @@
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/native.rs b/ver1/crates/cdk-rsx-store-derive/src/native.rs
+index 23f6d3cdf899703472681bfa8b5d504567081e2f..5234bed0e7bff5bcfe17cf8b569a8858535a0eb5 100644
+--- a/ver1/crates/cdk-rsx-store-derive/src/native.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/native.rs
+@@ -248,6 +248,10 @@ fn record_slot(
+         // SAFETY: every field is a compiled native slot; explicit field writes
+         // initialize padding without persisting an application's heap layout.
+         unsafe impl #ig ::cdk_rsx_store::Retained for #name #tg #wc {
++            #[cfg(native_edit_probe)]
++            fn native_probe_diff(&self, next: &Self, path: &str, visit: &mut dyn FnMut(&str, usize, usize, bool, bool, usize, usize)) {
++                #(<#slots as ::cdk_rsx_store::Retained>::native_probe_diff(&self.#names,&next.#names,&format!("{}.{}",path,#labels),visit);)*
++            }
+             const ABI: ::cdk_rsx_store::codec::ContractId = {
+                 let hash = ::cdk_rsx_store::codec::ContractHash::codec("native.record.slot", 1, ::core::mem::size_of::<Self>(), None)
+                     .u64(::core::mem::align_of::<Self>() as u64);
+diff --git a/ver1/crates/cdk-rsx-store/src/lib.rs b/ver1/crates/cdk-rsx-store/src/lib.rs
+index e2f82ef01e4be4c9533be7c975bd29afacd68f40..4564897c0ddf2c5a12b18d94aa7d792bd186f814 100644
+--- a/ver1/crates/cdk-rsx-store/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store/src/lib.rs
+@@ -10,6 +10,10 @@ pub mod memory;
+ pub mod module;
+ pub mod object;
+ pub mod retained;
++#[cfg(native_edit_probe)]
++pub mod native_edit_probe;
++#[cfg(native_edit_probe)]
++pub use native_edit_probe as graph_degree_probe;
+ pub mod storage;
+ 
+ #[cfg(feature = "derive")]
+diff --git a/ver1/crates/cdk-rsx-store/src/native_edit_probe.rs b/ver1/crates/cdk-rsx-store/src/native_edit_probe.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3153010ee1c3c5c317d68bb94c6f1fa8dbe6d57d
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-store/src/native_edit_probe.rs
+@@ -0,0 +1,32 @@
++//! Temporary native field-change diagnostics, never production persistence.
++use crate::{ResourceId, Retained};
++use std::cell::RefCell;
++thread_local! {
++    static CASE: RefCell<String> = RefCell::new(String::new());
++    static SEQUENCE: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
++}
++pub fn begin(case: &str) { CASE.with_borrow_mut(|value| *value=case.to_owned()); }
++pub fn checkpoint(_label: &str, _stats: &crate::storage::Stats) {}
++pub fn leaf<T: Retained>(previous: &T, next: &T, path: &str, visit: &mut dyn FnMut(&str, usize, usize, bool, bool, usize, usize)) {
++    let mut a=vec![0;size_of::<T>()];
++    let mut b=vec![0;size_of::<T>()];
++    // SAFETY: both complete fresh buffers have the compiled extent. Retained
++    // writes initialize padding and never expose an inactive Rust union member.
++    unsafe { previous.write(a.as_mut_ptr()); next.write(b.as_mut_ptr()); }
++    let changed=a.iter().zip(&b).filter(|(a,b)|a!=b).count();
++    if changed==0 { return; }
++    let mut old=Vec::<ResourceId>::new();
++    let mut new=Vec::<ResourceId>::new();
++    previous.visit_references(&mut |id|old.push(id));
++    next.visit_references(&mut |id|new.push(id));
++    old.sort_unstable(); new.sort_unstable();
++    visit(path,size_of::<T>(),changed,T::REFERENCE_DEPTH==Some(0),old==new,old.len(),new.len());
++}
++pub fn record<T: Retained>(name: &str, previous: &T, next: &T) {
++    if !name.contains("::memory::v1::Node<") && !name.contains("::memory::v1::Execution<") { return; }
++    let sequence=SEQUENCE.with(|value|{let n=value.get()+1;value.set(n);n});
++    CASE.with_borrow(|case| eprintln!("S\t{case}\t{sequence}\t{name}\t{}\t{}",size_of::<T>(),previous.same_references(next)));
++    previous.native_probe_diff(next,"",&mut |path,size,changed,free,same,old,new| {
++        eprintln!("F\t{sequence}\t{path}\t{size}\t{changed}\t{free}\t{same}\t{old}\t{new}");
++    });
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/retained.rs b/ver1/crates/cdk-rsx-store/src/retained.rs
+index 98a6f4d2f0c3877798eec3bf4c4bac79b649ce55..cc7a39224de1dbd89b166fc208568938e175d0cf 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained.rs
+@@ -103,6 +103,10 @@ pub const IDENTITY_ABI: ContractId = ContractHash::codec(
+ /// bytes without copying uninitialized Rust padding into the byte arena.
+ /// Implementations are trusted infrastructure. The value needs no `Codec`.
+ pub unsafe trait Retained: Copy + 'static {
++    #[cfg(native_edit_probe)]
++    fn native_probe_diff(&self, next: &Self, path: &str, visit: &mut dyn FnMut(&str, usize, usize, bool, bool, usize, usize)) {
++        crate::native_edit_probe::leaf(self,next,path,visit);
++    }
+     const ABI: ContractId;
+     const GRAPH: ContractGraph = ContractGraph::new(
+         &const {
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/cell.rs b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+index dbd637771c4298625d8c5195f0dc0ba00a71fb75..aa202adbe47964772455f5736877bd7961891c3b 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/cell.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+@@ -130,6 +130,8 @@ impl<T: Native> Cell<T> {
+                 );
+             }
+             let previous = self.slot(write)?;
++            #[cfg(native_edit_probe)]
++            crate::native_edit_probe::record(core::any::type_name::<T>(), &previous, &next);
+             let mut changes = ReferenceChanges::default();
+             changes.replace(&previous, &next);
+             changes.apply(write, self.id)?;
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/value.rs b/ver1/crates/cdk-rsx-store/src/retained/value.rs
+index 10d09cc310bd8900239f715336ca7355a07a9c8d..bd1f545e2c1628ad7012291028b73bf8eb0d44f2 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/value.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/value.rs
+@@ -83,6 +83,15 @@ impl<T: Retained> OptionSlot<T> {
+ // SAFETY: the explicit tag selects the only initialized payload. All inactive
+ // bytes are written as zero; reads/visitors never interpret an inactive value.
+ unsafe impl<T: Retained> Retained for OptionSlot<T> {
++    #[cfg(native_edit_probe)]
++    fn native_probe_diff(&self, next: &Self, path: &str, visit: &mut dyn FnMut(&str, usize, usize, bool, bool, usize, usize)) {
++        if self.tag==1 && next.tag==1 {
++            // SAFETY: both Some slots have initialized active payloads.
++            unsafe { self.value.assume_init_ref().native_probe_diff(next.value.assume_init_ref(),path,visit); }
++        } else {
++            crate::native_edit_probe::leaf(self,next,path,visit);
++        }
++    }
+     const ABI: ContractId = ContractHash::codec("native.option.slot", 1, size_of::<Self>(), None)
+         .u64(align_of::<Self>() as u64)
+         .u64(core::mem::offset_of!(Self, value) as u64)

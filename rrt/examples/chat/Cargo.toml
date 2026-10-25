@@ -1,0 +1,25 @@
+[package]
+name = "rrt-chat-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[features]
+instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
+[dependencies]
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-memory-abi.workspace = true
+cdk-rsx-common.workspace = true
+cdk-rsx.workspace = true
+cdk-rsx-store.workspace = true
+cdk-rsx-collections.workspace = true
+cdk-rsx-reactor.workspace = true
+cdk-rsx-rechain.workspace = true
+cdk-rsx-takt.workspace = true
+cdk-rsx-dcid = { path = "../../crates/cdk-rsx-dcid" }
+serde.workspace = true
+[build-dependencies]
+cdk-rsx-takt-generator.workspace = true

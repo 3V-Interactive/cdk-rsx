@@ -1,0 +1,140 @@
+{
+  "format": "rrt-chat-rsx-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "packagedAt": "2026-10-19T00:12:32.693Z",
+  "provenance": "Canonical build-app.py outputs verified against its publication marker. This packages existing outputs; source capture timing and any unchanged-source build guard are recorded separately.",
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat/Cargo.toml",
+    "package": "rrt-chat-canister",
+    "library": "rrt_chat_canister",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=1075904512",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target/wasm64-unknown-unknown/release/rrt_chat_canister.wasm",
+    "raw_wasm_sha256": "8be3fb33ca854a4748e07ff2c41c23637efa6c0628a1fd2725a565f1b259ccf0",
+    "wasm_tool_sha256": "00bd1f12c74ef82d84601fb91299b63cb8262f637587bbccd534619c206114b0",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib",
+    "cargo_fingerprint": "content"
+  },
+  "sourceSnapshot": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/source.json",
+      "bytes": 45640,
+      "sha256": "c871188cbd07f8bcaad7053e5cba306dea224c08a2893f2c58ad06c95ffe57e8"
+    },
+    "snapshot": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/source.json.gz",
+      "bytes": 750480,
+      "sha256": "173959c045b1c1ac32da1b585cce67cb848955c43d2b8afc6690f5f7bb69ad7c"
+    },
+    "scope": "Exact SDK, RRT and application source plus pinned build tools/configuration captured before candidate canonical build, verified unchanged afterwards; integration tests excluded. External dependencies are pinned by lockfiles.",
+    "capturedAt": "2026-10-19T00:07:41.068025+00:00",
+    "files": 290
+  },
+  "sourceBuildReceipt": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/source-build-receipt.json",
+      "bytes": 455,
+      "sha256": "b2c49ba139d279ae8d3cc01a148c7e14c55bb40c7595008d4cef3c27e48c7cde"
+    },
+    "source_snapshot_sha256": "173959c045b1c1ac32da1b585cce67cb848955c43d2b8afc6690f5f7bb69ad7c",
+    "source_files": 290,
+    "source_unchanged_during_build": true,
+    "wasm_sha256": "1557aeebd851bf54d654a276ca8687910facb695180f70a363a4819465982474",
+    "wasm_bytes": 4013553,
+    "gitHead": "7994a4d2b0b393c315f424b73c5fadc75b5217e1",
+    "gitDiff": "?? bench-2026-10-18-234000-app-scenarios.md\n?? bench-2026-10-18-235502-app-scenarios.md\n",
+    "features": []
+  },
+  "sourceOverlay": null,
+  "canonical": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.wasm",
+      "bytes": 4013553,
+      "sha256": "1557aeebd851bf54d654a276ca8687910facb695180f70a363a4819465982474"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.did",
+      "bytes": 6802,
+      "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.memory.json",
+      "bytes": 626,
+      "sha256": "e8490c622b63b5c4e37043b2ab32bc4f3a3c2b4c9119f56aba4c08fdb1f0d602"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "d79c658c114bf99a5fdd477c92e3c56f8dfcc1532af8e3bb81de08c66bd04e57"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.build.json",
+      "bytes": 1395,
+      "sha256": "48d07a9fcc66a7557f8a63d222da597513b0335b28e598f67d76519fa03eef7b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/rrt-chat-canister.SHA256SUMS",
+      "bytes": 563,
+      "sha256": "715bf74dc1bc8b5fd77fe5a9078d4288dbd8e5c24e3a1e2ef693378e035659a9"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/chat.wasm",
+      "bytes": 4013553,
+      "sha256": "1557aeebd851bf54d654a276ca8687910facb695180f70a363a4819465982474"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/chat.did",
+      "bytes": 6802,
+      "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat/chat.idl.mjs",
+      "bytes": 10414,
+      "sha256": "60b1133b673d21ffe20580d5cc26409a2f6b5620345d3b6740f593adff968d5c"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "tools": {
+    "node": "v24.11.1",
+    "didc": "didc 0.5.3"
+  }
+}

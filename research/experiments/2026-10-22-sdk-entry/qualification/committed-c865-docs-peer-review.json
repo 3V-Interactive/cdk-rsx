@@ -1,0 +1,244 @@
+{
+  "status": "PASS_NO_MATERIAL_FALSE_CLAIMS_COUNTS_ORDERING_OR_LINK_ERRORS_FOUND",
+  "reviewedUtc": "2026-10-22T14:58:02.905175+00:00",
+  "commit": "a0eea35a2091373c2341beb2a3c5c585217a4e1c",
+  "compiledProduct": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "documents": [
+    {
+      "path": "docs/initpath.md",
+      "sha256": "fb77668bb456fed874508ae875e6a4f068a4f4ecbff66b37d644a9271374d715"
+    },
+    {
+      "path": "docs/runtime-memory.md",
+      "sha256": "c98bf09dc4dc4ca87b4f63bb4bfd3dccb47e46a2f496fb7bed9a216a5a63796e"
+    },
+    {
+      "path": "docs/kernel.md",
+      "sha256": "a0145ec7da175f2787222145abc3c28d76b42a4ead91e6f04f4b19f2e2ef3c49"
+    },
+    {
+      "path": "docs/upgrades.md",
+      "sha256": "4b178c43f1c5f9769b0e1b6dc7595b62b52a0e46ec2fae405ba8b56c6566637a"
+    },
+    {
+      "path": "research/benchmarks/sdk-entry-2026-10-22.md",
+      "sha256": "31aa2877fe361db58693851c636640e6e5e9afe7e543a5481a353796f15a5381"
+    }
+  ],
+  "findings": [],
+  "checks": {
+    "counts": {
+      "rows": 590,
+      "lowerInstructions": 586,
+      "higherInstructions": 4,
+      "lowerHeapFees": 590,
+      "minimaFamilies": 26,
+      "minimaCases": 547,
+      "controlCases": 43
+    },
+    "strictBusinessReplies": 18848,
+    "profiles": {
+      "total": 48,
+      "observerDeltaZero": 48,
+      "partialPhysicalStacks": 35,
+      "partialRuntimeOrigins": 35
+    },
+    "relativeFileLinksChecked": 59,
+    "publishedEvidenceByteEqualsResults": [
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/full-audit-summary.json",
+        "sha256": "0249664b976c2b36a1d8d78514eeca5236059a59aadaaa5533ba722a3c58cc37"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/heavy-comparison.json",
+        "sha256": "34d1df6dbf8e7d2540a9133ae637dbc106ff7f08483aaf78d0e9169db0fb7ae6"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/full-profile-components.json",
+        "sha256": "1e4f7d25ed1e6b767ee912b923f42713705a23a5e3b53b4c56810e5215e07ca9"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/all-functions.csv",
+        "sha256": "320091a3a391597a4767baa104c09b24ec01093dd160a71a9a4e94590cdc12aa"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/regressions.csv",
+        "sha256": "aa2f91ab14c4463bce0a92d23bf20d395a107e15a45f0fc6a5e9dff312318e9f"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/native-to-main-proof.json",
+        "sha256": "8e6cb5406adcec9d26c15afad7bd94c27eb09947f6fb38090b5db517515c867f"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/qualification-final.json",
+        "sha256": "c14c7d0534495c7b13da6054ad6149cf262c8db9d959c473fb3f66c0ca710fec"
+      },
+      {
+        "path": "research/experiments/2026-10-22-sdk-entry/qualification/executed-host-policy-proof.json",
+        "sha256": "76d490af4393dcd6f4b4efd1fd6d6aa69c257d47ddeefb6bc54dee8f6fef78c1"
+      }
+    ],
+    "heavyAuditWitnesses": [
+      {
+        "engine": "nyxus",
+        "side": "baseline",
+        "audit": "playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-nyxus-heavy2/heavy16-audit.json",
+        "sha256": "aea69c9495434d6a28697e0a980dbef46d088f6bc381fa6505572be4ec6c355e",
+        "instructions": 95877333318,
+        "completeMillis": 29400,
+        "completeRounds": 49,
+        "checkedTraceRows": 44272
+      },
+      {
+        "engine": "nyxus",
+        "side": "candidate",
+        "audit": "playground/sdk-entry-20261022/results/census-main-gate/nyxus-heavy/heavy16-audit.json",
+        "sha256": "879f5ef1ee177fadd3bcd61cff824c5962a7cf042d179764d6b15bb250c7223a",
+        "instructions": 93250369865,
+        "completeMillis": 29400,
+        "completeRounds": 49,
+        "checkedTraceRows": 44272
+      },
+      {
+        "engine": "hylix",
+        "side": "baseline",
+        "audit": "playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-hylix-heavy2/heavy16-audit.json",
+        "sha256": "fa6aab4b25ec84503caf07de222e372ca272eeada6d847a6365df1346133f246",
+        "instructions": 379336556097,
+        "completeMillis": 38400,
+        "completeRounds": 64,
+        "checkedTraceRows": 43603
+      },
+      {
+        "engine": "hylix",
+        "side": "candidate",
+        "audit": "playground/sdk-entry-20261022/results/census-main-gate/hylix-heavy/heavy16-audit.json",
+        "sha256": "c64bba8308d98f081c9bcc1017e2502891f3baf971c7f4ffa946d1d752b788d3",
+        "instructions": 371741160372,
+        "completeMillis": 40200,
+        "completeRounds": 67,
+        "checkedTraceRows": 43641
+      }
+    ],
+    "directlyReparsed48cGets": [
+      {
+        "label": "fixed-vec-get",
+        "traceSha256": "a637ca31e4e9919357a0260d8fae145249cef8b4d134ebc7ec13c05a23f3b3e4",
+        "unprofiledTraceSha256": "83ad2b2ce8bd31ee67b2e884864c3b3d1ef7d508b6a69c56bd7166685971d9b7",
+        "sourceAttributionSha256": "162a274aed667e934311c5330ddff80cdc2837aaf5c5bba1a06cca51817bca29",
+        "moduleHash": "b0f00d4c429ef6eed6b882e34080e7f2967ae241c7c606d70c1d602078de364a",
+        "instructions": 414722,
+        "ledger": {
+          "static_instructions": "6859",
+          "dynamic_instructions": "4679",
+          "api_instructions": "3156",
+          "stable_api_instructions": "28",
+          "heap_page_instructions": "400000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "414722",
+          "reported_instructions": "414722",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "orderedFaults": [
+          [
+            "16",
+            "access",
+            206009
+          ],
+          [
+            "16",
+            "dirty",
+            165946
+          ],
+          [
+            "34",
+            "access",
+            166402
+          ],
+          [
+            "34",
+            "dirty",
+            166449
+          ],
+          [
+            "33",
+            "access",
+            67643
+          ]
+        ],
+        "stackDetailsTruncated": true,
+        "runtimeOriginMapTruncated": true
+      },
+      {
+        "label": "sorted-map-get",
+        "traceSha256": "59907533394e5290dece59638d62808cc198b5b8c6912680d4ef88e89364593d",
+        "unprofiledTraceSha256": "be2935568ed19f7d416d4e1e773c1efd530cddef3215d5394e8df693ac98fb36",
+        "sourceAttributionSha256": "6fea4721b53c16d42f19b671784659fdef166343d1dab50036b2e8c58b8b4855",
+        "moduleHash": "b0f00d4c429ef6eed6b882e34080e7f2967ae241c7c606d70c1d602078de364a",
+        "instructions": 508635,
+        "ledger": {
+          "static_instructions": "8452",
+          "dynamic_instructions": "4679",
+          "api_instructions": "3156",
+          "stable_api_instructions": "12348",
+          "heap_page_instructions": "480000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "508635",
+          "reported_instructions": "508635",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "orderedFaults": [
+          [
+            "16",
+            "access",
+            206009
+          ],
+          [
+            "16",
+            "dirty",
+            165946
+          ],
+          [
+            "34",
+            "access",
+            166402
+          ],
+          [
+            "34",
+            "dirty",
+            166449
+          ],
+          [
+            "33",
+            "access",
+            67643
+          ],
+          [
+            "120",
+            "access",
+            67154
+          ]
+        ],
+        "stackDetailsTruncated": true,
+        "runtimeOriginMapTruncated": true
+      }
+    ]
+  },
+  "sourceOrderReview": [
+    "Generated executor entry before bounded Wire argument decode; root and Store/Hylix provider entry before module access.",
+    "Observed firstfault order H16 access+dirty, H34 provider access+dirty, H33 directory access; SortedMap adds H120 descriptor.len access. Region union is not inferred solely from an opener.",
+    "NodeBuffer initialization and one-item fixture index allocation remain complete endpoint costs; collection direct stable reads are not described as free.",
+    "Reply and post-poll method cleanup stay in complete cost; source phases are distinguished from chronological whole-instruction totals.",
+    "KEEP documentation matches c865 strict Global-only census, callback/task/timer/root/provider barriers, raw bootstrap/clean\u2192static gap/BSS replay\u2192catalog admission\u2192restore order.",
+    "Allocation leak compile/runtime/rollback limitation is current policy, not an assertion that the strict census is intrinsically necessary for future sound recovery."
+  ],
+  "scope": "Documentation fact review only. Recomputed all590 CSV signs/regressions/counts, matched existing full raw audit/provenance records and four exact Heavy audits; directly reparsed two48c paired get raw captures and existing canonical source attribution. Did not rerun all590 raw audits, packet verification, builds, native tests or IC calls. Existing independent frozen adapter source review applies. No Main files changed."
+}

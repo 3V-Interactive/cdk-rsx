@@ -1,0 +1,16 @@
+[package]
+name = "join-result-slot-screen"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store", features = ["derive"] }
+cdk-rsx-collections = { path = "../../../../ver1/crates/cdk-rsx-collections" }
+
+[profile.release]
+debug = 0
+lto = "thin"
+codegen-units = 1

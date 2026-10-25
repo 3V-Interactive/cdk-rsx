@@ -1,0 +1,10 @@
+{
+  "source_snapshot_sha256": "173959c045b1c1ac32da1b585cce67cb848955c43d2b8afc6690f5f7bb69ad7c",
+  "source_files": 290,
+  "source_unchanged_during_build": true,
+  "wasm_sha256": "1557aeebd851bf54d654a276ca8687910facb695180f70a363a4819465982474",
+  "wasm_bytes": 4013553,
+  "gitHead": "7994a4d2b0b393c315f424b73c5fadc75b5217e1",
+  "gitDiff": "?? bench-2026-10-18-234000-app-scenarios.md\n?? bench-2026-10-18-235502-app-scenarios.md\n",
+  "features": []
+}

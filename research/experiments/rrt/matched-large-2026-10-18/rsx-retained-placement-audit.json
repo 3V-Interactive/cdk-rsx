@@ -1,0 +1,1244 @@
+{
+  "audited_at": "2026-10-18T19:13:47.747712+00:00",
+  "scope": "Independent read-only audit of isolated retained placement sources against initial stable snapshot, followed by canonical artifact compiler/profile/transformer/Candid comparisons.",
+  "source_snapshot_sha256": "d67b5364b554467392a299003d83e0b62e855103c5d0cf294e608ea1f3174466",
+  "captured_files_checked": 566,
+  "missing_files": [],
+  "changed_files": [
+    {
+      "file": "rrt/Cargo.lock",
+      "base_sha256": "5d794653761493f4a9d4376a00b26e2985e35a6f7ca77a499aa8fd25f316fe2e",
+      "materialized_sha256": "95d586c4c86c9068be3d23a8c252930327a87684ded853f8a7856a5cd7303f59"
+    },
+    {
+      "file": "rrt/Cargo.toml",
+      "base_sha256": "f823d7f8b903678eaf5a8a66afedcd199c6de2b9db09c9c5d8561f5cba85486f",
+      "materialized_sha256": "f976b459f176d5bf16ad67af3a6e5beebdef0177b19642f610e0358bfac98016"
+    },
+    {
+      "file": "rrt/bench/fourcans/src/root/memory/v1.rs",
+      "base_sha256": "07637d1dda86782129b28db5813f6f9da68eb08b951bb12410e76c764e553e86",
+      "materialized_sha256": "e502cf53ae9adcd070dd92ce4e879621d8728ec5e5e9e2b5e1bf07f857bc5f2c"
+    },
+    {
+      "file": "rrt/examples/chat/src/root/memory/v1.rs",
+      "base_sha256": "961505c8e578e5eac534055ee98924f1f3506fa5e8e6748b6735887c0e38b32d",
+      "materialized_sha256": "3f6322bc01262dd957980b99d94b5204efca769f2e7deb19e1a154940b5b07da"
+    },
+    {
+      "file": "ver1/Cargo.toml",
+      "base_sha256": "2c6bcbe396a147e816498da55f460e77c117c4115385e0f3f3e68c813fd46764",
+      "materialized_sha256": "2aab9f894b394806651838be296cf8d42cf3f0f9e6dbdb2bec7c0e5f203df39b"
+    }
+  ],
+  "rust_change_check": "The only changed Rust files equal their captured text after Storage::Stable -> Storage::Retained substitution.",
+  "rust_changed_files": [
+    "rrt/bench/fourcans/src/root/memory/v1.rs",
+    "rrt/examples/chat/src/root/memory/v1.rs"
+  ],
+  "workspace_metadata": {
+    "rrt/Cargo.toml": "Identical TOML except workspace.members; profiles and dependency declarations unchanged.",
+    "ver1/Cargo.toml": "Identical TOML except workspace.members; profiles and dependency declarations unchanged."
+  },
+  "lockfile": {
+    "before_packages": 378,
+    "after_packages": 197,
+    "added_packages": [],
+    "changed_versions_or_checksums": [],
+    "removed_packages": [
+      {
+        "name": "adler2",
+        "version": "2.0.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "atomic-waker",
+        "version": "1.1.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "aws-lc-rs",
+        "version": "1.18.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "aws-lc-sys",
+        "version": "0.46.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "backon",
+        "version": "1.6.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "base64",
+        "version": "0.13.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "base64",
+        "version": "0.23.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "cached",
+        "version": "0.54.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "cached_proc_macro",
+        "version": "0.23.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "cached_proc_macro_types",
+        "version": "0.1.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "cmake",
+        "version": "0.1.58",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "combine",
+        "version": "4.6.9",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "core-foundation",
+        "version": "0.10.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "core-foundation-sys",
+        "version": "0.8.7",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "crossbeam-channel",
+        "version": "0.5.17",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "crossbeam-utils",
+        "version": "0.8.23",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "darling",
+        "version": "0.20.11",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "darling_core",
+        "version": "0.20.11",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "darling_macro",
+        "version": "0.20.11",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "deranged",
+        "version": "0.5.9",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "displaydoc",
+        "version": "0.2.7",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "dunce",
+        "version": "1.0.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "dyn-clone",
+        "version": "1.0.20",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "erased-serde",
+        "version": "0.3.31",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ff",
+        "version": "0.13.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "flate2",
+        "version": "1.1.10",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "form_urlencoded",
+        "version": "1.2.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "fs_extra",
+        "version": "1.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "getrandom",
+        "version": "0.2.17",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "group",
+        "version": "0.13.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "h2",
+        "version": "0.4.20",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "hashbrown",
+        "version": "0.14.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "http",
+        "version": "1.5.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "http-body",
+        "version": "1.1.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "http-body-util",
+        "version": "0.1.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "httparse",
+        "version": "1.10.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "hyper",
+        "version": "1.12.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "hyper-rustls",
+        "version": "0.27.10",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "hyper-util",
+        "version": "0.1.21",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic-cbor",
+        "version": "3.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic-certificate-verification",
+        "version": "3.1.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic-management-canister-types",
+        "version": "0.8.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic-transport-types",
+        "version": "0.49.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic-verify-bls-signature",
+        "version": "0.6.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ic_bls12_381",
+        "version": "0.10.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_collections",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_locale_core",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_normalizer",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_normalizer_data",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_properties",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_properties_data",
+        "version": "2.3.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "icu_provider",
+        "version": "2.3.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ident_case",
+        "version": "1.0.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "idna",
+        "version": "1.1.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "idna_adapter",
+        "version": "1.2.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ipnet",
+        "version": "2.12.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "jni",
+        "version": "0.22.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "jni-macros",
+        "version": "0.22.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "jni-sys",
+        "version": "0.4.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "jni-sys-macros",
+        "version": "0.4.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "jobserver",
+        "version": "0.1.35",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "litemap",
+        "version": "0.8.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "log",
+        "version": "0.4.34",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "lru-slab",
+        "version": "0.1.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "matchers",
+        "version": "0.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "mime",
+        "version": "0.3.17",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "mime_guess",
+        "version": "2.0.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "minimal-lexical",
+        "version": "0.2.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "miniz_oxide",
+        "version": "0.9.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "mio",
+        "version": "1.2.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "nom",
+        "version": "7.1.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "nu-ansi-term",
+        "version": "0.50.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "num-conv",
+        "version": "0.2.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "openssl-probe",
+        "version": "0.2.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "pairing",
+        "version": "0.23.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "pkg-config",
+        "version": "0.3.34",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "pocket-ic",
+        "version": "16.0.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "potential_utf",
+        "version": "0.1.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "powerfmt",
+        "version": "0.2.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "quinn",
+        "version": "0.11.12",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "quinn-proto",
+        "version": "0.11.19",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "quinn-udp",
+        "version": "0.5.16",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rand",
+        "version": "0.8.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rand_core",
+        "version": "0.6.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rand_pcg",
+        "version": "0.10.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "reqwest",
+        "version": "0.13.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "ring",
+        "version": "0.17.14",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rrt-market-token",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-reactor-ic",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-reactor-probe",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-rechain-archive-canister",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-rechain-ic",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-rechain-ledger-canister",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-takt-ic",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rrt-takt-probe",
+        "version": "0.1.0",
+        "source": null
+      },
+      {
+        "name": "rustc-hash",
+        "version": "2.1.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustc_version",
+        "version": "0.4.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls",
+        "version": "0.23.46",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls-native-certs",
+        "version": "0.8.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls-pki-types",
+        "version": "1.15.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls-platform-verifier",
+        "version": "0.7.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls-platform-verifier-android",
+        "version": "0.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "rustls-webpki",
+        "version": "0.103.15",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "same-file",
+        "version": "1.0.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "schannel",
+        "version": "0.1.30",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "schemars",
+        "version": "0.8.22",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "schemars_derive",
+        "version": "0.8.22",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "security-framework",
+        "version": "3.7.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "security-framework-sys",
+        "version": "2.17.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "semver",
+        "version": "1.0.28",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "serde_derive_internals",
+        "version": "0.29.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "serde_repr",
+        "version": "0.1.21",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "sharded-slab",
+        "version": "0.1.7",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "signal-hook-registry",
+        "version": "1.4.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "simd-adler32",
+        "version": "0.3.10",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "simd_cesu8",
+        "version": "1.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "simdutf8",
+        "version": "0.1.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "slog",
+        "version": "2.8.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "socket2",
+        "version": "0.6.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "stable_deref_trait",
+        "version": "1.2.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "strsim",
+        "version": "0.11.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "subtle",
+        "version": "2.6.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "symlink",
+        "version": "0.1.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "sync_wrapper",
+        "version": "1.0.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "synstructure",
+        "version": "0.14.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "thread_local",
+        "version": "1.1.10",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "time",
+        "version": "0.3.55",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "time-core",
+        "version": "0.1.9",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "time-macros",
+        "version": "0.2.32",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tinystr",
+        "version": "0.8.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tinyvec",
+        "version": "1.13.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tokio",
+        "version": "1.53.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tokio-macros",
+        "version": "2.7.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tokio-rustls",
+        "version": "0.26.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tokio-util",
+        "version": "0.7.20",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tower",
+        "version": "0.5.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tower-http",
+        "version": "0.6.11",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tower-layer",
+        "version": "0.3.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tower-service",
+        "version": "0.3.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing",
+        "version": "0.1.44",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-appender",
+        "version": "0.2.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-attributes",
+        "version": "0.1.31",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-core",
+        "version": "0.1.36",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-log",
+        "version": "0.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-serde",
+        "version": "0.2.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "tracing-subscriber",
+        "version": "0.3.23",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "try-lock",
+        "version": "0.2.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "unicase",
+        "version": "2.10.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "untrusted",
+        "version": "0.9.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "url",
+        "version": "2.5.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "utf8_iter",
+        "version": "1.0.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "valuable",
+        "version": "0.1.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "walkdir",
+        "version": "2.5.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "want",
+        "version": "0.3.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "wasi",
+        "version": "0.11.1+wasi-snapshot-preview1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "wasm-bindgen-futures",
+        "version": "0.4.79",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "wasm-streams",
+        "version": "0.5.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "web-sys",
+        "version": "0.3.106",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "web-time",
+        "version": "1.1.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "webpki-root-certs",
+        "version": "1.0.9",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows-sys",
+        "version": "0.52.0",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows-targets",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_aarch64_gnullvm",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_aarch64_msvc",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_i686_gnu",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_i686_gnullvm",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_i686_msvc",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_x86_64_gnu",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_x86_64_gnullvm",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "windows_x86_64_msvc",
+        "version": "0.52.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "writeable",
+        "version": "0.6.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "wslpath",
+        "version": "0.0.2",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "yoke",
+        "version": "0.8.3",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "yoke-derive",
+        "version": "0.8.4",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zerofrom",
+        "version": "0.1.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zerofrom-derive",
+        "version": "0.1.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zeroize",
+        "version": "1.9.1",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zerotrie",
+        "version": "0.2.5",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zerovec",
+        "version": "0.11.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zerovec-derive",
+        "version": "0.11.6",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      },
+      {
+        "name": "zlib-rs",
+        "version": "0.6.8",
+        "source": "registry+https://github.com/rust-lang/crates.io-index"
+      }
+    ],
+    "changed_aggregate_dependency_edges": [
+      {
+        "package": "cc",
+        "version": "1.8.0",
+        "before": [
+          "find-msvc-tools",
+          "jobserver",
+          "libc",
+          "shlex"
+        ],
+        "after": [
+          "find-msvc-tools",
+          "shlex"
+        ]
+      },
+      {
+        "package": "cdk-rsx-management",
+        "version": "0.1.0",
+        "before": [
+          "candid",
+          "cdk-rsx",
+          "ic-management-canister-types 0.11.0",
+          "serde",
+          "serde_bytes",
+          "thiserror 2.0.18"
+        ],
+        "after": [
+          "candid",
+          "cdk-rsx",
+          "ic-management-canister-types",
+          "serde",
+          "serde_bytes",
+          "thiserror 2.0.18"
+        ]
+      },
+      {
+        "package": "chacha20",
+        "version": "0.10.2",
+        "before": [
+          "cfg-if",
+          "cpufeatures 0.3.1",
+          "rand_core 0.10.1"
+        ],
+        "after": [
+          "cfg-if",
+          "cpufeatures 0.3.1",
+          "rand_core"
+        ]
+      },
+      {
+        "package": "errno",
+        "version": "0.3.14",
+        "before": [
+          "libc",
+          "windows-sys 0.61.2"
+        ],
+        "after": [
+          "libc",
+          "windows-sys"
+        ]
+      },
+      {
+        "package": "getrandom",
+        "version": "0.4.3",
+        "before": [
+          "cfg-if",
+          "js-sys",
+          "libc",
+          "r-efi 6.0.0",
+          "rand_core 0.10.1",
+          "wasm-bindgen"
+        ],
+        "after": [
+          "cfg-if",
+          "libc",
+          "r-efi 6.0.0",
+          "rand_core"
+        ]
+      },
+      {
+        "package": "hex",
+        "version": "0.4.3",
+        "before": [
+          "serde"
+        ],
+        "after": []
+      },
+      {
+        "package": "indexmap",
+        "version": "2.14.2",
+        "before": [
+          "equivalent",
+          "hashbrown 0.17.1"
+        ],
+        "after": [
+          "equivalent",
+          "hashbrown"
+        ]
+      },
+      {
+        "package": "js-sys",
+        "version": "0.3.106",
+        "before": [
+          "cfg-if",
+          "futures-util",
+          "wasm-bindgen"
+        ],
+        "after": [
+          "cfg-if",
+          "wasm-bindgen"
+        ]
+      },
+      {
+        "package": "proptest",
+        "version": "1.12.0",
+        "before": [
+          "bit-set 0.11.1",
+          "bit-vec 0.10.1",
+          "bitflags",
+          "chacha20",
+          "core_detect",
+          "num-traits",
+          "rand 0.10.3",
+          "rand_xorshift",
+          "regex-syntax",
+          "rusty-fork",
+          "tempfile",
+          "unarray"
+        ],
+        "after": [
+          "bit-set 0.11.1",
+          "bit-vec 0.10.1",
+          "bitflags",
+          "chacha20",
+          "core_detect",
+          "num-traits",
+          "rand",
+          "rand_xorshift",
+          "regex-syntax",
+          "rusty-fork",
+          "tempfile",
+          "unarray"
+        ]
+      },
+      {
+        "package": "rand",
+        "version": "0.10.3",
+        "before": [
+          "chacha20",
+          "getrandom 0.4.3",
+          "rand_core 0.10.1"
+        ],
+        "after": [
+          "getrandom 0.4.3",
+          "rand_core"
+        ]
+      },
+      {
+        "package": "rand_xorshift",
+        "version": "0.5.0",
+        "before": [
+          "rand_core 0.10.1"
+        ],
+        "after": [
+          "rand_core"
+        ]
+      },
+      {
+        "package": "referencing",
+        "version": "0.59.0",
+        "before": [
+          "ahash",
+          "fluent-uri",
+          "getrandom 0.3.4",
+          "hashbrown 0.17.1",
+          "itoa",
+          "micromap",
+          "parking_lot",
+          "percent-encoding",
+          "serde_json"
+        ],
+        "after": [
+          "ahash",
+          "fluent-uri",
+          "getrandom 0.3.4",
+          "hashbrown",
+          "itoa",
+          "micromap",
+          "parking_lot",
+          "percent-encoding",
+          "serde_json"
+        ]
+      },
+      {
+        "package": "rustix",
+        "version": "1.1.5",
+        "before": [
+          "bitflags",
+          "errno",
+          "libc",
+          "linux-raw-sys",
+          "windows-sys 0.61.2"
+        ],
+        "after": [
+          "bitflags",
+          "errno",
+          "libc",
+          "linux-raw-sys",
+          "windows-sys"
+        ]
+      },
+      {
+        "package": "stacker",
+        "version": "0.1.25",
+        "before": [
+          "cc",
+          "cfg-if",
+          "libc",
+          "psm",
+          "windows-sys 0.61.2"
+        ],
+        "after": [
+          "cc",
+          "cfg-if",
+          "libc",
+          "psm",
+          "windows-sys"
+        ]
+      },
+      {
+        "package": "tempfile",
+        "version": "3.27.0",
+        "before": [
+          "fastrand",
+          "getrandom 0.4.3",
+          "once_cell",
+          "rustix",
+          "windows-sys 0.61.2"
+        ],
+        "after": [
+          "fastrand",
+          "getrandom 0.4.3",
+          "once_cell",
+          "rustix",
+          "windows-sys"
+        ]
+      },
+      {
+        "package": "winapi-util",
+        "version": "0.1.11",
+        "before": [
+          "windows-sys 0.61.2"
+        ],
+        "after": [
+          "windows-sys"
+        ]
+      }
+    ],
+    "meaning": "Cargo pruned unused workspace runner packages and aggregate dependency edges. Package versions and source checksums retained by the isolated build are unchanged. A lockfile aggregates workspace resolution; these edge differences alone do not establish changed features in a selected Wasm package."
+  },
+  "placement_trace": {
+    "fourcans": "One storage variable goes to Reactor, Rechain, coordination, replay index, reducer state, config, shared Takt runtime and all seven workflow memories.",
+    "chat": "The five root attachments each receive Retained: Reactor, Rechain, shared Takt runtime, business chat memory and send workflow.",
+    "dynamic_allocations": "ModuleRef::new_in establishes storage for collection constructors. binding::Bound::create restores the saved child placement for subsequent blobs, execution/node cells, maps and per-user/channel history."
+  },
+  "artifact_checks": {
+    "fourcans": {
+      "candid_byte_identical": true,
+      "candid_sha256": "316e054b70cf493d22d4c265cfebcd6315751db0a132583969ca4947278129b7",
+      "same_toolchain_target_rustflags_profiles_features_wasm_tool": true,
+      "build_metadata_changed_fields": [
+        "manifest_path",
+        "raw_wasm_sha256"
+      ],
+      "retained_wasm_bytes": 6337069,
+      "retained_wasm_sha256": "e56b58546bde348533ea89e46dc6e854f4119253dca30c22f246f46b074263d1"
+    },
+    "chat": {
+      "candid_byte_identical": true,
+      "candid_sha256": "fc3fb4fdefcae6ca00de3f305a49a81949aaa446e6357ed3f63fb00da2c596d1",
+      "same_toolchain_target_rustflags_profiles_features_wasm_tool": true,
+      "build_metadata_changed_fields": [
+        "manifest_path",
+        "raw_wasm_sha256"
+      ],
+      "retained_wasm_bytes": 4377460,
+      "retained_wasm_sha256": "100cb0dd17c19a7d7a05679dfdae3a40d0f31265967231e0138e728910976730"
+    }
+  }
+}

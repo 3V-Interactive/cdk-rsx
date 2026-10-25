@@ -1,0 +1,434 @@
+{
+  "format": 1,
+  "experimentBase": "c48eba43e4379982a14e5a95544f7353ab849160",
+  "implementationCommit": "0f11d9d1797f5216681adc5a74a2c8193d25eaa9",
+  "actualBuildCommit": "bb261ec5ff5cd02a9e7314512a67fb65b8298523",
+  "selectedRRTWake": "d6157f95541b5a0acea49be3a2c72b6b8b6ef8e7",
+  "controlCommits": {
+    "rrt": "0c34661c95187657d0a7dc5ff9b6a90d30f6e8f8",
+    "hrrt": "230e996d91d81b43236e98e8baae92bc62cbd968"
+  },
+  "controlRebuilt": false,
+  "features": {
+    "rrt": [],
+    "hrrt": [
+      "codec-locality"
+    ]
+  },
+  "decisions": {
+    "hrrt": "Qualified for selection; complete workflow/transport/immediate-scheduler work and all final tips certified.",
+    "rrt": "Experimental; tiny measured cost reduction is provisional because deferred publication remains at cutoff while control published every final tip."
+  },
+  "comparison": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/fifo-heavy8-comparison-v2.json",
+    "bytes": 31792,
+    "sha256": "747ad5e04e03273b3bde820b3106b5a5048e3287d649094daba5f1b2df37a113"
+  },
+  "originalComparisonPreserved": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/fifo-heavy8-comparison.json",
+    "bytes": 28413,
+    "sha256": "dae57ca8f63a93fdb9a972e9013bfc43295a5f83dbd757d80e21d371bb610876"
+  },
+  "controlPins": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/heavy8-control-pins.json",
+    "bytes": 3646,
+    "sha256": "1025f146ba105ff7af20dae7d0d60b0504620c476e92163c1d3985d60c64f410"
+  },
+  "sourceEquality": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/combined-freeze-source-check.json",
+    "bytes": 370,
+    "sha256": "60a94eb6e8db84d4534ae3d6eb60efeb462b157644261d2110ab7c4fa937d4d3"
+  },
+  "sourceClosureDifferences": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/source-closure-differences.json",
+    "bytes": 1675,
+    "sha256": "7dd190136b9a0ee5e471f010b6cbeb1c05eafc9d2b9af8e93e7ac20de088bf40"
+  },
+  "artifacts": {
+    "rrt": {
+      "ordinaryManifest": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans/manifest.json",
+        "bytes": 8028,
+        "sha256": "2b7c0dab44236fbde2693254cbbed74b355ec28382bc0884cccd78d82b76c92d"
+      },
+      "observerManifest": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-outer/manifest.json",
+        "bytes": 28072,
+        "sha256": "ad782f2ff85f37b03c4cf75a5178c93703aa85943302887cecea7234ad8d2676"
+      },
+      "escapedRawWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical2/raw.wasm",
+        "bytes": 5283586,
+        "sha256": "975e7351e3385ddc2519c7d08448856f29328e18c8b18b50e77ed8c5bff2ab59"
+      },
+      "canonicalBuild": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical2/canonical/rrt-fourcans-canister.build.json",
+        "bytes": 2474,
+        "sha256": "9ed419786ab8b9c431e1b04bc41519e4eca31f105d21f4e5e870c9ca7e3dfd1f"
+      },
+      "sourceGuard": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical2/process-receipt.json",
+        "bytes": 1866,
+        "sha256": "3a0b2095a6d7706a78571c72f42c99e920de669dc028dbd6c73dd9c0c5d5c07e"
+      },
+      "frozenInputs": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical2/frozen-inputs.json",
+        "bytes": 70582,
+        "sha256": "86b466e3ad20306fe5b47cd52f907708eb760b5f78ed3dc63d997939d98ad966"
+      },
+      "nativeVerifierBuild": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical2/verifier-build-receipt.json",
+        "bytes": 540,
+        "sha256": "d2d0d475edd48355e74a1f008108da56a3c3d7041101e75c06e29c5e00846303"
+      },
+      "ordinaryWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans/reactor_cell.wasm",
+        "bytes": 5298522,
+        "sha256": "2881391e6438a4a002ae1a75b80d1db69b9ccb7988dd3c6e56fc4a2c4136e002"
+      },
+      "ordinaryRawResult": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2881391e.json",
+        "bytes": 204087,
+        "sha256": "78601ef8e58f9a88272555070ca2dee49cc4a2ebdd217592a194d2ad55635900"
+      },
+      "observerWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-outer/reactor_cell.wasm",
+        "bytes": 5300105,
+        "sha256": "8756004f5831b5565893db214915d9e40c03aaccd636e01b5d474c2d950bdd80"
+      },
+      "observerRawResult": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-8756004f.json",
+        "bytes": 344738,
+        "sha256": "b5282d6a8f1553a722016a6405007006a2501f90b9822df33645de06449a8d90"
+      }
+    },
+    "hrrt": {
+      "ordinaryManifest": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline/manifest.json",
+        "bytes": 72598,
+        "sha256": "74fab9a2d83d1dc7c862e393bdcd274b38a288f6165e410081d39d7b869c335a"
+      },
+      "observerManifest": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline-outer/manifest.json",
+        "bytes": 72939,
+        "sha256": "b669b67d05291f8d0d9ead2f0bf4bb9748229c24c1c7e6829e0d45fa83d3ed92"
+      },
+      "escapedRawWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline/reactor_cell.raw.wasm",
+        "bytes": 2620387,
+        "sha256": "8c25e5b6b9dd555b86f180a18259596a778c24fea18333d874940def8b1d9c77"
+      },
+      "ordinaryWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline/reactor_cell.wasm",
+        "bytes": 2634349,
+        "sha256": "7df333c795ed429143b291f5e92604580541705e39a0c291edfe665fe3ed7e8c"
+      },
+      "ordinaryRawResult": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline-full8-ordinary/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7df333c7.json",
+        "bytes": 236969,
+        "sha256": "43593b75c83c476fc6b15a5cf64414e9f6c902c6b90787143ea8f72987f8f8b8"
+      },
+      "observerWasm": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline-outer/reactor_cell.wasm",
+        "bytes": 2635933,
+        "sha256": "b71588afd02c44449424b7413ed220cc66d0390b3d441fe8c0bd86b3acea2969"
+      },
+      "observerRawResult": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-ready-inline-full8-observer/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-b71588af.json",
+        "bytes": 356533,
+        "sha256": "83b05d1b90819cde337f26013a04f74efe42ebf09b2c7a4eefb710a854b2ab0f"
+      }
+    }
+  },
+  "nativeQualification": {
+    "source": "0f11d9d1797f5216681adc5a74a2c8193d25eaa9",
+    "passed": 96,
+    "hrrt": [
+      4,
+      34
+    ],
+    "rrt": [
+      10,
+      47,
+      1
+    ],
+    "logs": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/hrrt-native.log",
+        "bytes": 3585,
+        "sha256": "36e43d21f66a082a8d35882f2e91c6a02b5b42bec6a9ca3eac62b00f3e3cf268"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/rrt-native.log",
+        "bytes": 5684,
+        "sha256": "d41e352e9507d8433c6604e7949ea218da6ea75eb0857f0ef38fed1b1c7ce4ed"
+      }
+    ],
+    "note": "Before adding the separately qualified selectedRRTWake; fresh native DID/Wasm and both IC pairs use actualBuildCommit."
+  },
+  "independentReviews": {
+    "rrt": {
+      "workAccounting": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/rrt-ready-inline-full8-independent-review.json",
+        "bytes": 21527,
+        "sha256": "a831b0975f6d58fcbbd2e82ff470aa96f2db23ebebb83b6a84e24b41809c0aab"
+      },
+      "artifact": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/rrt-ready-inline-artifact-independent-review.json",
+        "bytes": 3656,
+        "sha256": "2d4f6820284e82e862559cd9d2b4e8edf454548f9cab3163cff53c864379bcfc"
+      }
+    },
+    "hrrt": {
+      "workAccounting": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/hrrt-ready-inline-full8-independent-review.json",
+        "bytes": 23351,
+        "sha256": "1f585d616884453dfb8942d2eaf8fa4bfa6b61aa50382f82810b2d146a526647"
+      },
+      "artifact": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/hrrt-ready-inline-artifact-independent-review.json",
+        "bytes": 72706,
+        "sha256": "a1c1cb0c974e6d19f5d24e6e775050bfbc37dd31c501d25134d1404b5ebf6a86"
+      }
+    }
+  },
+  "failedPreflight": {
+    "process": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical/process-receipt.json",
+      "bytes": 1864,
+      "sha256": "892dbbb2253695cb7be9eb779998e08dcd83c0af075cefdc8a02671a9828f0f6"
+    },
+    "log": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-ready-inline-fourcans-canonical/build.log",
+      "bytes": 301,
+      "sha256": "81f813c422fe36c0955fe6f2aab389117a355c478c97083348db5ec1d090169b"
+    },
+    "explanation": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/takt-ready-inline/build-preflight-failure.json",
+      "bytes": 473,
+      "sha256": "f0ee29673b54c80817b0de3a74dffa7ccfc24c2529cec8cbb35230b181c6f178"
+    },
+    "scope": "Failed before compilation; preserved untouched. Added ignored physical .rustup/.cargo-home links and retried into canonical2; no tracked source fix."
+  },
+  "drivers": {
+    "run-full-fourcans.py": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/ready-inline-driver/run-full-fourcans.py",
+      "bytes": 2635,
+      "sha256": "ee14e198daf09c0c1ae63fecd6ec3cca1664a7a0240c02fdf41f8832a7e5139f"
+    },
+    "package-fourcans.py": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/ready-inline-driver/package-fourcans.py",
+      "bytes": 5623,
+      "sha256": "334b4d30805b35e45819d8ff17b7acf4f6f7d8667a6c86a62bbfc0d81ff1290b"
+    },
+    "build-canonical.py": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/ready-inline-driver/build-canonical.py",
+      "bytes": 4803,
+      "sha256": "d1a0368852fc93cb8cd115dfd16346a085592b7692029f206d8a3b8417c7291a"
+    },
+    "audit-both.py": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/ready-inline-driver/audit-both.py",
+      "bytes": 9255,
+      "sha256": "b90ab0707511364733c627addd155c3883e79db742af125482658d7f55bb2970"
+    },
+    "run-hrrt-full8.py": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/ready-inline-driver/run-hrrt-full8.py",
+      "bytes": 2828,
+      "sha256": "dc386231e127e772bf38a3ce5354e7410c1c8b77730645ca8da2db16a6ea722e"
+    }
+  },
+  "certificateScope": {
+    "rrt": {
+      "control_ordinary": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      },
+      "control_observer": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      },
+      "candidate_ordinary": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          2937,
+          3449,
+          3424,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": false
+      },
+      "candidate_observer": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          2937,
+          3449,
+          3424,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": false
+      }
+    },
+    "hrrt": {
+      "control_ordinary": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      },
+      "control_observer": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      },
+      "candidate_ordinary": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      },
+      "candidate_observer": {
+        "certifiedThrough": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalBlockTips": [
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449,
+          3449
+        ],
+        "finalTipsCertified": true
+      }
+    }
+  },
+  "noFurtherBenchmarksPlanned": true,
+  "selectedHRRTSourceCommit": "e32d5e29",
+  "rrtFIFOSelected": false,
+  "allOwnedTargetLeasesAndProcessesReleased": true
+}

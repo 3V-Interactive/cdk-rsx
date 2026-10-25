@@ -1,0 +1,8 @@
+{
+  "server_url": "http://127.0.0.1:34525",
+  "observed": 1792762394.0396042,
+  "storage": {
+    "ram_backed": true,
+    "temporary_directory": "/dev/shm/pic-SCHKfc"
+  }
+}

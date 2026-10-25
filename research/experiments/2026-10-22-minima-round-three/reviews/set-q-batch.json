@@ -1,0 +1,22 @@
+{
+  "status": "PASS_READ_ONLY_LOGICAL_AND_INPUT_REVIEW",
+  "library": "fa378a1ef418b178523d97e16321ac16ad76dd0f",
+  "fixture": "aadaed7740c55e9cc975bfa442dd8c0c5410da4e",
+  "combined": "05150146b460196e835dbbb0ba9eeff0db496a6d",
+  "proof": [
+    "Each register processes keys in original input order; max update recurrence and every intermediate increase count are identical to scalar observations. Moving independent registers/pages outside that key loop is exact.",
+    "Prepared Xxh64 second lane delegates to the exact scalar helper. Uniform conversion, ln/log/floor/clamp/rank helpers are unchanged; no estimator or solver approximation.",
+    "Set initial page minimum is no greater than any later register value. The same conservative cutoff therefore excludes no possible increase; rising scalar minima would only reject extra non-increases.",
+    "Q preflights every immutable pure weight as finite positive, retains the exact log_weight expression, and applies each weight to the same current register state. Invalid late weights cause no allocation or payload writes.",
+    "Length<=4096 and scratch.len>=keys.len reject before scratch slicing and allocation. Empty input checks the Root then performs no payload IO. M bounds guarantee nonempty final used spans and <=16 pages.",
+    "Set increase bound4096*32768=134217728 and Q bound4096*65536=268435456 fit u32. Valid register bounds, exact source/local ranges, and configured owner roots remain checked.",
+    "New mutation IO/allocation failures abort rather than return a frame that could commit partial batch mutation. Native catch_unwind is not an IC rollback claim.",
+    "Fixture validates nonzero count<=32 before slicing fixed arrays; count1 keeps original scalar path. For2..32 key/index generation, increase checksum and found count match original work; scratch preparation and batching occur inside measured endpoint."
+  ],
+  "testsReviewed": [
+    "Scalar-vs-batch bytes and exact estimate comparisons, duplicate keys/intermediate increase counts, partial pages, base/rank/weight extremes.",
+    "Too-short scratch, excessive batch size, empty batch, foreign root and later invalid weight before allocation.",
+    "Late mutation fault wrapper adapted in05150146 with identical counter/decrement/forward ordering for raw and Collection capability paths."
+  ],
+  "qualification": "Source screen only; author native results and root actual IC semantic/lifecycle/performance gates remain separate."
+}

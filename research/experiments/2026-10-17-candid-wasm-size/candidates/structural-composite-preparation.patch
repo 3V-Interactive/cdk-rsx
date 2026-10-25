@@ -1,0 +1,505 @@
+--- a/src/de.rs
++++ b/src/de.rs
+@@ -797,6 +797,219 @@
+         }
+         self.input.set_position(pos + len);
+         visitor.visit_unit()
++    }
++    // Share composite preparation without outlining the hot per-scalar checks.
++    // Recursion guards stay in the visitor methods and span the recursive calls.
++    #[inline(never)]
++    fn prepare_seq(&mut self) -> Result<PreparedSeq<'de>> {
++        self.unroll_type()?;
++        self.add_cost(1)?;
++        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
++            (TypeInner::Vec(e), TypeInner::Vec(w)) => {
++                let expect = e.clone();
++                let wire = self.table.trace_type_with_depth(w, &self.recursion_depth)?;
++                let len = self.read_len()?;
++                let exact_primitive = exact_primitive_type(&expect, &wire);
++                if let Some(prim) = exact_primitive {
++                    let per_element_cost = 3 + primitive_byte_cost(prim);
++                    self.add_cost(
++                        len.checked_mul(per_element_cost)
++                            .ok_or_else(|| Error::msg("Vec length overflow"))?,
++                    )?;
++
++                    #[cfg(target_endian = "little")]
++                    {
++                        let byte_size = primitive_byte_cost(prim);
++                        let total_bytes = len
++                            .checked_mul(byte_size)
++                            .ok_or_else(|| Error::msg("Vec byte length overflow"))?;
++                        let pos = self.input.position() as usize;
++                        let slice = *self.input.get_ref();
++                        if pos + total_bytes > slice.len() {
++                            return Err(Error::msg(format!(
++                                "Not enough bytes for primitive vec: need {total_bytes}, have {}",
++                                slice.len() - pos
++                            )));
++                        }
++                        let data = &slice[pos..pos + total_bytes];
++                        return Ok(PreparedSeq::Primitive(PrimitiveVecAccess {
++                            data,
++                            offset: 0,
++                            remaining: len,
++                            element_size: byte_size,
++                            prim,
++                        }));
++                    }
++
++                    #[cfg(not(target_endian = "little"))]
++                    {
++                        self.primitive_vec_fast_path = exact_primitive;
++                    }
++                }
++                #[cfg(feature = "bignum")]
++                let bignum_fast = if exact_primitive.is_none() {
++                    match (expect.as_ref(), wire.as_ref()) {
++                        (TypeInner::Nat, TypeInner::Nat) => Some(BigNumFastPath::Nat),
++                        (TypeInner::Int, TypeInner::Int) => Some(BigNumFastPath::Int),
++                        (TypeInner::Int, TypeInner::Nat) => Some(BigNumFastPath::NatAsInt),
++                        _ => None,
++                    }
++                } else {
++                    None
++                };
++                #[cfg(feature = "bignum")]
++                if let Some(fast) = bignum_fast {
++                    self.add_cost(
++                        len.checked_mul(3)
++                            .ok_or_else(|| Error::msg("Vec length overflow"))?,
++                    )?;
++                    self.bignum_vec_fast_path = Some(fast);
++                    self.expect_type = expect.clone();
++                    self.wire_type = wire.clone();
++                }
++                Ok(PreparedSeq::Compound(
++                    Style::Vector {
++                        len,
++                        expect,
++                        wire,
++                        exact_primitive,
++                    },
++                    std::marker::PhantomData,
++                ))
++            }
++            (TypeInner::Record(_), TypeInner::Record(_)) => {
++                let expect = self.expect_type.clone();
++                let wire = self.wire_type.clone();
++                check!(self.expect_type.is_tuple(), "seq_tuple");
++                if !self.wire_type.is_tuple() {
++                    return Err(Error::subtype(format!(
++                        "{} is not a tuple type",
++                        elide_large(&self.wire_type)
++                    )));
++                }
++                Ok(PreparedSeq::Compound(
++                    Style::Struct {
++                        expect,
++                        wire,
++                        expect_idx: 0,
++                        wire_idx: 0,
++                    },
++                    std::marker::PhantomData,
++                ))
++            }
++            _ => check!(false),
++        }
++    }
++    #[inline(never)]
++    fn prepare_map(&mut self) -> Result<Style> {
++        self.unroll_type()?;
++        self.add_cost(1)?;
++        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
++            (TypeInner::Vec(e), TypeInner::Vec(w)) => {
++                let e = self.table.trace_type_with_depth(e, &self.recursion_depth)?;
++                let w = self.table.trace_type_with_depth(w, &self.recursion_depth)?;
++                match (e.as_ref(), w.as_ref()) {
++                    (TypeInner::Record(ref e), TypeInner::Record(ref w)) => {
++                        match (&e[..], &w[..]) {
++                            (
++                                [Field { id: e_id0, ty: ek }, Field { id: e_id1, ty: ev }],
++                                [Field { id: w_id0, ty: wk }, Field { id: w_id1, ty: wv }],
++                            ) if **e_id0 == Label::Id(0)
++                                && **e_id1 == Label::Id(1)
++                                && **w_id0 == Label::Id(0)
++                                && **w_id1 == Label::Id(1) =>
++                            {
++                                let expect = (ek.clone(), ev.clone());
++                                let wire = (wk.clone(), wv.clone());
++                                let len = self.read_len()?;
++
++                                let key_text_fast = matches!(ek.as_ref(), TypeInner::Text)
++                                    && matches!(wk.as_ref(), TypeInner::Text);
++                                #[cfg(feature = "bignum")]
++                                let value_bignum_fast = match (ev.as_ref(), wv.as_ref()) {
++                                    (TypeInner::Nat, TypeInner::Nat) => Some(BigNumFastPath::Nat),
++                                    (TypeInner::Int, TypeInner::Int) => Some(BigNumFastPath::Int),
++                                    (TypeInner::Int, TypeInner::Nat) => {
++                                        Some(BigNumFastPath::NatAsInt)
++                                    }
++                                    _ => None,
++                                };
++                                #[cfg(feature = "bignum")]
++                                let any_fast = key_text_fast || value_bignum_fast.is_some();
++                                #[cfg(not(feature = "bignum"))]
++                                let any_fast = key_text_fast;
++
++                                if any_fast {
++                                    self.add_cost(
++                                        len.checked_mul(7)
++                                            .ok_or_else(|| Error::msg("Map length overflow"))?,
++                                    )?;
++                                    if key_text_fast {
++                                        self.text_fast_path = true;
++                                    }
++                                    #[cfg(feature = "bignum")]
++                                    if let Some(fast) = value_bignum_fast {
++                                        self.bignum_vec_fast_path = Some(fast);
++                                        self.wire_type = wv.clone();
++                                    }
++                                }
++
++                                Ok(Style::Map {
++                                    len,
++                                    expect,
++                                    wire,
++                                    key_text_fast,
++                                    #[cfg(feature = "bignum")]
++                                    value_bignum_fast,
++                                })
++                            }
++                            _ => Err(Error::subtype("expect a key-value pair")),
++                        }
++                    }
++                    _ => Err(Error::subtype("expect a key-value pair")),
++                }
++            }
++            _ => check!(false),
++        }
++    }
++    #[inline(never)]
++    fn prepare_struct(&mut self) -> Result<Style> {
++        self.unroll_type()?;
++        self.add_cost(1)?;
++        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
++            (TypeInner::Record(_), TypeInner::Record(_)) => Ok(Style::Struct {
++                expect: self.expect_type.clone(),
++                wire: self.wire_type.clone(),
++                expect_idx: 0,
++                wire_idx: 0,
++            }),
++            _ => check!(false),
++        }
++    }
++    #[inline(never)]
++    fn prepare_enum(&mut self) -> Result<Style> {
++        self.unroll_type()?;
++        self.add_cost(1)?;
++        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
++            (TypeInner::Variant(e), TypeInner::Variant(w)) => {
++                let index = Len::read_le(&mut self.input)?.0;
++                let len = w.len();
++                if index >= len {
++                    return Err(Error::msg(format!(
++                        "Variant index {index} larger than length {len}"
++                    )));
++                }
++                let wire = w[index].clone();
++                let expect = match e.iter().find(|f| f.id == wire.id) {
++                    Some(v) => v.clone(),
++                    None => {
++                        return Err(Error::subtype(format!("Unknown variant field {}", wire.id)));
++                    }
++                };
++                Ok(Style::Enum { expect, wire })
++            }
++            _ => check!(false),
++        }
+     }
+     fn recoverable_visit_some<'a, V>(&'a mut self, visitor: V) -> Result<V::Value>
+     where
+@@ -1182,109 +1395,16 @@
+         V: Visitor<'de>,
+     {
+         let _guard = self.recursion_depth.guard()?;
+-        self.unroll_type()?;
+-        self.add_cost(1)?;
+-        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
+-            (TypeInner::Vec(e), TypeInner::Vec(w)) => {
+-                let expect = e.clone();
+-                let wire = self.table.trace_type_with_depth(w, &self.recursion_depth)?;
+-                let len = self.read_len()?;
+-                let exact_primitive = exact_primitive_type(&expect, &wire);
+-                if let Some(prim) = exact_primitive {
+-                    let per_element_cost = 3 + primitive_byte_cost(prim);
+-                    self.add_cost(
+-                        len.checked_mul(per_element_cost)
+-                            .ok_or_else(|| Error::msg("Vec length overflow"))?,
+-                    )?;
+-
+-                    #[cfg(target_endian = "little")]
+-                    {
+-                        let byte_size = primitive_byte_cost(prim);
+-                        let total_bytes = len
+-                            .checked_mul(byte_size)
+-                            .ok_or_else(|| Error::msg("Vec byte length overflow"))?;
+-                        let pos = self.input.position() as usize;
+-                        let slice = self.input.get_ref();
+-                        if pos + total_bytes > slice.len() {
+-                            return Err(Error::msg(format!(
+-                                "Not enough bytes for primitive vec: need {total_bytes}, have {}",
+-                                slice.len() - pos
+-                            )));
+-                        }
+-                        let data = &slice[pos..pos + total_bytes];
+-                        let mut access = PrimitiveVecAccess {
+-                            data,
+-                            offset: 0,
+-                            remaining: len,
+-                            element_size: byte_size,
+-                            prim,
+-                        };
+-                        let result = visitor.visit_seq(&mut access);
+-                        // Advance by bytes actually consumed, not total_bytes, so
+-                        // the cursor is correct if the visitor short-circuits.
+-                        self.input.set_position((pos + access.offset) as u64);
+-                        return result;
+-                    }
+-
+-                    #[cfg(not(target_endian = "little"))]
+-                    {
+-                        self.primitive_vec_fast_path = exact_primitive;
+-                    }
+-                }
+-                #[cfg(feature = "bignum")]
+-                let bignum_fast = if exact_primitive.is_none() {
+-                    match (expect.as_ref(), wire.as_ref()) {
+-                        (TypeInner::Nat, TypeInner::Nat) => Some(BigNumFastPath::Nat),
+-                        (TypeInner::Int, TypeInner::Int) => Some(BigNumFastPath::Int),
+-                        (TypeInner::Int, TypeInner::Nat) => Some(BigNumFastPath::NatAsInt),
+-                        _ => None,
+-                    }
+-                } else {
+-                    None
+-                };
+-                #[cfg(feature = "bignum")]
+-                if let Some(fast) = bignum_fast {
+-                    self.add_cost(
+-                        len.checked_mul(3)
+-                            .ok_or_else(|| Error::msg("Vec length overflow"))?,
+-                    )?;
+-                    self.bignum_vec_fast_path = Some(fast);
+-                    self.expect_type = expect.clone();
+-                    self.wire_type = wire.clone();
+-                }
+-                let result = visitor.visit_seq(Compound::new(
+-                    self,
+-                    Style::Vector {
+-                        len,
+-                        expect,
+-                        wire,
+-                        exact_primitive,
+-                    },
+-                ));
++        match self.prepare_seq()? {
++            #[cfg(target_endian = "little")]
++            PreparedSeq::Primitive(mut access) => {
++                let pos = self.input.position() as usize;
++                let result = visitor.visit_seq(&mut access);
++                // Advance by bytes actually consumed, including on visitor error.
++                self.input.set_position((pos + access.offset) as u64);
+                 result
+             }
+-            (TypeInner::Record(_), TypeInner::Record(_)) => {
+-                let expect = self.expect_type.clone();
+-                let wire = self.wire_type.clone();
+-                check!(self.expect_type.is_tuple(), "seq_tuple");
+-                if !self.wire_type.is_tuple() {
+-                    return Err(Error::subtype(format!(
+-                        "{} is not a tuple type",
+-                        elide_large(&self.wire_type)
+-                    )));
+-                }
+-                let value = visitor.visit_seq(Compound::new(
+-                    self,
+-                    Style::Struct {
+-                        expect,
+-                        wire,
+-                        expect_idx: 0,
+-                        wire_idx: 0,
+-                    },
+-                ))?;
+-                Ok(value)
+-            }
+-            _ => check!(false),
++            PreparedSeq::Compound(style, _) => visitor.visit_seq(Compound::new(self, style)),
+         }
+     }
+     fn deserialize_byte_buf<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value> {
+@@ -1318,84 +1438,14 @@
+         V: Visitor<'de>,
+     {
+         let _guard = self.recursion_depth.guard()?;
+-        self.unroll_type()?;
+-        self.add_cost(1)?;
+-        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
+-            (TypeInner::Vec(e), TypeInner::Vec(w)) => {
+-                let e = self.table.trace_type_with_depth(e, &self.recursion_depth)?;
+-                let w = self.table.trace_type_with_depth(w, &self.recursion_depth)?;
+-                match (e.as_ref(), w.as_ref()) {
+-                    (TypeInner::Record(ref e), TypeInner::Record(ref w)) => {
+-                        match (&e[..], &w[..]) {
+-                            (
+-                                [Field { id: e_id0, ty: ek }, Field { id: e_id1, ty: ev }],
+-                                [Field { id: w_id0, ty: wk }, Field { id: w_id1, ty: wv }],
+-                            ) if **e_id0 == Label::Id(0)
+-                                && **e_id1 == Label::Id(1)
+-                                && **w_id0 == Label::Id(0)
+-                                && **w_id1 == Label::Id(1) =>
+-                            {
+-                                let expect = (ek.clone(), ev.clone());
+-                                let wire = (wk.clone(), wv.clone());
+-                                let len = self.read_len()?;
+-
+-                                let key_text_fast = matches!(ek.as_ref(), TypeInner::Text)
+-                                    && matches!(wk.as_ref(), TypeInner::Text);
+-                                #[cfg(feature = "bignum")]
+-                                let value_bignum_fast = match (ev.as_ref(), wv.as_ref()) {
+-                                    (TypeInner::Nat, TypeInner::Nat) => Some(BigNumFastPath::Nat),
+-                                    (TypeInner::Int, TypeInner::Int) => Some(BigNumFastPath::Int),
+-                                    (TypeInner::Int, TypeInner::Nat) => {
+-                                        Some(BigNumFastPath::NatAsInt)
+-                                    }
+-                                    _ => None,
+-                                };
+-                                #[cfg(feature = "bignum")]
+-                                let any_fast = key_text_fast || value_bignum_fast.is_some();
+-                                #[cfg(not(feature = "bignum"))]
+-                                let any_fast = key_text_fast;
+-
+-                                if any_fast {
+-                                    self.add_cost(
+-                                        len.checked_mul(7)
+-                                            .ok_or_else(|| Error::msg("Map length overflow"))?,
+-                                    )?;
+-                                    if key_text_fast {
+-                                        self.text_fast_path = true;
+-                                    }
+-                                    #[cfg(feature = "bignum")]
+-                                    if let Some(fast) = value_bignum_fast {
+-                                        self.bignum_vec_fast_path = Some(fast);
+-                                        self.wire_type = wv.clone();
+-                                    }
+-                                }
+-
+-                                let result = visitor.visit_map(Compound::new(
+-                                    self,
+-                                    Style::Map {
+-                                        len,
+-                                        expect,
+-                                        wire,
+-                                        key_text_fast,
+-                                        #[cfg(feature = "bignum")]
+-                                        value_bignum_fast,
+-                                    },
+-                                ));
+-                                self.text_fast_path = false;
+-                                #[cfg(feature = "bignum")]
+-                                {
+-                                    self.bignum_vec_fast_path = None;
+-                                }
+-                                result
+-                            }
+-                            _ => Err(Error::subtype("expect a key-value pair")),
+-                        }
+-                    }
+-                    _ => Err(Error::subtype("expect a key-value pair")),
+-                }
+-            }
+-            _ => check!(false),
+-        }
++        let style = self.prepare_map()?;
++        let result = visitor.visit_map(Compound::new(self, style));
++        self.text_fast_path = false;
++        #[cfg(feature = "bignum")]
++        {
++            self.bignum_vec_fast_path = None;
++        }
++        result
+     }
+     fn deserialize_tuple<V>(self, _len: usize, visitor: V) -> Result<V::Value>
+     where
+@@ -1429,23 +1479,8 @@
+         V: Visitor<'de>,
+     {
+         let _guard = self.recursion_depth.guard()?;
+-        self.unroll_type()?;
+-        self.add_cost(1)?;
+-        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
+-            (TypeInner::Record(_), TypeInner::Record(_)) => {
+-                let value = visitor.visit_map(Compound::new(
+-                    self,
+-                    Style::Struct {
+-                        expect: self.expect_type.clone(),
+-                        wire: self.wire_type.clone(),
+-                        expect_idx: 0,
+-                        wire_idx: 0,
+-                    },
+-                ))?;
+-                Ok(value)
+-            }
+-            _ => check!(false),
+-        }
++        let style = self.prepare_struct()?;
++        visitor.visit_map(Compound::new(self, style))
+     }
+     #[inline(never)]
+     fn deserialize_enum<V>(
+@@ -1458,28 +1493,8 @@
+         V: Visitor<'de>,
+     {
+         let _guard = self.recursion_depth.guard()?;
+-        self.unroll_type()?;
+-        self.add_cost(1)?;
+-        match (self.expect_type.as_ref(), self.wire_type.as_ref()) {
+-            (TypeInner::Variant(e), TypeInner::Variant(w)) => {
+-                let index = Len::read_le(&mut self.input)?.0;
+-                let len = w.len();
+-                if index >= len {
+-                    return Err(Error::msg(format!(
+-                        "Variant index {index} larger than length {len}"
+-                    )));
+-                }
+-                let wire = w[index].clone();
+-                let expect = match e.iter().find(|f| f.id == wire.id) {
+-                    Some(v) => v.clone(),
+-                    None => {
+-                        return Err(Error::subtype(format!("Unknown variant field {}", wire.id)));
+-                    }
+-                };
+-                visitor.visit_enum(Compound::new(self, Style::Enum { expect, wire }))
+-            }
+-            _ => check!(false),
+-        }
++        let style = self.prepare_enum()?;
++        visitor.visit_enum(Compound::new(self, style))
+     }
+     fn deserialize_identifier<V>(self, visitor: V) -> Result<V::Value>
+     where
+@@ -1503,6 +1518,14 @@
+     serde::forward_to_deserialize_any! {
+         char
+     }
++}
++
++// Preparation returns existing access state; no state is added to Deserializer.
++enum PreparedSeq<'de> {
++    #[cfg(target_endian = "little")]
++    Primitive(PrimitiveVecAccess<'de>),
++    // The marker also keeps the input lifetime represented on big-endian hosts.
++    Compound(Style, std::marker::PhantomData<&'de ()>),
+ }
+ 
+ #[derive(Debug)]

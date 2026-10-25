@@ -1,0 +1,275 @@
+{
+  "status": "PASS",
+  "scope": "Actual IC partial-join persistence/owning-fallback gate for result-pool runtime. No legacy Cell layout KEEP or throughput claim.",
+  "runtime_revision": "d117e8519c62a00faffe3370cae05663273db7d8",
+  "fixture_commit": "65beaab19db32d03cec9508f4fe699a72e690b90",
+  "source_files": 443,
+  "source_guard_unchanged_build_and_actual_ic": true,
+  "sdk_and_rrt_runtime_exact_d117": true,
+  "canonical_artifacts": {
+    "v1/partial-join-lifecycle.wasm": "e36dc50ae72f2ddf096672acb84831c1684e6675a02dfaafa4ef4344f0f5a01f",
+    "v1/partial-join-lifecycle.did": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+    "v1/partial-join-lifecycle.memory.json": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+    "v1/partial-join-lifecycle.inspect.json": "16d0189a6c23903794c4cbc17183b3ebf65be7120a2ec91d50f24face9df0a50",
+    "v1/partial-join-lifecycle.toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "v1/partial-join-lifecycle.build.json": "9e6b45c14d8e44e71917d182df3fe414458540f37e6e7f8ae6dbec957b544b98",
+    "replacement/partial-join-lifecycle.wasm": "81d249c933574e67150bbcde9d0be401b154b9726f60cee49e8dd9dce2c6fb76",
+    "replacement/partial-join-lifecycle.did": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+    "replacement/partial-join-lifecycle.memory.json": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+    "replacement/partial-join-lifecycle.inspect.json": "5bb6f5ef3ddb58ed04b73a3d8f51ff09f98388d555dd8fe9a7f179d959300e0d",
+    "replacement/partial-join-lifecycle.toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "replacement/partial-join-lifecycle.build.json": "b79a7e50ec941600bec89b669d87a29d591d128493caf657b929b45b2866e010"
+  },
+  "checks": [
+    {
+      "name": "two_siblings_stored_one_waiting_with_large_fallback_Data_Error",
+      "fail": false,
+      "payload_slot_bytes": 1064,
+      "until": "1620328660000000004"
+    },
+    {
+      "name": "partial_join_changed_binary_KEEP_and_original_deadline",
+      "fail": false,
+      "partialCleanup": {
+        "initialPending": true,
+        "turns": 15,
+        "units": "15"
+      }
+    },
+    {
+      "name": "success_join_sees_all_three_ordered_full_payloads",
+      "fail": false
+    },
+    {
+      "name": "terminal_payload_second_KEEP_preserves_full_owning_bytes",
+      "fail": false
+    },
+    {
+      "name": "forget_and_budget_one_cleanup_finishes_without_lost_owners",
+      "fail": false,
+      "cleanup": {
+        "initialPending": true,
+        "turns": 14,
+        "units": "14"
+      }
+    },
+    {
+      "name": "two_siblings_stored_one_waiting_with_large_fallback_Data_Error",
+      "fail": true,
+      "payload_slot_bytes": 1064,
+      "until": "1620328691000000023"
+    },
+    {
+      "name": "partial_join_changed_binary_KEEP_and_original_deadline",
+      "fail": true,
+      "partialCleanup": {
+        "initialPending": true,
+        "turns": 15,
+        "units": "15"
+      }
+    },
+    {
+      "name": "first_error_in_declaration_order_after_later_error_completed_first",
+      "fail": true
+    },
+    {
+      "name": "terminal_payload_second_KEEP_preserves_full_owning_bytes",
+      "fail": true
+    },
+    {
+      "name": "forget_and_budget_one_cleanup_finishes_without_lost_owners",
+      "fail": true,
+      "cleanup": {
+        "initialPending": true,
+        "turns": 14,
+        "units": "14"
+      }
+    }
+  ],
+  "payload_slot_bytes": 1064,
+  "owning_payload_bytes": 60000,
+  "full_payload_sha256": "118e2d95ccaf5bb438966786eb931b7dbc509b82a05578d16219c13514e50e2c",
+  "build_wall_seconds": 83.20959611301078,
+  "actual_ic_wall_seconds": 1.732195693,
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-inline-native-target",
+  "cache_lock_messages": 0,
+  "pocket_ic": {
+    "binary": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "archive": {
+    "path": "evidence.tar.gz",
+    "sha256": "25f6d9acbfdaea8a79d218a4d459736f7fa45d88e7cfbdaff8501493e0302d33",
+    "bytes": 4040749,
+    "members": {
+      "actual-ic-receipt.json": {
+        "sha256": "3b054391e71c24d72c0cfce23ed10e5b7c6335d1b4915c85fc0882fc0289d2b4",
+        "bytes": 100805
+      },
+      "build-receipt.json": {
+        "sha256": "20335599a5cc76be139efb960892d0e2c2f0bc8dd8ac97323883d391a9f28020",
+        "bytes": 58128
+      },
+      "failures/takt-partial-join-keep-fixture-compile-failed.log": {
+        "sha256": "7d4d14811dfe831b5b6fef3935a9ce26f87e6bd99c22aa6d31e527909520976e",
+        "bytes": 1200
+      },
+      "failures/takt-partial-join-keep-fixture-compile-failed/build-receipt.json": {
+        "sha256": "e9b42cbbe3ed28ed21d2b5ccf4de34900aca9aea6dead86f505faa3a49ddfc41",
+        "bytes": 56318
+      },
+      "failures/takt-partial-join-keep-fixture-compile-failed/source.json.gz": {
+        "sha256": "db50dbbce0a3e81e395712d9fd8d11895af9f3634d2264625e62f0438c6a5661",
+        "bytes": 1049094
+      },
+      "failures/takt-partial-join-keep-fixture-compile-failed/v1.log": {
+        "sha256": "ae4721232213d3935b6700d95e8f7b9ce31abd7ebb75057b780625455402ed8a",
+        "bytes": 5544
+      },
+      "failures/takt-partial-join-keep-preflight-incomplete-checkout.log": {
+        "sha256": "7d4d14811dfe831b5b6fef3935a9ce26f87e6bd99c22aa6d31e527909520976e",
+        "bytes": 1200
+      },
+      "failures/takt-partial-join-keep-preflight-incomplete-checkout/build-receipt.json": {
+        "sha256": "e8afbcdb58bf59350504fcf61b2afadfda6803a5af00927008c7f5c860a3720f",
+        "bytes": 56318
+      },
+      "failures/takt-partial-join-keep-preflight-incomplete-checkout/source.json.gz": {
+        "sha256": "db50dbbce0a3e81e395712d9fd8d11895af9f3634d2264625e62f0438c6a5661",
+        "bytes": 1049094
+      },
+      "failures/takt-partial-join-keep-preflight-incomplete-checkout/v1.log": {
+        "sha256": "0bad7783b89d5e9f10e54a37c347c91a4f2f60f5b985743a8650729ca9a1b41f",
+        "bytes": 1281
+      },
+      "failures/takt-partial-join-keep-preflight-missing-config.log": {
+        "sha256": "90e0ffe69a9c455298d59e064374a588df0f6db978a9047298b038293e260680",
+        "bytes": 1356
+      },
+      "host/package-lock.json": {
+        "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9",
+        "bytes": 25396
+      },
+      "host/package.json": {
+        "sha256": "71d03f7fc5be53c0158596607fb6a3ee0b0f8c52f0799c2e19988b9720cab75a",
+        "bytes": 502
+      },
+      "host/session.mjs": {
+        "sha256": "7585a63a9c3bca77b775d3c8b33a1cb80cdfe02f19a6d0637c83dd281164c6ef",
+        "bytes": 3720
+      },
+      "host/strict-tick.mjs": {
+        "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955",
+        "bytes": 2170
+      },
+      "process/takt-partial-join-keep-build.log": {
+        "sha256": "dfca0826ac37c40ddc4ba5f03e1e5ad36dc47ef962ffda5263b2544ea90c4bb3",
+        "bytes": 1942
+      },
+      "process/takt-partial-join-keep-ic.log": {
+        "sha256": "30f6005c35ab556dfb6da396c6494a187648d0668f109ff48278cba5175a8541",
+        "bytes": 1252
+      },
+      "replacement.log": {
+        "sha256": "47433cefc3c73d23f6b6e6589ce222b1916d585037217383a2fe5b88d727c5d6",
+        "bytes": 4494
+      },
+      "replacement/.cdk-rsx-build-locks/500a9aa28ed1f3a7ca44828fe7dd3d36e62a65d18bb3df783cfcd2f72da55192.lock": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "replacement/bindings.mjs": {
+        "sha256": "22bae497f220999e5dfddcc94f0aa20f628c263a4c1e0bf0d3e57dd11789325a",
+        "bytes": 824
+      },
+      "replacement/partial-join-lifecycle.SHA256SUMS": {
+        "sha256": "0b3d8e13569a8a4a9b26dcc8368a00aaa7fb0b53d517bc3121634e092ca5f0e5",
+        "bytes": 593
+      },
+      "replacement/partial-join-lifecycle.build.json": {
+        "sha256": "b79a7e50ec941600bec89b669d87a29d591d128493caf657b929b45b2866e010",
+        "bytes": 1544
+      },
+      "replacement/partial-join-lifecycle.did": {
+        "sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+        "bytes": 462
+      },
+      "replacement/partial-join-lifecycle.inspect.json": {
+        "sha256": "5bb6f5ef3ddb58ed04b73a3d8f51ff09f98388d555dd8fe9a7f179d959300e0d",
+        "bytes": 60
+      },
+      "replacement/partial-join-lifecycle.memory.json": {
+        "sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+        "bytes": 626
+      },
+      "replacement/partial-join-lifecycle.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "replacement/partial-join-lifecycle.wasm": {
+        "sha256": "81d249c933574e67150bbcde9d0be401b154b9726f60cee49e8dd9dce2c6fb76",
+        "bytes": 1383351
+      },
+      "source-after-run.json": {
+        "sha256": "b40eeb49c717989ce04c7593dfeba020db6659b6101c58ced94de8f0a3f5d14f",
+        "bytes": 55376
+      },
+      "source.json.gz": {
+        "sha256": "27c357e2159010b8dbd107e6af1c6c6c0b4a43d66d4553e0aff689cbaa889714",
+        "bytes": 1049110
+      },
+      "v1.log": {
+        "sha256": "0771c919b25a1000d2d281fc64bd8a5c578287f742a0f161a22d840abca583fb",
+        "bytes": 5740
+      },
+      "v1/.cdk-rsx-build-locks/500a9aa28ed1f3a7ca44828fe7dd3d36e62a65d18bb3df783cfcd2f72da55192.lock": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "v1/bindings.mjs": {
+        "sha256": "22bae497f220999e5dfddcc94f0aa20f628c263a4c1e0bf0d3e57dd11789325a",
+        "bytes": 824
+      },
+      "v1/partial-join-lifecycle.SHA256SUMS": {
+        "sha256": "515dcfe61ae0742b54e8b6ed10e110b74acc4899086666d3329fb0222f000e52",
+        "bytes": 593
+      },
+      "v1/partial-join-lifecycle.build.json": {
+        "sha256": "9e6b45c14d8e44e71917d182df3fe414458540f37e6e7f8ae6dbec957b544b98",
+        "bytes": 1470
+      },
+      "v1/partial-join-lifecycle.did": {
+        "sha256": "8f3afea97882a3479d12c59ebc4b57b0042470d4396e36508bdd15037b77a2da",
+        "bytes": 462
+      },
+      "v1/partial-join-lifecycle.inspect.json": {
+        "sha256": "16d0189a6c23903794c4cbc17183b3ebf65be7120a2ec91d50f24face9df0a50",
+        "bytes": 60
+      },
+      "v1/partial-join-lifecycle.memory.json": {
+        "sha256": "42c9c5b05dfce751c9081c0f0c14deff03a617d6aa936efed6ffc1900be32449",
+        "bytes": 626
+      },
+      "v1/partial-join-lifecycle.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "v1/partial-join-lifecycle.wasm": {
+        "sha256": "e36dc50ae72f2ddf096672acb84831c1684e6675a02dfaafa4ef4344f0f5a01f",
+        "bytes": 1384009
+      }
+    }
+  },
+  "failures_preserved": [
+    "Missing sparse config preflight before snapshot",
+    "Incomplete sparse SDK workspace preflight before app compilation",
+    "Fixture native compilation: standalone restore referenced Wasm-only generated with; ambiguous collect type. Fixed only fixture before final guarded builds."
+  ],
+  "limitations": [
+    "Two new-layout compatible binaries; no upgrade from superseded Cell-based private results.",
+    "No physical async-handler/callback claim; existing Takt16 gate is separate.",
+    "Budget1 bounds each cleanup call; representation-specific total units are not required equal to old implementation.",
+    "Complete input/result byte assertions executed in host; archived snapshots retain hashes and full fixed fields.",
+    "This isolated fixture drives run_one explicitly; it is not the ordinary Reactor timer/throughput workload."
+  ]
+}

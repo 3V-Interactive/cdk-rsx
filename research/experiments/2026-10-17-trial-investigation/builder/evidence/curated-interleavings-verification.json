@@ -1,0 +1,47 @@
+{
+  "schema": "cdk-rsx.builder-original-interleavings-curation-verification.v1",
+  "archive": {
+    "path": "research/experiments/2026-10-17-trial-investigation/builder/evidence/curated-interleavings.json",
+    "bytes": 86815,
+    "sha256": "99b152f46a16ae6909a5e01cad180b3fe7bd07334bbada2a1eab44324b99fcda"
+  },
+  "totals": {
+    "cases": 5,
+    "regular_files": 198,
+    "regular_file_bytes": 98716,
+    "zero_byte_files": 74,
+    "zero_event_markers": 67,
+    "events_jsonl_files": 5,
+    "event_records": 67,
+    "wasm_files": 23,
+    "symlinks": 20,
+    "distinct_content_blobs": 55
+  },
+  "on_disk_readback_all_regular_bytes_and_metadata_exact": true,
+  "on_disk_readback_all_symlinks_exact": true,
+  "all_jsonl_records_bytes_hashes_exact": true,
+  "all_original_tree_bytes_metadata_and_links_unchanged": true,
+  "older_receipts_unchanged": {
+    "research/experiments/2026-10-17-trial-investigation/builder/evidence/latest-interleavings.json": "eed0f7fd74d684ce518443e97959bfc19bd6863d4e8cf3223af4ce598c3c4b14",
+    "research/experiments/2026-10-17-trial-fixes/builder/fake-process-evidence.json": "aaf59ff01e93c39c54685fe2827d794b7ac1dab6997f2f7df4e3ce500a90cdab",
+    "research/experiments/2026-10-17-trial-fixes/builder/investigation-symlink-audit.json": "c3b45eab8492e0fe7dfe00804e31a303b1c9c0342687388a103d7967c9af925a",
+    "research/experiments/2026-10-17-trial-fixes/builder/curation-verification.json": "c7d7d1351bf9c72ea241812de9364dcc0c5adf8e73c5b4a189310ad086fe3f5e",
+    "research/experiments/2026-10-17-trial-fixes/builder/curate-fake-evidence.py": "abe9a0674fdd66dcb32cc9d34cc81ec263793bc6e0c37a9bc13bcf907e0aedb5"
+  },
+  "sdk_before": {
+    "manifest": "research/experiments/2026-10-17-trial-fixes/source-frozen.json",
+    "manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "source_file_count": 404,
+    "changed_files": {}
+  },
+  "sdk_after": {
+    "manifest": "research/experiments/2026-10-17-trial-fixes/source-frozen.json",
+    "manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "source_file_count": 404,
+    "changed_files": {}
+  },
+  "recommended_ignore_pattern": "/research/experiments/2026-10-17-trial-investigation/builder/evidence/interleavings-vytqw06u/",
+  "no_builds_tests_workers_or_sdk_writes": true
+}

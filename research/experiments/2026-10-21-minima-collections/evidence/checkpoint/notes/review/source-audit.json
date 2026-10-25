@@ -1,0 +1,236 @@
+{
+  "recordedUtc": "2026-10-21T19:40:39.893579+00:00",
+  "projectHead": "c2e3b59ef24e4b793353635820b1d734eace31bf",
+  "reviewBase": "c2e3b59ef24e4b793353635820b1d734eace31bf",
+  "binary": {
+    "path": "/home/devbox/.local/bin/pocket-ic",
+    "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "version": "pocket-ic-server 16.1.0"
+  },
+  "catalog": {
+    "sha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+    "embeddedIdentity": "fe81295e61db1db3cdc25acaba5b6006a248ad7e053d3ae0ae65d320462e6a5f",
+    "sameBytesAsPreviousReviewedCatalog": true
+  },
+  "icHead": "ee8086a9773725fd1058832a9400297cf0990112",
+  "sourceChecks": [
+    {
+      "file": "rs/config/src/embedders.rs",
+      "bytes": 14447,
+      "expectedSha256": "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38",
+      "actualSha256": "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38",
+      "match": true
+    },
+    {
+      "file": "rs/config/src/execution_environment.rs",
+      "bytes": 23400,
+      "expectedSha256": "ee8353d7ce0f9f30b3ef18b0f31784d63dae4a6fd9f9152d7c80ace563e87e28",
+      "actualSha256": "ee8353d7ce0f9f30b3ef18b0f31784d63dae4a6fd9f9152d7c80ace563e87e28",
+      "match": true
+    },
+    {
+      "file": "rs/config/src/message_routing.rs",
+      "bytes": 1358,
+      "expectedSha256": "fb8af2abc92279d9235480e2205fb04908db42c0f726a60f9948698b0837cc5d",
+      "actualSha256": "fb8af2abc92279d9235480e2205fb04908db42c0f726a60f9948698b0837cc5d",
+      "match": true
+    },
+    {
+      "file": "rs/config/src/subnet_config.rs",
+      "bytes": 31584,
+      "expectedSha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+      "actualSha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+      "match": true
+    },
+    {
+      "file": "rs/cycles_account_manager/src/cycles_account_manager.rs",
+      "bytes": 81233,
+      "expectedSha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a",
+      "actualSha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasm_executor.rs",
+      "bytes": 60946,
+      "expectedSha256": "5506f4cc27c9df0a9bf8f35fde789bacf31073937ca4dbe6fb33684f11d54826",
+      "actualSha256": "5506f4cc27c9df0a9bf8f35fde789bacf31073937ca4dbe6fb33684f11d54826",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasm_utils/instrumentation.rs",
+      "bytes": 89595,
+      "expectedSha256": "dc13a9bbcec499fd43c4510e1092bf243402c1491877f80775b0d66952248291",
+      "actualSha256": "dc13a9bbcec499fd43c4510e1092bf243402c1491877f80775b0d66952248291",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "bytes": 55251,
+      "expectedSha256": "c9c272204a844a5516db1078dc2e1d3e04da5991abf834fcb3125e4d9329e836",
+      "actualSha256": "c9c272204a844a5516db1078dc2e1d3e04da5991abf834fcb3125e4d9329e836",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasmtime_embedder.rs",
+      "bytes": 72871,
+      "expectedSha256": "36593022a4623128867647b8ee4e3fe7a6240ebdb1169f680571492e0f0879af",
+      "actualSha256": "36593022a4623128867647b8ee4e3fe7a6240ebdb1169f680571492e0f0879af",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasmtime_embedder/linker.rs",
+      "bytes": 76049,
+      "expectedSha256": "502cb3f3e3bd49ca84970961d6e1ad5afd8dad7f4a6918ded2eb3e4b5d8240d4",
+      "actualSha256": "502cb3f3e3bd49ca84970961d6e1ad5afd8dad7f4a6918ded2eb3e4b5d8240d4",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasmtime_embedder/profiling.rs",
+      "bytes": 53432,
+      "expectedSha256": "601f1d9247750cb4cc5ce417f1424bf3eb1dab34fa339759cad9b0dea3a0d369",
+      "actualSha256": "601f1d9247750cb4cc5ce417f1424bf3eb1dab34fa339759cad9b0dea3a0d369",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasmtime_embedder/system_api/sandbox_safe_system_state.rs",
+      "bytes": 77253,
+      "expectedSha256": "86252f3b762d295fa97da623875d4e400ccaff017ea603daee7a350195f26707",
+      "actualSha256": "86252f3b762d295fa97da623875d4e400ccaff017ea603daee7a350195f26707",
+      "match": true
+    },
+    {
+      "file": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "bytes": 7338,
+      "expectedSha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+      "actualSha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/canister_manager.rs",
+      "bytes": 143791,
+      "expectedSha256": "ae56413527490655d052e8eba903a0e6709649645668d86acceff81d1b8b43de",
+      "actualSha256": "ae56413527490655d052e8eba903a0e6709649645668d86acceff81d1b8b43de",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/execution/install.rs",
+      "bytes": 23122,
+      "expectedSha256": "0ed26f5f36fea8b9f108d8e05985f4d0aca659cbd1dd6be0012409bd667d3bf0",
+      "actualSha256": "0ed26f5f36fea8b9f108d8e05985f4d0aca659cbd1dd6be0012409bd667d3bf0",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/execution_environment.rs",
+      "bytes": 238974,
+      "expectedSha256": "910356ab815661c68fadaf24be1b701c7f3cd3a020b25ede8db4388800f0db01",
+      "actualSha256": "910356ab815661c68fadaf24be1b701c7f3cd3a020b25ede8db4388800f0db01",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/lib.rs",
+      "bytes": 33391,
+      "expectedSha256": "b788988211165cc9a5e9fc18341fbd8e5ecf570cdcad7ef74db092801bb03f12",
+      "actualSha256": "b788988211165cc9a5e9fc18341fbd8e5ecf570cdcad7ef74db092801bb03f12",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/query_handler/query_context.rs",
+      "bytes": 52629,
+      "expectedSha256": "ec326d81fd8299aa2f9956ddbdfdb05a2141166ec769f62117b541d94e22f421",
+      "actualSha256": "ec326d81fd8299aa2f9956ddbdfdb05a2141166ec769f62117b541d94e22f421",
+      "match": true
+    },
+    {
+      "file": "rs/execution_environment/src/scheduler.rs",
+      "bytes": 97792,
+      "expectedSha256": "bbbc717e765a78b2ad1c2743924c66d5ab556ed10be4f5331fd19bbe4e6d28c8",
+      "actualSha256": "bbbc717e765a78b2ad1c2743924c66d5ab556ed10be4f5331fd19bbe4e6d28c8",
+      "match": true
+    },
+    {
+      "file": "rs/https_outcalls/pricing/src/fees.rs",
+      "bytes": 74978,
+      "expectedSha256": "68c4fd65451aed5333f6d3654d115157ec1bf390353596efcd5bb2c8cdea8c25",
+      "actualSha256": "68c4fd65451aed5333f6d3654d115157ec1bf390353596efcd5bb2c8cdea8c25",
+      "match": true
+    },
+    {
+      "file": "rs/interfaces/src/execution_environment.rs",
+      "bytes": 87037,
+      "expectedSha256": "989d2dffd41d28c0bfd892b0ec353e6d8e2c46afaf80a89c5ec0caaad46ec6a9",
+      "actualSha256": "989d2dffd41d28c0bfd892b0ec353e6d8e2c46afaf80a89c5ec0caaad46ec6a9",
+      "match": true
+    },
+    {
+      "file": "rs/memory_tracker/src/deterministic.rs",
+      "bytes": 33293,
+      "expectedSha256": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+      "actualSha256": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+      "match": true
+    },
+    {
+      "file": "rs/messaging/src/canister_http_spent.rs",
+      "bytes": 92613,
+      "expectedSha256": "aa24b50b39a29dc0c8888b00bf5b5597dd919e1756f9eabc37d0a2daf5e8f11b",
+      "actualSha256": "aa24b50b39a29dc0c8888b00bf5b5597dd919e1756f9eabc37d0a2daf5e8f11b",
+      "match": true
+    },
+    {
+      "file": "rs/messaging/src/state_machine.rs",
+      "bytes": 15742,
+      "expectedSha256": "b3de68f1a93454208c0d86610fd0647719f39115ece73c1ed018f515d35366ea",
+      "actualSha256": "b3de68f1a93454208c0d86610fd0647719f39115ece73c1ed018f515d35366ea",
+      "match": true
+    },
+    {
+      "file": "rs/pocket_ic_server/src/memory_access_tracing.rs",
+      "bytes": 87718,
+      "expectedSha256": "dbd0df3c662c60c4c4f284be535dd22e5260ba3c9e8fd85ef31e4f177474cb1a",
+      "actualSha256": "dbd0df3c662c60c4c4f284be535dd22e5260ba3c9e8fd85ef31e4f177474cb1a",
+      "match": true
+    },
+    {
+      "file": "rs/pocket_ic_server/src/state_api/state.rs",
+      "bytes": 53417,
+      "expectedSha256": "e62135b8486d519da8e63b708d977c9e98d0c6731ded06957a3c57bcab03a6f3",
+      "actualSha256": "e62135b8486d519da8e63b708d977c9e98d0c6731ded06957a3c57bcab03a6f3",
+      "match": true
+    },
+    {
+      "file": "rs/replicated_state/src/canister_state/system_state.rs",
+      "bytes": 121705,
+      "expectedSha256": "c3618d5b485be4ec2a2ed3801b9a5b42fcc27c82eaaccb06739935f6f98179c4",
+      "actualSha256": "c3618d5b485be4ec2a2ed3801b9a5b42fcc27c82eaaccb06739935f6f98179c4",
+      "match": true
+    },
+    {
+      "file": "rs/replicated_state/src/canister_state/system_state/wasm_chunk_store.rs",
+      "bytes": 12585,
+      "expectedSha256": "1464931ce5f34aed30f32b5d8c3673593286a0e248f4a4790b6cf146eb698cb9",
+      "actualSha256": "1464931ce5f34aed30f32b5d8c3673593286a0e248f4a4790b6cf146eb698cb9",
+      "match": true
+    },
+    {
+      "file": "rs/replicated_state/src/replicated_state.rs",
+      "bytes": 86910,
+      "expectedSha256": "37d91634cf41adc70b9a8d1c18a124a2753e9b400580d91181b7c2492a4b6b50",
+      "actualSha256": "37d91634cf41adc70b9a8d1c18a124a2753e9b400580d91181b7c2492a4b6b50",
+      "match": true
+    },
+    {
+      "file": "rs/state_machine_tests/src/lib.rs",
+      "bytes": 223970,
+      "expectedSha256": "950b7209f432812742c22835b6565f8accb56b59d03d50c93c85f859b5e46145",
+      "actualSha256": "950b7209f432812742c22835b6565f8accb56b59d03d50c93c85f859b5e46145",
+      "match": true
+    },
+    {
+      "file": "rs/types/types/src/canister_http.rs",
+      "bytes": 98104,
+      "expectedSha256": "03b9e84c1e225e33ad5a898f3641856bb3aee3e2dfcffd355a4dec7cbf9a922d",
+      "actualSha256": "03b9e84c1e225e33ad5a898f3641856bb3aee3e2dfcffd355a4dec7cbf9a922d",
+      "match": true
+    }
+  ],
+  "qualification": "Catalog-listed source hashes match the selected executable. This is not full source-to-binary provenance, an IC rebuild, a guest build, or a canister measurement."
+}

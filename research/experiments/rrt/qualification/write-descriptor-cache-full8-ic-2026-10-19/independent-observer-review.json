@@ -1,0 +1,35 @@
+{
+  "scope": "Independent read-only full8 whole-entry and ordinary comparison. Same provisional5388 artifact; no build/benchmark repeated. SDK heap regressions still block nonregression qualification.",
+  "passed": true,
+  "control": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-outer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11a5c0eb.json",
+    "sha256": "d73dbac04c9af4c7f6532b0edb30629144c3f760243180772a54a60062193a49",
+    "instructions": 1196059712206,
+    "entries": 31710,
+    "rounds": 217,
+    "batches": "4610"
+  },
+  "candidate": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-descriptor-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ef5c592d.json",
+    "sha256": "89bf7f9dfa1fc6c5ee7f746c97a4e01ecb0027f099493c7fefad1ce7e79e7eac",
+    "instructions": 1057611080292,
+    "entries": 29910,
+    "rounds": 195,
+    "batches": "3996"
+  },
+  "instructionChangePercent": -11.57539464803532,
+  "checks": [
+    "Entire control/candidate configuration identical",
+    "Exact full work/zero allworkflow/transport/scheduler/physical/callback tails and errors",
+    "All whole-entry instruction/count sums independently recomputed",
+    "Peer+continuation and timer callback counts close; zero cleanup",
+    "Candidate ordinary/observer rounds,batches andlatencies identical",
+    "512canonicalblock observations each with unchanged retained-prefix certificate scope"
+  ],
+  "limits": [
+    "Whole returning-entry Counter0 includes metered memory tracking and matched observer overhead; replica-only accounting excluded",
+    "Cycles remain separate and are not converted",
+    "Safety17PASS and RRT gain do not waive broad SDK heap performance regressions",
+    "Canonical new-interface/finalcombined qualification still separate from provisional screen"
+  ]
+}

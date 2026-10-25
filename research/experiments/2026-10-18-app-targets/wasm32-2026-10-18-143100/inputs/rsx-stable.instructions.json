@@ -1,0 +1,43 @@
+{
+  "candid_metadata": "original bytes unchanged; added observer query intentionally absent",
+  "counter_globals": [
+    "__benchmark_measure_sum",
+    "__benchmark_measure_count",
+    "__benchmark_measure_last",
+    "__benchmark_noop_sum",
+    "__benchmark_noop_count",
+    "__benchmark_noop_last"
+  ],
+  "counter_order": "measure_sum,measure_count,measure_last,noop_sum,noop_count,noop_last",
+  "format": "four-way-whole-instructions-v1",
+  "import_data_memory_table_custom_sections_unchanged": true,
+  "input_bytes": 868754,
+  "input_sha256": "02cec23350fee4a733d6b4a80b3e35c04d2b1b9a164c39fafd182314f488b36d",
+  "measured_linear_memory_writes": false,
+  "memory64": false,
+  "metric": "metered original generated wrapper through return, including tiny observer call/counter/basic-block overhead; excludes later bookkeeping except IC block precharging",
+  "original_function_bodies_unchanged": true,
+  "original_function_indices": [
+    341,
+    336,
+    337,
+    335
+  ],
+  "original_functions": 1221,
+  "output_bytes": 869198,
+  "output_sha256": "b14011a6c12985644628b22efc414cf8f3d232ea8a3d7e0f395f0901062be62d",
+  "query": "grows one temporary page, encodes six nat64 on it, replies; query memory changes discarded",
+  "query_export": "canister_query benchmark_instruction_totals",
+  "redirected_exports": [
+    "canister_update transfer",
+    "canister_update checkout",
+    "canister_update preview",
+    "canister_update benchmark_warmup"
+  ],
+  "wrapper_function_indices": [
+    1232,
+    1233,
+    1234,
+    1235
+  ]
+}

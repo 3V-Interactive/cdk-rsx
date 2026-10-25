@@ -1,0 +1,15 @@
+{
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-retained.d": "ef4e560abbc09dd9026221879d2d60fff8f8775a81df280ab9ba8663ad33870d",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-retained.did": "3c255e895c8b7d5f16b69e779cb2fbf550e4bf7d8110fd832053d23e7ac1b0e3",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-retained.inspect.json": "b7e6177b0387bd779c79de278ec17844ac2ebc5437135530fd6016633695d460",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-retained.memory.json": "e5182ef7e75c7862a12ba0dfe4281b0bc59d16f079e03dcc122a3f001098c008",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-retained.wasm": "72ebe103f2187fa16ab8854e44d17411e8a5e20595ec934bfc9dc26ebb37ed9b",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-stable.d": "ef4e560abbc09dd9026221879d2d60fff8f8775a81df280ab9ba8663ad33870d",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-stable.did": "3c255e895c8b7d5f16b69e779cb2fbf550e4bf7d8110fd832053d23e7ac1b0e3",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-stable.inspect.json": "b9c68e691993841131a14e3714dd07d9f5d22f8937cff6555244d0b0bf827ed8",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-stable.memory.json": "e5182ef7e75c7862a12ba0dfe4281b0bc59d16f079e03dcc122a3f001098c008",
+  "research/artifacts/2026-10-17-round8/growth-group/wasm/growth-stable.wasm": "a0dc244ee4f1e16f884ef1d18e97016dbf3f53ebe55bc3ac09f1dd1688b5df21",
+  "research/artifacts/2026-10-17-round8/growth-group/runner.bin": "a652907c5d04b32f58cfc8daa98f43356956724a5db95b3bda4515b70b95ed6c",
+  "research/artifacts/2026-10-17-round8/growth-group/cdk-rsx-wasm.bin": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "research/artifacts/2026-10-17-round8/growth-group/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+}

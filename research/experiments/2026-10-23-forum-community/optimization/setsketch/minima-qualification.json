@@ -1,0 +1,310 @@
+{
+  "status": "ACCEPTED_MATCHED_MINIMA_PRIMARY_RECOVERY_D34_CONTROLS",
+  "qualificationMode": "PRIMARY_RECOVERY_D34",
+  "actualServerSha256": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+  "primaryLaneRowInstances": 596,
+  "coverageKey": "(suite,label)",
+  "distinctLabels": 580,
+  "crossLaneAliases": [
+    {
+      "label": "frozen-hash-repeat-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-neighbor-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-distant-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-missing-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-sorted-repeat-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-sorted-neighbor-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-sorted-distant-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-sorted-missing-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-set-repeat-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-set-neighbor-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-set-distant-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "frozen-hash-set-missing-32-scalar",
+      "suites": [
+        "core",
+        "batches"
+      ]
+    },
+    {
+      "label": "slotarena-allocate-set-remove-reuse-1-prepare-verify-drop",
+      "suites": [
+        "writes",
+        "slot"
+      ]
+    },
+    {
+      "label": "slotarena-allocate-set-remove-reuse-32-prepare-verify-drop",
+      "suites": [
+        "writes",
+        "slot"
+      ]
+    },
+    {
+      "label": "slotarena-allocate-set-remove-reuse-256-prepare-verify-drop",
+      "suites": [
+        "writes",
+        "slot"
+      ]
+    },
+    {
+      "label": "slotarena-allocate-set-remove-reuse-1024-prepare-verify-drop",
+      "suites": [
+        "writes",
+        "slot"
+      ]
+    }
+  ],
+  "primaryGuestCallsPerArm": 19072,
+  "lifecycleChecksPerArm": 26,
+  "cheaper": 1,
+  "tied": 595,
+  "costlier": 0,
+  "heapPageFeeRowTotalsExact": 596,
+  "heapAccessAndDirtyRegionRowTotalsExact": 596,
+  "paperProviderIORowRepliesExact": 32,
+  "knownBusinessRepliesAndRequestsExact": true,
+  "instructionOriginDiagnostics": "NOT_RUN",
+  "notRunOriginCapturesPerArm": 48,
+  "stateEquivalentDiagnosticGuestCallsRetainedPerArm": 48,
+  "qualifiedOriginDiagnosticRows": [],
+  "profilerObserverOverheadMeasured": false,
+  "originalCurrentLiveChecker": "NOT_RUN",
+  "newDirectFamilyMetadataProbe": "NOT_RUN",
+  "compiledPolicyEvidence": "TRANSFERRED_BY_EXACT_65_SHARED_ARCHIVE_INPUTS_COMPILER_PROFILE_AND_SDK_FEATURE_CLOSURE",
+  "enginePolicyBothArms": "0ead84a79c545fddb698aa49774bc51e23709b78a249af6465586b93b5ee30a7",
+  "beforeCollectionsPolicy": "28cd5170d0656eb14e21a9df6087ee6765b6b7c2aaebbb5173e0da8d9758ab1f",
+  "afterCollectionsPolicy": "356e3ef3895d3d2800c4ff057bde161abcf42334dc6e1c1c22930efe4b6b66b1",
+  "artifacts": [
+    {
+      "variant": "core",
+      "beforeGuestSha256": "b3042fbddb4937e83981c6d18b97a92ddb15fce674ad7fb596051ff69b0913b2",
+      "afterGuestSha256": "e831d919ca8c6d24eb7a01e5301bc3f15c0ab6285a691ab51ac70c9981a468cd",
+      "beforeSourceRows": 8334,
+      "afterSourceRows": 8334,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-core/minima-bench-canister.manifest.json",
+        "bytes": 2308144,
+        "sha256": "a0706484b6fdee48e0d57685d2a2646ea88f7476a7ec7a30bd3c7eed86e4a104"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-core/minima-bench-canister.manifest.json",
+        "bytes": 2308246,
+        "sha256": "9a4f5834d4b8b56ca442763638b00b1b8ac9179c7c2c499286f64be794e2912e"
+      }
+    },
+    {
+      "variant": "core-reject",
+      "beforeGuestSha256": "0de91bfc92f1a12dfc251177fd8229dfcc74ed461aee8b8c282a11a45601f1a3",
+      "afterGuestSha256": "393d0743009c0aed5812de633061ddb58e29b9c076f60ae9e3d5c9ff9b763391",
+      "beforeSourceRows": 8334,
+      "afterSourceRows": 8334,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-core-reject/minima-bench-canister.manifest.json",
+        "bytes": 2308364,
+        "sha256": "cdc4e78c4584f8743b7147037ddbf4d38e70f83082c4261daf7d660a11580911"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-core-reject/minima-bench-canister.manifest.json",
+        "bytes": 2308468,
+        "sha256": "054cf11dc35ce57900d960a950e82bd20fb72bc1f7dbc34447c9d5ea3644b1e7"
+      }
+    },
+    {
+      "variant": "papers",
+      "beforeGuestSha256": "cce6b03d937bd52efcce90fa1429e914a1f2b9192271b5c6859335fe15691a14",
+      "afterGuestSha256": "b9a88bf27ae4781ceace2b717af5d6b9f6806b881755eec71546adea99b77749",
+      "beforeSourceRows": 8325,
+      "afterSourceRows": 8325,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-papers/minima-papers-canister.manifest.json",
+        "bytes": 2306141,
+        "sha256": "fac9223712e1388eecd7243a55660cc7dbd71b60786d1952b400734515b8588f"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-papers/minima-papers-canister.manifest.json",
+        "bytes": 2306243,
+        "sha256": "470d75d564fa5cee34b8a00a2bae06be0d8ae94c8c1280a8a5c8ea53c507f5dc"
+      }
+    },
+    {
+      "variant": "papers-reject",
+      "beforeGuestSha256": "8bd9d60cae02d44825947bb00827ffca6ecd62b757d16f36f42c11f8f01dde8a",
+      "afterGuestSha256": "276bca0fb079a015d134b934fbab20a98ad890db4885270216443b9d68033bc2",
+      "beforeSourceRows": 8325,
+      "afterSourceRows": 8325,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-papers-reject/minima-papers-canister.manifest.json",
+        "bytes": 2306361,
+        "sha256": "673ab45a68af79e86d1f7c7c9d6c480d33a2886d3656edcfb3cdb3fb23ca2150"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-papers-reject/minima-papers-canister.manifest.json",
+        "bytes": 2306465,
+        "sha256": "89bcc198f7cc146d4701944549eee243494dee85e84981859bdc8aaf7433b132"
+      }
+    },
+    {
+      "variant": "papers-io",
+      "beforeGuestSha256": "85f768e3d702c787c451958087588730c756ebd3490c5659ac652eebcea536da",
+      "afterGuestSha256": "64f63ac3f56f9937cdb3da4492e0fdb33c9ceae0c625cd7d672295f0e3354d58",
+      "beforeSourceRows": 8325,
+      "afterSourceRows": 8325,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-papers-io/minima-papers-canister.manifest.json",
+        "bytes": 2306277,
+        "sha256": "d1769fa357eb8fb7c5d71d173dc6bf2cca434939c37af092194b46e46c0d1568"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-papers-io/minima-papers-canister.manifest.json",
+        "bytes": 2306377,
+        "sha256": "1e71a1eb01716f915f35cdcb9e79c833a2c98a8167b905be193f23be315a879c"
+      }
+    },
+    {
+      "variant": "writes",
+      "beforeGuestSha256": "4b0863ca088bd7d740cf4264c3f60978c5133a9715c16cacf3fd04269593c53a",
+      "afterGuestSha256": "6e3401129fac77bf09817deeb75e2db6eb67d60c6cf76015c50f9548c3acdaa6",
+      "beforeSourceRows": 8327,
+      "afterSourceRows": 8327,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-writes/minima-writes-canister.manifest.json",
+        "bytes": 2306620,
+        "sha256": "a018190bdfc8f61e27c79e67d06f4e0735ffe29a72dd8adbbf8f3c7ab00c8b54"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-writes/minima-writes-canister.manifest.json",
+        "bytes": 2306720,
+        "sha256": "ec5f42adfaa565c56a5a6803985f55103f66be1f0ff1abb51ba317ecef90ad14"
+      }
+    },
+    {
+      "variant": "writes-reject",
+      "beforeGuestSha256": "86b3083c3499c09f54bc0fb62fc78c6588f527266c6cc85ba35d7144b207c9d7",
+      "afterGuestSha256": "0edaaf6d24a850e67a50dfd775a33610d0d1e98d880eca310239345ffc2f907d",
+      "beforeSourceRows": 8327,
+      "afterSourceRows": 8327,
+      "beforeVerifiedOutputs": 17,
+      "afterVerifiedOutputs": 17,
+      "beforeManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/minima-baseline/artifacts-writes-reject/minima-writes-canister.manifest.json",
+        "bytes": 2306842,
+        "sha256": "693b89dd27853b3679fcb17881a2f146b03bb3f9f0ade9307ccffe566024ade1"
+      },
+      "afterManifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/artifacts-writes-reject/minima-writes-canister.manifest.json",
+        "bytes": 2306944,
+        "sha256": "9f4c1e5fd754d55591c455db9988ce862b7d15b8187d769c2f3ec77d33b58841"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/comparison-all-lanes-01.json",
+      "bytes": 2424517,
+      "sha256": "17ac3296a8fe3de1d4e0542a84349bf9fc5a123ab0ce03585d65f3f6b8818f12"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/acceptance-audit.json",
+      "bytes": 13779,
+      "sha256": "2bed32f98203241fe2da495553354ebfcff77e7c01237263a3672b604d5fee7d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/rrt-selected-sdk-reuse-proof.json",
+      "bytes": 5306,
+      "sha256": "441fe8c4408ef496f1b44899f5a9aaaeeab757199c498bd12a5d94d182043753"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/heavy16-newpin-controls-summary.json",
+      "bytes": 4313,
+      "sha256": "2c6afb8120b11a5e1ba940e7d600263f8f4065dfe38a034671bf0d489bd49c45"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/minima-family-adapter/baseline-artifact-proof.json",
+      "bytes": 12668,
+      "sha256": "688f7bb2f7ad7f4406d3824c50051cc033563b2a056f7303989d045957bfd3f9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/minima-family-adapter/candidate-artifact-proof.json",
+      "bytes": 12830,
+      "sha256": "ac09edac7960fa76962373752ff0b56f7a8e1d562c1292d98afb7c2bf6bc088f"
+    }
+  ],
+  "scope": "Actual matched controls with original guest calls, requests, validators and recovery. Only instruction-origin captures are omitted; all equivalent guest calls remain. Original console/profile labels are scoped by outer receipts. All page fees are already included in whole-call costs. No body/no-op subtraction, profiling-overhead estimate or sum of unrelated row means into throughput. Shared application metadata policy proof transfers only through exact65 source inputs, compiler/profile and SDK feature closure. Same-artifact KEEP is not a baseline-to-C upgrade test. Final populated-scale forum acceptance is separate. Raw SDK archives remain local only."
+}

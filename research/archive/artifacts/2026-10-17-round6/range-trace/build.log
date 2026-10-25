@@ -1,0 +1,23 @@
+     Locking 20 packages to highest Rust 1.101.0-nightly compatible versions
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling round6-range-trace v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round6/range-trace)
+error[E0599]: no method named `storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<TracingMemory, TracingMemory>>` in the current scope
+   --> main.rs:271:31
+    |
+271 |                 assert_eq!(tx.storage(id).unwrap(), storage);
+    |                               ^^^^^^^ private field, not a method
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: trait `StoreRead` which provides `storage` is implemented but not in scope; perhaps you want to import it
+    |
+256 +     use cdk_rsx_store::StoreRead;
+    |
+help: there is a method `set_storage` with a similar name
+    |
+271 |                 assert_eq!(tx.set_storage(id).unwrap(), storage);
+    |                               ++++
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `round6-range-trace` (bin "round6-range-trace") due to 1 previous error

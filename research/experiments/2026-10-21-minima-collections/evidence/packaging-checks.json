@@ -1,0 +1,405 @@
+{
+  "status": "PASS",
+  "scope": "Lossless packaging trials; original guest experiment artifacts are all retained in the final packet. Superseded draft containers removed after final verification.",
+  "drafts": [
+    {
+      "draft": {
+        "format": "minima-exact-evidence-v1",
+        "archive": "draft-v3.tar.xz",
+        "archiveBytes": 79180956,
+        "archiveSha256": "24067f0959adc4b17764d03f5e686604d5abc2fc6992f866fee946b445272900",
+        "indexSha256": "4838637d026f7039ba7287b57281bf53b122f6ec19ec88870ee34615c4b6c1bf",
+        "logicalFiles": 2551,
+        "objects": 9754,
+        "logicalBytes": 437392989,
+        "objectBytesBeforeXz": 2226297745,
+        "selectedRun": "ic-v3",
+        "qualifiedControlRuns": [
+          "ic-v2"
+        ],
+        "extensionRuns": [],
+        "extensionAudits": [],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "zlib": "1.3.1",
+        "draft": true,
+        "artifactModules": [
+          {
+            "path": "artifacts/good-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48",
+            "encoding": "identity",
+            "object": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48"
+          },
+          {
+            "path": "artifacts/good-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e",
+            "encoding": "identity",
+            "object": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e"
+          },
+          {
+            "path": "artifacts/good/minima.wasm",
+            "bytes": 532872,
+            "sha256": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c",
+            "encoding": "identity",
+            "object": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c"
+          },
+          {
+            "path": "artifacts/reject-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d",
+            "encoding": "identity",
+            "object": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d"
+          },
+          {
+            "path": "artifacts/reject-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523",
+            "encoding": "identity",
+            "object": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523"
+          },
+          {
+            "path": "artifacts/reject/minima.wasm",
+            "bytes": 532870,
+            "sha256": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a",
+            "encoding": "identity",
+            "object": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a"
+          }
+        ]
+      },
+      "retainedArchive": false,
+      "verification": {
+        "status": "PASS",
+        "files": 2551,
+        "objects": 9754,
+        "selectedRun": "ic-v3",
+        "controls": [
+          "ic-v2"
+        ],
+        "extensions": [],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "archiveSha256": "24067f0959adc4b17764d03f5e686604d5abc2fc6992f866fee946b445272900",
+        "zlib": "1.3.1"
+      }
+    },
+    {
+      "draft": {
+        "format": "minima-exact-evidence-v1",
+        "archive": "draft-v3-factored.tar.xz",
+        "archiveBytes": 25177888,
+        "archiveSha256": "3a67f03ac088fbbe982a4ede7fb72a9d97298f23ecaba0f8c81820451deb8a5f",
+        "indexSha256": "7e5d55d655083dd19bbefca6630dbbeb9a8bf445cb9bbb866d3568de77b2a918",
+        "logicalFiles": 2579,
+        "objects": 10348,
+        "logicalBytes": 437668976,
+        "objectBytesBeforeXz": 389478401,
+        "selectedRun": "ic-v3",
+        "qualifiedControlRuns": [
+          "ic-v2"
+        ],
+        "extensionRuns": [],
+        "extensionAudits": [],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "zlib": "1.3.1",
+        "draft": true,
+        "artifactModules": [
+          {
+            "path": "artifacts/good-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48",
+            "encoding": "identity",
+            "object": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48"
+          },
+          {
+            "path": "artifacts/good-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e",
+            "encoding": "identity",
+            "object": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e"
+          },
+          {
+            "path": "artifacts/good/minima.wasm",
+            "bytes": 532872,
+            "sha256": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c",
+            "encoding": "identity",
+            "object": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c"
+          },
+          {
+            "path": "artifacts/reject-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d",
+            "encoding": "identity",
+            "object": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d"
+          },
+          {
+            "path": "artifacts/reject-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523",
+            "encoding": "identity",
+            "object": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523"
+          },
+          {
+            "path": "artifacts/reject/minima.wasm",
+            "bytes": 532870,
+            "sha256": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a",
+            "encoding": "identity",
+            "object": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a"
+          }
+        ]
+      },
+      "retainedArchive": false,
+      "verification": {
+        "status": "PASS",
+        "files": 2579,
+        "objects": 10348,
+        "selectedRun": "ic-v3",
+        "controls": [
+          "ic-v2"
+        ],
+        "extensions": [],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "archiveSha256": "3a67f03ac088fbbe982a4ede7fb72a9d97298f23ecaba0f8c81820451deb8a5f",
+        "zlib": "1.3.1"
+      }
+    },
+    {
+      "draft": {
+        "format": "minima-exact-evidence-v1",
+        "archive": "draft-qualified.tar.xz",
+        "archiveBytes": 29549752,
+        "archiveSha256": "3b51eae0a45168d368e40885a5c6dd18241b4c393fd4b121259794c2bdec5084",
+        "indexSha256": "68407a057eca4396f34038de5e22b2e7bfc89d8eaa035fd75d381ce38980aae4",
+        "logicalFiles": 3367,
+        "objects": 11209,
+        "logicalBytes": 572502034,
+        "objectBytesBeforeXz": 488409820,
+        "selectedRun": "ic-v3",
+        "qualifiedControlRuns": [
+          "ic-v2"
+        ],
+        "extensionRuns": [
+          "ic-sketches-v4"
+        ],
+        "extensionAudits": [
+          "review/ic-audit-ic-sketches-v4.json"
+        ],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "zlib": "1.3.1",
+        "draft": true,
+        "verifierSha256": "be34530d4ba05bd8773bdf4537f93321628f9789bf685bc8f26a334b520515e1",
+        "artifactModules": [
+          {
+            "path": "artifacts/good-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48",
+            "encoding": "identity",
+            "object": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48"
+          },
+          {
+            "path": "artifacts/good-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e",
+            "encoding": "identity",
+            "object": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e"
+          },
+          {
+            "path": "artifacts/good-v4/minima.wasm",
+            "bytes": 716291,
+            "sha256": "4a78153afe615bfa5a3e3d578811e90bdba81e6bc5addda06613b790ce8697de",
+            "encoding": "identity",
+            "object": "4a78153afe615bfa5a3e3d578811e90bdba81e6bc5addda06613b790ce8697de"
+          },
+          {
+            "path": "artifacts/good/minima.wasm",
+            "bytes": 532872,
+            "sha256": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c",
+            "encoding": "identity",
+            "object": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c"
+          },
+          {
+            "path": "artifacts/reject-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d",
+            "encoding": "identity",
+            "object": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d"
+          },
+          {
+            "path": "artifacts/reject-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523",
+            "encoding": "identity",
+            "object": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523"
+          },
+          {
+            "path": "artifacts/reject-v4/minima.wasm",
+            "bytes": 716295,
+            "sha256": "3dc86f87dac915b5e12e21f19266a0ef44c11730e363099614ce983fbe23d3fa",
+            "encoding": "identity",
+            "object": "3dc86f87dac915b5e12e21f19266a0ef44c11730e363099614ce983fbe23d3fa"
+          },
+          {
+            "path": "artifacts/reject/minima.wasm",
+            "bytes": 532870,
+            "sha256": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a",
+            "encoding": "identity",
+            "object": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a"
+          }
+        ]
+      },
+      "retainedArchive": false,
+      "verification": {
+        "status": "PASS",
+        "files": 3367,
+        "objects": 11209,
+        "selectedRun": "ic-v3",
+        "controls": [
+          "ic-v2"
+        ],
+        "extensions": [
+          "ic-sketches-v4"
+        ],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "archiveSha256": "3b51eae0a45168d368e40885a5c6dd18241b4c393fd4b121259794c2bdec5084",
+        "zlib": "1.3.1"
+      }
+    },
+    {
+      "draft": {
+        "format": "minima-exact-evidence-v1",
+        "archive": "draft-final-v5.tar.xz",
+        "archiveBytes": 33672272,
+        "archiveSha256": "d404e712fed07a8f6b8b2acde83d6f5666ed8f06292f71d986cdd90354a5cc34",
+        "indexSha256": "d0dc2fb1bb29dd36f01ec9ff35a0d9fa3d6fdba95558b5d858fee0c3cc06bbaa",
+        "logicalFiles": 4162,
+        "objects": 12123,
+        "logicalBytes": 705612641,
+        "objectBytesBeforeXz": 589942101,
+        "selectedRun": "ic-v3",
+        "qualifiedControlRuns": [
+          "ic-v2"
+        ],
+        "extensionRuns": [
+          "ic-sketches-v5"
+        ],
+        "extensionAudits": [
+          "review/ic-audit-ic-sketches-v5.json",
+          "review/ic-audit-ic-sketches-v4.json"
+        ],
+        "qualifiedExtensionControlRuns": [
+          "ic-sketches-v4"
+        ],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "zlib": "1.3.1",
+        "draft": true,
+        "verifierSha256": "a422a34fe2e3b419b18cfaf7f29112fcc7b77246cda66c7a9e3d85d279fff11f",
+        "artifactModules": [
+          {
+            "path": "artifacts/good-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48",
+            "encoding": "identity",
+            "object": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48"
+          },
+          {
+            "path": "artifacts/good-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e",
+            "encoding": "identity",
+            "object": "4908a1d81374ae4c627709edbf66b05f70e72fc53d49f994588eddfbc439a17e"
+          },
+          {
+            "path": "artifacts/good-v4/minima.wasm",
+            "bytes": 716291,
+            "sha256": "4a78153afe615bfa5a3e3d578811e90bdba81e6bc5addda06613b790ce8697de",
+            "encoding": "identity",
+            "object": "4a78153afe615bfa5a3e3d578811e90bdba81e6bc5addda06613b790ce8697de"
+          },
+          {
+            "path": "artifacts/good-v5/minima.wasm",
+            "bytes": 716289,
+            "sha256": "47315e5310c7bcc57bd8a0e2c568425487e43543492dbc8d9e98cebb1c53ca36",
+            "encoding": "identity",
+            "object": "47315e5310c7bcc57bd8a0e2c568425487e43543492dbc8d9e98cebb1c53ca36"
+          },
+          {
+            "path": "artifacts/good/minima.wasm",
+            "bytes": 532872,
+            "sha256": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c",
+            "encoding": "identity",
+            "object": "d8748ebe51fd0077decff3a43590b0fd74de7adf511695739eae55d1e3f0a23c"
+          },
+          {
+            "path": "artifacts/reject-v2/minima.wasm",
+            "bytes": 547600,
+            "sha256": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d",
+            "encoding": "identity",
+            "object": "5ca7b2512886b9bca54955c6db1e86bc6faa4b815b8a7b64e4a87a8a8c408a4d"
+          },
+          {
+            "path": "artifacts/reject-v3/minima.wasm",
+            "bytes": 549622,
+            "sha256": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523",
+            "encoding": "identity",
+            "object": "4d636df0aeb0836a535c6717202b14aa396f21d474845d176d95877cef15b523"
+          },
+          {
+            "path": "artifacts/reject-v4/minima.wasm",
+            "bytes": 716295,
+            "sha256": "3dc86f87dac915b5e12e21f19266a0ef44c11730e363099614ce983fbe23d3fa",
+            "encoding": "identity",
+            "object": "3dc86f87dac915b5e12e21f19266a0ef44c11730e363099614ce983fbe23d3fa"
+          },
+          {
+            "path": "artifacts/reject-v5/minima.wasm",
+            "bytes": 716289,
+            "sha256": "7c2760d8931dc2824ac8f50ef62eb63069a5304a53893d1b65c049f9efab7c5f",
+            "encoding": "identity",
+            "object": "7c2760d8931dc2824ac8f50ef62eb63069a5304a53893d1b65c049f9efab7c5f"
+          },
+          {
+            "path": "artifacts/reject/minima.wasm",
+            "bytes": 532870,
+            "sha256": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a",
+            "encoding": "identity",
+            "object": "0c84b5a43c27fa66a01773a30e4dd3b0b99a984e9a117c152f3bcf9743c7409a"
+          }
+        ]
+      },
+      "retainedArchive": false,
+      "verification": {
+        "status": "PASS",
+        "files": 4162,
+        "objects": 12123,
+        "selectedRun": "ic-v3",
+        "controls": [
+          "ic-v2"
+        ],
+        "extensions": [
+          "ic-sketches-v5"
+        ],
+        "extensionControls": [
+          "ic-sketches-v4"
+        ],
+        "partialRuns": [
+          "ic-v1"
+        ],
+        "archiveSha256": "d404e712fed07a8f6b8b2acde83d6f5666ed8f06292f71d986cdd90354a5cc34",
+        "zlib": "1.3.1"
+      }
+    }
+  ]
+}

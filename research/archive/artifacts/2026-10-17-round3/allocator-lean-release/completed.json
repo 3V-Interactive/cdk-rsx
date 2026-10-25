@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "run": "bench/results/2026-10-17-024446",
+  "raw_sha256": "aa19f37e2be9ae11a13cc674c6477a1ecab890c168080ad51a8b1ae986cc0d80",
+  "execution_sha256": "a83740865bd5ee453b2a925a78c270204779b9af3c6deb810dc85ee542472e51",
+  "source_sha256": "04fe6fa5b893e404776cffef2e743fe66d750392c4e3ed5ac887779a73c7f262",
+  "samples": 1960,
+  "cohorts": 52,
+  "trials": 1,
+  "native_passes": 105,
+  "source_guard_verified_before_restore": true
+}

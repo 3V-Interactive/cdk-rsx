@@ -1,0 +1,38 @@
+{
+  "base_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round8/baseline.json",
+    "sha256": "29915129f38807f9593e1a54a1d9441d9bf45139d3c0c191c7a85dcc828a8483"
+  },
+  "trials": 1,
+  "label": "rtree",
+  "patches": {
+    "research/experiments/2026-10-17-round8/rtree/candidate.patch": "de1b02b47cce181ddd508b1221b1f54a117797e8546072e47322ea95e63df9bd",
+    "research/experiments/2026-10-17-round8/rtree/tests.patch": "bb26c426a4c0fcf81020f9e5ddca64e12d6cabe9afd34adac5bd348693b7d622"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/spatial.rs": "9e6b12c9e4982d81e4758d324d32fd0e7480ba3c18931b28742efd22043b10c4",
+    "ver1/crates/cdk-rsx-collections/tests/spatial_remove_output.rs": "8abab28ab9df39117e371359d401470e91f76a710f5cd3c4b78af463a5f57646"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round8/profiles/rtree.json",
+  "scope": "RTree removal caller-owned transient node output; complete132-case catalog all3sizes/bothplacements, unchanged persisted format and ordinary fixture.",
+  "native": {
+    "status": "complete",
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/spatial.rs": "9e6b12c9e4982d81e4758d324d32fd0e7480ba3c18931b28742efd22043b10c4",
+      "ver1/crates/cdk-rsx-collections/tests/spatial_remove_output.rs": "8abab28ab9df39117e371359d401470e91f76a710f5cd3c4b78af463a5f57646"
+    },
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test spatial --test spatial_condense --test spatial_private --test spatial_remove_output --test tree_access && cargo test --locked -p cdk-rsx-collections --lib spatial"
+    ],
+    "cwd": "ver1",
+    "started_unix_ms": 1792242898362,
+    "exit_code": 0,
+    "finished_unix_ms": 1792242908482,
+    "log_sha256": "350c2ce7c905cfcbd7c9ff672f116920740f2f205b7c28bdfb4151f7f29d7bc0",
+    "passing_executions": 26
+  }
+}

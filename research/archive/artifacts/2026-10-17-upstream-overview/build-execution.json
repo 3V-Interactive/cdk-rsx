@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "started_unix_ms": 1792233573950,
+  "source_inputs": 421,
+  "source_manifest_sha256": "8b8abcd07db9fae7d3ede93f2ba677af25073f680954a2c2382273d19ab1341a",
+  "build_script_sha256": "9f8e31afd962c5f4272871537d20dfa66dd844277f2b0e7df9ec2e1020ca539e",
+  "command": [
+    "bash",
+    "research/artifacts/2026-10-17-upstream-overview/build.sh"
+  ],
+  "exit_code": 0,
+  "finished_unix_ms": 1792233649985,
+  "log_sha256": "bd6685975f4eabc2306a15f91a4d6bb50615ac167ffd24ee1cf23bebd893d125",
+  "source_guard": "unchanged",
+  "canonical_bench_artifacts_unchanged": true
+}

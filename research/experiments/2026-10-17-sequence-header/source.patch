@@ -1,0 +1,215 @@
+--- a/ver1/crates/cdk-rsx-collections/src/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/sequence.rs
+@@ -17,7 +17,7 @@
+ const DEQUE_KIND: u32 = 10;
+ const RING_KIND: u32 = 11;
+ const CHUNK_SLOTS: u64 = 32;
+-const HEADER_BYTES: u64 = 64;
++const HEADER_BYTES: u64 = 56;
+ const INDEX_FANOUT: u64 = 32;
+ const INDEX_BYTES: u64 = INDEX_FANOUT * 8;
+ const INITIAL_CHUNK: u64 = 1 << 63;
+@@ -25,10 +25,10 @@
+ const LINKS_BYTES: u64 = 16;
+ const INLINE_LIMIT: usize = 64;
+ const VALUE_LIMIT: usize = 16 * 1024;
+-const DEQUE_SCHEMA: u64 = 0x4451_5545_5545_0003;
+-const RING_SCHEMA: u64 = 0x5249_4e47_0000_0003;
++const DEQUE_SCHEMA: u64 = 0x4451_5545_5545_0004;
++const RING_SCHEMA: u64 = 0x5249_4e47_0000_0004;
+ pub(crate) const LOG_KIND: u32 = 12;
+-pub(crate) const LOG_SCHEMA: u64 = 0x4c4f_4700_0000_0003;
++pub(crate) const LOG_SCHEMA: u64 = 0x4c4f_4700_0000_0004;
+ 
+ fn schema<T: Codec>(family: u64) -> u64 {
+     // Both representations participate: fixed slots use the object ABI;
+@@ -176,11 +176,23 @@
+     put_number(bytes, at + 8, id.map_or(0, |id| id.incarnation));
+ }
+ 
+-#[derive(Clone, Copy, Default, PartialEq, Eq)]
++// The tail position follows from the first slot and public length. Reduce the
++// length before addition so even u64::MAX cannot overflow; callers admit first
++// below CHUNK_SLOTS before using it.
++fn tail_end(first: u64, len: u64) -> u64 {
++    if len == 0 {
++        0
++    } else {
++        (first + (len - 1) % CHUNK_SLOTS) % CHUNK_SLOTS + 1
++    }
++}
++
++#[derive(Clone, Copy, Default)]
+ struct Header {
+     head: Option<PrivateLink>,
+     tail: Option<PrivateLink>,
+     first: u64,
++    // Derived on read; local mutations keep their intermediate endpoint here.
+     end: u64,
+     index: Option<PrivateLink>,
+     index_base: u64,
+@@ -202,24 +214,25 @@
+             0,
+             &mut bytes,
+         )?;
++        let first = number(&bytes, 16);
++        if first >= CHUNK_SLOTS {
++            return Err(Error::Corrupt("sequence endpoints"));
++        }
+         let header = Self {
+             head: get_link(&bytes, 0),
+             tail: get_link(&bytes, 8),
+-            first: number(&bytes, 16),
+-            end: number(&bytes, 24),
+-            index: get_link(&bytes, 32),
+-            index_base: number(&bytes, 40),
+-            index_level: number(&bytes, 48),
+-            first_chunk: number(&bytes, 56),
++            first,
++            end: tail_end(first, meta.len),
++            index: get_link(&bytes, 24),
++            index_base: number(&bytes, 32),
++            index_level: number(&bytes, 40),
++            first_chunk: number(&bytes, 48),
+         };
+         if header.index_level > MAX_INDEX_LEVEL
+             || (meta.len == 0 && header.index.is_some())
+             || (meta.len != 0 && header.head != header.tail && header.index.is_none())
+-            || header.first >= CHUNK_SLOTS
+-            || header.end > CHUNK_SLOTS
+             || (meta.len == 0 && (header.head.is_some() || header.tail.is_some()))
+-            || (meta.len != 0
+-                && (header.head.is_none() || header.tail.is_none() || header.end == 0))
++            || (meta.len != 0 && (header.head.is_none() || header.tail.is_none()))
+         {
+             return Err(Error::Corrupt("sequence endpoints"));
+         }
+@@ -236,11 +249,10 @@
+         put_link(&mut bytes, 0, self.head);
+         put_link(&mut bytes, 8, self.tail);
+         put_number(&mut bytes, 16, self.first);
+-        put_number(&mut bytes, 24, self.end);
+-        put_link(&mut bytes, 32, self.index);
+-        put_number(&mut bytes, 40, self.index_base);
+-        put_number(&mut bytes, 48, self.index_level);
+-        put_number(&mut bytes, 56, self.first_chunk);
++        put_link(&mut bytes, 24, self.index);
++        put_number(&mut bytes, 32, self.index_base);
++        put_number(&mut bytes, 40, self.index_level);
++        put_number(&mut bytes, 48, self.first_chunk);
+         bytes
+     }
+ }
+@@ -644,10 +656,10 @@
+     }
+     Ok(slot_write)
+ }
+-/// Only the changed contiguous header span is written. Ordinary pushes and
+-/// pops touch one endpoint word. Slot/header edits and public metadata advance
+-/// the resource revision once; allocator/edge mutations remain independently
+-/// checked by Store.
++/// Tail-only edits publish the slot and public length without rewriting the
++/// header. Front edits change one stored endpoint word. Slot/header edits and
++/// public metadata advance the resource revision once; allocator/edge mutations
++/// remain independently checked by Store.
+ fn publish(
+     store: &mut (impl StoreWrite + ?Sized),
+     id: ResourceId,
+@@ -656,12 +668,10 @@
+     after: Header,
+     slot: Option<&SlotWrite>,
+ ) -> Result<()> {
+-    // Ordinary endpoint edits serialize only the changed typed words. Do not
+-    // encode two complete headers and scan them to rediscover known fields.
++    // Compare only persisted fields. `end` is reconstructed from first/len on
++    // the next read and must never cause an otherwise unnecessary header write.
+     let mut bytes = [0; HEADER_BYTES as usize];
+-    let (offset, len) = if before == after {
+-        (0, 0)
+-    } else if before.head == after.head
++    let (offset, len) = if before.head == after.head
+         && before.tail == after.tail
+         && before.index == after.index
+         && before.index_base == after.index_base
+@@ -669,15 +679,10 @@
+         && before.first_chunk == after.first_chunk
+     {
+         if before.first == after.first {
+-            put_number(&mut bytes, 0, after.end);
+-            (24, 8)
+-        } else if before.end == after.end {
++            (0, 0)
++        } else {
+             put_number(&mut bytes, 0, after.first);
+             (16, 8)
+-        } else {
+-            put_number(&mut bytes, 0, after.first);
+-            put_number(&mut bytes, 8, after.end);
+-            (16, 16)
+         }
+     } else {
+         bytes = after.encode();
+@@ -1401,6 +1406,63 @@
+     use cdk_rsx_store::{HybridMemory, OwnerId, Storage, Store, VecMemory};
+ 
+     #[test]
++    fn derived_tail_handles_all_slots_and_extreme_lengths() {
++        for first in 0..CHUNK_SLOTS {
++            for len in [
++                0,
++                1,
++                15,
++                16,
++                31,
++                32,
++                33,
++                63,
++                64,
++                65,
++                u64::MAX - 31,
++                u64::MAX,
++            ] {
++                let expected = if len == 0 {
++                    0
++                } else {
++                    ((u128::from(first) + u128::from(len) - 1) % u128::from(CHUNK_SLOTS) + 1) as u64
++                };
++                assert_eq!(tail_end(first, len), expected, "first={first}, len={len}");
++            }
++        }
++    }
++
++    #[test]
++    fn corrupt_first_slot_rejects_before_tail_arithmetic() -> Result<()> {
++        for placement in [Storage::Retained, Storage::Stable] {
++            for first in [CHUNK_SLOTS, u64::MAX] {
++                let mut store =
++                    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++                let queue = store.write(OwnerId(714), |write| {
++                    write.with_storage(placement, |write| {
++                        let queue = Deque::new(write)?;
++                        queue.push_back(write, 17u64)?;
++                        let meta = meta::<u64>(write, queue.id, DEQUE_KIND)?;
++                        write.write_block(
++                            queue.id,
++                            meta.root.unwrap(),
++                            16,
++                            &first.to_le_bytes(),
++                        )?;
++                        Ok(queue)
++                    })
++                })?;
++                store = Store::open(store.into_memory())?;
++                assert_eq!(
++                    store.read(OwnerId(714), |read| queue.get(read, 0)),
++                    Err(Error::Corrupt("sequence endpoints"))
++                );
++            }
++        }
++        Ok(())
++    }
++
++    #[test]
+     fn typed_slots_decode_invalid_boolean_bytes_without_native_transmutation() -> Result<()> {
+         for placement in [Storage::Retained, Storage::Stable] {
+             let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;

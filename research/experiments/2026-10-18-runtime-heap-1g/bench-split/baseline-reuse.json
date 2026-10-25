@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "baseline_head": "73c0d8146f997ae00ef01c635d8c487258081634",
+  "original_measured_revision": "920f492844dc225c8c00d4bc13b5f987a9245af4",
+  "original_archive": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/codec32",
+  "original_frozen_input_count": 327,
+  "original_before_build_run_inventory_equal": true,
+  "all_sdk_rust_fixture_observer_cargo_and_build_inputs_equal": true,
+  "only_differences": [
+    {
+      "path": "ver1/crates/cdk-rsx/UPSTREAM.md",
+      "frozen_sha256": "eef0120d7d0b8d4d3c78c02c48866fdbfcfd6bd96ad8e2dd26fb6da54df2f875",
+      "baseline_head_sha256": "95e3b92d6d856292f92f40f118546d6ec4e16d434dd62bcd99082ba63a836a10"
+    },
+    {
+      "path": "ver1/tools/wasm-retain/README.md",
+      "frozen_sha256": "8360d9d4a6b2900a56c0c40892b12e12a397db4aee7c9755e68b407cb80f6713",
+      "baseline_head_sha256": "92818e1620d399d2c5231a21874d97218ac5775563f3b1a6a2090ee2371f8206"
+    }
+  ],
+  "documentation_scope": "UPSTREAM.md is a provenance note and tools/wasm-retain/README.md is a build guide; neither is embedded/read by compiled SDK or build tools. The original frozen inventory remains unchanged.",
+  "all_original_observed_wasm_hashes_exact": true
+}

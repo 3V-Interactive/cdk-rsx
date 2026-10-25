@@ -1,0 +1,190 @@
+{
+  "format": "rrt-fourcans-rsx-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "packagedAt": "2026-10-20T02:52:24.329Z",
+  "provenance": "Canonical build-app.py outputs verified against its publication marker. This packages existing outputs; source capture timing and any unchanged-source build guard are recorded separately.",
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/ownership/rrt/bench/fourcans/Cargo.toml",
+    "package": "rrt-fourcans-canister",
+    "library": "rrt_fourcans_canister",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+    "raw_wasm_sha256": "e4e24559662f865429d5f9b8fe4372426af33b42bfdf89551b44f1086d580002",
+    "wasm_tool_sha256": "dfba9acc91f348f73aeb4df9f64c8832d0520145a61ad8a364b9ac9770dcafec",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "wire_source": "root::wire_interface() from the application's native rlib",
+    "cargo_fingerprint": "content"
+  },
+  "generatedBindings": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/rrt-fourcans-canister.wire.ts",
+      "bytes": 90057,
+      "sha256": "46d36367bc5ebd180b1f261411b6dc0c85fd303a15461e30bf93f34b32aea24f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/rrt-fourcans-canister.wire.runtime.ts",
+      "bytes": 15550,
+      "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/rrt-fourcans-canister.wire.runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    }
+  ],
+  "blockVerifier": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/rrt-fourcans-wire-verify",
+    "bytes": 1629768,
+    "sha256": "e95f8abf131c35962c841fb5ee035e820a64cdbbb09792f4f031508bd6c75799"
+  },
+  "sourceSnapshot": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/source.json",
+      "bytes": 39457,
+      "sha256": "c497521dae7ab8ec5f2bae3acebe658cbe08f5674eb726f99ad0eebd730eef1f"
+    },
+    "snapshot": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/source-before.json.gz",
+      "bytes": 2342024,
+      "sha256": "bc03b04e82577a4fbde89d712ad3c8ad28036f4286c260c8e610e591b46a9a15"
+    },
+    "scope": "All tracked SDK crates/tools/platform inputs, RRT crates/Fourcans sources, coordinator, packager and fresh verifier sources before serial canonical build.",
+    "capturedAt": "2026-10-20T02:47:20.586129+00:00",
+    "files": 696
+  },
+  "sourceBuildReceipt": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/source-build-receipt.json",
+      "bytes": 507,
+      "sha256": "c17540716a084a344e299eef1488a591891cc6c69eb7684498dc7350a15e3f33"
+    },
+    "returncode": 0,
+    "wall_seconds": 299.91912187694106,
+    "source_unchanged_during_build": true,
+    "changed_inputs": [],
+    "source_snapshot_sha256": "bc03b04e82577a4fbde89d712ad3c8ad28036f4286c260c8e610e591b46a9a15",
+    "source_files": 696,
+    "source_commit": "5d95731248f62117e91424c06ddbe70da2e5aecb",
+    "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "server_unchanged": true,
+    "wasm_sha256": "ebdce4677111ba9de39cec6c03b1da39cde21550804aec12f641d238b242377d"
+  },
+  "sourceOverlay": null,
+  "wireClientSources": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/ownership/ver1/tools/wire-client.mjs",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/ownership/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    }
+  ],
+  "canonical": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.wasm",
+      "bytes": 4773619,
+      "sha256": "ebdce4677111ba9de39cec6c03b1da39cde21550804aec12f641d238b242377d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.wire.json",
+      "bytes": 107792,
+      "sha256": "40ea1f509e861a5014a1f9a26d89da83c39a99233253f14fd77a64657bf50f31"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.wire.ts",
+      "bytes": 90057,
+      "sha256": "46d36367bc5ebd180b1f261411b6dc0c85fd303a15461e30bf93f34b32aea24f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 751,
+      "sha256": "de114f4ba0a56255803ece94e7f739ecd8f5a3ad2119e076c2d0657465644a57"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 199,
+      "sha256": "4ab5b50ab573bb427d49117f2dfd018d7239721d2f9270d2438cc9eb461650be"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.build.json",
+      "bytes": 1397,
+      "sha256": "74fed311734024d031e8bf7e2b4f582fa54b2f992c183e3b8c11445d49d6d94d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.wire.runtime.ts",
+      "bytes": 15550,
+      "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.wire.runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 898,
+      "sha256": "665ace3563c55c68693334ed1ea611c269b55ee7fd8fde25954c1fff48213988"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/reactor_cell.wasm",
+      "bytes": 4773619,
+      "sha256": "ebdce4677111ba9de39cec6c03b1da39cde21550804aec12f641d238b242377d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/reactor_cell.wire.json",
+      "bytes": 107792,
+      "sha256": "40ea1f509e861a5014a1f9a26d89da83c39a99233253f14fd77a64657bf50f31"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership/build/fourcans/rrt-fourcans-wire-verify",
+      "bytes": 1629768,
+      "sha256": "e95f8abf131c35962c841fb5ee035e820a64cdbbb09792f4f031508bd6c75799"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "bytes": 108580704,
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "tools": {
+    "node": "v24.11.1"
+  }
+}

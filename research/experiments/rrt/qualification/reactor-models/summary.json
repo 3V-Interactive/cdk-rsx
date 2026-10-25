@@ -1,0 +1,189 @@
+{
+  "checkedAt": "2026-10-18T18:02:31.212763+00:00",
+  "tlaToolsRelease": "1.7.4",
+  "jarSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "settings": {
+    "workers": 1,
+    "fingerprint": 0,
+    "seed": 1,
+    "heapMiB": 512
+  },
+  "results": [
+    {
+      "case": "Delivery",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 111618,
+      "distinctStates": 19321,
+      "queuedStatesAtExit": 0,
+      "depth": 31,
+      "modelSha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "configSha256": "05033a07eec404b059be06a38a80a3298c5bf07865ab6678ed3ba2491f47bf37"
+    },
+    {
+      "case": "DeliveryBatched",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 300112,
+      "distinctStates": 47089,
+      "queuedStatesAtExit": 0,
+      "depth": 29,
+      "modelSha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "configSha256": "100fb34d2dea5a088375017906439ddaf922ec9d6ebebef0f970b1fadf9b33d1"
+    },
+    {
+      "case": "Slots",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 3109,
+      "distinctStates": 1561,
+      "queuedStatesAtExit": 0,
+      "depth": 10,
+      "modelSha256": "51d0bc3fb61de606eb05b4ba4ae2eca1a56f2f88a2b9d95460f12c9c832a5005",
+      "configSha256": "180a54af91b22abdfac19563245a6088ffd05b5af8d5c33f0357bba5a00520d0"
+    },
+    {
+      "case": "Subscription",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 7,
+      "distinctStates": 6,
+      "queuedStatesAtExit": 0,
+      "depth": 5,
+      "modelSha256": "259aeb43dd8cc10df1f51687c47ee3f3219513f0c8786da86e2b19b5adbdf373",
+      "configSha256": "f7ae74556761c60dc0f1d17a0d7ce329a78f95e8e195aed2cacb7d491bf87f98"
+    },
+    {
+      "case": "Scheduler",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 309,
+      "distinctStates": 112,
+      "queuedStatesAtExit": 0,
+      "depth": 9,
+      "modelSha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674",
+      "configSha256": "b19f9c0f1d6c256bb5667538bbd7a56013a130802b71dc41c90021137e2b5d2d"
+    },
+    {
+      "case": "RoundTrip",
+      "expectedViolation": null,
+      "exitCode": 0,
+      "statesGenerated": 484191,
+      "distinctStates": 69168,
+      "queuedStatesAtExit": 0,
+      "depth": 31,
+      "modelSha256": "1a9b449898100f65ca70489301be83b3b4e6b14dcafe601c2d1811ab6b76e100",
+      "configSha256": "a9e658408a0c9df929a3c0653db851b0c207fa03182c07549370948a2d2e944b"
+    },
+    {
+      "case": "DeliveryForgetBug",
+      "expectedViolation": "PrefixAcknowledgement",
+      "exitCode": 12,
+      "statesGenerated": 6,
+      "distinctStates": 4,
+      "queuedStatesAtExit": 1,
+      "depth": 3,
+      "modelSha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "configSha256": "0e64d5a8248da8b7dbbe6ea731a8b272ef68e60896935bb0ee618ae543f314fb"
+    },
+    {
+      "case": "DeliveryOriginBug",
+      "expectedViolation": "ImmutableOrigin",
+      "exitCode": 12,
+      "statesGenerated": 12,
+      "distinctStates": 9,
+      "queuedStatesAtExit": 4,
+      "depth": 4,
+      "modelSha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "configSha256": "178af7f2b41be56a95dc4dfd724df3784a22f960b58a0951829d3a4c835e27e7"
+    },
+    {
+      "case": "DeliveryRecoveryBug",
+      "expectedViolation": "PrefixAcknowledgement",
+      "exitCode": 12,
+      "statesGenerated": 55,
+      "distinctStates": 29,
+      "queuedStatesAtExit": 11,
+      "depth": 6,
+      "modelSha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b",
+      "configSha256": "bc850548b12f99d208b1d60c792470c63559cfcdfd472ae6ec0d5d7bfffdd351"
+    },
+    {
+      "case": "SlotsTimeoutBug",
+      "expectedViolation": "CallbackCap",
+      "exitCode": 12,
+      "statesGenerated": 61,
+      "distinctStates": 49,
+      "queuedStatesAtExit": 35,
+      "depth": 4,
+      "modelSha256": "51d0bc3fb61de606eb05b4ba4ae2eca1a56f2f88a2b9d95460f12c9c832a5005",
+      "configSha256": "24b7cdfa232bd57eb3ba4c4a81683f0de03b109856239a3b5bd6f5553a60eaa7"
+    },
+    {
+      "case": "SubscriptionLateBug",
+      "expectedViolation": "NoMissedCompletion",
+      "exitCode": 12,
+      "statesGenerated": 4,
+      "distinctStates": 4,
+      "queuedStatesAtExit": 1,
+      "depth": 3,
+      "modelSha256": "259aeb43dd8cc10df1f51687c47ee3f3219513f0c8786da86e2b19b5adbdf373",
+      "configSha256": "d9e855a36ea0e6b11a6f633b62a413dafe66f7117d36942c2c2805e8940fa0a4"
+    },
+    {
+      "case": "SchedulerPriorityBug",
+      "expectedViolation": "PriorityRespected",
+      "exitCode": 12,
+      "statesGenerated": 22,
+      "distinctStates": 12,
+      "queuedStatesAtExit": 6,
+      "depth": 4,
+      "modelSha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674",
+      "configSha256": "8fec0be7e0b7ae76ac60640de32494806ec89ac45f6b28432e3e2faf62a993a6"
+    },
+    {
+      "case": "SchedulerWakeBug",
+      "expectedViolation": "ImmediateCoalesced",
+      "exitCode": 12,
+      "statesGenerated": 3,
+      "distinctStates": 3,
+      "queuedStatesAtExit": 1,
+      "depth": 2,
+      "modelSha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674",
+      "configSha256": "d18020c5e412d608786fac4c46b0c1638ad8905ac46b8c7d61bc1238024bfd59"
+    },
+    {
+      "case": "SchedulerDeadlineBug",
+      "expectedViolation": "AbsoluteDeadlines",
+      "exitCode": 12,
+      "statesGenerated": 8,
+      "distinctStates": 6,
+      "queuedStatesAtExit": 3,
+      "depth": 3,
+      "modelSha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674",
+      "configSha256": "242416b0cc64d5a6c300d3fc49ee084ddeb4c8f0d1342cc89b732ed1538971f7"
+    },
+    {
+      "case": "RoundTripNoReserveBug",
+      "expectedViolation": "CanMakeDurableProgress",
+      "exitCode": 12,
+      "statesGenerated": 11209,
+      "distinctStates": 2952,
+      "queuedStatesAtExit": 1202,
+      "depth": 11,
+      "modelSha256": "1a9b449898100f65ca70489301be83b3b4e6b14dcafe601c2d1811ab6b76e100",
+      "configSha256": "e2e896c0a44c990fe16ea8dfb5ea79a8f42b5458f117c3532deed4e8c3b581de"
+    },
+    {
+      "case": "RoundTripEarlyEventBug",
+      "expectedViolation": "CanMakeDurableProgress",
+      "exitCode": 12,
+      "statesGenerated": 20011,
+      "distinctStates": 4716,
+      "queuedStatesAtExit": 1314,
+      "depth": 15,
+      "modelSha256": "1a9b449898100f65ca70489301be83b3b4e6b14dcafe601c2d1811ab6b76e100",
+      "configSha256": "27cf0520b2e3e69e82166064c5d56299f3868ad7197cb136dba28f992b0ae39b"
+    }
+  ]
+}

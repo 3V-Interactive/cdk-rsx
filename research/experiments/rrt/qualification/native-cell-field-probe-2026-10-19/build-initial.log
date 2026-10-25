@@ -1,0 +1,91 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling version_check v0.9.5
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling shlex v2.0.1
+   Compiling object v0.39.1
+   Compiling serde v1.0.229
+   Compiling find-msvc-tools v0.1.14
+   Compiling syn v2.0.119
+   Compiling syn v3.0.9
+   Compiling cfg-if v1.0.5
+   Compiling cc v1.8.0
+   Compiling serde_derive v1.0.229
+   Compiling memchr v2.8.3
+   Compiling libc v0.2.191
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling thiserror v1.0.69
+   Compiling autocfg v1.5.1
+   Compiling crc32fast v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling digest v0.10.7
+   Compiling thiserror-impl v1.0.69
+   Compiling cpufeatures v0.2.17
+   Compiling rustversion v1.0.23
+   Compiling sha2 v0.10.9
+   Compiling slotmap v1.1.1
+   Compiling getrandom v0.4.3
+   Compiling data-encoding v2.11.1
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-executor)
+   Compiling binrw_derive v0.15.2
+   Compiling ic_principal v0.1.5
+   Compiling ar_archive_writer v0.5.3
+   Compiling stacker v0.1.25
+   Compiling anyhow v1.0.104
+   Compiling binrw v0.15.2
+   Compiling heck v0.5.0
+   Compiling either v1.19.0
+   Compiling paste v1.0.15
+   Compiling psm v0.1.32
+   Compiling num-integer v0.1.47
+   Compiling strum_macros v0.26.4
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store-derive)
+   Compiling thiserror v2.0.21
+   Compiling typed-arena v2.0.2
+   Compiling lazy_static v1.5.1
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-sys)
+   Compiling smallvec v1.16.3
+   Compiling arrayvec v0.5.2
+   Compiling sha2-const-stable v0.1.0
+   Compiling array-init v2.1.0
+   Compiling bytemuck v1.25.2
+   Compiling unicode-width v0.2.2
+   Compiling strum v0.26.3
+   Compiling pretty v0.12.5
+   Compiling candid_derive v0.10.38
+   Compiling num-bigint v0.4.8
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store)
+error[E0425]: cannot find type `StoreStats` in module `crate::storage`
+   --> /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store/src/native_edit_probe.rs:9:58
+    |
+  9 | pub fn checkpoint(_label: &str, _stats: &crate::storage::StoreStats) {}
+    |                                                          ^^^^^^^^^^ not found in `crate::storage`
+    |
+note: similarly named struct `StorageStats` defined here
+   --> /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store/src/storage.rs:763:1
+    |
+763 | pub struct StorageStats {
+    | ^^^^^^^^^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+    |
+  9 | pub fn checkpoint(_label: &str, _stats: &crate::storage::StorageStats) {}
+    |                                                              ++
+
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_bytes v0.11.19
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-timers)
+   Compiling byteorder v1.5.0
+   Compiling hex v0.4.3
+   Compiling leb128 v0.2.7
+   Compiling ic-error-types v0.2.0
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-macros)
+   Compiling inventory v0.3.25
+   Compiling candid v0.10.38
+   Compiling pin-project-lite v0.2.17
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `cdk-rsx-store` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

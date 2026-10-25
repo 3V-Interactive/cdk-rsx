@@ -1,0 +1,94 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-store-next/final-pinned-collections/collections.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792279224.9331126,
+  "elapsed_seconds": 72.89927101135254,
+  "runner_pid": 3435331,
+  "signalled_owned_descendants": [],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3441492,
+      "status": 0
+    },
+    {
+      "pid": 3440794,
+      "status": 0
+    },
+    {
+      "pid": 3441479,
+      "status": 0
+    },
+    {
+      "pid": 3440809,
+      "status": 0
+    },
+    {
+      "pid": 3441487,
+      "status": 0
+    },
+    {
+      "pid": 3440653,
+      "status": 0
+    },
+    {
+      "pid": 3441478,
+      "status": 0
+    },
+    {
+      "pid": 3441485,
+      "status": 0
+    },
+    {
+      "pid": 3440722,
+      "status": 0
+    },
+    {
+      "pid": 3440811,
+      "status": 0
+    },
+    {
+      "pid": 3441522,
+      "status": 0
+    },
+    {
+      "pid": 3440797,
+      "status": 0
+    },
+    {
+      "pid": 3441494,
+      "status": 0
+    },
+    {
+      "pid": 3440652,
+      "status": 0
+    },
+    {
+      "pid": 3441547,
+      "status": 0
+    },
+    {
+      "pid": 3440799,
+      "status": 0
+    },
+    {
+      "pid": 3441916,
+      "status": 0
+    },
+    {
+      "pid": 3441773,
+      "status": 0
+    },
+    {
+      "pid": 3442024,
+      "status": 0
+    },
+    {
+      "pid": 3441826,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

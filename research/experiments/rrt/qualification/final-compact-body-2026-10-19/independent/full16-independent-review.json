@@ -1,0 +1,305 @@
+{
+  "verdict": "PASS exact source/artifacts/work/tails/Counter0 callback closure. Full instructions and ordinary drain throughput improve; lifecycle/Chat remain separate.",
+  "runtime": "623f8d6b9ef538bf9663b2638b386f5bee713348",
+  "control": "8b239b71",
+  "source_files": 565,
+  "harness_paths": 13,
+  "canonical_markers": 6,
+  "observer_original_bodies_and_sections_preserved": true,
+  "raw_hashes": {
+    "control_ordinary": "5b94fbb4ae3d8a89383a4db3bcd22cdbe4cc98fb9855fc65d8c08ab3bde345d5",
+    "control_observer": "681c4f1b4733e00f7231bd6d43e36bc71271124b9772ba05fdcb6616c7be9c5d",
+    "candidate_ordinary": "50814268d2cbcb2c0d4903aa51e5125dde783933653240216dea9cd8b6a366d0",
+    "candidate_observer": "b95415f6bc2168464177e2bf9f90e9aa9e70eca0b126d4e326fa04a4a30820fe"
+  },
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireFramesOffered": "360000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "whole_instructions": [
+    897359452401,
+    707559999015
+  ],
+  "returning_entries": [
+    28690,
+    27377
+  ],
+  "instruction_change_percent": -21.15088361505162,
+  "ordinary_cycle_change_percent": -19.18652518044055,
+  "ordinary_rounds": [
+    141,
+    116
+  ],
+  "ordinary_batches": [
+    "3597",
+    "3163"
+  ],
+  "ordinary_latency_before": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 66600,
+    "p95": 78600,
+    "maximum": 82800
+  },
+  "ordinary_latency_after": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 51000,
+    "p95": 63600,
+    "maximum": 67800
+  },
+  "placement_details": {
+    "control": {
+      "rounds": [
+        141,
+        141
+      ],
+      "simulatedMillis": [
+        84600,
+        84600
+      ],
+      "physicalCalls": [
+        "3597",
+        "3597"
+      ],
+      "latencyMillis": [
+        {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 66600,
+          "p95": 78600,
+          "maximum": 82800
+        },
+        {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 66600,
+          "p95": 78600,
+          "maximum": 82800
+        }
+      ]
+    },
+    "candidate": {
+      "rounds": [
+        116,
+        116
+      ],
+      "simulatedMillis": [
+        69600,
+        69600
+      ],
+      "physicalCalls": [
+        "3163",
+        "3163"
+      ],
+      "latencyMillis": [
+        {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 51000,
+          "p95": 63600,
+          "maximum": 67800
+        },
+        {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 51000,
+          "p95": 63600,
+          "maximum": 67800
+        }
+      ]
+    }
+  },
+  "candidate_end_to_end_rates_per_simulated_second": {
+    "logical_deliveries": 2586.206896551724,
+    "wire_frames": 5172.413793103448,
+    "physical_batches": 45.44540229885058,
+    "blocks": 396.55172413793105,
+    "visits": 8534.48275862069,
+    "workflow_completions": 275.86206896551727
+  },
+  "instructions_per_logical_delivery_both_endpoints_pipeline": 3930888.8834166666,
+  "entry_changes": [
+    {
+      "label": "canister_update reactor_turn",
+      "before_instructions": 632611324481,
+      "after_instructions": 520111717153,
+      "delta": -112499607328,
+      "before_entries": 1263,
+      "after_entries": 1038,
+      "before_mean": 500879908.53602535,
+      "after_mean": 501071018.45183045
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "before_instructions": 59256629708,
+      "after_instructions": 16048996805,
+      "delta": -43207632903,
+      "before_entries": 4860,
+      "after_entries": 4201,
+      "before_mean": 12192722.162139917,
+      "after_mean": 3820280.124970245
+    },
+    {
+      "label": "canister_update reactor_receive",
+      "before_instructions": 85503274490,
+      "after_instructions": 51164856533,
+      "delta": -34338417957,
+      "before_entries": 3597,
+      "after_entries": 3163,
+      "before_mean": 23770718.51264943,
+      "after_mean": 16176053.282643061
+    },
+    {
+      "label": "canister_update start",
+      "before_instructions": 109475343888,
+      "after_instructions": 107178208302,
+      "delta": -2297135586,
+      "before_entries": 18000,
+      "after_entries": 18000,
+      "before_mean": 6081963.549333333,
+      "after_mean": 5954344.905666667
+    },
+    {
+      "label": "canister_global_timer",
+      "before_instructions": 449333808,
+      "after_instructions": 415334799,
+      "delta": -33999009,
+      "before_entries": 584,
+      "after_entries": 513,
+      "before_mean": 769407.205479452,
+      "after_mean": 809619.4912280702
+    },
+    {
+      "label": "canister_update addPeer",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "canister_update rechain_reconcile_no_archive_created",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "canister_update rechain_retry_maintenance",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "canister_update setEndpointTelemetry",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "canister_update setWorkflowTracing",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "canister_update test_reject_next",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "cdk_cleanup",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "timer_scope_cleanup",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0,
+      "before_mean": 0,
+      "after_mean": 0
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "before_instructions": 156544788,
+      "after_instructions": 193020680,
+      "delta": 36475892,
+      "before_entries": 193,
+      "after_entries": 231,
+      "before_mean": 811112.8911917098,
+      "after_mean": 835587.3593073593
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "before_instructions": 9907001238,
+      "after_instructions": 12447864743,
+      "delta": 2540863505,
+      "before_entries": 193,
+      "after_entries": 231,
+      "before_mean": 51331612.63212435,
+      "after_mean": 53886860.359307356
+    }
+  ],
+  "canonical_build_wall_seconds": 149.64634342101635,
+  "limits": [
+    "Candidate8 observer150rounds/2924batches differs ordinary149/2938; instructions describe observed placement, ordinary throughput uses ordinary runtime. No fixed probe-overhead subtraction.",
+    "Candidate16 ordinary and observer both116rounds/3163batches; control both141/3597.",
+    "Source composition is compact values preserving pooled results plus body256/private maps on selected8b; no graphpool/e210/writer/origin.",
+    "Endpoint means and entry deltas include workload/scheduler/batching composition, not isolated allocation effects.",
+    "Ordinary cycles are not instructions; source/dedicated tiny-size regressions remain explicit.",
+    "No2xMotoko claim; remaining full Chat/lifecycle gates are independently required."
+  ]
+}

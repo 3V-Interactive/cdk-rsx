@@ -1,0 +1,125 @@
+{
+  "format": "hylix-population-fixture-preparation-v1",
+  "status": "NATIVE_AND_HOST_PREPARATION_ONLY",
+  "runtime_commit": "3e3215ded04e7cbec57bfdfd2d3ca3baac404f0b",
+  "package": "hylix-map-population-probe",
+  "artifact": "map_population_probe",
+  "native_tests": 2,
+  "host_tests": 5,
+  "guarded_native_inputs": 201,
+  "native_results": [
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s"
+  ],
+  "native_source_unchanged": true,
+  "sources": [
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/Cargo.lock",
+      "sha256": "c5f5a874831b22f096e7bbf54f25f068d392e4c90e8b5b6a80398e7f33ce78bb",
+      "bytes": 13012
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/Cargo.toml",
+      "sha256": "7770bb11fbc8db4c61f98160ff1a0ea1423ad6206eb0b67df4c28c200f77fa56",
+      "bytes": 570
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/model.mjs",
+      "sha256": "651257c6afd5b61f4c196481ccae7c52ace505979752bbabe2fd13d730ec65a5",
+      "bytes": 3172
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/model.test.mjs",
+      "sha256": "08a3fe4e25ca83f388c0418a23e3765c1ec9811480b7e5d7bc5ac3480357978f",
+      "bytes": 2453
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/population.mjs",
+      "sha256": "1046c84ed1d3adab63e1cad8b548043ed139d7f47a258b10586f141c4afae4d5",
+      "bytes": 1977
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/population.test.mjs",
+      "sha256": "aa2aaebdc804760ea98c97b2acb124afc372ae2aece5ff362d7704702276d375",
+      "bytes": 3954
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/run.mjs",
+      "sha256": "17025fae7b61f4fb380c66e899070c394ce0927048fc1288af298608b1975d0c",
+      "bytes": 16255
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/api.rs",
+      "sha256": "620e8b491a32f0350abb2f64536e8cf39995ec59a32398e5a2aa004ba9917f49",
+      "bytes": 246
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/ledger/memory/mod.rs",
+      "sha256": "6a31a519ec7885bd35de8304db8d3a40a6828a809cb15dee53ba7cccc16119aa",
+      "bytes": 412
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/ledger/memory/v1.rs",
+      "sha256": "9050f1f201a1d74f281867edf27af10952284cf9bd69eaf900e88f354768fe10",
+      "bytes": 358
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/ledger/mod.rs",
+      "sha256": "ee2d3a02f6e6d040acfcccaf0cb91561e095aa4aec5fc35684127f77811c5d98",
+      "bytes": 5036
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/ledger/tests.rs",
+      "sha256": "d79443b564c65f51f8847d1395ed2215847d515425fafe8c26c9a30fa61a0284",
+      "bytes": 3584
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/lib.rs",
+      "sha256": "c8dd151981a3aeac5b87fc88c3e0a3044b3cb74e43a664ad7518bf751654df97",
+      "bytes": 1472
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/root/memory/v1.rs",
+      "sha256": "55885b775178d83246d6ba277e70d1f8d914f78fffdb82a409185422b22c0289",
+      "bytes": 262
+    },
+    {
+      "path": "research/experiments/2026-10-21-hylix-map-population/probe/src/root/mod.rs",
+      "sha256": "1405357b5cbc83284ba1aba03012df0aa0b5bbaef14208dfcd9b6202864393df",
+      "bytes": 2428
+    }
+  ],
+  "proofs": [
+    {
+      "path": "rrt/tmp/hylix-round4-20261021/population-fixture-native/receipt.json",
+      "sha256": "f4a6fdd1e2b7d93cd45130f18a79e55d97259cd135ffb678d4456872846a0329",
+      "bytes": 1341
+    },
+    {
+      "path": "rrt/tmp/hylix-round4-20261021/population-fixture-native/source-before.json",
+      "sha256": "2ce79df9516352ae7351fb88977afd27c1aa0c22a4890a633e8fa14e92d94d61",
+      "bytes": 39633
+    },
+    {
+      "path": "rrt/tmp/hylix-round4-20261021/population-fixture-native/source-after.json",
+      "sha256": "2ce79df9516352ae7351fb88977afd27c1aa0c22a4890a633e8fa14e92d94d61",
+      "bytes": 39633
+    },
+    {
+      "path": "rrt/tmp/hylix-round4-20261021/population-fixture-native/SHA256SUMS",
+      "sha256": "2046b928d49e94539a00939d5b92066d7f0013768ba076a00cf7da76e19b7aa0",
+      "bytes": 486
+    },
+    {
+      "path": "rrt/tmp/hylix-round4-20261021/population-fixture/independent-source-review.json",
+      "sha256": "dd81da18f70bdc5229709e9df2fdcf35ce8e057e07d423aad6f8fb959fc40569",
+      "bytes": 5972
+    }
+  ],
+  "measurement_scope": "No canonical Wasm or IC measurement yet. Build identical fixture bytes for every compared runtime. Each shuffled chunk is internally ascending; not fully random insertion.",
+  "historical_failure": "rrt/tmp/hylix-round3-20261021/encoded-removal-shuffled-map100k/failure.json"
+}

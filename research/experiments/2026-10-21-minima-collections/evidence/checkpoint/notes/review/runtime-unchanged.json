@@ -1,0 +1,25 @@
+{
+  "recordedUtc": "2026-10-21T20:18:04.548561+00:00",
+  "base": "c2e3b59ef24e4b793353635820b1d734eace31bf",
+  "head": "318ec7ded934a70bb6918be756c0a00deb108481",
+  "paths": [
+    "ver1/crates/cdk-rsx-platform",
+    "ver1/crates/cdk-rsx-store",
+    "ver1/crates/cdk-rsx-store-derive",
+    "ver1/crates/cdk-rsx-engine-nyxus",
+    "ver1/crates/cdk-rsx-engine-hylix",
+    "ver1/crates/cdk-rsx-memory-abi",
+    "ver1/crates/cdk-rsx-memory-abi-derive",
+    "ver1/crates/cdk-rsx-wasm",
+    "ver1/crates/cdk-rsx",
+    "ver1/crates/cdk-rsx-executor",
+    "ver1/crates/cdk-rsx-macros",
+    "ver1/crates/cdk-rsx-wire",
+    "ver1/crates/cdk-rsx-ic-wire",
+    "ver1/crates/cdk-rsx-collections"
+  ],
+  "trackedChanges": [],
+  "status": [],
+  "statusMeaning": "PASS means all selected existing runtime, engine, Store, ABI, Collections and canonical Wasm implementation source directories are unchanged relative to the supplied base, including staged/unstaged tracked edits and current untracked paths. Workspace membership and separate new crates are outside this comparison.",
+  "result": "PASS"
+}

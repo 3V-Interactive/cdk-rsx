@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "wall_seconds": 193.97391162801068,
+  "initial_compilation_seconds": 169.86279744200874,
+  "tests_and_doctest_compilation_seconds": 24.111115255975164,
+  "cargo_compilation_report": "Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 49s",
+  "target_wait_messages": [],
+  "groups": 122,
+  "passed": 869,
+  "failed": 0,
+  "ignored": 0
+}

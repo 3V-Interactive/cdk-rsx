@@ -1,0 +1,243 @@
+diff --git a/rrt/bench/fourcans/src/admissions/memory/v1.rs b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+index 33c09c61ee522f2b9c1d2691b7c2416e353c3da6..992cb402558d098bf0fa14b409d6687b0eae345c 100644
+--- a/rrt/bench/fourcans/src/admissions/memory/v1.rs
++++ b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+@@ -10,6 +10,8 @@ pub const MAX_PENDING: u64 = 4096;
+ /// Parallel, Sequence, Scheduled, Child, Fanout, Relay in that fixed order.
+ /// State tags: 0 Pending, 1 Started(execution), 2 Rejected(problem).
+ /// Problem tags follow the explicit conversions in the owning module.
++/// Receipt time is separate from the saved delay; workflow deadlines start only
++/// when this queued request is admitted.
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+ pub(in crate::admissions) struct Entry {
+@@ -20,16 +22,15 @@ pub(in crate::admissions) struct Entry {
+     pub run: u32,
+     pub job: u32,
+     pub units: u64,
+-    pub created_at: u64,
+-    pub wake_at: u64,
+-    pub expires_at: u64,
++    pub received_at: u64,
+     pub execution: u64,
++    pub delay_millis: u32,
+     pub kind: u8,
+     pub state: u8,
+     pub problem: u8,
+ }
+ const _: () = assert!(matches!(Entry::REFERENCE_DEPTH, Some(0)));
+-const _: () = assert!(size_of::<Entry>() == 176);
++const _: () = assert!(size_of::<Entry>() == 160);
+ 
+ #[derive(Persistent, MemoryContract)]
+ pub(in crate::admissions) struct State {
+diff --git a/rrt/bench/fourcans/src/admissions/mod.rs b/rrt/bench/fourcans/src/admissions/mod.rs
+index 81a9c03bc3d058f7061ad6e3e6463a6613b75a57..fab247d71c64a30a89b7eeda9222474ea0fdcccd 100644
+--- a/rrt/bench/fourcans/src/admissions/mod.rs
++++ b/rrt/bench/fourcans/src/admissions/mod.rs
+@@ -116,7 +116,7 @@ impl<A: Access> AdmissionsView<'_, A> {
+             1 => api::RequestStatus::Started {
+                 workflow: kind(entry.kind)?,
+                 execution: entry.execution.into(),
+-                received_at: entry.created_at,
++                received_at: entry.received_at,
+             },
+             2 => api::RequestStatus::Rejected(problem(entry.problem)?),
+             _ => return Err(Error::Corrupt("admission state")),
+@@ -129,7 +129,7 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+         caller: Principal,
+         workflow: Workflow,
+         args: api::Start,
+-        now: u64,
++        received_at: u64,
+     ) -> Outcome<u64> {
+         if caller != *self.owner() {
+             return Ok(Err(Problem::Busy));
+@@ -146,12 +146,6 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+         {
+             return Ok(Err(Problem::Busy));
+         }
+-        let (Some(wake_at), Some(expires_at)) = (
+-            now.checked_add(delay * 1_000_000),
+-            now.checked_add(23 * 60 * 60 * 1_000_000_000),
+-        ) else {
+-            return Ok(Err(Problem::Busy));
+-        };
+         let entry = Mem::Entry {
+             caller: caller.into(),
+             left: args.left.into(),
+@@ -160,10 +154,9 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+             run: run as u32,
+             job: job as u32,
+             units,
+-            created_at: now,
+-            wake_at,
+-            expires_at,
++            received_at,
+             execution: 0,
++            delay_millis: delay as u32,
+             kind: kind_tag(workflow),
+             state: 0,
+             problem: 0,
+@@ -207,23 +200,30 @@ impl<A: MutAccess> AdmissionsView<'_, A> {
+                 "admission cursor points to resolved request",
+             ));
+         }
+-        let result = start(
+-            kind(entry.kind)?,
+-            Seed {
+-                caller: entry.caller.into(),
+-                run: u64::from(entry.run),
+-                job: u64::from(entry.job),
+-                left: entry.left.into(),
+-                right: entry.right.into(),
+-                child: entry.child.into(),
+-                units: entry.units,
+-                wake_at: entry.wake_at,
+-                created_at: entry.created_at,
+-                expires_at: entry.expires_at,
+-                topic: Vec::new(),
+-            },
+-            now,
+-        )?;
++        let workflow = kind(entry.kind)?;
++        let result = match (
++            now.checked_add(u64::from(entry.delay_millis) * 1_000_000),
++            now.checked_add(23 * 60 * 60 * 1_000_000_000),
++        ) {
++            (Some(wake_at), Some(expires_at)) => start(
++                workflow,
++                Seed {
++                    caller: entry.caller.into(),
++                    run: u64::from(entry.run),
++                    job: u64::from(entry.job),
++                    left: entry.left.into(),
++                    right: entry.right.into(),
++                    child: entry.child.into(),
++                    units: entry.units,
++                    wake_at,
++                    created_at: now,
++                    expires_at,
++                    topic: Vec::new(),
++                },
++                now,
++            )?,
++            _ => Err(Problem::Busy),
++        };
+         let admitted = result.is_ok();
+         match result {
+             Ok(id) => {
+diff --git a/rrt/bench/fourcans/src/admissions/tests.rs b/rrt/bench/fourcans/src/admissions/tests.rs
+index fe0404cfa220d8f739cfd0908ce83308500f54c7..f9a1231c70b085a0d49cebbe301e6fa6884992e2 100644
+--- a/rrt/bench/fourcans/src/admissions/tests.rs
++++ b/rrt/bench/fourcans/src/admissions/tests.rs
+@@ -69,10 +69,12 @@ fn input(job: u64) -> api::Start {
+     }
+ }
+ #[test]
+-fn ingress_only_queues_then_fifo_start_preserves_arrival_identity_and_durable_receipts()
+--> Result<()> {
++fn fifo_admission_starts_delay_and_replay_window_after_queueing_preserving_receipts() -> Result<()>
++{
+     let mut h = Harness::new()?;
+     let resources = h.store.stats()?.live_resources;
++    // Queue longer than both the requested delay and the full replay window.
++    const ADMITTED_AT: u64 = 24 * 60 * 60 * 1_000_000_000;
+     assert_eq!(h.enqueue(Workflow::Fanout, 7, 1_000_000_000)?, Ok(1));
+     assert_eq!(h.enqueue(Workflow::Relay, 8, 2_000_000_000)?, Ok(2));
+     assert_eq!(h.status(1)?, Some(api::RequestStatus::Pending));
+@@ -91,20 +93,20 @@ fn ingress_only_queues_then_fifo_start_preserves_arrival_identity_and_durable_re
+     h.actor.update(&mut h.store, |app| {
+         assert_eq!(
+             app.admissions()
+-                .process_one(100_000_000_000, |workflow, seed, now| {
++                .process_one(ADMITTED_AT, |workflow, seed, now| {
+                     assert_eq!(workflow, Workflow::Fanout);
+-                    assert_eq!(now, 100_000_000_000);
++                    assert_eq!(now, ADMITTED_AT);
+                     assert_eq!((seed.run, seed.job, seed.units), (1, 7, 5));
+                     assert_eq!(seed.caller, h.owner);
+                     assert_eq!(seed.left, input(7).left);
++                    assert_eq!(seed.right, input(7).right);
++                    assert_eq!(seed.child, input(7).child);
++                    assert!(seed.topic.is_empty());
+                     assert_eq!(
+                         (seed.created_at, seed.wake_at),
+-                        (1_000_000_000, 3_000_000_000)
+-                    );
+-                    assert_eq!(
+-                        seed.expires_at,
+-                        1_000_000_000 + 23 * 60 * 60 * 1_000_000_000
++                        (ADMITTED_AT, ADMITTED_AT + 2_000_000_000)
+                     );
++                    assert_eq!(seed.expires_at, ADMITTED_AT + 23 * 60 * 60 * 1_000_000_000);
+                     Ok(Ok(77))
+                 })?,
+             Some(true)
+@@ -122,17 +124,21 @@ fn ingress_only_queues_then_fifo_start_preserves_arrival_identity_and_durable_re
+     );
+     h.actor.update(&mut h.store, |app| {
+         assert_eq!(
+-            app.admissions()
+-                .process_one(200_000_000_000, |workflow, seed, _| {
++            app.admissions().process_one(
++                ADMITTED_AT + 100_000_000_000,
++                |workflow, seed, now| {
+                     assert_eq!(workflow, Workflow::Relay);
+-                    assert_eq!((seed.job, seed.created_at), (8, 2_000_000_000));
++                    assert_eq!((seed.job, seed.created_at), (8, now));
++                    assert_eq!(seed.wake_at, now + 2_000_000_000);
++                    assert_eq!(seed.expires_at, now + 23 * 60 * 60 * 1_000_000_000);
+                     Ok(Err(Problem::Busy))
+-                })?,
++                }
++            )?,
+             Some(false)
+         );
+         assert_eq!(
+             app.admissions()
+-                .process_one(200_000_000_000, |_, _, _| panic!(
++                .process_one(ADMITTED_AT + 100_000_000_000, |_, _, _| panic!(
+                     "No request is started twice"
+                 ))?,
+             None
+@@ -169,9 +175,11 @@ fn cheap_rejections_leave_no_request_and_pending_capacity_returns_after_start()
+                 .enqueue(h.owner, Workflow::Local, invalid, 0)?,
+             Err(Problem::Busy)
+         );
++        let mut invalid = input(0);
++        invalid.delay_millis = 60_001u64.into();
+         assert_eq!(
+             app.admissions()
+-                .enqueue(h.owner, Workflow::Local, input(0), u64::MAX)?,
++                .enqueue(h.owner, Workflow::Local, invalid, 0)?,
+             Err(Problem::Busy)
+         );
+         for id in 1..=Mem::MAX_PENDING {
+@@ -197,3 +205,26 @@ fn cheap_rejections_leave_no_request_and_pending_capacity_returns_after_start()
+         Ok(())
+     })
+ }
++
++#[test]
++fn overflowing_admission_deadline_rejects_without_starting_and_resolves_receipt() -> Result<()> {
++    let mut h = Harness::new()?;
++    assert_eq!(h.enqueue(Workflow::Scheduled, 7, 1)?, Ok(1));
++    let mut h = h.reopen()?;
++    h.actor.update(&mut h.store, |app| {
++        assert_eq!(
++            app.admissions().process_one(u64::MAX, |_, _, _| panic!(
++                "Invalid admission deadlines must not start a workflow"
++            ))?,
++            Some(false)
++        );
++        assert_eq!(app.admissions().queued(), 0);
++        Ok(())
++    })?;
++    let h = h.reopen()?;
++    assert_eq!(
++        h.status(1)?,
++        Some(api::RequestStatus::Rejected(Problem::Busy))
++    );
++    Ok(())
++}

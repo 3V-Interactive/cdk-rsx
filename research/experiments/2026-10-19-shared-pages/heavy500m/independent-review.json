@@ -1,0 +1,128 @@
+{
+  "status": "PASS",
+  "label": "rrt-shared-pages-deferred-first-complete",
+  "wasm_sha256": "e7ce653406253061a016abe08aa7d079c09efe220c819cffb50277196276e8f4",
+  "manifest_sha256": "3fef60d305537d07e4187f36e822ae46522a77863180d28279ebbdb6b355b9ba",
+  "archived_source_members_verified": 685,
+  "manifest_file_records_verified": 23,
+  "trace_files_verified": 16,
+  "trace_checks": [
+    "gzip/rawhash+size",
+    "percanister sequence order",
+    "primaryprefix bylastSequence",
+    "sorted disjoint ranges",
+    "dirty subset accessed",
+    "80k*(A64+D64) eachentry",
+    "percanister/global index equality",
+    "complete work+normal tail+callbackclosure"
+  ],
+  "budget": 500000000,
+  "totals": {
+    "primary": {
+      "replicated": {
+        "executions": 25394,
+        "instructions": 396785283543,
+        "pageAccessInstructions": 76644000000,
+        "access64": 523540,
+        "dirty64": 434510,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 943,
+        "instructions": 1192842003,
+        "pageAccessInstructions": 1018160000,
+        "access64": 12727,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "completed": {
+      "replicated": {
+        "executions": 25397,
+        "instructions": 396788750898,
+        "pageAccessInstructions": 76647120000,
+        "access64": 523560,
+        "dirty64": 434529,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19363,
+        "instructions": 23215854220,
+        "pageAccessInstructions": 19489760000,
+        "access64": 243622,
+        "dirty64": 0,
+        "errors": 0
+      }
+    }
+  },
+  "tail_replicated": {
+    "executions": 3,
+    "instructions": 3467355,
+    "pageAccessInstructions": 3120000,
+    "access64": 20,
+    "dirty64": 19
+  },
+  "function_instructions": {
+    "canister_update start": 26253353024,
+    "canister_global_timer": 272181557,
+    "canister_update <cdk-rsx internal> timer_executor": 25055054278,
+    "canister_update reactor_turn": 314553941158,
+    "callback (table index 1000)": 8298569039,
+    "canister_update reactor_receive": 22191070247,
+    "callback (table index 986)": 164581595
+  },
+  "maximum_finished_entry": {
+    "instructions": 509399957,
+    "function": "canister_update reactor_turn",
+    "api_type": "update",
+    "sequence_number": 8751
+  },
+  "work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "taskAttempts": 202800,
+    "wireItems": 360000,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "primary_rounds": 62,
+  "tail_rounds": 1,
+  "complete_cycles": 976870821371,
+  "root_latency_including_durable_queue": {
+    "scope": "request receipt to completion; excludes IC ingress queue",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 21000,
+    "p95": 27000,
+    "maximum": 33000
+  },
+  "queue_delay": {
+    "scope": "durable request receipt to workflow start",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 600,
+    "p95": 1800,
+    "maximum": 2400
+  },
+  "workflow_latency_excluding_durable_queue": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 19800,
+    "p95": 26400,
+    "maximum": 31800
+  },
+  "limits": [
+    "Finished replicated executions only; abortedDTS attempts emit no row.",
+    "Heap page component is included in total instructions; residual includes API/stable and other metering, not pureCPU.",
+    "This500M source combines shared pages, transport send/borrowed receive, thin queued ingress and prior changes; it excludes WIPdeferred Store reclamation.",
+    "Control archived latency covers19200 root+child executions; candidate queue-inclusive field covers18000 roots. No matched root-only latency percentage is inferred.",
+    "Separate1.5B runs change scheduler budget and are not covered here."
+  ]
+}

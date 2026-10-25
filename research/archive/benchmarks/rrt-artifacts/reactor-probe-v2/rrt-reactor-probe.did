@@ -1,0 +1,66 @@
+type Acknowledgement = variant { Rejected : Rejection; Accepted : vec Prefix };
+type Batch = record { segments : vec Segment; version : nat };
+type Frame = record {
+  origin : Origin;
+  sequence : nat;
+  payload : Payload;
+  requiredReader : nat;
+};
+type Origin = record {
+  issuer : principal;
+  operation : blob;
+  caller : principal;
+};
+type Outcome = variant { Reply : blob; Expired };
+type Payload = variant {
+  Event : record { id : nat; body : blob };
+  Request : record { id : nat; expiresAt : opt int; body : blob; route : text };
+  Notify : record { body : blob; route : text };
+  Response : record { id : nat; outcome : Outcome; route : text };
+};
+type Prefix = record { priority : Priority; accepted : nat };
+type Priority = variant { Interactive; Maintenance; Control };
+type Rejection = variant { TooLarge; Version; Unauthorized };
+type Result = variant { Ok : nat64; Err : text };
+type Segment = record { frames : vec Frame; priority : Priority };
+service : () -> {
+  add_peer : (principal) -> ();
+  block : (bool) -> ();
+  count_bytes : (blob) -> (nat64);
+  diagnostics : () -> (
+      nat64,
+      opt nat64,
+      bool,
+      bool,
+      bool,
+      bool,
+      nat64,
+      nat64,
+      nat64,
+    ) query;
+  direct_count : (principal, nat32) -> (Result);
+  direct_response : (principal, nat32) -> (Result);
+  direct_roundtrip : (principal, nat32) -> (Result);
+  echo_bytes : (blob) -> (blob);
+  fault : (opt principal) -> ();
+  gate : (bool) -> ();
+  gate_step : () -> ();
+  hold_next_send : (principal, nat32) -> ();
+  query_bytes : (nat32) -> (blob) query;
+  reactor_receive : (Batch) -> (Acknowledgement);
+  reactor_turn : () -> (bool);
+  reply_bytes : (nat32) -> (blob);
+  resume_all : () -> ();
+  send : (principal, nat32, nat32, nat32) -> ();
+  send_pair : (principal, principal) -> ();
+  snapshot : () -> (
+      nat64,
+      nat64,
+      nat64,
+      nat64,
+      nat64,
+      nat32,
+      nat32,
+      nat32,
+    ) query;
+}

@@ -1,0 +1,43 @@
+{
+  "source_commit": "661ef1ec363faeb3256ca6b999713313e22b81e6",
+  "source_tree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/minimal-takt-app",
+  "command": "CARGO_BUILD_JOBS=16 cargo test --manifest-path research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml --offline --locked -p srrt-fourcans-canister --lib -- --nocapture",
+  "compiler": "nightly-2026-10-15; rustc 1.101.0-nightly (7df81381d 2026-10-14)",
+  "checksum_freshness": true,
+  "build_fingerprint": "content",
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/targets/takt-state-native",
+  "exit_code": 0,
+  "passed_tests": 12,
+  "failed_tests": 0,
+  "compile_seconds": 24.78,
+  "execution_seconds": 0.03,
+  "workflow_golden_tests": 4,
+  "other_app_tests": 8,
+  "native_warnings": [
+    "route and reactor_self unused because real host startup is Wasm-only",
+    "metrics Snapshot and from_snapshot unused in this native endpoint configuration"
+  ],
+  "lock_check": "complete prototype cargo metadata --offline --locked passed",
+  "source_inputs": 579,
+  "source_pin_digest": "725e1ce92aef7b6d50c943dbe5ed94dc1f3fa68d76c3f29ad55fa6d8f913b450",
+  "identity_scope": "Pins captured after the successful content-fresh build. Only test code was dirty when the command ran; it was frozen unchanged as661ef1ec immediately afterward. No paired before/after whole-workspace guard is claimed for this run.",
+  "final_test_source_sha256": "a74f03dfefbda75768ee2b3549111a9101b60d78526d1fa8a8ce551b90f791c0",
+  "passed_log_sha256": "8b338e195aceff67c4ca310262fe9e227fdbdb202c4a334f27354b5b563f0d93",
+  "failed_attempts_preserved": [
+    {
+      "attempt": 1,
+      "reason": "missing already-frozen controller type annotation ad1944fa; consumed dependency"
+    },
+    {
+      "attempt": 2,
+      "reason": "27 unported owner-test API errors; consumed owner bb125ff7"
+    },
+    {
+      "attempt": 3,
+      "passed": 11,
+      "failed": 1,
+      "reason": "fake child recursively installed another Image while the parent test frame was active; child execution moved after frame close"
+    }
+  ],
+  "qualification": "All actual native Fourcans lib tests, including unchanged seven-graph effect totals and payload admission boundaries. Actual Wasm host bodies, IC callback cleanup/lifecycle and Heavy16 remain separate gates."
+}

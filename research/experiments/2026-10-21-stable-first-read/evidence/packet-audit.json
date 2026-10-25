@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "packetSha256": "68b479f902c1b3b29a6898edd8ecf38cd891bef1aea9ae4c6b684b797a033ab6",
+  "files": 1154,
+  "qualifiedTraces": 247,
+  "qualifiedExecutions": 2820,
+  "qualifiedProfiles": 82,
+  "singleTreePathChecks": 2040,
+  "forestLookupPathChecks": 760,
+  "primaryTotalInstructions": 321710,
+  "primaryMeasuredHeapFee": 160000,
+  "primaryAMORTIZEDPerLookup": 16171,
+  "serverBinaryVerification": "Executable intentionally omitted. Archive checks exact trace/receipt SHA256 pins; original live audits verified executable bytes.",
+  "scope": "Offline integrity, source/graph/path/result and complete charge-ledger audit. No independent IC/compiler build."
+}

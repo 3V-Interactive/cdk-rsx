@@ -1,0 +1,26 @@
+{
+  "base": "d8635bf",
+  "inputs": {
+    "ver1/crates/cdk-rsx-collections/src/binding/hash.rs": "cd66a07a0a0b8c1667348c77b3210e7b4ecb76811e058fb9df48a239fb70863f",
+    "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs": "1bcfbc22188ccf8c3bcd5cfb2b77f1be9f9113878c6db52f2ec63313f8e3737d",
+    "ver1/crates/cdk-rsx-collections/src/binding.rs": "46e4b8feace459e50211a616636cf97679f06670c6efcfabb249076340469266",
+    "ver1/crates/cdk-rsx-collections/src/hashing.rs": "5917f7dd2bd2abef7eefe336aa21cafa75072005c64e11afd14be64b01b556d9",
+    "ver1/crates/cdk-rsx-collections/src/lib.rs": "5b8481b77775c709b3802905b173cd6e54e7098b6a815660d360f8a47da174ae",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/memory/v1.rs": "585d23fb64dd26b6538821afe621bb9c69751d786d72c6ccf788a28a273b3477",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/catalog/mod.rs": "1b924f22b534d6105bc70e9c67758487bcbefe406624ce88df75d8bb55abaf07",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/mod.rs": "4ffe99f48ba12ad6443c67d5730a4bccbe81652bb8c353094df2161af8951e53",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/memory/v1.rs": "709b5f35e0b92fcf419c88ecb9e4d589f356037b1729755ca824ca47155140d3",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/note/mod.rs": "a30d1c042fe55d4880b36542a98dcccb773e502631e2894884fd84f58be715c6",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/memory/v1.rs": "82fd04c377bf8bc631ee69ff93db7b695c5ccfa1025ff7f50b43c2e35e7ad3ac",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_app/root/mod.rs": "f37c90bd914c90f4eedc11818227678b35f8b8ed9d72d2613675c2b3547e558f",
+    "ver1/crates/cdk-rsx-collections/tests/new_collections_composition.rs": "1bed8882770fb564f4d9f590d93ddec3edb128485e68f19dfde10c219db226c1",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs": "1fbdef486c646b535e75434d3e87c595811bafddb3d3debf423023f2b74849c1",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "58c2feb2c6b8c62c6bbb9202a0f1cdf8895f912a7eec9e40d8b15664b7cf6705",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "60008b8120f79c68f7a6171bcc297078ea2ff78b283668d498e95ce8e9ee0e8e",
+    "ver1/docs/collections.md": "5dafbbf23ae050a8183d2ae122e15cc6acec4ce63bf9d61af70f17f74f5ef039",
+    "ver1/docs/hash-and-prefix.md": "1033c6ccce2eedca868f53738ac59adcf64bdd64e7411ed5e9d630964a453916"
+  }
+}

@@ -1,0 +1,6 @@
+/native/
+/contract-fixture/
+/merge-shadow/
+# These bounded qualification transcripts are evidence, not transient logs.
+!/native-*.log
+!/static-*.log

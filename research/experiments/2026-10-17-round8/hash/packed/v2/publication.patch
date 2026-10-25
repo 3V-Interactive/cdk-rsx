@@ -1,0 +1,58 @@
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -8,7 +8,7 @@
+ use crate::hashing::StableHash;
+ use cdk_rsx_store::codec::{combine_schema, object, reference_depth_max, reference_depth_next};
+ use cdk_rsx_store::storage::{
+-    PrivateWrite, mutation, read_bounded_block_with, read_private_block_with,
++    BlockWrite, PrivateWrite, mutation, read_bounded_block_with, read_private_block_with,
+ };
+ use cdk_rsx_store::{
+     BlockId, Codec, Error, ResourceId, ResourceMeta, Result, StoreId, StoreRead, StoreWrite,
+@@ -1378,12 +1378,22 @@
+         } else {
+             &pair[..]
+         };
++        let writes_len = 1 + usize::from(append.is_some());
+         match leaf {
+             Link::Root(block) => {
+-                store.write_block(self.id, block, offset as u64, bytes)?;
+-                if append.is_some() {
+-                    store.write_block(self.id, block, 0, &header)?;
+-                }
++                let writes = [
++                    BlockWrite {
++                        block,
++                        offset: offset as u64,
++                        data: bytes,
++                    },
++                    BlockWrite {
++                        block,
++                        offset: 0,
++                        data: &header,
++                    },
++                ];
++                store.write_blocks(self.id, &writes[..writes_len], Some(meta))?;
+             }
+             Link::Child(address) => {
+                 let writes = [
+@@ -1402,15 +1412,10 @@
+                 // user callbacks and encoding finish before these writes and cannot
+                 // mutate the borrowed Store or invalidate the selected position.
+                 unsafe {
+-                    store.write_private_blocks(
+-                        self.id,
+-                        &writes[..1 + usize::from(append.is_some())],
+-                        None,
+-                    )?;
+-                }
+-            }
+-        }
+-        store.set_meta(self.id, meta)?;
++                    store.write_private_blocks(self.id, &writes[..writes_len], Some(meta))?;
++                }
++            }
++        }
+         Ok(append.is_some())
+     }
+     fn put_inner<S: StoreWrite + ?Sized>(

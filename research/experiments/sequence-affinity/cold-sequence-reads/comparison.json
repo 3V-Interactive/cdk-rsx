@@ -1,0 +1,123 @@
+{
+  "raw_sha256": "733e078120df116d2e9d116dc08bb2edfd67e2bb1dc5a2e14d56b36a05f4eee6",
+  "samples": 192,
+  "guards_unchanged": true,
+  "groups": [
+    {
+      "size": 10000,
+      "placement": "retained",
+      "body": {
+        "baseline": {
+          "mean": 159214.125,
+          "median": 179014.5,
+          "min": 98594,
+          "max": 259418
+        },
+        "current-final": {
+          "mean": 139509.125,
+          "median": 139313.5,
+          "min": 98901,
+          "max": 179709
+        },
+        "affinity": {
+          "mean": 139509.125,
+          "median": 139313.5,
+          "min": 98901,
+          "max": 179709
+        }
+      },
+      "affinity_mean_change_percent": 0.0,
+      "affinity_vs_current_paired_range": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "size": 10000,
+      "placement": "stable",
+      "body": {
+        "baseline": {
+          "mean": 140050.125,
+          "median": 139886.0,
+          "min": 99579,
+          "max": 180210
+        },
+        "current-final": {
+          "mean": 160341.125,
+          "median": 180497.0,
+          "min": 99865,
+          "max": 180497
+        },
+        "affinity": {
+          "mean": 140341.125,
+          "median": 140497.0,
+          "min": 99865,
+          "max": 180497
+        }
+      },
+      "affinity_mean_change_percent": -12.473406307957491,
+      "affinity_vs_current_paired_range": [
+        0.5567793370526934,
+        1.0
+      ]
+    },
+    {
+      "size": 100000,
+      "placement": "retained",
+      "body": {
+        "baseline": {
+          "mean": 239565.1875,
+          "median": 259788.0,
+          "min": 98594,
+          "max": 339788
+        },
+        "current-final": {
+          "mean": 239852.6875,
+          "median": 180071.0,
+          "min": 98901,
+          "max": 420071
+        },
+        "affinity": {
+          "mean": 234852.6875,
+          "median": 220071.0,
+          "min": 98901,
+          "max": 420071
+        }
+      },
+      "affinity_mean_change_percent": -2.084612873057756,
+      "affinity_vs_current_paired_range": [
+        0.764755007042647,
+        1.444269204924724
+      ]
+    },
+    {
+      "size": 100000,
+      "placement": "stable",
+      "body": {
+        "baseline": {
+          "mean": 155318.6875,
+          "median": 180492.0,
+          "min": 99579,
+          "max": 180492
+        },
+        "current-final": {
+          "mean": 145602.1875,
+          "median": 180771.0,
+          "min": 99865,
+          "max": 180771
+        },
+        "affinity": {
+          "mean": 140602.1875,
+          "median": 140771.0,
+          "min": 99865,
+          "max": 180771
+        }
+      },
+      "affinity_mean_change_percent": -3.434014341302394,
+      "affinity_vs_current_paired_range": [
+        0.5574511398399079,
+        1.7938791914340435
+      ]
+    }
+  ]
+}

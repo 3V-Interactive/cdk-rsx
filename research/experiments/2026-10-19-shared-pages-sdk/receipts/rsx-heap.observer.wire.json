@@ -1,0 +1,31 @@
+{
+  "constructor": null,
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "query",
+      "name": "benchmark_instruction_totals",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "bits": 64,
+          "k": "u"
+        },
+        "k": "array",
+        "max": 6
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    }
+  ],
+  "types": {}
+}

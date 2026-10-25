@@ -1,0 +1,98 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.75s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/990bb8c31ab5aed3/out/cdk_rsx_collections-990bb8c31ab5aed3)
+
+running 23 tests
+test bloom::tests::sizing_and_radix_boundaries_are_exact ... ok
+test hashing::tests::builtin_projections_match_canonical_bytes ... ok
+test hashing::tests::composite_hash_preserves_custom_key_equivalence ... ok
+test hashing::tests::frozen_xxh64_vectors ... ok
+test sequence::tests::derived_tail_handles_all_slots_and_extreme_lengths ... ok
+test spatial::tests::full_range_margin_and_signed_waste_are_exact ... ok
+test spatial::tests::exact_area_handles_extreme_coordinates ... ok
+test map::branch::tests::branch_edits_match_separate_key_and_child_vectors ... ok
+test map::branch::tests::every_split_midpoint_and_append_preserve_exact_branch_bytes ... ok
+test hash_map::tests::fitting_replacements_keep_entry_identity_and_headroom ... ok
+test hash_map::tests::fused_point_reads_decode_only_the_matching_collision_value ... ok
+test hash_map::tests::point_reads_cover_zero_width_references_and_large_fixed_values ... ok
+test sequence::tests::typed_slots_decode_invalid_boolean_bytes_without_native_transmutation ... ok
+test bloom::tests::maximum_shape_is_sparse_and_generation_exhaustion_cannot_revive_bits ... ok
+test hash_map::tests::logical_upgrade_resume_matches_unordered_cursor_after_reopen ... ok
+test map::tests::deletion_without_rebalance_leaves_ancestor_payloads_unwritten ... ok
+test sequence::tests::corrupt_first_slot_rejects_before_tail_arithmetic ... ok
+test map::tests::private_descent_skips_allocation_headers_and_stays_inside_payloads ... ok
+test map::tests::root_collapse_reexpansion_and_reuse_invalidate_saved_private_links ... ok
+test map::tests::prefix_clear_preserves_topology_at_batch_boundaries_and_root_collapse ... ok
+test map::tests::prefix_clear_repairs_full_donors_with_exact_budgets ... ok
+test map::tests::hundred_thousand_shuffled_entries_use_three_levels_and_rebalance ... ok
+test map::tests::prefix_clear_preserves_odd_capacity_nodes_and_leaf_links ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.88s
+
+     Running tests/hash_clear.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/692ce0d4e43ffad4/out/hash_clear-692ce0d4e43ffad4)
+
+running 6 tests
+test nonempty_clear_stales_cursors_and_zero_or_empty_clear_preserves_revision ... ok
+test clear_requires_neither_key_hashing_nor_key_or_value_decoding ... ok
+test hash_set_clear_releases_duplicate_references_owned_by_keys ... ok
+test trap_rolls_back_partial_clears_and_restores_preexisting_cursors ... ok
+test root_attachment_and_duplicate_reference_pins_survive_mixed_payload_clear ... ok
+test clear_preserves_cursor_suffix_across_leaves_collision_heads_and_deep_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/hash_inline.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/dd9a439e850ae90d/out/hash_inline-dd9a439e850ae90d)
+
+running 11 tests
+test promotion_copies_object_bytes_without_decoding_the_old_value ... ok
+test overwrite_promotion_key_scan_and_discard_do_not_decode_values ... ok
+test derived_objects::derived_objects_stay_typed_through_inline_and_collision_entries ... ok
+test bounded_bytes_and_strings_use_their_fixed_object_profiles ... ok
+test layout_profile_is_part_of_the_saved_hash_map_schema ... ok
+test equal_wire_contracts_do_not_hide_different_inline_object_layouts ... ok
+test sixty_four_hash_groups_survive_high_entry_edits_collision_and_deep_growth ... ok
+test exact_hash_promotion_preserves_representatives_and_cursor_order ... ok
+test fixed_map_matches_model_through_growth_edits_and_bounded_clear ... ok
+test padded_tuple_objects_can_exceed_wire_bound_inside_promoted_entries ... ok
+test zero_width_zero_bytes_and_sixteen_byte_boundary_are_unambiguous ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+
+     Running tests/hash_map.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/58a1b558b849554a/out/hash_map-58a1b558b849554a)
+
+running 14 tests
+test handles_reject_wrong_owner_schema_and_store ... ok
+test in_place_value_resize_moves_reference_ledger_without_losing_old_edges ... ok
+test insert_reports_cardinality_without_decoding_old_values ... ok
+test duplicate_set_key_does_not_pin_supplied_representative ... ok
+test replace_edit_and_upsert_have_distinct_missing_key_semantics ... ok
+test preserving_equal_key_also_preserves_its_reference_edges ... ok
+test colliding_entries_cross_pool_and_ordinary_allocation_sizes ... ok
+test cursors_reopen_without_change_but_reject_mutation_owner_and_foreign_store ... ok
+test long_shared_hash_prefix_grows_locally_and_hash_contract_is_persisted ... ok
+test bounded_clear_makes_progress_and_zero_budget_preserves_cursor ... ok
+test set_preserves_representatives_and_matches_membership_model ... ok
+test blob_reference_multiplicity_survives_replacement_take_clear_and_disposal ... ok
+test exact_hash_collisions_use_equality_without_ordering ... ok
+test model_trace_survives_growth_deletion_and_reopen ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/new_collection_upgrades.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/f810904c1a6aea27/out/new_collection_upgrades-f810904c1a6aea27)
+
+running 2 tests
+test pure_rebuild_helpers_convert_values_and_empty_maps ... ok
+test bounded_hash_and_radix_upgrade_preserves_nested_aliases_and_each_placement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/scoped_hash.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/d0227225d1c6a802/out/scoped_hash-d0227225d1c6a802)
+
+running 4 tests
+test hash_streams_check_mutations_and_fuse_after_errors_or_exhaustion ... ok
+test scoped_hash_mutations_report_results_and_clear_in_bounded_steps ... ok
+test fallible_hash_extension_uses_the_host_trap_boundary ... ok
+test scoped_hash_streams_release_borrows_for_callbacks_and_input_adapters ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+

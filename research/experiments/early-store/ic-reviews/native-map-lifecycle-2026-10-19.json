@@ -1,0 +1,27 @@
+{
+  "scope": "Independent read-only frozen source/receipt/archive review; no build/IC execution repeated. Primitivee757 onphase4Store; noTakt throughput or cache qualification.",
+  "packetRevision": "56b64c86",
+  "passed": true,
+  "packetFilesVerified": 17,
+  "canonicalMembersVerified": 24,
+  "frozenSourceFilesMatchHostRevision": 322,
+  "actualChecks": 10,
+  "actualWallSeconds": 4.062609431,
+  "checks": [
+    "All17file hashes andgzip integrity",
+    "All24canonical member hashes plus18marker output hashes",
+    "Three different ordinary Wasms, one native-derivedDID,content fingerprints",
+    "All322source bytes match frozen d7843ce9",
+    "Ten named checks/two expected rejections agree with receipt",
+    "Four full2MB byte streams checked,three sharedaliases identical",
+    "Three churn rounds44units/44calls with budgetone andinitialpending",
+    "Source:ordinaryboundmodule methods,late trap afterrootwith,no localjournal,reclaimvia rootmaintenance",
+    "Source:changed-binary startup clearsnonowningcopies,badnestedcontract independentlyinstallable,preservedprior state/module",
+    "LiveemptyNativeMap owner retained; removals releaseexactmultiplicity; finalpendingfalse"
+  ],
+  "limits": [
+    "Synthetic512B owningHead/4136B externalDataSlot; separate mechanism screen covers1632/968widths",
+    "No timing/instruction or asynchronous callback qualification in this lifecycle suite",
+    "Primitive lifecycle doesnotqualifyTakt genericheadadaptation or entireSDK regressions"
+  ]
+}

@@ -1,0 +1,333 @@
+{
+  "scope": "Experimental dynamic typed Store region native screen only; not selected and no actual-IC qualification.",
+  "base_commit": "50e9e6cd8d1c146d67d054a359b5deaba50f9507",
+  "source_guard_count": 258,
+  "source_unchanged": true,
+  "binary_sha256": "5dd52fc013dd121cacc2db152fe41baecc28ea3d5a72e362014e086f41835513",
+  "build": {
+    "command": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx-collections",
+      "--release",
+      "--example",
+      "region_cost",
+      "--locked",
+      "--offline",
+      "-j",
+      "16",
+      "--message-format=json"
+    ],
+    "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/typed-region",
+    "elapsed_seconds": 16.16007601498859,
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+      "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+      "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+      "RUSTUP_TOOLCHAIN": null,
+      "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+      "CARGO_BUILD_FINGERPRINT": "content"
+    },
+    "emitted_executable": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair/x86_64-unknown-linux-gnu/release/examples/region_cost",
+    "frozen_executable": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-native/cost-screen/region_cost",
+    "binary_sha256": "5dd52fc013dd121cacc2db152fe41baecc28ea3d5a72e362014e086f41835513",
+    "source_before_sha256": "bf1df25e2f4648e6bac2c7d2a0a085ec080613862054992d56f7fb5bf860a931",
+    "source_after_sha256": "bf1df25e2f4648e6bac2c7d2a0a085ec080613862054992d56f7fb5bf860a931"
+  },
+  "tests": [
+    {
+      "name": "final-store-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-store",
+        "--features",
+        "principal",
+        "--release",
+        "--test",
+        "region_arena",
+        "--test",
+        "region_values",
+        "--locked",
+        "--offline",
+        "-j",
+        "16",
+        "--",
+        "--nocapture"
+      ],
+      "elapsed_seconds": 16.47833032597555,
+      "exit_code": 0
+    },
+    {
+      "name": "final-api-docs",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-store",
+        "--features",
+        "principal",
+        "--release",
+        "--doc",
+        "--locked",
+        "--offline",
+        "-j",
+        "16",
+        "region::value::RegionNative"
+      ],
+      "elapsed_seconds": 1.2456691060215235,
+      "exit_code": 0
+    },
+    {
+      "name": "final-collection-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-collections",
+        "--release",
+        "--test",
+        "region_collections",
+        "--locked",
+        "--offline",
+        "-j",
+        "16",
+        "--",
+        "--nocapture"
+      ],
+      "elapsed_seconds": 7.1980950179859065,
+      "exit_code": 0
+    }
+  ],
+  "summary": {
+    "binary_sha256": "5dd52fc013dd121cacc2db152fe41baecc28ea3d5a72e362014e086f41835513",
+    "processes": 6,
+    "method": "Six fresh processes, fixed four-arm order. All correctness/model and full cleanup assertions pass. Native screen, AVL versus packed B+tree; no IC extrapolation. Stage sums exclude untimed validation/stat snapshots.",
+    "profiles": {
+      "owned-u64-bytes304-text64": {
+        "total_ns": {
+          "Selected": [
+            47739144,
+            48608369,
+            47972365,
+            46978871,
+            46256216,
+            45631600
+          ],
+          "Region": [
+            46294558,
+            46289656,
+            46752593,
+            46461834,
+            46624284,
+            45605250
+          ]
+        },
+        "median_total_ns": {
+          "Selected": 47359007.5,
+          "Region": 46378196.0
+        },
+        "paired_total_ratios": [
+          0.9697400104199606,
+          0.9522980703178912,
+          0.9745734445237377,
+          0.9889942651027097,
+          1.0079571575850477,
+          0.9994225492860211
+        ],
+        "median_paired_ratio": 0.9817838548132237,
+        "stages": {
+          "allocate-one-module-scope-per-key": {
+            "Selected": 10360382.5,
+            "Region": 10416242.0
+          },
+          "delete-and-fresh-insert-one-scope-per-pair": {
+            "Selected": 7981604.0,
+            "Region": 11412555.0
+          },
+          "detach-empty-map-anchor": {
+            "Selected": 4505.0,
+            "Region": 4215.0
+          },
+          "detached-store-full-drain": {
+            "Selected": 9670.0,
+            "Region": 132859.0
+          },
+          "distant-hit-and-miss-one-scope-per-get": {
+            "Selected": 3014349.0,
+            "Region": 1798172.5
+          },
+          "empty-region-full-collection": {
+            "Selected": 45.0,
+            "Region": 4068380.0
+          },
+          "empty-store-full-drain": {
+            "Selected": 2040.0,
+            "Region": 95.0
+          },
+          "format-and-empty-attachment": {
+            "Selected": 44135.0,
+            "Region": 157984.0
+          },
+          "fresh-replace-one-module-scope-per-key": {
+            "Selected": 14360179.5,
+            "Region": 4059176.0
+          },
+          "populated-region-full-collection": {
+            "Selected": 230.0,
+            "Region": 8714195.5
+          },
+          "populated-store-full-drain": {
+            "Selected": 2415.0,
+            "Region": 170.0
+          },
+          "unlink-all-one-module-scope-per-key": {
+            "Selected": 10682746.0,
+            "Region": 5568253.5
+          }
+        }
+      },
+      "scalar-u64": {
+        "total_ns": {
+          "Selected": [
+            4993522,
+            4967824,
+            5046706,
+            5164753,
+            5213215,
+            5032335
+          ],
+          "Region": [
+            32569222,
+            31862958,
+            32025177,
+            32541424,
+            32132346,
+            31803708
+          ]
+        },
+        "median_total_ns": {
+          "Selected": 5039520.5,
+          "Region": 32078761.5
+        },
+        "paired_total_ratios": [
+          6.522294684993878,
+          6.413866111198787,
+          6.345758401618799,
+          6.300673817315174,
+          6.163633381703996,
+          6.3198709942799915
+        ],
+        "median_paired_ratio": 6.332814697949395,
+        "stages": {
+          "allocate-one-module-scope-per-key": {
+            "Selected": 1110827.5,
+            "Region": 7808081.0
+          },
+          "delete-and-fresh-insert-one-scope-per-pair": {
+            "Selected": 676380.5,
+            "Region": 10131474.0
+          },
+          "detach-empty-map-anchor": {
+            "Selected": 4575.0,
+            "Region": 4550.0
+          },
+          "detached-store-full-drain": {
+            "Selected": 7345.0,
+            "Region": 52675.0
+          },
+          "distant-hit-and-miss-one-scope-per-get": {
+            "Selected": 1043822.5,
+            "Region": 1417700.5
+          },
+          "empty-region-full-collection": {
+            "Selected": 35.0,
+            "Region": 1893422.0
+          },
+          "empty-store-full-drain": {
+            "Selected": 80.0,
+            "Region": 90.0
+          },
+          "format-and-empty-attachment": {
+            "Selected": 654510.0,
+            "Region": 505257.0
+          },
+          "fresh-replace-one-module-scope-per-key": {
+            "Selected": 704185.0,
+            "Region": 1197877.0
+          },
+          "populated-region-full-collection": {
+            "Selected": 160.0,
+            "Region": 3641269.5
+          },
+          "populated-store-full-drain": {
+            "Selected": 330.0,
+            "Region": 145.0
+          },
+          "unlink-all-one-module-scope-per-key": {
+            "Selected": 840999.5,
+            "Region": 5287903.0
+          }
+        }
+      }
+    }
+  },
+  "raw_archive": {
+    "path": "raw.json.gz",
+    "sha256": "aded375acbe468c42cc12c54750a6281e84afdffba9248851249d39152d21886",
+    "bytes": 47490
+  },
+  "raw_files": {
+    "build-receipt.json": "f376f93fe5754d43cb8649b384cadadc12114d19325b42cfd7aaa5efac0376f2",
+    "compiler.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "source-before.json": "bf1df25e2f4648e6bac2c7d2a0a085ec080613862054992d56f7fb5bf860a931",
+    "source-after.json": "bf1df25e2f4648e6bac2c7d2a0a085ec080613862054992d56f7fb5bf860a931",
+    "source-final.json": "bf1df25e2f4648e6bac2c7d2a0a085ec080613862054992d56f7fb5bf860a931",
+    "summary.json": "8491f75b6a2f5d7d5a5b2535ec891a8fb99e22287204d280e5196b31fcefa721",
+    "rows.json": "5dd1f7f2f49f5144a2030e632f0712643f735a6679132f558335ac3a0b2a98e9",
+    "test-receipt.json": "09970b3660bccdc7c6db4cd57d44dec33f4c4dd9b7978afe2fc3c55bd8e7222c",
+    "final-store-tests.log": "5bc402eb4aa3dd2aceb4c97e24574f0d264049a6d5c3614b6fd6f809392ee3d1",
+    "final-api-docs.log": "9d59ec2c2e505771699309a4d6732b18ef735a7c9fddd13e3c36818e113e4e92",
+    "final-collection-tests.log": "0560cdff0e45802c6b93e5e7ec83e7df34f900d3e8b019d01ae2edf12aa7e1b9",
+    "cargo.stderr": "9340997ad83c11d72bed18e38049c222277c7621262e8e6601f354bce67777be",
+    "run-001.stdout": "231e85a734e988d4aa5c95ca143d19fbc4162b8333895f9a5928ae19d1614b1b",
+    "run-001.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-001.json": "bcf41e334c67afccb68f8df193cf42da4bb7e30bf6b36372ce51255cebfe7236",
+    "run-002.stdout": "8b40596f9cfe4e3601a4f962b2c371ab66b501ebb1764cd151cb7b4e10138f7a",
+    "run-002.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-002.json": "652ee94fab07702748a88b14db3160e930ec07a76521b625b323dccb88258675",
+    "run-003.stdout": "cc925358fe7445ba27c7b575bc28731dd68e105c3806007930e41b666a1d22e5",
+    "run-003.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-003.json": "931cc4d1d87662f050171e8de239a65192431b16b2426e703030e4e749bdf9d8",
+    "run-004.stdout": "a7ff03b46493267dbac1b4cb2a340fc2f3f52c2dfb9d91ae6e3f5244ebf8c739",
+    "run-004.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-004.json": "10c42d3bfd3a16b0c868542ca6203d78987375ed9c80cbaadf1b70fb13403f61",
+    "run-005.stdout": "13a3bc6929d7aa92f74378ab982b8ce9a4ca08355d4970d254789f5a0fbcadad",
+    "run-005.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-005.json": "097de8ffea2fbee7809e8c6f0afd749438836129cab5181e5b3fbbce820448d2",
+    "run-006.stdout": "0cdae6fb8498a2e933d6e93f3a61029c3c467affc640d2e78eafef48896809d1",
+    "run-006.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-006.json": "8f12cffc60b65aee48630ee9c4d57a38ced574027b5a1cdb2f0724fd9afb56d7"
+  },
+  "decision": "Hold: scalar is substantially slower; owning is near parity. Freeze core before targeted allocator/GC/layout follow-up; no heavy build.",
+  "limitations": [
+    "AVL index/value allocation versus packed B+tree confounds ownership attribution.",
+    "Six fresh processes use fixed arm order; native timings are a screen, not IC instruction results.",
+    "Final full cleanup is charged; idle policy can retain subthreshold debt outside forced drain.",
+    "Allocated header high water and free backing remain after local sweep.",
+    "Foreign last-alias retirement can be delayed until sweep.",
+    "Takt integration is separate uncompiled work; actual dynamic-region IC rollback/KEEP and stable500GiB paging are unqualified."
+  ],
+  "core_commit": "373bb07ea362770853b3d5c6c446557693041d43"
+}

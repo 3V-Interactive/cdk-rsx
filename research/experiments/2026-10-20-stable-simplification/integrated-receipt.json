@@ -1,0 +1,76 @@
+{
+  "source_commit": "2718742cd50e5e5ee940e5bc4bbf55438b95c82f",
+  "wasm_sha256": "b230329b62bbe742f5362a390f09ccb228d09a46ab40ab5ee795d23fc7f8e0fa",
+  "instructions": 745060274341,
+  "rounds": 123,
+  "starting_stable_instructions": 1132909046630,
+  "reduction_percent": 34.23476698705087,
+  "retained_instructions": 105264735031,
+  "ratio_to_retained": 7.077966558521076,
+  "sdk_tests_and_doctests": 142,
+  "sdk_cohorts": 22,
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "lifecycle": {
+    "heavy_graphs_and_typed_block_bytes": true,
+    "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+    "fresh_heavy_work_after_keep": true,
+    "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+    "original_wait_continues_then_drained_keep_succeeds": true
+  },
+  "evidence": [
+    {
+      "path": "rrt/tmp/stable-round3/selected/build/manifest.json",
+      "sha256": "5343ede35152df1792ee947708992125ce209aae3a2a03f78920431cdb8b3b10"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/selected/heavy16/heavy16-audit.json",
+      "sha256": "7f1ef69406f29cb1421ff6ad2809e5dcfcc962f66502e0ee6a0e1e39c45dd085"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/selected/heavy16/launch.json",
+      "sha256": "b925dcee28ab64e06ec50e4bd345077bae2b1720164593ef3a63495f4f365b71"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/selected/heavy16/process-receipt.json",
+      "sha256": "fe439d20d303925ebff48861da0c3498e96048491c7ffe6591dc87cc147b5106"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/selected/lifecycle/result.json",
+      "sha256": "6206a43aedb8c115f51265c69a619f5887e7240385a2a8c952d6b0b7221b345c"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/selected/sdk-native.log",
+      "sha256": "59f3fecd00fb4e82b1663832874b400511a9c07b98d94e1489b5b08e2893bcbd"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/retained-heavy16/heavy16-audit.json",
+      "sha256": "9c44b0807ab8b2e3f84b00a7937d8caad3bf6ce89bc9fbbd284ff0b4d2e5ed0f"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/retained-lifecycle/result.json",
+      "sha256": "6de1cf73041aa0382a21629901b3b8c7e31553df104522a3e2e4d5f086730836"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/final/heavy16/heavy16-audit.json",
+      "sha256": "86efb9d92223517316c673db7fd7b7a151c46114c71817c21398c5aaa976f254"
+    },
+    {
+      "path": "rrt/tmp/stable-round3/promoted/heavy16/heavy16-audit.json",
+      "sha256": "abd81259dd252b9746e559c4fdc7173d5768c15fdd2b5e0d8a63fbb4b2273d0c"
+    }
+  ]
+}

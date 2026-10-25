@@ -1,0 +1,1175 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index b0bc428c8721d11564a023454cbd5c9f78550e49..f58c8be5d4e554002b3b5e8e329f987e09474d6a 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -12,6 +12,7 @@ use crate::{Error, Result, StoreId};
+ mod control;
+ mod directory;
+ mod graph;
++use graph::GraphLink;
+ mod placement;
+ mod pool;
+ use directory::{OWNER_KINDS, OWNER_RETIRED};
+@@ -766,8 +767,8 @@ pub struct StorageStats {
+     pub arena_count: u64,
+ }
+ 
+-const MAGIC: &[u8; 8] = b"ICRMEM11";
+-const FORMAT: u64 = 11;
++const MAGIC: &[u8; 8] = b"ICRMEM12";
++const FORMAT: u64 = 12;
+ const HEADER: u64 = 512;
+ const SLOTS_PER_PAGE: u64 = 64;
+ const DESC_SIZE: u64 = 240;
+@@ -909,7 +910,7 @@ struct Descriptor {
+     state: u64,
+     meta: ResourceMeta,
+     head: Option<BlockId>,
+-    edges: Option<BlockId>,
++    edges: Option<GraphLink>,
+     inbound: u64,
+     next_free: u64,
+     edge_count: u64,
+@@ -917,6 +918,7 @@ struct Descriptor {
+     incoming: Option<BlockId>,
+     storage: Storage,
+     disposal: bool,
++    graph_pooled: bool,
+     kind_next: u64,
+     kind_prev: u64,
+     reference_depth: Option<u32>,
+@@ -993,14 +995,18 @@ impl Descriptor {
+         }
+         put64(&mut b, 96, self.meta.revision);
+         put_id(&mut b, 104, self.head);
+-        put_id(&mut b, 120, self.edges);
++        put_id(&mut b, 120, self.edges.map(GraphLink::encoded));
+         put64(&mut b, 136, self.inbound);
+         put64(&mut b, 144, self.next_free);
+         put64(&mut b, 152, self.edge_count);
+         put64(&mut b, 160, self.owner_next);
+         put_id(&mut b, 168, self.incoming);
+         put64(&mut b, 184, self.storage as u64);
+-        put64(&mut b, 192, u64::from(self.disposal));
++        put64(
++            &mut b,
++            192,
++            u64::from(self.disposal) | (u64::from(self.graph_pooled) << 1),
++        );
+         put64(&mut b, 200, self.kind_next);
+         put64(&mut b, 208, self.kind_prev);
+         put64(&mut b, 216, self.reference_depth.map_or(NONE, u64::from));
+@@ -1012,7 +1018,11 @@ impl Descriptor {
+         if state > RETIRED || get64(b, 24) > u32::MAX as u64 {
+             return Err(Error::Corrupt("descriptor"));
+         }
+-        Ok(Self {
++        let flags = get64(b, 192);
++        if flags & !3 != 0 {
++            return Err(Error::Corrupt("descriptor flags"));
++        }
++        let descriptor = Self {
+             serial: get64(b, 0),
+             owner: get64(b, 8),
+             state,
+@@ -1025,17 +1035,14 @@ impl Descriptor {
+                 revision: get64(b, 96),
+             },
+             head: id_at(b, 104),
+-            edges: id_at(b, 120),
++            edges: id_at(b, 120).map(GraphLink::from_encoded),
+             inbound: get64(b, 136),
+             next_free: get64(b, 144),
+             edge_count: get64(b, 152),
+             owner_next: get64(b, 160),
+             incoming: id_at(b, 168),
+-            disposal: match get64(b, 192) {
+-                0 => false,
+-                1 => true,
+-                _ => return Err(Error::Corrupt("disposal flag")),
+-            },
++            disposal: flags & 1 != 0,
++            graph_pooled: flags & 2 != 0,
+             kind_next: get64(b, 200),
+             kind_prev: get64(b, 208),
+             pools: id_at(b, 224),
+@@ -1049,7 +1056,14 @@ impl Descriptor {
+                 value if value == Storage::Stable as u64 => Storage::Stable,
+                 _ => return Err(Error::Corrupt("resource storage")),
+             },
+-        })
++        };
++        if descriptor.graph_pooled && descriptor.reference_depth.is_none() {
++            return Err(Error::Corrupt("unranked private graph"));
++        }
++        if let Some(root) = descriptor.edges {
++            root.validate(descriptor.graph_pooled, descriptor.storage)?;
++        }
++        Ok(descriptor)
+     }
+ }
+ 
+@@ -2220,13 +2234,6 @@ impl<M: Memory> Store<M> {
+         }
+         Ok(b)
+     }
+-    fn read_edge(&self, resource: ResourceId, id: BlockId) -> Result<Edge> {
+-        let b = self.block(resource, id)?;
+-        if b.len != EDGE_BYTES {
+-            return Err(Error::Corrupt("edge allocation"));
+-        }
+-        self.read_edge_payload(id)
+-    }
+     fn read_edge_payload(&self, id: BlockId) -> Result<Edge> {
+         let mut bytes = [0; EDGE_BYTES as usize];
+         self.memory.read(id.offset + BLOCK_HEADER, &mut bytes)?;
+@@ -3824,9 +3831,8 @@ impl<M: Memory> Write<'_, M> {
+             }
+             if d.edges.is_some() {
+                 let path = self.edge_path(id, 0)?;
+-                let edge = self
+-                    .store
+-                    .read_edge(id, path.last().ok_or(Error::Corrupt("edge root"))?.0)?;
++                let edge =
++                    self.read_graph_edge(id, path.last().ok_or(Error::Corrupt("edge root"))?.0)?;
+                 self.remove_edge(id, edge.target, true, true)?;
+                 if d.disposal {
+                     self.request_disposal(edge.target)?;
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/graph.rs b/ver1/crates/cdk-rsx-store/src/storage/graph.rs
+index b361051c7be00fdb57a463f48c07617dd1ef18a7..d71b4b5839dcbb6e25d7232cd1c4ab9a15cabd6c 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/graph.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/graph.rs
+@@ -1,8 +1,171 @@
+ //! Persistent retaining edges and exact cycle checks.
+ use super::*;
+ 
++const PRIVATE_LINK: u64 = 1;
++const PRIVATE_LEAF: u64 = 1;
++const PRIVATE_BRANCH: u64 = 2;
++const GRAPH_SLOT: u64 = 64;
++const PROMOTE_AT: u64 = 9;
++const PROMOTION_NODES: usize = (2 * (PROMOTE_AT - 1) - 1) as usize;
++const _: () = {
++    assert!(PRIVATE_LINK < PRIVATE_SLOT_ALIGNMENT);
++    assert!(GRAPH_SLOT.is_multiple_of(PRIVATE_SLOT_ALIGNMENT));
++    assert!(std::mem::size_of::<GraphLink>() == std::mem::size_of::<BlockId>());
++};
++
++/// Private to the ownership engine. Ordinary nodes have full BlockIds. A ranked
++/// source's pooled nodes use a tagged payload address and canonical zero
++/// incarnation; their liveness comes only from that source's current tree.
++/// They are never public blocks, incoming links or independently saved handles.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++pub(super) struct GraphLink(BlockId);
++impl GraphLink {
++    pub(super) fn from_encoded(id: BlockId) -> Self {
++        Self(id)
++    }
++    pub(super) fn encoded(self) -> BlockId {
++        self.0
++    }
++    fn private(address: u64) -> Self {
++        Self(BlockId {
++            offset: address | PRIVATE_LINK,
++            incarnation: 0,
++        })
++    }
++    fn is_private(self) -> bool {
++        self.0.offset & PRIVATE_LINK != 0
++    }
++    fn address(self) -> u64 {
++        self.0.offset & !PRIVATE_LINK
++    }
++    fn block(self) -> Result<BlockId> {
++        if self.is_private() {
++            return Err(Error::Corrupt("private graph block"));
++        }
++        Ok(self.0)
++    }
++    pub(super) fn validate(self, pooled: bool, storage: Storage) -> Result<()> {
++        if self.is_private() != pooled {
++            return Err(Error::Corrupt("graph link mode"));
++        }
++        if pooled
++            && (self.0.incarnation != 0
++                || self.address() == 0
++                || !self.address().is_multiple_of(PRIVATE_SLOT_ALIGNMENT))
++        {
++            return Err(Error::Corrupt("private graph link"));
++        }
++        if Storage::of_address(self.address()) != storage {
++            return Err(Error::Corrupt("graph link storage"));
++        }
++        Ok(())
++    }
++}
++impl From<BlockId> for GraphLink {
++    fn from(id: BlockId) -> Self {
++        Self(id)
++    }
++}
++
++#[derive(Clone)]
++enum GraphNode {
++    Leaf(Edge),
++    Branch(u64, GraphLink, GraphLink),
++}
++
+ impl<M: Memory> Write<'_, M> {
+-    fn write_edge(&mut self, resource: ResourceId, id: BlockId, edge: &Edge) -> Result<()> {
++    // Private addresses enter only from a freshly admitted current source root,
++    // its current child links, or a slot just allocated by this operation. No
++    // application callback runs and no saved path survives promotion/unlink.
++    // Descriptor decoding validates the root; branch decoding validates each
++    // child once. Following that admitted link does not repeat those checks.
++    fn graph_node(&self, resource: ResourceId, id: GraphLink) -> Result<GraphNode> {
++        if !id.is_private() {
++            let block = id.block()?;
++            return match self.store.block(resource, block)?.len {
++                EDGE_BYTES => self.store.read_edge_payload(block).map(GraphNode::Leaf),
++                48 => {
++                    let mut b = [0; 48];
++                    self.store
++                        .memory
++                        .read(block.offset + BLOCK_HEADER, &mut b)?;
++                    let left =
++                        GraphLink::from(id_at(&b, 8).ok_or(Error::Corrupt("retention left"))?);
++                    let right =
++                        GraphLink::from(id_at(&b, 24).ok_or(Error::Corrupt("retention right"))?);
++                    left.validate(false, Storage::of_address(block.offset))?;
++                    right.validate(false, Storage::of_address(block.offset))?;
++                    let bit = get64(&b, 0);
++                    if bit > 63 {
++                        return Err(Error::Corrupt("retention bit"));
++                    }
++                    Ok(GraphNode::Branch(bit, left, right))
++                }
++                _ => Err(Error::Corrupt("retention node")),
++            };
++        }
++        let storage = Storage::of_address(id.address());
++        let mut b = [0; 32];
++        self.store.memory.read(id.address(), &mut b)?;
++        match get64(&b, 0) {
++            PRIVATE_LEAF => {
++                let count = get64(&b, 24);
++                if count == 0 {
++                    return Err(Error::Corrupt("empty retention edge"));
++                }
++                Ok(GraphNode::Leaf(Edge {
++                    target: ResourceId {
++                        store: self.store.id,
++                        slot: get64(&b, 8),
++                        serial: get64(&b, 16),
++                    },
++                    count,
++                    reverse_prev: None,
++                    reverse_next: None,
++                }))
++            }
++            PRIVATE_BRANCH => {
++                let bit = get64(&b, 8);
++                if bit > 63 {
++                    return Err(Error::Corrupt("retention bit"));
++                }
++                let left_address = get64(&b, 16);
++                let right_address = get64(&b, 24);
++                let child = |address: u64| {
++                    if address == 0
++                        || !address.is_multiple_of(PRIVATE_SLOT_ALIGNMENT)
++                        || Storage::of_address(address) != storage
++                    {
++                        return Err(Error::Corrupt("private graph child"));
++                    }
++                    Ok(GraphLink::private(address))
++                };
++                let left = child(left_address)?;
++                let right = child(right_address)?;
++                Ok(GraphNode::Branch(bit, left, right))
++            }
++            _ => Err(Error::Corrupt("private retention node")),
++        }
++    }
++    pub(super) fn read_graph_edge(&self, resource: ResourceId, id: GraphLink) -> Result<Edge> {
++        match self.graph_node(resource, id)? {
++            GraphNode::Leaf(edge) => Ok(edge),
++            _ => Err(Error::Corrupt("edge allocation")),
++        }
++    }
++    fn write_graph_edge(&mut self, resource: ResourceId, id: GraphLink, edge: &Edge) -> Result<()> {
++        if id.is_private() {
++            if edge.reverse_prev.is_some() || edge.reverse_next.is_some() {
++                return Err(Error::Corrupt("private graph reverse link"));
++            }
++            let mut b = [0; 32];
++            put64(&mut b, 0, PRIVATE_LEAF);
++            put64(&mut b, 8, edge.target.slot);
++            put64(&mut b, 16, edge.target.serial);
++            put64(&mut b, 24, edge.count);
++            return self.write(id.address(), &b);
++        }
++        let id = id.block()?;
+         self.store.block(resource, id)?;
+         let mut bytes = [0; EDGE_BYTES as usize];
+         put64(&mut bytes, 0, edge.target.slot);
+@@ -15,31 +178,66 @@ impl<M: Memory> Write<'_, M> {
+     pub(super) fn branch(
+         &self,
+         resource: ResourceId,
+-        id: BlockId,
+-    ) -> Result<(u64, BlockId, BlockId)> {
+-        if self.store.block(resource, id)?.len != 48 {
+-            return Err(Error::Corrupt("retention branch"));
+-        }
+-        let mut b = [0; 48];
+-        self.store.memory.read(id.offset + BLOCK_HEADER, &mut b)?;
+-        let bit = get64(&b, 0);
+-        if bit > 63 {
+-            return Err(Error::Corrupt("retention bit"));
+-        }
+-        Ok((
+-            bit,
+-            id_at(&b, 8).ok_or(Error::Corrupt("retention left"))?,
+-            id_at(&b, 24).ok_or(Error::Corrupt("retention right"))?,
+-        ))
+-    }
+-    fn write_branch(&mut self, id: BlockId, bit: u64, left: BlockId, right: BlockId) -> Result<()> {
+-        let mut b = [0; 48];
+-        put64(&mut b, 0, bit);
+-        put_id(&mut b, 8, Some(left));
+-        put_id(&mut b, 24, Some(right));
+-        self.write(id.offset + BLOCK_HEADER, &b)
+-    }
+-    pub(super) fn edge_path(&self, from: ResourceId, target: u64) -> Result<Vec<(BlockId, bool)>> {
++        id: GraphLink,
++    ) -> Result<(u64, GraphLink, GraphLink)> {
++        match self.graph_node(resource, id)? {
++            GraphNode::Branch(bit, left, right) => Ok((bit, left, right)),
++            _ => Err(Error::Corrupt("retention branch")),
++        }
++    }
++    fn write_branch(
++        &mut self,
++        id: GraphLink,
++        bit: u64,
++        left: GraphLink,
++        right: GraphLink,
++    ) -> Result<()> {
++        if id.is_private() {
++            let mut b = [0; 32];
++            put64(&mut b, 0, PRIVATE_BRANCH);
++            put64(&mut b, 8, bit);
++            put64(&mut b, 16, left.address());
++            put64(&mut b, 24, right.address());
++            self.write(id.address(), &b)
++        } else {
++            let mut b = [0; 48];
++            put64(&mut b, 0, bit);
++            put_id(&mut b, 8, Some(left.block()?));
++            put_id(&mut b, 24, Some(right.block()?));
++            self.write(id.block()?.offset + BLOCK_HEADER, &b)
++        }
++    }
++    fn allocate_graph_node(
++        &mut self,
++        resource: ResourceId,
++        pooled: bool,
++        leaf: bool,
++    ) -> Result<GraphLink> {
++        if pooled {
++            self.allocate_private(resource, GRAPH_SLOT, &[])
++                .map(GraphLink::private)
++        } else {
++            self.allocate(resource, if leaf { EDGE_BYTES } else { 48 })
++                .map(GraphLink::from)
++        }
++    }
++    fn free_graph_node(
++        &mut self,
++        resource: ResourceId,
++        id: GraphLink,
++        retired: bool,
++    ) -> Result<()> {
++        if id.is_private() {
++            self.release_graph_slot(resource, id.address())
++        } else {
++            self.free_member(resource, id.block()?, retired)
++        }
++    }
++    pub(super) fn edge_path(
++        &self,
++        from: ResourceId,
++        target: u64,
++    ) -> Result<Vec<(GraphLink, bool)>> {
+         let d = self.store.descriptor(from, self.owner, true)?;
+         let mut path = Vec::new();
+         let mut current = d.edges;
+@@ -47,18 +245,27 @@ impl<M: Memory> Write<'_, M> {
+             if path.len() > 64 {
+                 return Err(Error::Corrupt("retention depth"));
+             }
+-            match self.store.block(from, id)?.len {
+-                EDGE_BYTES => {
+-                    path.push((id, false));
+-                    break;
++            let next = if id.is_private() {
++                match self.graph_node(from, id)? {
++                    GraphNode::Leaf(_) => None,
++                    GraphNode::Branch(bit, left, right) => Some((bit, left, right)),
+                 }
+-                48 => {
+-                    let (bit, left, right) = self.branch(from, id)?;
+-                    let choose_right = (target >> bit) & 1 != 0;
+-                    path.push((id, choose_right));
+-                    current = Some(if choose_right { right } else { left });
++            } else {
++                // Preserve ordinary-node admission and avoid reading a leaf's
++                // payload solely to discover where this search terminates.
++                match self.store.block(from, id.block()?)?.len {
++                    EDGE_BYTES => None,
++                    48 => Some(self.branch(from, id)?),
++                    _ => return Err(Error::Corrupt("retention node")),
+                 }
+-                _ => return Err(Error::Corrupt("retention node")),
++            };
++            if let Some((bit, left, right)) = next {
++                let choose_right = (target >> bit) & 1 != 0;
++                path.push((id, choose_right));
++                current = Some(if choose_right { right } else { left });
++            } else {
++                path.push((id, false));
++                break;
+             }
+         }
+         Ok(path)
+@@ -66,8 +273,8 @@ impl<M: Memory> Write<'_, M> {
+     fn change_edge_child(
+         &mut self,
+         from: ResourceId,
+-        parent: Option<(BlockId, bool)>,
+-        child: Option<BlockId>,
++        parent: Option<(GraphLink, bool)>,
++        child: Option<GraphLink>,
+     ) -> Result<()> {
+         if let Some((id, right)) = parent {
+             let (bit, left, old_right) = self.branch(from, id)?;
+@@ -84,6 +291,74 @@ impl<M: Memory> Write<'_, M> {
+             self.save_descriptor(from, &d)
+         }
+     }
++    /// Copy only the fixed eight-target pre-promotion tree. Logical edges and
++    /// target custody never change. Publish the new root before freeing any old
++    /// node; saved ordinary BlockIds remain generational during that cleanup.
++    fn promote_graph(&mut self, from: ResourceId) -> Result<()> {
++        let d = self.store.descriptor(from, self.owner, false)?;
++        if d.graph_pooled || d.reference_depth.is_none() || d.edge_count != PROMOTE_AT - 1 {
++            return Err(Error::Corrupt("graph promotion state"));
++        }
++        let root = d.edges.ok_or(Error::Corrupt("graph promotion root"))?;
++        let mut pending = vec![root];
++        let mut old = Vec::with_capacity(PROMOTION_NODES);
++        let mut leaves = 0;
++        while let Some(id) = pending.pop() {
++            if old.len() == PROMOTION_NODES || old.iter().any(|(previous, _)| *previous == id) {
++                return Err(Error::Corrupt("graph promotion tree"));
++            }
++            let node = self.graph_node(from, id)?;
++            match &node {
++                GraphNode::Leaf(edge) => {
++                    if edge.reverse_prev.is_some() || edge.reverse_next.is_some() {
++                        return Err(Error::Corrupt("ranked graph reverse link"));
++                    }
++                    leaves += 1;
++                }
++                GraphNode::Branch(_, left, right) => {
++                    pending.push(*left);
++                    pending.push(*right);
++                }
++            }
++            old.push((id, node));
++        }
++        if old.len() != PROMOTION_NODES || leaves != PROMOTE_AT - 1 {
++            return Err(Error::Corrupt("graph promotion size"));
++        }
++        let mut copied: Vec<(GraphLink, GraphLink)> = Vec::with_capacity(old.len());
++        for (id, node) in old.iter().rev() {
++            let new = self.allocate_graph_node(from, true, matches!(node, GraphNode::Leaf(_)))?;
++            match node {
++                GraphNode::Leaf(edge) => self.write_graph_edge(from, new, edge)?,
++                GraphNode::Branch(bit, left, right) => {
++                    let find = |link| {
++                        copied
++                            .iter()
++                            .find(|(old, _)| *old == link)
++                            .map(|(_, new)| *new)
++                            .ok_or(Error::Corrupt("graph promotion order"))
++                    };
++                    self.write_branch(new, *bit, find(*left)?, find(*right)?)?;
++                }
++            }
++            copied.push((*id, new));
++        }
++        // Pool allocation changed head/pools/revision. Reload before publishing.
++        let mut d = self.store.descriptor(from, self.owner, false)?;
++        d.edges = Some(
++            copied
++                .last()
++                .ok_or(Error::Corrupt("graph promotion copy"))?
++                .1,
++        );
++        d.graph_pooled = true;
++        d.meta.revision = d.meta.revision.checked_add(1).ok_or(Error::Overflow)?;
++        self.save_descriptor(from, &d)?;
++        for (id, _) in old {
++            self.free_member(from, id.block()?, false)?;
++        }
++        Ok(())
++    }
+     /// Incoming links are stored in the source's outgoing leaf. Resolve that
+     /// source before checking placement: reverse links can cross storage arenas.
+     fn incoming_edge(&self, target: ResourceId, id: BlockId) -> Result<(ResourceId, Edge)> {
+@@ -111,7 +386,7 @@ impl<M: Memory> Write<'_, M> {
+ 
+     /// Check the local list neighborhood before changing an existing leaf. This
+     /// also rejects stale incarnations and wrong-owner pointers in either arena.
+-    fn validate_incoming(&self, target: &Descriptor, id: BlockId, edge: &Edge) -> Result<()> {
++    fn validate_incoming(&self, target: &Descriptor, id: GraphLink, edge: &Edge) -> Result<()> {
+         if target.inbound < edge.count {
+             return Err(Error::Corrupt("incoming retention count"));
+         }
+@@ -121,6 +396,7 @@ impl<M: Memory> Write<'_, M> {
+         if target.reference_depth.is_some() {
+             return Ok(());
+         }
++        let id = id.block()?;
+         if target.incoming.is_none() {
+             return Err(Error::Corrupt("incoming retention count"));
+         }
+@@ -190,7 +466,7 @@ impl<M: Memory> Write<'_, M> {
+         Ok(())
+     }
+     pub(super) fn retain_resource(&mut self, from: ResourceId, to: ResourceId) -> Result<()> {
+-        let source = self.store.descriptor(from, self.owner, false)?;
++        let mut source = self.store.descriptor(from, self.owner, false)?;
+         let target = self.store.descriptor(to, self.owner, false)?;
+         if from == to {
+             return Err(Error::InvalidInput("retention cycle"));
+@@ -200,15 +476,15 @@ impl<M: Memory> Write<'_, M> {
+         {
+             return Err(Error::InvalidInput("retention depth"));
+         }
+-        let path = self.edge_path(from, to.serial)?;
++        let mut path = self.edge_path(from, to.serial)?;
+         if let Some((leaf, _)) = path.last() {
+-            let mut edge = self.store.read_edge(from, *leaf)?;
++            let mut edge = self.read_graph_edge(from, *leaf)?;
+             if edge.target == to {
+                 self.validate_incoming(&target, *leaf, &edge)?;
+                 edge.count = edge.count.checked_add(1).ok_or(Error::Overflow)?;
+                 let mut target = target;
+                 target.inbound = target.inbound.checked_add(1).ok_or(Error::Overflow)?;
+-                self.write_edge(from, *leaf, &edge)?;
++                self.write_graph_edge(from, *leaf, &edge)?;
+                 let mut source = self.store.descriptor(from, self.owner, false)?;
+                 source.meta.revision =
+                     source.meta.revision.checked_add(1).ok_or(Error::Overflow)?;
+@@ -239,7 +515,15 @@ impl<M: Memory> Write<'_, M> {
+         {
+             self.check_cycle(from, to)?;
+         }
+-        let leaf = self.allocate(from, EDGE_BYTES)?;
++        if !source.graph_pooled
++            && source.reference_depth.is_some()
++            && source.edge_count >= PROMOTE_AT - 1
++        {
++            self.promote_graph(from)?;
++            source = self.store.descriptor(from, self.owner, false)?;
++            path = self.edge_path(from, to.serial)?;
++        }
++        let leaf = self.allocate_graph_node(from, source.graph_pooled, true)?;
+         // Fetch after allocation, because it can update descriptor allocation
+         // links. Never write an old descriptor over those updates.
+         let mut target = self.store.descriptor(to, self.owner, false)?;
+@@ -253,10 +537,10 @@ impl<M: Memory> Write<'_, M> {
+             if old.reverse_prev.is_some() {
+                 return Err(Error::Corrupt("incoming retention head"));
+             }
+-            old.reverse_prev = Some(leaf);
+-            self.write_edge(source, head, &old)?;
++            old.reverse_prev = Some(leaf.block()?);
++            self.write_graph_edge(source, head.into(), &old)?;
+         }
+-        self.write_edge(
++        self.write_graph_edge(
+             from,
+             leaf,
+             &Edge {
+@@ -271,7 +555,7 @@ impl<M: Memory> Write<'_, M> {
+             },
+         )?;
+         if let Some((old_leaf, _)) = path.last() {
+-            let old = self.store.read_edge(from, *old_leaf)?;
++            let old = self.read_graph_edge(from, *old_leaf)?;
+             let different = old.target.serial ^ to.serial;
+             if different == 0 {
+                 return Err(Error::Corrupt("resource serial uniqueness"));
+@@ -291,7 +575,7 @@ impl<M: Memory> Write<'_, M> {
+                 parent = Some((node, right));
+                 subtree = if right { old_right } else { left };
+             }
+-            let branch = self.allocate(from, 48)?;
++            let branch = self.allocate_graph_node(from, source.graph_pooled, false)?;
+             let right = (to.serial >> bit) & 1 != 0;
+             self.write_branch(
+                 branch,
+@@ -308,7 +592,7 @@ impl<M: Memory> Write<'_, M> {
+         d.meta.revision = d.meta.revision.checked_add(1).ok_or(Error::Overflow)?;
+         self.save_descriptor(from, &d)?;
+         if target.reference_depth.is_none() {
+-            target.incoming = Some(leaf);
++            target.incoming = Some(leaf.block()?);
+         }
+         target.inbound = target.inbound.checked_add(1).ok_or(Error::Overflow)?;
+         target.meta.revision = target.meta.revision.checked_add(1).ok_or(Error::Overflow)?;
+@@ -325,7 +609,7 @@ impl<M: Memory> Write<'_, M> {
+         let mut target = self.store.descriptor(to, self.owner, false)?;
+         let path = self.edge_path(from, to.serial)?;
+         let leaf = path.last().ok_or(Error::NotFound)?.0;
+-        let mut edge = self.store.read_edge(from, leaf)?;
++        let mut edge = self.read_graph_edge(from, leaf)?;
+         if edge.target != to {
+             return Err(Error::NotFound);
+         }
+@@ -337,7 +621,7 @@ impl<M: Memory> Write<'_, M> {
+             .ok_or(Error::Corrupt("inbound retention"))?;
+         if count < edge.count {
+             edge.count -= count;
+-            self.write_edge(from, leaf, &edge)?;
++            self.write_graph_edge(from, leaf, &edge)?;
+         } else {
+             // Only unrestricted targets maintain the reverse cycle-check
+             // index. Ranked targets keep the same outgoing edges and counts.
+@@ -345,14 +629,14 @@ impl<M: Memory> Write<'_, M> {
+                 if let Some(previous) = edge.reverse_prev {
+                     let (source, mut previous_edge) = self.incoming_edge(to, previous)?;
+                     previous_edge.reverse_next = edge.reverse_next;
+-                    self.write_edge(source, previous, &previous_edge)?;
++                    self.write_graph_edge(source, previous.into(), &previous_edge)?;
+                 } else {
+                     target.incoming = edge.reverse_next;
+                 }
+                 if let Some(next) = edge.reverse_next {
+                     let (source, mut next_edge) = self.incoming_edge(to, next)?;
+                     next_edge.reverse_prev = edge.reverse_prev;
+-                    self.write_edge(source, next, &next_edge)?;
++                    self.write_graph_edge(source, next.into(), &next_edge)?;
+                 }
+             }
+             if path.len() == 1 {
+@@ -367,9 +651,9 @@ impl<M: Memory> Write<'_, M> {
+                     None
+                 };
+                 self.change_edge_child(from, grandparent, Some(sibling))?;
+-                self.free_member(from, parent, retired)?;
++                self.free_graph_node(from, parent, retired)?;
+             }
+-            self.free_member(from, leaf, retired)?;
++            self.free_graph_node(from, leaf, retired)?;
+             let mut d = self.store.descriptor(from, self.owner, retired)?;
+             d.edge_count = d
+                 .edge_count
+@@ -439,7 +723,7 @@ mod tests {
+         store
+             .write(OWNER, |tx| {
+                 let mut descriptor = tx.store.descriptor(c, OWNER, false)?;
+-                descriptor.incoming = Some(tx.edge_path(a, b.serial)?.last().unwrap().0);
++                descriptor.incoming = Some(tx.edge_path(a, b.serial)?.last().unwrap().0.block()?);
+                 tx.save_descriptor(c, &descriptor)
+             })
+             .unwrap();
+@@ -458,7 +742,7 @@ mod tests {
+                 let a = tx.create(619, 1)?;
+                 let b = tx.create(619, 1)?;
+                 tx.retain(a, b)?;
+-                Ok(tx.edge_path(a, b.serial)?.last().unwrap().0)
++                Ok(tx.edge_path(a, b.serial)?.last().unwrap().0.block()?)
+             })
+             .unwrap();
+         store
+@@ -482,9 +766,9 @@ mod tests {
+                 let other = tx.with_storage(Storage::Stable, |tx| tx.create(619, 1))?;
+                 tx.retain(other, b)?;
+                 let leaf = tx.edge_path(other, b.serial)?.last().unwrap().0;
+-                let mut edge = tx.store.read_edge(other, leaf)?;
+-                edge.reverse_next = Some(leaf);
+-                tx.write_edge(other, leaf, &edge)?;
++                let mut edge = tx.read_graph_edge(other, leaf)?;
++                edge.reverse_next = Some(leaf.block()?);
++                tx.write_graph_edge(other, leaf, &edge)?;
+                 Ok(other)
+             })
+             .unwrap();
+@@ -498,3 +782,417 @@ mod tests {
+         );
+     }
+ }
++
++#[cfg(test)]
++mod pooled_tests {
++    use super::*;
++    use crate::{HybridMemory, VecMemory};
++    const OWNER: OwnerId = OwnerId(638);
++    type Backing = HybridMemory<VecMemory, VecMemory>;
++    fn store() -> Store<Backing> {
++        Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new())).unwrap()
++    }
++
++    #[test]
++    fn ninth_distinct_ranked_target_promotes_without_changing_custody() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let mut store = store();
++            let (source, children) = store.write(OWNER, |tx| {
++                tx.set_storage(storage)?;
++                let source = tx.create_ranked(638, 1, 1)?;
++                let children = (0..9)
++                    .map(|_| tx.create_ranked(638, 1, 0))
++                    .collect::<Result<Vec<_>>>()?;
++                Ok((source, children))
++            })?;
++            let initial = store.stats()?;
++            store.write(OWNER, |tx| {
++                for &child in &children[..8] {
++                    tx.retain(source, child)?;
++                }
++                for _ in 0..3 {
++                    tx.retain(source, children[0])?;
++                }
++                assert!(!tx.descriptor(source, false)?.graph_pooled);
++                assert_eq!(tx.descriptor(source, false)?.edge_count, 8);
++                Ok(())
++            })?;
++            assert_eq!(
++                store.stats()?.allocated_blocks - initial.allocated_blocks,
++                15
++            );
++            assert_eq!(store.stats()?.private_slots, 0);
++            store = Store::open(store.into_memory())?;
++            store.write(OWNER, |tx| tx.retain(source, children[8]))?;
++            let stats = store.stats()?;
++            assert_eq!(stats.allocated_blocks - initial.allocated_blocks, 2);
++            assert_eq!(stats.allocated_bytes - initial.allocated_bytes, 4_352);
++            assert_eq!(
++                (
++                    stats.private_slots,
++                    stats.private_slot_bytes,
++                    stats.pool_reserved_bytes
++                ),
++                (17, 17 * 64, 4_096)
++            );
++            store = Store::open(store.into_memory())?;
++            store.write(OWNER, |tx| {
++                assert!(tx.descriptor(source, false)?.graph_pooled);
++                assert_eq!(tx.descriptor(source, false)?.edge_count, 9);
++                for (i, &child) in children.iter().enumerate() {
++                    assert_eq!(tx.inbound_refs(child)?, if i == 0 { 4 } else { 1 });
++                    tx.retain(source, child)?;
++                    tx.release(source, child)?;
++                }
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn retired_pooled_source_releases_graph_before_backings_with_budget_one() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let mut store = store();
++            let (source, children) = store.write(OWNER, |tx| {
++                tx.set_storage(storage)?;
++                let source = tx.create_ranked(638, 1, 1)?;
++                let children = (0..130)
++                    .map(|_| tx.create_ranked(638, 1, 0))
++                    .collect::<Result<Vec<_>>>()?;
++                for &child in &children {
++                    tx.retain(source, child)?;
++                }
++                Ok((source, children))
++            })?;
++            assert!(store.stats()?.pool_reserved_bytes > 4_096);
++            store.write(OWNER, |tx| tx.retire(source))?;
++            let mut units = 0;
++            loop {
++                store = Store::open(store.into_memory())?;
++                let count = store.write(OWNER, |tx| tx.reclaim_step(1))?;
++                assert!(count <= 1);
++                if count == 0 {
++                    break;
++                }
++                units += count;
++                assert!(units < 200);
++            }
++            for child in children {
++                assert_eq!(store.read(OWNER, |tx| tx.inbound_refs(child))?, 0);
++            }
++            let stats = store.stats()?;
++            assert_eq!(
++                (
++                    stats.private_slots,
++                    stats.private_slot_bytes,
++                    stats.pool_reserved_bytes,
++                    stats.retired_resources
++                ),
++                (0, 0, 0, 0)
++            );
++            assert_eq!(
++                store.read(OWNER, |tx| tx.meta(source)),
++                Err(Error::StaleHandle)
++            );
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn descriptor_modes_and_private_links_reject_noncanonical_encodings() -> Result<()> {
++        let normal = Descriptor {
++            reference_depth: Some(1),
++            storage: Storage::Retained,
++            ..Descriptor::default()
++        };
++        let mut bytes = normal.encode();
++        put64(&mut bytes, 192, 4);
++        assert!(matches!(
++            Descriptor::decode(&bytes),
++            Err(Error::Corrupt("descriptor flags"))
++        ));
++        let pooled = Descriptor {
++            graph_pooled: true,
++            ..normal.clone()
++        };
++        let bytes = pooled.encode();
++        assert!(Descriptor::decode(&bytes)?.graph_pooled);
++        let mut unknown = pooled.clone();
++        unknown.reference_depth = None;
++        assert!(matches!(
++            Descriptor::decode(&unknown.encode()),
++            Err(Error::Corrupt("unranked private graph"))
++        ));
++        for link in [
++            GraphLink(BlockId {
++                offset: 1025,
++                incarnation: 1,
++            }),
++            GraphLink(BlockId {
++                offset: 1027,
++                incarnation: 0,
++            }),
++        ] {
++            let bad = Descriptor {
++                edges: Some(link),
++                ..pooled.clone()
++            };
++            assert!(Descriptor::decode(&bad.encode()).is_err());
++        }
++        for (descriptor, root) in [
++            (
++                pooled,
++                GraphLink::from(BlockId {
++                    offset: 1024,
++                    incarnation: 1,
++                }),
++            ),
++            (normal, GraphLink::private(1024)),
++        ] {
++            let bad = Descriptor {
++                edges: Some(root),
++                ..descriptor
++            };
++            assert!(matches!(
++                Descriptor::decode(&bad.encode()),
++                Err(Error::Corrupt("graph link mode"))
++            ));
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn pooled_churn_reuses_slots_and_keeps_shared_payload_class_alive() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let mut store = store();
++            let (source, children, payload) = store.write(OWNER, |tx| {
++                tx.set_storage(storage)?;
++                let source = tx.create_ranked(638, 1, 1)?;
++                let payload = tx.alloc_private(source, 64, b"private payload")?;
++                let children = (0..130)
++                    .map(|_| tx.create_ranked(638, 1, 0))
++                    .collect::<Result<Vec<_>>>()?;
++                Ok((source, children, payload))
++            })?;
++            for _ in 0..3 {
++                store.write(OWNER, |tx| {
++                    for &child in &children {
++                        tx.retain(source, child)?;
++                    }
++                    Ok(())
++                })?;
++                assert_eq!(store.stats()?.private_slots, 2 * children.len() as u64);
++                store = Store::open(store.into_memory())?;
++                store.write(OWNER, |tx| {
++                    // Patricia order differs from insertion order. Repeatedly
++                    // removing alternating keys exercises current siblings and
++                    // parents while empty slabs collapse underneath this tree.
++                    for parity in 0..2 {
++                        for child in children.iter().skip(parity).step_by(2) {
++                            tx.release(source, *child)?;
++                        }
++                    }
++                    let d = tx.descriptor(source, false)?;
++                    assert!(d.graph_pooled && d.edges.is_none() && d.edge_count == 0);
++                    let mut saved = [0; 15];
++                    // SAFETY: This is the live user slot saved by this source,
++                    // not a graph pointer or a released/recycled slot.
++                    unsafe {
++                        tx.read_private_block(source, payload, 0, &mut saved)?;
++                    }
++                    assert_eq!(&saved, b"private payload");
++                    Ok(())
++                })?;
++                let stats = store.stats()?;
++                assert_eq!((stats.private_slots, stats.private_slot_bytes), (1, 64));
++                assert!(
++                    stats.pool_reserved_bytes <= 8_192,
++                    "one occupied plus one warm empty slab"
++                );
++            }
++            store.write(OWNER, |tx| {
++                unsafe {
++                    tx.free_private_slot(source, payload)?;
++                }
++                tx.retire(source)?;
++                while tx.reclaim_step(1)? != 0 {}
++                Ok(())
++            })?;
++            assert_eq!(
++                (
++                    store.stats()?.private_slots,
++                    store.stats()?.pool_reserved_bytes
++                ),
++                (0, 0)
++            );
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn promotion_and_pending_detach_restore_at_the_message_trap_boundary() -> Result<()> {
++        let mut store = store();
++        let (source, children) = store.write(OWNER, |tx| {
++            let source = tx.create_ranked(638, 1, 1)?;
++            let children = (0..9)
++                .map(|_| tx.create_ranked(638, 1, 0))
++                .collect::<Result<Vec<_>>>()?;
++            for &child in &children[..8] {
++                tx.retain(source, child)?;
++            }
++            Ok((source, children))
++        })?;
++        let before = store.stats()?;
++        let image = store.memory().clone();
++        let result: Result<()> = crate::test_host::write(&mut store, OWNER, |tx| {
++            tx.retain(source, children[8])?;
++            assert!(tx.descriptor(source, false)?.graph_pooled);
++            tx.release(source, children[0])?;
++            Err(Error::InvalidInput("late promotion trap"))
++        });
++        assert_eq!(result, Err(Error::InvalidInput("late promotion trap")));
++        assert_eq!(store.stats()?, before);
++        assert_eq!(
++            store.memory().retained().as_bytes(),
++            image.retained().as_bytes()
++        );
++        assert_eq!(
++            store.memory().stable().as_bytes(),
++            image.stable().as_bytes()
++        );
++        store.write(OWNER, |tx| {
++            tx.retain(source, children[8])?;
++            tx.dispose(children[0])?;
++            tx.release(source, children[0])?;
++            tx.retain(source, children[0])?;
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        assert_eq!(store.read(OWNER, |tx| tx.inbound_refs(children[0]))?, 1);
++        store.write(OWNER, |tx| tx.release(source, children[0]))?;
++        assert_eq!(
++            store.read(OWNER, |tx| tx.meta(children[0])),
++            Err(Error::Retired)
++        );
++        store.write(OWNER, |tx| {
++            while tx.reclaim_step(1)? != 0 {}
++            Ok(())
++        })?;
++        assert_eq!(
++            store.read(OWNER, |tx| tx.meta(children[0])),
++            Err(Error::StaleHandle)
++        );
++        Ok(())
++    }
++
++    #[test]
++    fn unranked_sources_keep_generational_nodes_even_with_ranked_targets() -> Result<()> {
++        let mut store = store();
++        let source = store.write(OWNER, |tx| {
++            let source = tx.create(638, 1)?;
++            for _ in 0..20 {
++                let child = tx.create_ranked(638, 1, 0)?;
++                tx.retain(source, child)?;
++            }
++            assert!(!tx.descriptor(source, false)?.graph_pooled);
++            assert!(
++                tx.edge_path(source, 0)?
++                    .iter()
++                    .all(|(link, _)| !link.is_private())
++            );
++            Ok(source)
++        })?;
++        assert_eq!(store.stats()?.private_slots, 0);
++        store.write(OWNER, |tx| {
++            tx.retire(source)?;
++            while tx.reclaim_step(1)? != 0 {}
++            Ok(())
++        })?;
++        assert_eq!(store.stats()?.pool_reserved_bytes, 0);
++        Ok(())
++    }
++
++    #[test]
++    fn decoded_child_and_node_boundaries_reject_corruption_before_traversal() -> Result<()> {
++        let mut store = store();
++        let (source, children) = store.write(OWNER, |tx| {
++            let source = tx.create_ranked(638, 1, 1)?;
++            let children = (0..9)
++                .map(|_| tx.create_ranked(638, 1, 0))
++                .collect::<Result<Vec<_>>>()?;
++            for &child in &children {
++                tx.retain(source, child)?;
++            }
++            Ok((source, children))
++        })?;
++        let saved = store.memory().clone();
++        for value in [0, 3, Storage::Stable as u64 + 1_024] {
++            store = Store::open(saved.clone())?;
++            store.write(OWNER, |tx| {
++                let root = tx.descriptor(source, false)?.edges.unwrap();
++                tx.u64(root.address() + 16, value)
++            })?;
++            assert_eq!(
++                crate::test_host::write(&mut store, OWNER, |tx| tx.retain(source, children[0])),
++                Err(Error::Corrupt("private graph child"))
++            );
++        }
++        store = Store::open(saved)?;
++        store.write(OWNER, |tx| {
++            let root = tx.descriptor(source, false)?.edges.unwrap();
++            tx.u64(root.address(), 99)
++        })?;
++        assert_eq!(
++            crate::test_host::write(&mut store, OWNER, |tx| tx.retain(source, children[0])),
++            Err(Error::Corrupt("private retention node"))
++        );
++        Ok(())
++    }
++
++    #[test]
++    fn pooled_edges_do_not_extend_source_identity_or_cross_owner_authority() -> Result<()> {
++        let mut store = store();
++        let (source, child) = store.write(OWNER, |tx| {
++            let source = tx.create_ranked(638, 1, 1)?;
++            let mut child = ResourceId::default();
++            for _ in 0..9 {
++                child = tx.create_ranked(638, 1, 0)?;
++                tx.retain(source, child)?;
++            }
++            Ok((source, child))
++        })?;
++        assert_eq!(
++            crate::test_host::write(&mut store, OwnerId(639), |tx| tx.retain(source, child)),
++            Err(Error::WrongOwner)
++        );
++        store.write(OWNER, |tx| tx.retire(source))?;
++        assert_eq!(
++            crate::test_host::write(&mut store, OWNER, |tx| tx.release(source, child)),
++            Err(Error::Retired)
++        );
++        store.write(OWNER, |tx| {
++            while tx.reclaim_step(1)? != 0 {}
++            Ok(())
++        })?;
++        let next = store.write(OWNER, |tx| tx.create_ranked(638, 1, 1))?;
++        assert_eq!(source.slot, next.slot);
++        assert_ne!(source.serial, next.serial);
++        assert_eq!(
++            crate::test_host::write(&mut store, OWNER, |tx| tx.retain(source, child)),
++            Err(Error::StaleHandle)
++        );
++        store.write(OWNER, |tx| {
++            let payload = tx.alloc_private(next, 64, b"not a graph node")?;
++            assert_eq!(
++                tx.release_graph_slot(next, payload),
++                Err(Error::Corrupt("private graph owner"))
++            );
++            unsafe {
++                tx.free_private_slot(next, payload)?;
++            }
++            Ok(())
++        })?;
++        Ok(())
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/pool.rs b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+index 890b827be7c7aed502a49660156dfe74a4290d69..5712ef014b33ef9255484dc127abc3a61a099fad 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -145,8 +145,9 @@ impl<M: Memory> Write<'_, M> {
+         self.private_pools.insert((resource, slot_stride), control);
+         Ok(control)
+     }
+-    // Caller has admitted an active resource. Class controls cannot be freed
+-    // or overwritten while that resource is live; only their identity is cached.
++    // Caller has admitted an active resource, or a retired ranked source still
++    // in its graph phase. Controls cannot be freed in either lifetime; only
++    // their generational identity is cached. Public releases remain active-only.
+     fn admit_pool_control(
+         &mut self,
+         resource: ResourceId,
+@@ -323,6 +324,29 @@ impl<M: Memory> Write<'_, M> {
+         self.sub_counters(H_PRIVATE_SLOTS, payloads.len() as u64, bytes)?;
+         self.pool_revision(resource)
+     }
++    /// Ownership-engine-only release. A retired ranked source still owns its
++    /// current graph until reclamation unlinks each node. Public pool operations
++    /// keep their active-only admission and never enter this path.
++    pub(super) fn release_graph_slot(&mut self, resource: ResourceId, payload: u64) -> Result<()> {
++        let descriptor = self.descriptor(resource, true)?;
++        if !descriptor.graph_pooled || descriptor.reference_depth.is_none() {
++            return Err(Error::Corrupt("private graph owner"));
++        }
++        let stride = self.release_private_slot_admitted(resource, payload, descriptor.storage)?;
++        if stride != 64 {
++            return Err(Error::Corrupt("private graph class"));
++        }
++        self.sub_counters(H_PRIVATE_SLOTS, 1, stride)?;
++        // Empty-slab release may have changed head/root/revision. Never publish
++        // the descriptor admitted before that mutation over those changes.
++        let mut descriptor = self.descriptor(resource, true)?;
++        descriptor.meta.revision = descriptor
++            .meta
++            .revision
++            .checked_add(1)
++            .ok_or(Error::Overflow)?;
++        self.save_descriptor(resource, &descriptor)
++    }
+     fn release_private_slot_admitted(
+         &mut self,
+         resource: ResourceId,

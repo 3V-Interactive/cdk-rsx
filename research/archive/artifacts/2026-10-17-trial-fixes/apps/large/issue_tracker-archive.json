@@ -1,0 +1,20 @@
+{
+  "status": "complete",
+  "archived_at": "2026-10-17T20:18:38.458980+00:00",
+  "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "scope": "Matched original100k Tracker workload, wholeSDKcomparison; no Object-only causal attribution",
+  "files": {
+    "issue_tracker-results.json": {
+      "sha256": "af6bb7ae0c6b71078c96b96a654951631e7ea24c8639b76f2ab990f2ef38fa99",
+      "bytes": 45306,
+      "local_source": "playground/issue_tracker/followup/large/results.json"
+    },
+    "issue_tracker-comparison.json": {
+      "sha256": "e376038bd04d4a3d2fbfcab66007fdc2a6cfd36f1ca29b26602ce80b672a4b58",
+      "bytes": 26792,
+      "local_source": "playground/issue_tracker/followup/large/comparison.json"
+    }
+  },
+  "local_report_sha256": "70ddf98323bff224849979042f4c5eed4623c3a7fd2ec2b34e1362d2b41e76bc",
+  "large_servers_reaped": true
+}

@@ -1,0 +1,82 @@
+diff --git a/bench/minima/src/tables/mod.rs b/bench/minima/src/tables/mod.rs
+index 24b25442..4e8176ff 100644
+--- a/bench/minima/src/tables/mod.rs
++++ b/bench/minima/src/tables/mod.rs
+@@ -321,6 +321,47 @@ impl<A: Access> View<'_, A> {
+                     add(value.then_some(1));
+                 }
+             }
++            (3 | 4, true) => {
++                let keys: Vec<_> = ids
++                    .iter()
++                    .map(|&index| key(index) + u64::from(pattern == 3))
++                    .collect();
++                let mut out = vec![None; keys.len()];
++                if kind == 3 {
++                    checked(
++                        data.hash
++                            .as_ref()
++                            .ok_or(Error::NotInstalled)?
++                            .get_many(&*arena, &keys, &mut out, &mut ws),
++                    )?;
++                } else {
++                    checked(
++                        data.sorted
++                            .as_ref()
++                            .ok_or(Error::NotInstalled)?
++                            .get_many(&*arena, &keys, &mut out, &mut ws),
++                    )?;
++                }
++                for value in out {
++                    add(value);
++                }
++            }
++            (10, true) => {
++                let keys: Vec<_> = ids
++                    .iter()
++                    .map(|&index| key(index) + u64::from(pattern == 3))
++                    .collect();
++                let mut out = vec![false; keys.len()];
++                checked(
++                    data.set
++                        .as_ref()
++                        .ok_or(Error::NotInstalled)?
++                        .contains_many(&*arena, &keys, &mut out, &mut ws),
++                )?;
++                for value in out {
++                    add(value.then_some(1));
++                }
++            }
+             _ => {
+                 for index in ids {
+                     let result = match kind {
+diff --git a/bench/minima/src/tables/operations.rs b/bench/minima/src/tables/operations.rs
+index daecbe3b..ec798f42 100644
+--- a/bench/minima/src/tables/operations.rs
++++ b/bench/minima/src/tables/operations.rs
+@@ -168,8 +168,10 @@ impl View<'_, Scope<'_>> {
+                         HashBuildConfig::default(),
+                         &mut ws,
+                     ))?;
+-                    for key in &input {
+-                        let actual = checked(map.get(&*arena, key, &mut ws))?.unwrap();
++                    let mut actual = vec![None; input.len()];
++                    checked(map.get_many(&*arena, &input, &mut actual, &mut ws))?;
++                    for (key, actual) in input.iter().zip(actual) {
++                        let actual = actual.unwrap();
+                         assert_eq!(actual, value(*key));
+                         report.checksum = report.checksum.wrapping_add(actual);
+                     }
+@@ -204,8 +206,10 @@ impl View<'_, Scope<'_>> {
+                     HashBuildConfig::default(),
+                     &mut ws,
+                 ))?;
+-                for key in &input {
+-                    assert!(checked(set.contains(&*arena, key, &mut ws))?);
++                let mut present = vec![false; input.len()];
++                checked(set.contains_many(&*arena, &input, &mut present, &mut ws))?;
++                for (key, present) in input.iter().zip(present) {
++                    assert!(present);
+                     report.checksum = report.checksum.wrapping_add(*key);
+                 }
+                 report.verified = u64::from(count);

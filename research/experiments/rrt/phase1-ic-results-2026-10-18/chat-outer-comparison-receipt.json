@@ -1,0 +1,179 @@
+{
+  "scope": "Matched original native Chat and phase-one RRT-only observer comparison: 100,000 users, 64 canisters on eight subnets, and exactly 79,920 workflows and destination commits. Both use 40 warmup plus 80 measurement rounds of 333 ms at 250 offers per subnet per second. Full work, drain and verification pass; before/after counter queries add no rounds. Packing can vary slightly from ordinary runs, so observed cycle variation is not pure probe overhead.",
+  "sourceHeads": {
+    "baseline": "guarded canonical original native baseline SHA93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6",
+    "phase1": "308b0a800c145347b33ae7666900fdaf8f745c6e"
+  },
+  "summary": {
+    "baseline": {
+      "workflows": 79920,
+      "destinationCommits": 79920,
+      "rounds": 129,
+      "simulatedMillis": 42957,
+      "physicalBatches": 114718,
+      "cycles": "5335577899264",
+      "completeInstructions": "1738251305140",
+      "returningEntries": "321422",
+      "endpointEntries": [
+        {
+          "label": "canister_update reactor_receive",
+          "instructions": "347528360443",
+          "count": "114718",
+          "mean": 3029414.3939312054
+        },
+        {
+          "label": "canister_update send",
+          "instructions": "360258255703",
+          "count": "79920",
+          "mean": 4507735.9322197195
+        },
+        {
+          "label": "canister_global_timer",
+          "instructions": "3019459822",
+          "count": "4022",
+          "mean": 750735.9080059672
+        },
+        {
+          "label": "canister_update <cdk-rsx internal> timer_executor",
+          "instructions": "730430506821",
+          "count": "4022",
+          "mean": 181608778.42391846
+        },
+        {
+          "label": "cdk_reply_or_reject",
+          "instructions": "294719846954",
+          "count": "114718",
+          "mean": 2569081.111543088
+        },
+        {
+          "label": "timer_scope_reply_or_reject",
+          "instructions": "2294875397",
+          "count": "4022",
+          "mean": 570580.6556439582
+        }
+      ],
+      "callbackClosure": {
+        "sdkCallbacks": "114718",
+        "peerReceives": "114718",
+        "continuationCalls": "0",
+        "timerExecutors": "4022",
+        "timerCallbacks": "4022"
+      },
+      "finalPendingTransportAndActiveCalls": 0,
+      "trapsAndCleanup": 0
+    },
+    "phase1": {
+      "workflows": 79920,
+      "destinationCommits": 79920,
+      "rounds": 129,
+      "simulatedMillis": 42957,
+      "physicalBatches": 118435,
+      "cycles": "5457749999616",
+      "completeInstructions": "1779596144510",
+      "returningEntries": "328889",
+      "endpointEntries": [
+        {
+          "label": "canister_update reactor_receive",
+          "instructions": "368654740670",
+          "count": "118435",
+          "mean": 3112717.867775573
+        },
+        {
+          "label": "canister_update send",
+          "instructions": "367992429319",
+          "count": "79920",
+          "mean": 4604509.876363864
+        },
+        {
+          "label": "canister_global_timer",
+          "instructions": "3023053019",
+          "count": "4033",
+          "mean": 749579.2261343913
+        },
+        {
+          "label": "canister_update <cdk-rsx internal> timer_executor",
+          "instructions": "719470865312",
+          "count": "4033",
+          "mean": 178395949.74262336
+        },
+        {
+          "label": "cdk_reply_or_reject",
+          "instructions": "318199770349",
+          "count": "118435",
+          "mean": 2686703.848938236
+        },
+        {
+          "label": "timer_scope_reply_or_reject",
+          "instructions": "2255285841",
+          "count": "4033",
+          "mean": 559207.9942970494
+        }
+      ],
+      "callbackClosure": {
+        "sdkCallbacks": "118435",
+        "peerReceives": "118435",
+        "continuationCalls": "0",
+        "timerExecutors": "4033",
+        "timerCallbacks": "4033"
+      },
+      "finalPendingTransportAndActiveCalls": 0,
+      "trapsAndCleanup": 0
+    }
+  },
+  "relativePhase1ToBaseline": {
+    "instructionsPercent": 2.378530609914886,
+    "physicalBatchesPercent": 3.240119248940876,
+    "sameRounds": true
+  },
+  "acceptance": "Phase one increases complete instructions and physical batches. Equal 129-round drain times at this offered load do not establish a no-regression or capacity win. Behavior parity remains a separate acceptance gate.",
+  "files": {
+    "baseline-chat-outer-100k-250.json.gz": {
+      "bytes": 399183,
+      "sha256": "2ca557ac21a0fd587948b780edf46c17f50ca5b416b0497c93fc520454158a82"
+    },
+    "baseline-chat-outer-100k-250.harness.json.gz": {
+      "bytes": 25940,
+      "sha256": "e7eae9573bd4e768a3f522180ba40a8b7ac5a8d551bb77dfa90061c325e409d6"
+    },
+    "baseline-chat-observer-receipt.json": {
+      "bytes": 15061,
+      "sha256": "77101a475623f91aaaa68d0c882b179d06aafe6d09bf656515ad0e3abfb6d6c4"
+    },
+    "baseline-chat-observer-inspect.json": {
+      "bytes": 61,
+      "sha256": "315c9566e22ad8fb4fe91aa0109ef9c70d3f41816a1776b6fed48a9a6fa5672a"
+    },
+    "baseline-chat-observer-check-candid.txt": {
+      "bytes": 113,
+      "sha256": "fa7f11846ff0ce1166c57561701efae02bce3d4cf15c1834acb888d1d5dc3452"
+    },
+    "baseline-chat-observer-manifest.json.gz": {
+      "bytes": 2808,
+      "sha256": "f4531b28510c547a5801ba08e0a46e32f0ccfd33652edf4bd03a5f5519ed772f"
+    },
+    "phase1-chat-outer-100k-250.json.gz": {
+      "bytes": 398466,
+      "sha256": "5766480a8f9abce03d0ecc663f289bd575eae459a7d6da1f673eebb0ca0484a6"
+    },
+    "phase1-chat-outer-100k-250.harness.json.gz": {
+      "bytes": 25940,
+      "sha256": "bad26580508f31f89a3824b8d371b68c64e1a976e942acf8fa5a4078971fc8d4"
+    },
+    "phase1-chat-observer-receipt.json": {
+      "bytes": 15061,
+      "sha256": "c20b93ace7ea27af8f3d26d57fb748bdc82d3d73dfe8f860db1bc18f798e432a"
+    },
+    "phase1-chat-observer-inspect.json": {
+      "bytes": 61,
+      "sha256": "f7f948b4a524d062074c80ddd19fd547cb63eeab7d1d2946b7d2c7f19ea02056"
+    },
+    "phase1-chat-observer-check-candid.txt": {
+      "bytes": 111,
+      "sha256": "b8d8ea8a7d6a61f523b7907919c9ad9af12f7a398b1a725e7094b92e71156c8c"
+    },
+    "phase1-chat-observer-manifest.json.gz": {
+      "bytes": 2888,
+      "sha256": "fc70e4898d092289ea0933961e566af93997d44aad1fd2983c1dec26c437544c"
+    }
+  }
+}

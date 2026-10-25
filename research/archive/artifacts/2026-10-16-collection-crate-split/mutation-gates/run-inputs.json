@@ -1,0 +1,30 @@
+[
+  {
+    "label": "before-retained",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-collection-crate-split/baseline/mutation-gates/retained.wasm",
+    "sha256": "e01338e8414d07ee8d134c3401f0b86846ba44047bb5093ad5b7d8dcce8adbe6",
+    "build_manifest_sha256": "f973d5b337a463232329ea943340c4341304a97a644e2eeb6dac0b99e8e8faba",
+    "source_manifest_sha256": "8c90ac33eee9a5d2a0502b701c375b4e4682881be1c65a52234f9d08a1ca595d"
+  },
+  {
+    "label": "before-stable",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-collection-crate-split/baseline/mutation-gates/stable.wasm",
+    "sha256": "ab7f4e621b2c0232e8028714f0159871900aa1675a95f754f9522d5d202291cf",
+    "build_manifest_sha256": "f973d5b337a463232329ea943340c4341304a97a644e2eeb6dac0b99e8e8faba",
+    "source_manifest_sha256": "8c90ac33eee9a5d2a0502b701c375b4e4682881be1c65a52234f9d08a1ca595d"
+  },
+  {
+    "label": "after-retained",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-collection-crate-split/mutation-gates/inputs/split/retained.wasm",
+    "sha256": "5629044f7b39631075fbacba9806564d222a37eba859e1655da9279a983eb337",
+    "build_manifest_sha256": "f9b685e2707cc2440099174238e85e6c78b4fafd4e1c95d337ee93a9e20c61fd",
+    "source_manifest_sha256": "6ddc530702043d72cac43a809e97a9c427875178dc49acaa71837eb9397bdaaa"
+  },
+  {
+    "label": "after-stable",
+    "wasm": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-collection-crate-split/mutation-gates/inputs/split/stable.wasm",
+    "sha256": "3661567f479c77d394ebdf2454e7dcdfc3f63085e860ab0fd01f5c6864ac882a",
+    "build_manifest_sha256": "f9b685e2707cc2440099174238e85e6c78b4fafd4e1c95d337ee93a9e20c61fd",
+    "source_manifest_sha256": "6ddc530702043d72cac43a809e97a9c427875178dc49acaa71837eb9397bdaaa"
+  }
+]

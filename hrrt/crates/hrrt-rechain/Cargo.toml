@@ -1,0 +1,16 @@
+[package]
+license-file = "../../../LICENSE-ICP3V.md"
+name = "hrrt-rechain"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+hrrt-common = { path = "../hrrt-common" }
+hrrt-reactor = { path = "../hrrt-reactor" }
+cdk-rsx.workspace = true
+cdk-rsx-wire = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-wire" }
+serde.workspace = true
+sha2.workspace = true
+ic-certification = "=3.2.0"
+serde_cbor = "0.11"
+[dev-dependencies]
+hex = "0.4"

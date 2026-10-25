@@ -1,0 +1,308 @@
+{
+  "status": "PASS: all 16 unchanged Takt actual IC lifecycle checks",
+  "scope": "Combined runtime lifecycle qualification, separate from throughput and complete-instruction measurements. No production or fixture behavior edits.",
+  "sourceHead": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "sourceTree": "rrt/tmp/perf-round1/worktrees/phase4-qual",
+  "sourceGuard": {
+    "completeOuterFiles": 497,
+    "historicalInnerFiles": 326,
+    "innerSourceSha256": "f8c327873142fd0a2053490264bb3dd25f58d8aadd13d3d237307677b4d9dc1e",
+    "outerSnapshotSha256": "b380f83d2f11aac59a64805b49d8a115c2d378f5b190230581d2711263aaa3bb",
+    "unchangedAcrossAllBuilds": true,
+    "recheckedAtArchive": true,
+    "metadata": "outer-source.json",
+    "snapshot": "outer-source.json.gz"
+  },
+  "build": {
+    "canonicalBuilder": "ver1/tools/build-app.py from exact frozen 3a source",
+    "contentFreshness": {
+      "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+      "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+      "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+      "CARGO_BUILD_JOBS": "16",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+      "CARGO_BUILD_FINGERPRINT": "content",
+      "RUSTC": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc"
+    },
+    "artifacts": [
+      {
+        "fixture": "v1",
+        "features": null,
+        "path": "rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt/v1/rrt-takt-probe.wasm",
+        "bytes": 2631992,
+        "sha256": "df13dc207aed0c75a85b0bcc8ddcfe35ab78ef35e2aa4d5ea99e280e883908ea",
+        "archiveMember": "v1/rrt-takt-probe.wasm",
+        "canonicalSixOutputHashesVerified": true
+      },
+      {
+        "fixture": "v2",
+        "features": "revision-two",
+        "path": "rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt/v2/rrt-takt-probe.wasm",
+        "bytes": 3172440,
+        "sha256": "b16a032ad97c6edac64a0994fc83eb9af5f2ceb0e3e6e8ecfb1fac81b107e2a4",
+        "archiveMember": "v2/rrt-takt-probe.wasm",
+        "canonicalSixOutputHashesVerified": true
+      },
+      {
+        "fixture": "bad",
+        "features": "incompatible",
+        "path": "rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt/bad/rrt-takt-probe.wasm",
+        "bytes": 2632068,
+        "sha256": "d026c5aef7c41b8210fa90495c13f0a8f60f62a423f04439bde24fa3c0c4cbfc",
+        "archiveMember": "bad/rrt-takt-probe.wasm",
+        "canonicalSixOutputHashesVerified": true
+      },
+      {
+        "fixture": "changed",
+        "features": "changed-definition",
+        "path": "rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt/changed/rrt-takt-probe.wasm",
+        "bytes": 2632116,
+        "sha256": "5d7c109d75e1d8024faa39b237695570eed706e584e95ac116158d7d721cf5cb",
+        "archiveMember": "changed/rrt-takt-probe.wasm",
+        "canonicalSixOutputHashesVerified": true
+      }
+    ],
+    "archive": {
+      "path": "artifacts.tar.gz",
+      "sha256": "0a3374212c02f7244f3de7911577286c14a72b8e98933551730730d5adb8032e",
+      "members": 28
+    },
+    "stageTimes": {
+      "v1": {
+        "cargoStageTimes": [
+          "0.16s",
+          "1m 20s",
+          "1m 47s"
+        ],
+        "packageCacheWaitMessages": 0,
+        "targetCacheWaitMessages": 0,
+        "mtimeToContentDirtyUnits": 12
+      },
+      "v2": {
+        "cargoStageTimes": [
+          "0.15s",
+          "1m 31s",
+          "1m 54s"
+        ],
+        "packageCacheWaitMessages": 0,
+        "targetCacheWaitMessages": 0,
+        "mtimeToContentDirtyUnits": 0
+      },
+      "bad": {
+        "cargoStageTimes": [
+          "27.11s",
+          "1m 23s",
+          "2m 10s"
+        ],
+        "packageCacheWaitMessages": 1,
+        "targetCacheWaitMessages": 0,
+        "mtimeToContentDirtyUnits": 236
+      },
+      "changed": {
+        "cargoStageTimes": [
+          "0.84s",
+          "37.11s",
+          "1m 08s"
+        ],
+        "packageCacheWaitMessages": 1,
+        "targetCacheWaitMessages": 0,
+        "mtimeToContentDirtyUnits": 0
+      }
+    },
+    "allBuildsOrchestrationWallSeconds": 678.604281,
+    "timingScope": "Orchestration wall includes v1/v2 serial builds and parallel bad/changed handoff. Cargo stage times include package-cache lock waits of unknown length. Final two process observations have <=250ms poll delay; sequential parent wait time overcounts changed completion.",
+    "parallelProcessTimings": {
+      "scope": "Independent process completion observations; <=250ms polling delay, no sequential wait-order inflation. Canonical Cargo stage timings remain exact tool output.",
+      "pollMillis": 250,
+      "jobs": {
+        "changed": {
+          "pid": 1223478,
+          "startedAt": "2026-10-19T00:32:22.190308+00:00",
+          "finishObservedAt": "2026-10-19T00:34:09.317646+00:00",
+          "hostProcessObservedSeconds": 107.127338
+        },
+        "bad": {
+          "pid": 1223470,
+          "startedAt": "2026-10-19T00:32:22.045975+00:00",
+          "finishObservedAt": "2026-10-19T00:36:23.946543+00:00",
+          "hostProcessObservedSeconds": 241.900568
+        }
+      }
+    },
+    "handoff": "Only the waiting serial parent was paused, then deliberately terminated after its live v2 child finished. No active build restarted or cache cloned. Original returncode -15 is intentional orchestration, not a compiler failure. Full before/after guards and all four canonical markers passed."
+  },
+  "actualIC": {
+    "checks": {
+      "absolute_wait_resumed": true,
+      "callback_trap_does_not_cancel_sibling": true,
+      "changed_typed_root_keep": true,
+      "data_u64_to_u128": true,
+      "early_handler_reply_keeps_physical_until_exit": true,
+      "failed_upgrade_preserves_old_program": true,
+      "handler_without_reply_is_unknown": true,
+      "history_preserved": true,
+      "memory_contract_rejected": true,
+      "namespace_preserved": true,
+      "original_definition_restores_expired_wait": true,
+      "pending_external_address_pins": true,
+      "readonly_late_reply_settles_original_address": true,
+      "readonly_timeout_retains_exact_request_address": true,
+      "readonly_unresolved_address_survives_keep": true,
+      "same_version_definition_graph_blocked": true
+    },
+    "count": 16,
+    "hostExecutionSeconds": 7.942516454961151,
+    "returncode": 0,
+    "report": "ic-report.json",
+    "reportSha256": "1ff71781976856d6d7e98e4f2578020c376ea7c966e2230145a972456205ae81",
+    "buildReceiptSha256": "589bfbafc75cb74537201d8450736cb384711fb09cdfe4be29b717820351a895",
+    "runnerSha256": "74ee403ece88ffff88b26968f42a367d349e733dfc419999699e7c54e1e5f6c3",
+    "serverSha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "launch": "ic-launch.json",
+    "expectedRejections": "SchemaMismatch and unresolved external address pins; rejection preserves the old program/state. Late callback trap and sibling completion are intentional lifecycle checks, not performance failures."
+  },
+  "runnerReuse": {
+    "proof": "phase4-takt-runner-reuse.json",
+    "behavior": "Unchanged previously qualified 16-case native runner, only host wrapper root/temp/log paths adjusted.",
+    "dependencyScope": "Runner has no SDK/runtime dependencies. Source, manifest and executable match previous qualification. Only whole-lock delta is unrelated rrt-reactor-ic adding cdk-rsx-reactor; all other resolved packages and the Takt runner closure are identical."
+  },
+  "coverageLimits": "Existing scalar Takt probe exercises fitting inline payloads, typed u64-to-u128 conversion, KEEP, failed upgrade, definition graph blocking, late/sibling callbacks, timeout and unresolved ReadOnly addresses. External/scalar fallback and owning ByteSlot/NativeSlice ValueSlot alias, late-trap, bounded reclaim and two KEEP cases are qualified by the separate ValueSlot10 actual IC packet at ver1/research/experiments/value-slot-ic/receipt.json. This is not full behavioral parity proof for every RRT API.",
+  "files": [
+    {
+      "path": "archive-phase4-takt.py",
+      "bytes": 8685,
+      "sha256": "d8b7d935e0ef08b4cc32d31675a35b1091052506eefe755e1d3510818f64ba9f"
+    },
+    {
+      "path": "artifacts.tar.gz",
+      "bytes": 2838266,
+      "sha256": "0a3374212c02f7244f3de7911577286c14a72b8e98933551730730d5adb8032e"
+    },
+    {
+      "path": "build-bad.log.gz",
+      "bytes": 53532,
+      "sha256": "cdbff55ef2ed961eaf5e90f9d10b5ab2b37436fbf48a948b9466602da8f9a690"
+    },
+    {
+      "path": "build-changed.log.gz",
+      "bytes": 6548,
+      "sha256": "8788074437b78888195552a758ed371baf684e4ef8daf06655a3072f87fe880a"
+    },
+    {
+      "path": "build-receipt.json",
+      "bytes": 41701,
+      "sha256": "589bfbafc75cb74537201d8450736cb384711fb09cdfe4be29b717820351a895"
+    },
+    {
+      "path": "build-v1.log.gz",
+      "bytes": 13825,
+      "sha256": "ecbf1c320fb017a1d0fdeec4d1cb3eedc7795799dc1c7ca34fb90943162d7e49"
+    },
+    {
+      "path": "build-v2.log.gz",
+      "bytes": 6337,
+      "sha256": "9d76c0799875934a5640be83c2482ec9becd21cf53c9e806b428e2cb1488e0c5"
+    },
+    {
+      "path": "guard-takt-lifecycle.py",
+      "bytes": 3913,
+      "sha256": "23ccbf56456bcb7b7d94b4c3db213fa5bf30391c4cd45239b1f68be1e1a7623f"
+    },
+    {
+      "path": "ic-launch.json",
+      "bytes": 1071,
+      "sha256": "dc2a35c473de4729bb0335378a48b12e202ec06b82d06e1d856ecaed83d848d5"
+    },
+    {
+      "path": "ic-report.json",
+      "bytes": 4089,
+      "sha256": "1ff71781976856d6d7e98e4f2578020c376ea7c966e2230145a972456205ae81"
+    },
+    {
+      "path": "ic-run.log.gz",
+      "bytes": 1470,
+      "sha256": "76fe6afac54354aa4e5b0fa23f716ba719e2cc324da74176e4b623ef3158a999"
+    },
+    {
+      "path": "outer-build-launch.json",
+      "bytes": 1073,
+      "sha256": "e31c0e9cd45e3b715e529f98f8b02aec5edc46729eaaa2e4bb8a19b516150aba"
+    },
+    {
+      "path": "outer-build.log.gz",
+      "bytes": 44,
+      "sha256": "dd4862ebc5c131ed661034a428a5589f889bbb83d0709660a301dfbbe1010fc3"
+    },
+    {
+      "path": "outer-source.json",
+      "bytes": 81073,
+      "sha256": "84b7c9ece5cdc6e059490aad97798a503e6694b7aba05251ea542ebdb55aeaf2"
+    },
+    {
+      "path": "outer-source.json.gz",
+      "bytes": 1132208,
+      "sha256": "b380f83d2f11aac59a64805b49d8a115c2d378f5b190230581d2711263aaa3bb"
+    },
+    {
+      "path": "parallel-build-launch.json",
+      "bytes": 2410,
+      "sha256": "973169fe7d65d4cbcc1f765dc1d9fab13e9d47f54afd88c92d3e981445c028dd"
+    },
+    {
+      "path": "parallel-handoff.json",
+      "bytes": 767,
+      "sha256": "ba6d6f51061ad44134a5a7280cc6f667a3b7307df407544bc2767cdb88fa25b9"
+    },
+    {
+      "path": "parallel-process-timing.json",
+      "bytes": 630,
+      "sha256": "39a367ba8ffd3b60b667521939807957b169b62257b08f24c0d5c37093729fe4"
+    },
+    {
+      "path": "parallel-takt-lifecycle.py",
+      "bytes": 5911,
+      "sha256": "a73303baa885b979eb61071c2ce98e7d27a9bb071c0c7d5eadb0f3c63e97c273"
+    },
+    {
+      "path": "phase4-takt-run.py",
+      "bytes": 1500,
+      "sha256": "9cd089415a021d5bf9f017d287e555b589587377539dda324c9d59df86e670dd"
+    },
+    {
+      "path": "phase4-takt-runner-reuse.json",
+      "bytes": 1574,
+      "sha256": "2f4962f596173d06c42b4f42868cd6f6b2068f3bfabc428beebc1ff93005bc91"
+    },
+    {
+      "path": "pocketic.log",
+      "bytes": 99,
+      "sha256": "36b23ce4d67f42f0cfc51290acd6b7626fdffccd0b51be8f2802cee1a33b58d9"
+    },
+    {
+      "path": "runner/Cargo.toml",
+      "bytes": 243,
+      "sha256": "9deb4f5196df0ce73dd3071b53c5ceb57e653182a0e2b6879ada8331c674ccf7"
+    },
+    {
+      "path": "runner/build.py",
+      "bytes": 3572,
+      "sha256": "544553cfac23671aacd65c39ab443fec140a419b9129d575bcd533a03df39f18"
+    },
+    {
+      "path": "runner/main.rs",
+      "bytes": 11320,
+      "sha256": "d89e95d3c8ed2fc8a0a57464b04509bfd461cbece0ff34b66c9a1f24e3274a28"
+    },
+    {
+      "path": "runner/run.py",
+      "bytes": 1494,
+      "sha256": "c245ee7b93ffc207c824ed0cca085b1a83e2cd4dcd39c642c46fcbf1aa9174f0"
+    },
+    {
+      "path": "source-before.json",
+      "bytes": 39732,
+      "sha256": "3d740e45182413b35c6fedabf9cda223dec408db2fae0709fe88c82e0cbbb22b"
+    }
+  ]
+}

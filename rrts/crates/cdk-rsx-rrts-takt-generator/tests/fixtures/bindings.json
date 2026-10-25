@@ -1,0 +1,7 @@
+{
+  "modules": {
+    "M": "crate::memory",
+    "R": "crate::rules",
+    "O": "crate::operations"
+  }
+}

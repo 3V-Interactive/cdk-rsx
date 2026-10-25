@@ -1,0 +1,212 @@
+diff --git a/ver1/canisters/stable-meter-probe/probe.wat b/ver1/canisters/stable-meter-probe/probe.wat
+new file mode 100644
+index 0000000000000000000000000000000000000000..92e079bc95fbe47f829cebcc21eee3e5ad62cec5
+--- /dev/null
++++ b/ver1/canisters/stable-meter-probe/probe.wat
+@@ -0,0 +1,79 @@
++(module
++  ;; Diagnostic System API probe, deliberately independent of the SDK wrapper.
++  ;; Inputs are eight [operation, address, length, other] little-endian u64s.
++  (import "ic0" "performance_counter" (func $counter (param i32) (result i64)))
++  (import "ic0" "msg_arg_data_size" (func $arg_size (result i64)))
++  (import "ic0" "msg_arg_data_copy" (func $arg_copy (param i64 i64 i64)))
++  (import "ic0" "msg_reply_data_append" (func $reply_append (param i64 i64)))
++  (import "ic0" "msg_reply" (func $reply))
++  (import "ic0" "stable64_size" (func $stable_size (result i64)))
++  (import "ic0" "stable64_grow" (func $stable_grow (param i64) (result i64)))
++  (import "ic0" "stable64_read" (func $stable_read (param i64 i64 i64)))
++  (import "ic0" "stable64_write" (func $stable_write (param i64 i64 i64)))
++  (memory (export "memory") i64 128 98304)
++  (global $sink (mut i64) (i64.const 0))
++
++  (func (export "canister_init")
++    (drop (call $stable_grow (i64.const 256)))
++    ;; Nonzero committed source data; this initialization is never timed.
++    (memory.fill (i64.const 65536) (i32.const 90) (i64.const 2097152))
++    (call $stable_write (i64.const 0) (i64.const 65536) (i64.const 2097152)))
++
++  (func $respond
++    (i64.store (i64.const 0) (i64.const 0x535441424c453031))
++    (i64.store (i64.const 8) (call $stable_size))
++    (i64.store (i64.const 80) (global.get $sink))
++    (call $reply_append (i64.const 0) (i64.const 88))
++    (call $reply))
++
++  (func (export "canister_update noop") (call $respond))
++
++  ;; 0=nop, 1=stable read, 2=stable write, 3=stable grow,
++  ;; 4=heap byte read, 5=heap byte write, 6=heap fill, 7=heap copy,
++  ;; 8=stable size, 9=heap grow. Grow results are returned in sink.
++  (func $work (param $op i32) (param $a i64) (param $n i64) (param $b i64)
++    (if (i32.eqz (local.get $op)) (then (return)))
++    (if (i32.eq (local.get $op) (i32.const 1)) (then
++      (call $stable_read (local.get $b) (local.get $a) (local.get $n)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 2)) (then
++      (call $stable_write (local.get $a) (local.get $b) (local.get $n)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 3)) (then
++      (global.set $sink (call $stable_grow (local.get $a))) (return)))
++    (if (i32.eq (local.get $op) (i32.const 4)) (then
++      (global.set $sink (i64.xor (global.get $sink) (i64.load8_u (local.get $a)))) (return)))
++    (if (i32.eq (local.get $op) (i32.const 5)) (then
++      (i64.store8 (local.get $a) (local.get $b)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 6)) (then
++      (memory.fill (local.get $a) (i32.wrap_i64 (local.get $b)) (local.get $n)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 7)) (then
++      (memory.copy (local.get $b) (local.get $a) (local.get $n)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 8)) (then
++      (global.set $sink (call $stable_size)) (return)))
++    (if (i32.eq (local.get $op) (i32.const 9)) (then
++      (global.set $sink (memory.grow (local.get $a))) (return)))
++    (unreachable))
++
++  (func $span (param $op i32) (param $a i64) (param $n i64) (param $b i64) (result i64)
++    (local $before i64)
++    (local.set $before (call $counter (i32.const 0)))
++    (call $work (local.get $op) (local.get $a) (local.get $n) (local.get $b))
++    (i64.sub (call $counter (i32.const 0)) (local.get $before)))
++
++  (func (export "canister_update measure")
++    (local $i i64) (local $p i64)
++    (if (i64.ne (call $arg_size) (i64.const 256)) (then (unreachable)))
++    ;; Arguments and replies share already-dirty region zero, outside all targets.
++    (call $arg_copy (i64.const 2048) (i64.const 0) (i64.const 256))
++    (global.set $sink (i64.const 0))
++    (loop $each
++      (local.set $p (i64.add (i64.const 2048) (i64.mul (local.get $i) (i64.const 32))))
++      (i64.store (i64.add (i64.const 16) (i64.mul (local.get $i) (i64.const 8)))
++        (call $span
++          (i32.wrap_i64 (i64.load (local.get $p)))
++          (i64.load offset=8 (local.get $p))
++          (i64.load offset=16 (local.get $p))
++          (i64.load offset=24 (local.get $p))))
++      (local.set $i (i64.add (local.get $i) (i64.const 1)))
++      (br_if $each (i64.lt_u (local.get $i) (i64.const 8))))
++    (call $respond))
++)
+diff --git a/ver1/canisters/stable-meter-probe/run.mjs b/ver1/canisters/stable-meter-probe/run.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0fa1722c17582771294ac6bf518599a9cdcfdb2
+--- /dev/null
++++ b/ver1/canisters/stable-meter-probe/run.mjs
+@@ -0,0 +1,121 @@
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {execFileSync} from 'node:child_process';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createRequire} from 'node:module';
++import {dirname, join, resolve, relative} from 'node:path';
++import {fileURLToPath} from 'node:url';
++
++const options = Object.fromEntries(process.argv.slice(2).map(value => {
++  const at = value.indexOf('='); assert.ok(at > 2); return [value.slice(2, at), value.slice(at + 1)];
++}));
++for (const key of ['output', 'artifact', 'dependencies', 'pocket-ic']) assert.ok(options[key], `Missing --${key}`);
++const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
++const output = resolve(options.output);
++assert.ok(!relative('/srv/shared/code/icrustmem', output).startsWith('..'));
++await mkdir(output, {recursive: true});
++const require = createRequire(join(resolve(options.dependencies), 'package.json'));
++const {PocketIc} = require('@dfinity/pic');
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++const json = value => JSON.stringify(value, (_, n) => typeof n === 'bigint' ? n.toString() : n, 2) + '\n';
++const H = 65536, H2 = H * 8, S = H * 4;
++const op = (code, address = 0, length = 0, other = 0) => [code, address, length, other];
++const read = (offset = 0, length = 8, destination = H) => op(1, offset, length, destination);
++const write = (offset = 0, length = 8, source = H) => op(2, offset, length, source);
++const heapRead = (address = H) => op(4, address);
++const heapWrite = (address = H, value = 90) => op(5, address, 0, value);
++const repeat = (work, count = 6) => Array.from({length: count}, () => [...work]);
++const cases = [
++  {name: 'empty', ops: []},
++  {name: 'read-same-cold-destination', ops: repeat(read())},
++  {name: 'read-same-read-destination', ops: [heapRead(), ...repeat(read())]},
++  {name: 'read-same-dirty-destination', ops: [heapWrite(), ...repeat(read())]},
++  {name: 'read-disjoint-bytes-same-4k', ops: [heapWrite(), ...Array.from({length: 6}, (_, i) => read(i * 8))]},
++  {name: 'read-distinct-4k-same-64k', ops: [heapWrite(), ...Array.from({length: 6}, (_, i) => read(i * 4096))]},
++  {name: 'read-distinct-64k', ops: [heapWrite(), ...Array.from({length: 6}, (_, i) => read(i * H))]},
++  {name: 'read-header-then-body', ops: [heapWrite(), read(0, 8), read(8, 256), read(264, 256)]},
++  {name: 'read-combined-header-body', ops: [heapWrite(), read(0, 264)]},
++  {name: 'read-mixed-touched-untouched', ops: [heapWrite(), read(4096, 8), read(0, 8192), read(8192, 8192)]},
++  {name: 'read-straddle-64k', ops: [heapWrite(), read(H - 4, 8), read(H - 4, 8), read(H - 4, 8)]},
++  {name: 'read-cold-distinct-destinations', ops: Array.from({length: 6}, (_, i) => read(i * 4096, 8, H + i * H))},
++  {name: 'write-same-cold-source', ops: repeat(write(S))},
++  {name: 'write-same-read-source', ops: [heapRead(), ...repeat(write(S))]},
++  {name: 'write-same-dirty-source', ops: [heapWrite(), ...repeat(write(S))]},
++  {name: 'write-distinct-4k-same-64k', ops: [heapRead(), ...Array.from({length: 6}, (_, i) => write(S + i * 4096))]},
++  {name: 'write-distinct-64k', ops: [heapRead(), ...Array.from({length: 6}, (_, i) => write(S + i * H))]},
++  {name: 'read-then-write-then-read', ops: [heapWrite(), read(S), write(S), read(S), write(S)]},
++  {name: 'write-then-read', ops: [heapRead(), write(S), read(S), read(S)]},
++  {name: 'read-copy-overwrites-heap', ops: [heapWrite(H, 1), read(0), heapRead(), heapWrite(H, 2), read(0), heapRead()], checksum: 0},
++  {name: 'write-copy-observes-source', ops: [heapWrite(H, 17), write(S), heapWrite(H, 29), write(S), read(S, 8, H2), heapRead(H2), heapWrite(), write(S)], checksum: 29},
++  {name: 'grow-zero', ops: repeat(op(3, 0))},
++  {name: 'grow-one', ops: repeat(op(3, 1))},
++  {name: 'grow-256', ops: repeat(op(3, 256))},
++  {name: 'grow-fail', ops: repeat(op(3, 2 ** 32))},
++  {name: 'heap-tracking-control', ops: [heapRead(H), heapRead(H + 4096), heapRead(H + H), heapWrite(H), heapWrite(H + 4096), heapWrite(H + H)]},
++];
++for (const length of [0, 1, 8, 32, 256, 1024, 4096, 8192, 65536]) {
++  cases.push({name: `read-length-${length}`, ops: [heapWrite(H), ...repeat(read(0, length))]});
++  cases.push({name: `write-length-${length}`, ops: [heapRead(H), ...repeat(write(S, length))]});
++}
++
++function encode(ops) {
++  assert.ok(ops.length <= 8);
++  const bytes = new Uint8Array(256), view = new DataView(bytes.buffer);
++  for (let index = 0; index < 8; index++) for (let word = 0; word < 4; word++)
++    view.setBigUint64(index * 32 + word * 8, BigInt(ops[index]?.[word] ?? 0), true);
++  return bytes;
++}
++function decode(bytes) {
++  assert.equal(bytes.length, 88);
++  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
++  const words = Array.from({length: 11}, (_, i) => v.getBigUint64(i * 8, true));
++  assert.equal(words[0], 0x535441424c453031n);
++  return {stablePages: words[1], spans: words.slice(2, 10), checksum: words[10]};
++}
++
++const binary = resolve(options['pocket-ic']);
++const binaryBytes = await readFile(binary);
++assert.equal(sha(binaryBytes), '1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c');
++const wasm = await readFile(resolve(options.artifact));
++const serverUrl = options.server ?? 'http://127.0.0.1:42653';
++const pic = await PocketIc.create(serverUrl, {application: [{state: {type: 'new'},
++  enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false}], processingTimeoutMs: 120000});
++const results = [];
++const sourceFiles = [fileURLToPath(import.meta.url), join(dirname(fileURLToPath(import.meta.url)), 'probe.wat')];
++try {
++  const canisterId = await pic.createCanister({cycles: 1_000_000_000_000_000_000n});
++  await pic.installCode({canisterId, wasm, arg: new Uint8Array()});
++  await pic.updateCall({canisterId, method: 'noop'});
++  let expectedPages = 256n;
++  for (const entry of cases) {
++    const trials = [];
++    for (let trial = 0; trial < 3; trial++) {
++      const result = decode(await pic.updateCall({canisterId, method: 'measure', arg: encode(entry.ops)}));
++      for (const [code, address] of entry.ops) if (code === 3 && address < 2 ** 32) expectedPages += BigInt(address);
++      assert.equal(result.stablePages, expectedPages, `${entry.name} growth result`);
++      if (entry.checksum !== undefined) assert.equal(result.checksum, BigInt(entry.checksum), entry.name);
++      if (trials.length) assert.deepEqual(result.spans, trials[0].spans, `${entry.name} instruction repetition`);
++      const lengthCase = /^(read|write)-length-(\d+)$/.exec(entry.name);
++      if (lengthCase) {
++        const [, operation, text] = lengthCase, length = BigInt(text);
++        const expected = length === 0n ? (operation === 'read' ? 219n : 224n)
++          : length + (operation === 'read' ? 239n : 244n);
++        for (const span of result.spans.slice(3, 7)) assert.equal(span, expected, `${entry.name} warm copy charge`);
++      }
++      trials.push(result);
++    }
++    results.push({...entry, trials});
++    console.log(`${entry.name}: ${trials[0].spans.join(', ')}`);
++  }
++  await writeFile(join(output, 'results.json'), json({status: 'PASS',
++    scope: 'Actual wasm64 System API interval costs, including counter and operation-dispatch scaffolding. No SDK, scheduler, or whole-call cycle qualification.',
++    server: {url: serverUrl, binary, sha256: sha(binaryBytes), version: execFileSync(binary, ['--version'], {encoding: 'utf8'}).trim()},
++    instance: pic.client.instancePath, canister: canisterId.toText(),
++    artifact: {path: resolve(options.artifact), sha256: sha(wasm)},
++    sources: Object.fromEntries(await Promise.all(sourceFiles.map(async path => [relative(repository, path), sha(await readFile(path))]))),
++    compiler: execFileSync('wat2wasm', ['--version'], {encoding: 'utf8'}).trim(),
++    configuration: {subnet: 'Application', deterministicTimeSlicing: true, benchmarkingInstructionLimits: false,
++      heapBytesAtInstall: 128 * 65536, stableBytesAtInstall: 256 * 65536,
++      initialNonzeroStableBytes: 2097152, noopBeforeMeasuredSequence: true, trialsPerCase: 3},
++    results}));
++} finally {await pic.tearDown()}

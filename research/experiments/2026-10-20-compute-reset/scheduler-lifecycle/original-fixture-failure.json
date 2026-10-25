@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "checks": [],
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n-   1,\n    null,\n+   {\n+     some: 1620335830000000000n\n+   }\n-   null\n  ]\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n-   1,\n    null,\n+   {\n+     some: 1620335830000000000n\n+   }\n-   null\n  ]\n\n    at file:///srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/scheduler-lifecycle/rrt/tests/takt-ic/scheduler-rollback.mjs:58:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+  "wasmSha256": "78eaa77035b07f33ce0a649f056d61857dffab024021bdce33cce97d4e5c844a",
+  "wireSha256": "b7e49ff7ea0b5512af4c677f13b5ff31e61eaf4181946d0e876cde0201aa8e69"
+}

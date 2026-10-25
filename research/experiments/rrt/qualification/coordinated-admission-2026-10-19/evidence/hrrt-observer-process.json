@@ -1,0 +1,28 @@
+{
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=16",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-coordinated-inline-tail-full-observer-16"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/takt-coordinated-inline/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-coordinated-inline-outer",
+  "wasm_sha256": "b371c9a6b3ed8dd8f4854302b260fb5ee699c453936707b281dad084df1285d0",
+  "started_at": "2026-10-19T13:47:24.195940+00:00",
+  "RRT_PIC_STATE_DIR": "/srv/shared/code/icrustmem/rrt/tmp/pic",
+  "runtime": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
+  "base": "e05bcb4c9e7ef21134eaa046047b49494ef47090",
+  "scope": "HRRT coordinated-admission parity on unchanged heavy16 configuration, frozen host and complete normal publication tail; compared to reused selectedbb261/e32 control artifacts. Codec-locality feature retained, internalWire unchanged. Ordinary/observer independent fresh PIC servers; no host-wall comparison to sequential control.",
+  "returncode": 0,
+  "wall_seconds": 94.65653805300826,
+  "changed_inputs": []
+}

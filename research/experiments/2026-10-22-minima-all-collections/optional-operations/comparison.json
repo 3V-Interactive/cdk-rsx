@@ -1,0 +1,4355 @@
+{
+  "status": {
+    "primaryTimings": "PASS",
+    "rows": 37,
+    "callsPerRow": 32,
+    "profileAttribution": "PARTIAL",
+    "qualifiedProfiles": 6,
+    "unqualified": [
+      "HLL P12 construction/merge/estimate count32 and count1: stack detail truncation in both sources",
+      "Count-Min construction/sparsemerge count32: stack detail truncation in both sources",
+      "FrozenMap build128: trace truncation in both sources",
+      "FrozenSet/Sorted builders and Cuckoo640 full profile: not reached after preserved observer failures"
+    ],
+    "note": "No completeness guard was relaxed. Full primary instruction/page/work rows are qualified independently of profile attribution."
+  },
+  "controlArtifact": {
+    "label": "supplementary-operations",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control/minima-bench-canister.manifest.json",
+    "manifestSha256": "da44a7c5181f5d1419a70fbdf72e4c4956cab169df729ffd0292de5e734da40e",
+    "wasmSha256": "48ea45d5f0a112df5c015498dd52856dbb41e9c0d1ee1233f9578cb6399661e0",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8579,
+    "commit": "3318fc1a46e8de7162f4d1bd987b91f08d29c68b",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "currentArtifact": {
+    "label": "supplementary-operations",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current/minima-bench-canister.manifest.json",
+    "manifestSha256": "cd2cf4be22654dd9673d059ae6f68a3a5b63196f6152db28e12458502230043c",
+    "wasmSha256": "32d90eed65c38912f711eb5283a69710f77e5206e11998d7887eb37792383054",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8320,
+    "commit": "a58a7b008df9ad1eb63c6e6c44d65522cb017e51",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "rows": [
+    {
+      "label": "slot-get-many-repeat-32",
+      "kind": 1,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "838277.375",
+          "current": "756270.375",
+          "delta": "-82007.000",
+          "percent": "-9.78280011434162827071409388807612755"
+        },
+        "bodyCounter0": {
+          "control": "267789",
+          "current": "185195",
+          "delta": "-82594",
+          "percent": "-30.8429397772126562330790286382188962"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "727bf87eb54e573ead33808a68d7f37915b0578dac0b6eee4cf67766e0ba7d74",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "4cfa08d0a79ed8adae7679c45449ea96bd357be528dbf1680d6a90a2655d94f8",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "slot-get-many-repeat-128",
+      "kind": 1,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "903988.375",
+          "current": "793473.375",
+          "delta": "-110515.000",
+          "percent": "-12.2252678304629747036293470034943757"
+        },
+        "bodyCounter0": {
+          "control": "333384",
+          "current": "222021",
+          "delta": "-111363",
+          "percent": "-33.4038226189619177884961485854150169"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "838695aab0be4eb207ed7d679b066d0256b75f466449ce084b456955d977acdc",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "374ce7e513c69b1b75182b5608a34d97fa31f5170bc3f87a6448fb35d272df8a",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "slot-get-many-neighbor-32",
+      "kind": 1,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "841310.375",
+          "current": "757623.46875",
+          "delta": "-83686.90625",
+          "percent": "-9.94720958362126462543624283725254191"
+        },
+        "bodyCounter0": {
+          "control": "270822",
+          "current": "186548.09375",
+          "delta": "-84273.90625",
+          "percent": "-31.1178213919105537954819032427203108"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "d82b0b42fdad443453a28f5e8ecd3263925c53d2f19aabb82bbb82fa85f0c70f",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "20d24da89d3bb76f7fb9c0093fe376d5f922bc2825376591a8daa9217eae5319",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "slot-get-many-neighbor-128",
+      "kind": 1,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "908653.375",
+          "current": "799066.84375",
+          "delta": "-109586.53125",
+          "percent": "-12.0603229201674400868207857589259491"
+        },
+        "bodyCounter0": {
+          "control": "338049",
+          "current": "227614.46875",
+          "delta": "-110434.53125",
+          "percent": "-32.6682023168238923942978680605474354"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "c773ca4c51b0f2e5270b44a7738df23db2a50b779333fbd9298c9ad9ef56d753",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "ca94b07489a8555ec7c8c2f4bcd9b206382371d2146486021ebc453479fc0553",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "slot-get-many-distant-32",
+      "kind": 1,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "758890.375",
+          "current": "776378.71875",
+          "delta": "17488.34375",
+          "percent": "2.30446245282791997460766319509586612"
+        },
+        "bodyCounter0": {
+          "control": "188402",
+          "current": "205303.34375",
+          "delta": "16901.34375",
+          "percent": "8.97089401917177100030785235825522022"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "feb88b024194cef8ff6281d4da5bdffb881c8ca963fa4a5a58149a8844f3a6c7",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "aa756c55d6afc16dbde425ad9dd85aade4da7e6cdb37a616ff32eba844ff5f67",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "slot-get-many-distant-128",
+      "kind": 1,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "826473.375",
+          "current": "883902.53125",
+          "delta": "57429.15625",
+          "percent": "6.94870010180303751466887847415532291"
+        },
+        "bodyCounter0": {
+          "control": "255869",
+          "current": "312450.15625",
+          "delta": "56581.15625",
+          "percent": "22.1133299657246481598005229238399337"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "d11aaff60fd49e8d224901e50cbb8d943963c51d21707537dc8b1078b5b7de12",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "57b8912d900f1f4214f416b32e1ad07e0961b78a94d80b96c3e18e9f29e072a8",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-repeat-32",
+      "kind": 9,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "907573.375",
+          "current": "763628.75",
+          "delta": "-143944.625",
+          "percent": "-15.8603842912425675775250678767432991"
+        },
+        "bodyCounter0": {
+          "control": "337556",
+          "current": "193024.375",
+          "delta": "-144531.625",
+          "percent": "-42.8170807214210382869805306378793445"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "1f64526dbfa9e2d9e97f2aed22b01d560cedea8b4c0c0fed967f4afd14d75bc9",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "9692800e60f5c32ef86098332401751e24648f5fd99bba443a3349c596c92a9d",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-repeat-128",
+      "kind": 9,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1032708.375",
+          "current": "812220.75",
+          "delta": "-220487.625",
+          "percent": "-21.3504247992566149180304652801910317"
+        },
+        "bodyCounter0": {
+          "control": "462452",
+          "current": "241116.375",
+          "delta": "-221335.625",
+          "percent": "-47.8613185800904742546253449006599604"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "396817ea2e15ffbd386682338432b9f3941453a5f8673610c5dfd32208b94100",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "e05f790e1d7543ff69b6676904ed1dc7cae104e5c7d3b3a051fbba54f90d3e6a",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-neighbor-32",
+      "kind": 9,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "908106.375",
+          "current": "765760.71875",
+          "delta": "-142345.65625",
+          "percent": "-15.6749980144121331600606812169994952"
+        },
+        "bodyCounter0": {
+          "control": "338089",
+          "current": "195156.34375",
+          "delta": "-142932.65625",
+          "percent": "-42.2766361076521271026268231146236642"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "9ce16d44f7b2b571fffb09e3296585dd8a2b096f053273972ee01fbdfd19d698",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "53f20a1dd6c187ebadd3711d1acaf3be109b8c73cd9de44a8011706651da6987",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-neighbor-128",
+      "kind": 9,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1034873.375",
+          "current": "858112.625",
+          "delta": "-176760.750",
+          "percent": "-17.0804230034423293574443346752446888"
+        },
+        "bodyCounter0": {
+          "control": "464617",
+          "current": "287008.25",
+          "delta": "-177608.75",
+          "percent": "-38.2269159329081802861281442564520885"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "b4ed36ce3603c462b00dbcf799d0c735db181b83958192a7c4855087335d57bd",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "b949e66e5304223368ac06c191e0e9572c38bf417398fb8b5ec93b35ca87c3ca",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-distant-32",
+      "kind": 9,
+      "method": "lookup",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1233065.40625",
+          "current": "795418.375",
+          "delta": "-437647.03125",
+          "percent": "-35.4926047743868412495251607826054848"
+        },
+        "bodyCounter0": {
+          "control": "663048.03125",
+          "current": "224814",
+          "delta": "-438234.03125",
+          "percent": "-66.0938590563079965407860488236688358"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "cadb10a5769936e98c1b8f21f801ae04b79ddff3bae5ba40d1a3a2377a47fcac",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "2c101809c0340d43171e6ec9e4317c22d8333f2cbdde3800d3194436d539b449",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-distant-128",
+      "kind": 9,
+      "method": "lookup",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1939484.84375",
+          "current": "981522.65625",
+          "delta": "-957962.18750",
+          "percent": "-49.3926101349561010200598532003867328"
+        },
+        "bodyCounter0": {
+          "control": "1369228.46875",
+          "current": "410418.28125",
+          "delta": "-958810.18750",
+          "percent": "-70.0255807838497369104603639581606530"
+        },
+        "heapPageFees": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "4",
+          "current": "4",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": null,
+        "current": null
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "3d873a917e4949a84f9b9ff550d6c3b79fc93377bc76347b0ec33cdd02f6430c",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "991d9ce1b45dd99392913b1680c9c4989e04c55c4a55bae10fc3575a407fbdc1",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "vec-extend-build-verify-drop-32",
+      "kind": 0,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1167803.375",
+          "current": "1146038.375",
+          "delta": "-21765.000",
+          "percent": "-1.86375553161935330080716713119620844"
+        },
+        "bodyCounter0": {
+          "control": "596561",
+          "current": "574799",
+          "delta": "-21762",
+          "percent": "-3.64790859610333226610522645630539040"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "3afb9937595555953529fbe7d5076199bcb0b3ac23e1bd742236775ba1640cf7",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "670682a34743f0744907a5e0bf2a0b2eb2972316c85a16f9b30f0f2f9b413924",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "vec-extend-build-verify-drop-1024",
+      "kind": 0,
+      "method": "exercise",
+      "count": 1024,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "2395809.375",
+          "current": "1664215.375",
+          "delta": "-731594.000",
+          "percent": "-30.5364027553319011450984075058141886"
+        },
+        "bodyCounter0": {
+          "control": "1824323",
+          "current": "1092732",
+          "delta": "-731591",
+          "percent": "-40.1020542963060817629334279072291475"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "ec5b1669e258588b30c17e3319311445d022bd3aa7b7c955dc1011641a21ffff",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "9c701739c6c4cf8c27b0eb4fba4f82197b8a0c733c506122e0983f743e1251ec",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "vec-build-set-slice-verify-drop-32",
+      "kind": 1,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1183807.375",
+          "current": "1166979.375",
+          "delta": "-16828.000",
+          "percent": "-1.42151505011531120086154219135524477"
+        },
+        "bodyCounter0": {
+          "control": "612565",
+          "current": "595740",
+          "delta": "-16825",
+          "percent": "-2.74664729457282084350232220254177108"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "458309e31c691b15c49fbe710326e4f79110c7b6e61e6e03dfc79a36c3fba1fa",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "99fc082e67468849ee0502e3457e229d0bac07b97647848413a31e020251ef34",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "vec-build-set-slice-verify-drop-1024",
+      "kind": 1,
+      "method": "exercise",
+      "count": 1024,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "2907883.375",
+          "current": "2342851.375",
+          "delta": "-565032.000",
+          "percent": "-19.4310406276180178649702552118342779"
+        },
+        "bodyCounter0": {
+          "control": "2336327",
+          "current": "1771368",
+          "delta": "-564959",
+          "percent": "-24.1815037021786761870234774498604005"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "2da867b3ba06d75e4741fcf4aa82205899602c6a8e4c8f17f5f9b641c5c1cf6c",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "e4b17e76d69c65a00d541d70e70c03fb8563e7144fdaf9ad256ab032866dc693",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "bloom-split256-build-verify-drop-32",
+      "kind": 2,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1194047.125",
+          "current": "1183168.3125",
+          "delta": "-10878.8125",
+          "percent": "-0.911087366003247149897873586856967643"
+        },
+        "bodyCounter0": {
+          "control": "623232",
+          "current": "612356.1875",
+          "delta": "-10875.8125",
+          "percent": "-1.74506644395666461285684945574039844"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "8c7d12ae92281d9017094c83b261769e465b8dfe6ff4e439e42b9acdc835b7da",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "061e8dced9e62af25ba10cd3ac04bf45977702ee473ea88a7d9656200e6e7f3f",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "bloom-split256-build-verify-drop-4096",
+      "kind": 2,
+      "method": "exercise",
+      "count": 4096,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "9970694.5",
+          "current": "7371183.09375",
+          "delta": "-2599511.40625",
+          "percent": "-26.0715179494266923933934592018640226"
+        },
+        "bodyCounter0": {
+          "control": "9399714.1875",
+          "current": "6800205.78125",
+          "delta": "-2599508.40625",
+          "percent": "-27.6551856194404102459844074913261824"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1360000",
+          "delta": "160000",
+          "percent": "13.3333333333333333333333333333333333"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "9",
+          "delta": "1",
+          "percent": "12.5"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "8",
+          "delta": "1",
+          "percent": "14.2857142857142857142857142857142857"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "de50cf579a7bc8be2f9d4022d7ec8417d0b85dcd69c2bfe99a3044839376761a",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "7867e35491ce9ca879992840292f1411a474c84d1df7e6129a966ca02fba0be4",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "bloom-split256-build-verify-drop-4097",
+      "kind": 2,
+      "method": "exercise",
+      "count": 4097,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "9972802.5",
+          "current": "7373227.09375",
+          "delta": "-2599575.40625",
+          "percent": "-26.0666488306571798649376642122412431"
+        },
+        "bodyCounter0": {
+          "control": "9401822.1875",
+          "current": "6802249.78125",
+          "delta": "-2599572.40625",
+          "percent": "-27.6496657180584441892264833901380354"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1360000",
+          "delta": "160000",
+          "percent": "13.3333333333333333333333333333333333"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "9",
+          "delta": "1",
+          "percent": "12.5"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "8",
+          "delta": "1",
+          "percent": "14.2857142857142857142857142857142857"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "68c212deb957435c494217062b7bcc43b2c51c9427b4a633a988f2b120e51e01",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "c713b727c6227da1ad7e4ec110ca3496ef56f5147fbc07721e0a1a346919432c",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "hll-p8-build-observe-merge-estimate-verify-drop-1",
+      "kind": 3,
+      "method": "exercise",
+      "count": 1,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1415734.375",
+          "current": "1392153.375",
+          "delta": "-23581.000",
+          "percent": "-1.66563731279040250753253059918107872"
+        },
+        "bodyCounter0": {
+          "control": "845120",
+          "current": "821542",
+          "delta": "-23578",
+          "percent": "-2.78989965921999242711094282468761833"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "0204eb44b958f56067e80c86cbd46f5af1e45e9bf9d4e1d8afe5b0e0bce627c6",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "875b9c1a7dd06ca7032fb9db98adcd75e96bd9dfcb1d13c61b48ed5b93827fd6",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "hll-p8-build-observe-merge-estimate-verify-drop-32",
+      "kind": 3,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1454576.53125",
+          "current": "1425853.71875",
+          "delta": "-28722.81250",
+          "percent": "-1.97465117048993361448474834245680052"
+        },
+        "bodyCounter0": {
+          "control": "883875.15625",
+          "current": "855155.34375",
+          "delta": "-28719.81250",
+          "percent": "-3.24930645430164504637868646961418653"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "73d274c344cfc9e1697a0e21d2d8b11be9d94f29a551f3befdc4bf6c463a9b3e",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "9bad1cd61e953cf8e7d5de007c04e2871b2955467c8eca79c278c33b49fef0ee",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "hll-p12-build-observe-merge-estimate-verify-drop-1",
+      "kind": 4,
+      "method": "exercise",
+      "count": 1,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1803594.375",
+          "current": "1768034.375",
+          "delta": "-35560.000",
+          "percent": "-1.97161847990349825747266482797718861"
+        },
+        "bodyCounter0": {
+          "control": "1232980",
+          "current": "1197423",
+          "delta": "-35557",
+          "percent": "-2.88382617722915213547665006731658259"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "52178180db922bc89208d4c96c414fed2e5ece73b4125953ed82905a39261d4f",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "1a096dd33265ad35e4a7961c06ad5c772fca42e27aa49cc420d3b4afd9d833c4",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "hll-p12-build-observe-merge-estimate-verify-drop-32",
+      "kind": 4,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1844111.28125",
+          "current": "1807020.28125",
+          "delta": "-37091.00000",
+          "percent": "-2.01132113756489173367232227596894107"
+        },
+        "bodyCounter0": {
+          "control": "1273409.90625",
+          "current": "1236321.90625",
+          "delta": "-37088.00000",
+          "percent": "-2.91249501185510351058649933445183610"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "8268e2d609935f093d1f537eca74fe2e6d28cd4ec4f39ee4af7962ba1c511dba",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "55fde353985304510a66d30546e8f41ad627a20b4868a2080c0ced52043aad17",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "countmin-build-sparsemerge-verify-drop-32",
+      "kind": 5,
+      "method": "exercise",
+      "count": 32,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "2508320.875",
+          "current": "2174306.875",
+          "delta": "-334014.000",
+          "percent": "-13.3162388962696010732677891539693860"
+        },
+        "bodyCounter0": {
+          "control": "1937619.5",
+          "current": "1603608.5",
+          "delta": "-334011.0",
+          "percent": "-17.2382142107880313962571082712575921"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1200000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "7",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "3b06f8cf60a6d894934f2ea227bb6551744ce9daaeab612394d6042533db643c",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "b78249a022904a38a97a78d8a83616a1daa00c0fda59400dab6bd77862912e71",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "countmin-build-sparsemerge-verify-drop-512",
+      "kind": 5,
+      "method": "exercise",
+      "count": 512,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "5732394.875",
+          "current": "4834380.875",
+          "delta": "-898014.000",
+          "percent": "-15.6655991009342321345230077158632586"
+        },
+        "bodyCounter0": {
+          "control": "5161341.5",
+          "current": "4263330.5",
+          "delta": "-898011.0",
+          "percent": "-17.3987906051169061376775785907597860"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1200000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "7",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "000acdfebee2af3905ea62097cb55ea29cdaa62064d35ef12a9b22f6fc3eecc5",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "06ad77a10dc22498e28727a04906352ed8605dd0e999b28cc5fbe43c811dc5b4",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "cuckoo-buckets128-build-insert-full-verify-drop-192",
+      "kind": 6,
+      "method": "exercise",
+      "count": 192,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1868791.8125",
+          "current": "1776331.375",
+          "delta": "-92460.4375",
+          "percent": "-4.94760501846965363885336478591833514"
+        },
+        "bodyCounter0": {
+          "control": "1297528.625",
+          "current": "1205071.1875",
+          "delta": "-92457.4375",
+          "percent": "-7.12565686171278109567717629350951699"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "08c56553ebf9eb52f9df7ed5851278b484fcaae21ef9b9b258ac640fd4319375",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "8ebe63d34ee9899d00b4358525db2553470f944594a62cfd858691f8098c8440",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "cuckoo-buckets128-build-insert-full-verify-drop-480",
+      "kind": 6,
+      "method": "exercise",
+      "count": 480,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "3805003.25",
+          "current": "3116526.8125",
+          "delta": "-688476.4375",
+          "percent": "-18.0939776464054268547602423204237736"
+        },
+        "bodyCounter0": {
+          "control": "3233815.875",
+          "current": "2545342.4375",
+          "delta": "-688473.4375",
+          "percent": "-21.2898156268714587839667896985631564"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "552992d18f8d941d021aa1b330a27cf3bfd3ee1b621adf5f88382916ec03b05b",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "9f7672198836a17bfcedfa9aacd941fa6316d3ef855c632736d5d9290fe19e2a",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "cuckoo-buckets128-build-insert-full-verify-drop-640",
+      "kind": 6,
+      "method": "exercise",
+      "count": 640,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "19955732.3125",
+          "current": "9909583.65625",
+          "delta": "-10046148.65625",
+          "percent": "-50.3421698534071273762482225619401207"
+        },
+        "bodyCounter0": {
+          "control": "19384512.9375",
+          "current": "9338367.28125",
+          "delta": "-10046145.65625",
+          "percent": "-51.8256284727969064556745198334184351"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "52f74ec9c10cf1c220b2ef360f1d8e44fa963832a556b6fb07d61cd72d040384",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "0d5e62a9464e46bbe568d275b4422d19a4c001d4f47aa25298d7ce98908aab88",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-map-build-verify-drop-128",
+      "kind": 7,
+      "method": "exercise",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "2345682.78125",
+          "current": "2326939.78125",
+          "delta": "-18743.00000",
+          "percent": "-0.799042400354406404244052128265585357"
+        },
+        "bodyCounter0": {
+          "control": "1774068.40625",
+          "current": "1755328.40625",
+          "delta": "-18740.00000",
+          "percent": "-1.05632905326420526801487308770453450"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1200000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "7",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "5ab0f0a8db479b79cdfcb1d2abbf33c16ed8a2d7003620ecb0d964e5f5c6ae92",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "7649555dfc5172129e5a9f87079b6f22d6b6945970668baf264b29e4c96c949d",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-map-build-verify-drop-2048",
+      "kind": 7,
+      "method": "exercise",
+      "count": 2048,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "13940518.6875",
+          "current": "13647215.6875",
+          "delta": "-293303.0000",
+          "percent": "-2.10396045208127769671984810787550548"
+        },
+        "bodyCounter0": {
+          "control": "13369011.3125",
+          "current": "13075711.3125",
+          "delta": "-293300.0000",
+          "percent": "-2.19387951093859170522711755690273300"
+        },
+        "heapPageFees": {
+          "control": "1360000",
+          "current": "1360000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "9",
+          "current": "9",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "c05dd053a93238b0c4941f586d001303c158449fbebc2cb7686d458f8f6eadb0",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "add67cfe762f0314fc807eafcb53c5435fd2491e34f6d84b590896dd47966cab",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-map-build-verify-drop-8192",
+      "kind": 7,
+      "method": "exercise",
+      "count": 8192,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "52503816.25",
+          "current": "51330089.25",
+          "delta": "-1173727.00",
+          "percent": "-2.23550797605116942332739479675441688"
+        },
+        "bodyCounter0": {
+          "control": "51932538.875",
+          "current": "50758814.875",
+          "delta": "-1173724.000",
+          "percent": "-2.26009362420180732979810434888929739"
+        },
+        "heapPageFees": {
+          "control": "1840000",
+          "current": "1840000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "12",
+          "current": "12",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "11",
+          "current": "11",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          3
+        ],
+        "current": [
+          3
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "fb2d2e018fb498f05e37c14b911f5a85eb03108bb42787ad530f3d663afb440b",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "1d267bd2375902981e7de8811a7ad37707739f844b952e51002ac675da36586d",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-set-build-verify-drop-128",
+      "kind": 8,
+      "method": "exercise",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "2366987.21875",
+          "current": "2343879.21875",
+          "delta": "-23108.00000",
+          "percent": "-0.976262136818942212549706020671768784"
+        },
+        "bodyCounter0": {
+          "control": "1795727.40625",
+          "current": "1772622.40625",
+          "delta": "-23105.00000",
+          "percent": "-1.28666522098974619912470359113003597"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1200000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "7",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "3932821706c73a258474f2a03388636f678fa08d31d0236e26f932211fbbc0c1",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "20aa816621c7bb3d5f737598a578dbe0bf5cf1ff8d682c9df08dee92e15e1a98",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-set-build-verify-drop-2048",
+      "kind": 8,
+      "method": "exercise",
+      "count": 2048,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "13749704.375",
+          "current": "13406626.375",
+          "delta": "-343078.000",
+          "percent": "-2.49516637334975429244456028531886163"
+        },
+        "bodyCounter0": {
+          "control": "13178525.3125",
+          "current": "12835450.3125",
+          "delta": "-343075.0000",
+          "percent": "-2.60328824253643136901627436927988979"
+        },
+        "heapPageFees": {
+          "control": "1360000",
+          "current": "1360000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "9",
+          "current": "9",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "09615734451ea59c30ee08632c176bcbd33a78988c698b348b994b5380752f46",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "22f0329203496b179ab582943e5be0848af6567aa905ce19e0dddcce6786328b",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-set-build-verify-drop-8192",
+      "kind": 8,
+      "method": "exercise",
+      "count": 8192,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "51412295",
+          "current": "49889516",
+          "delta": "-1522779",
+          "percent": "-2.96189656579228762302869381730576314"
+        },
+        "bodyCounter0": {
+          "control": "50841304.375",
+          "current": "49318528.375",
+          "delta": "-1522776.000",
+          "percent": "-2.99515525559330223222660974460885869"
+        },
+        "heapPageFees": {
+          "control": "1840000",
+          "current": "1680000",
+          "delta": "-160000",
+          "percent": "-8.69565217391304347826086956521739130"
+        },
+        "accessedHeapRegions": {
+          "control": "12",
+          "current": "11",
+          "delta": "-1",
+          "percent": "-8.33333333333333333333333333333333333"
+        },
+        "dirtyHeapRegions": {
+          "control": "11",
+          "current": "10",
+          "delta": "-1",
+          "percent": "-9.09090909090909090909090909090909091"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "9d483affdd87bcbf6756201495e19ca79e17535cd8962d2311889a9caf2ae0ab",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "e7fb6f14cc0773c988281579d8a4552906dbd3c952f8f7b2ba4221585887e514",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-sorted-build-verify-drop-128",
+      "kind": 9,
+      "method": "exercise",
+      "count": 128,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "1839425.375",
+          "current": "1826157.375",
+          "delta": "-13268.000",
+          "percent": "-0.721312219583792574352194092135974801"
+        },
+        "bodyCounter0": {
+          "control": "1267811",
+          "current": "1254546",
+          "delta": "-13265",
+          "percent": "-1.04629160024640896789821195746053631"
+        },
+        "heapPageFees": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "6",
+          "current": "6",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "5",
+          "current": "5",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "e0d5e0df520bf1efda8da50731a7d2714ec70d00329187bacd055f0ced213638",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "2ff3943943ea6b0ba574ac8e98ceb2e5d529479eb834b2dab2076e728d2163d5",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-sorted-build-verify-drop-2048",
+      "kind": 9,
+      "method": "exercise",
+      "count": 2048,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "22838416.375",
+          "current": "22619713.375",
+          "delta": "-218703.000",
+          "percent": "-0.957610179309115954411265522782991121"
+        },
+        "bodyCounter0": {
+          "control": "22266909",
+          "current": "22048209",
+          "delta": "-218700",
+          "percent": "-0.982174939503278160430798904329289710"
+        },
+        "heapPageFees": {
+          "control": "1200000",
+          "current": "1200000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "8",
+          "current": "8",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "7",
+          "current": "7",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          1
+        ],
+        "current": [
+          1
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "22f1caacf834685b16478387f379774d8ec0ef7e197b78754f4df95fcada11c2",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "30d9483652a8b69f7ee003c0ff8c60085ecc7023d2b5d77033b9be3c58ed0fca",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    },
+    {
+      "label": "frozen-sorted-build-verify-drop-8192",
+      "kind": 9,
+      "method": "exercise",
+      "count": 8192,
+      "samples": 32,
+      "metrics": {
+        "instructions": {
+          "control": "88989776.375",
+          "current": "88267743.375",
+          "delta": "-722033.000",
+          "percent": "-0.811366237125236286447517213462600973"
+        },
+        "bodyCounter0": {
+          "control": "88418499",
+          "current": "87696469",
+          "delta": "-722030",
+          "percent": "-0.816605131466889072613639369743202721"
+        },
+        "heapPageFees": {
+          "control": "1520000",
+          "current": "1520000",
+          "delta": "0",
+          "percent": "0"
+        },
+        "accessedHeapRegions": {
+          "control": "10",
+          "current": "10",
+          "delta": "0",
+          "percent": "0"
+        },
+        "dirtyHeapRegions": {
+          "control": "9",
+          "current": "9",
+          "delta": "0",
+          "percent": "0"
+        }
+      },
+      "temporary_blocks": {
+        "control": [
+          3
+        ],
+        "current": [
+          3
+        ]
+      },
+      "businessWorkMatched": true,
+      "traceAudits": {
+        "control": {
+          "sha256": "b2187670a651117403792feb9ce9d885ae8033901feeb999beac332091356ec1",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        },
+        "current": {
+          "sha256": "3f9520e7b0ee6db2d0053fe430004ff5f8b22dcf0ba680ddfdc9166597cfe908",
+          "executions": 32,
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "committed": true
+        }
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "label": "slot-get-many-neighbor-32",
+      "control": {
+        "row": {
+          "method": "lookup",
+          "kind": 1,
+          "pattern": 1,
+          "count": 32,
+          "grouped": true,
+          "label": "slot-get-many-neighbor-32"
+        },
+        "instructions": "838786",
+        "ledger": {
+          "static_instructions": "29403",
+          "dynamic_instructions": "4319",
+          "api_instructions": "3656",
+          "stable_api_instructions": "1408",
+          "heap_page_instructions": "720000",
+          "stable_page_instructions": "80000",
+          "other_known_instructions": "0",
+          "raw_instructions": "838786",
+          "reported_instructions": "838786",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "756"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "4",
+            "instructions": "320000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "32",
+            "instructions": "1408"
+          },
+          {
+            "rule_id": "ic.stable.read.direct.v1",
+            "events": "1",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "31",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4319"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "224",
+            "instructions": "224"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "2311",
+            "instructions": "29179"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "6",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "750",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 32,
+        "stable_payload_bytes": 768,
+        "stable_read_calls": 32,
+        "stable_write_calls": 0,
+        "direct_read_calls": 1,
+        "native_read_calls": 31,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-slot-get-many-neighbor-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-slot-get-many-neighbor-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "lookup",
+          "kind": 1,
+          "pattern": 1,
+          "count": 32,
+          "grouped": true,
+          "label": "slot-get-many-neighbor-32"
+        },
+        "instructions": "757523",
+        "ledger": {
+          "static_instructions": "27640",
+          "dynamic_instructions": "5439",
+          "api_instructions": "3656",
+          "stable_api_instructions": "788",
+          "heap_page_instructions": "720000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "757523",
+          "reported_instructions": "757523",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "756"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "4",
+            "instructions": "320000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "1",
+            "instructions": "788"
+          },
+          {
+            "rule_id": "ic.stable.read.direct.v1",
+            "events": "1",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "10",
+            "instructions": "5439"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "118",
+            "instructions": "118"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "1972",
+            "instructions": "27522"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "6",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "750",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 1,
+        "stable_payload_bytes": 768,
+        "stable_read_calls": 1,
+        "stable_write_calls": 0,
+        "direct_read_calls": 1,
+        "native_read_calls": 0,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-slot-get-many-neighbor-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-slot-get-many-neighbor-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "29403",
+          "current": "27640",
+          "delta": "-1763"
+        },
+        "dynamic_instructions": {
+          "control": "4319",
+          "current": "5439",
+          "delta": "1120"
+        },
+        "api_instructions": {
+          "control": "3656",
+          "current": "3656",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "1408",
+          "current": "788",
+          "delta": "-620"
+        },
+        "heap_page_instructions": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "80000",
+          "current": "0",
+          "delta": "-80000"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "838786",
+          "current": "757523",
+          "delta": "-81263"
+        },
+        "reported_instructions": {
+          "control": "838786",
+          "current": "757523",
+          "delta": "-81263"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    },
+    {
+      "label": "prefix-many-ranges-neighbor-32",
+      "control": {
+        "row": {
+          "method": "lookup",
+          "kind": 9,
+          "pattern": 1,
+          "count": 32,
+          "grouped": true,
+          "label": "prefix-many-ranges-neighbor-32"
+        },
+        "instructions": "938635",
+        "ledger": {
+          "static_instructions": "49225",
+          "dynamic_instructions": "4312",
+          "api_instructions": "3306",
+          "stable_api_instructions": "1792",
+          "heap_page_instructions": "720000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "938635",
+          "reported_instructions": "938635",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "406"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "4",
+            "instructions": "320000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "2",
+            "instructions": "160000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "64",
+            "instructions": "1792"
+          },
+          {
+            "rule_id": "ic.stable.read.direct.v1",
+            "events": "2",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "62",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4312"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "544",
+            "instructions": "544"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "3809",
+            "instructions": "48681"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "6",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "400",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 64,
+        "stable_payload_bytes": 512,
+        "stable_read_calls": 64,
+        "stable_write_calls": 0,
+        "direct_read_calls": 2,
+        "native_read_calls": 62,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-prefix-many-ranges-neighbor-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-prefix-many-ranges-neighbor-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "lookup",
+          "kind": 9,
+          "pattern": 1,
+          "count": 32,
+          "grouped": true,
+          "label": "prefix-many-ranges-neighbor-32"
+        },
+        "instructions": "765776",
+        "ledger": {
+          "static_instructions": "37094",
+          "dynamic_instructions": "4824",
+          "api_instructions": "3306",
+          "stable_api_instructions": "552",
+          "heap_page_instructions": "720000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "765776",
+          "reported_instructions": "765776",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "406"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "4",
+            "instructions": "320000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "2",
+            "instructions": "552"
+          },
+          {
+            "rule_id": "ic.stable.read.direct.v1",
+            "events": "2",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "8",
+            "instructions": "4824"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "127",
+            "instructions": "127"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "1926",
+            "instructions": "36967"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "6",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "400",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 2,
+        "stable_payload_bytes": 512,
+        "stable_read_calls": 2,
+        "stable_write_calls": 0,
+        "direct_read_calls": 2,
+        "native_read_calls": 0,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-prefix-many-ranges-neighbor-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-prefix-many-ranges-neighbor-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "49225",
+          "current": "37094",
+          "delta": "-12131"
+        },
+        "dynamic_instructions": {
+          "control": "4312",
+          "current": "4824",
+          "delta": "512"
+        },
+        "api_instructions": {
+          "control": "3306",
+          "current": "3306",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "1792",
+          "current": "552",
+          "delta": "-1240"
+        },
+        "heap_page_instructions": {
+          "control": "720000",
+          "current": "720000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "160000",
+          "current": "0",
+          "delta": "-160000"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "938635",
+          "current": "765776",
+          "delta": "-172859"
+        },
+        "reported_instructions": {
+          "control": "938635",
+          "current": "765776",
+          "delta": "-172859"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    },
+    {
+      "label": "vec-extend-build-verify-drop-32",
+      "control": {
+        "row": {
+          "method": "exercise",
+          "kind": 0,
+          "count": 32,
+          "label": "vec-extend-build-verify-drop-32"
+        },
+        "instructions": "1167851",
+        "ledger": {
+          "static_instructions": "52336",
+          "dynamic_instructions": "4113",
+          "api_instructions": "3754",
+          "stable_api_instructions": "67648",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1167851",
+          "reported_instructions": "1167851",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "854"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "80",
+            "instructions": "67648"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "32",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4113"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "537",
+            "instructions": "537"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "3874",
+            "instructions": "51799"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "850",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 80,
+        "stable_payload_bytes": 66048,
+        "stable_read_calls": 32,
+        "stable_write_calls": 48,
+        "direct_read_calls": 0,
+        "native_read_calls": 32,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-vec-extend-build-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-vec-extend-build-verify-drop-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "exercise",
+          "kind": 0,
+          "count": 32,
+          "label": "vec-extend-build-verify-drop-32"
+        },
+        "instructions": "1146064",
+        "ledger": {
+          "static_instructions": "31169",
+          "dynamic_instructions": "4113",
+          "api_instructions": "3754",
+          "stable_api_instructions": "67028",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1146064",
+          "reported_instructions": "1146064",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "854"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "49",
+            "instructions": "67028"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "32",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4113"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "290",
+            "instructions": "290"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "2229",
+            "instructions": "30879"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "850",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 49,
+        "stable_payload_bytes": 66048,
+        "stable_read_calls": 32,
+        "stable_write_calls": 17,
+        "direct_read_calls": 0,
+        "native_read_calls": 32,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-vec-extend-build-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-vec-extend-build-verify-drop-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "52336",
+          "current": "31169",
+          "delta": "-21167"
+        },
+        "dynamic_instructions": {
+          "control": "4113",
+          "current": "4113",
+          "delta": "0"
+        },
+        "api_instructions": {
+          "control": "3754",
+          "current": "3754",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "67648",
+          "current": "67028",
+          "delta": "-620"
+        },
+        "heap_page_instructions": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "160000",
+          "current": "160000",
+          "delta": "0"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "1167851",
+          "current": "1146064",
+          "delta": "-21787"
+        },
+        "reported_instructions": {
+          "control": "1167851",
+          "current": "1146064",
+          "delta": "-21787"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    },
+    {
+      "label": "vec-build-set-slice-verify-drop-32",
+      "control": {
+        "row": {
+          "method": "exercise",
+          "kind": 1,
+          "count": 32,
+          "label": "vec-build-set-slice-verify-drop-32"
+        },
+        "instructions": "1183855",
+        "ledger": {
+          "static_instructions": "67444",
+          "dynamic_instructions": "4113",
+          "api_instructions": "3754",
+          "stable_api_instructions": "68544",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1183855",
+          "reported_instructions": "1183855",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "854"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "112",
+            "instructions": "68544"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "32",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4113"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "697",
+            "instructions": "697"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "5156",
+            "instructions": "66747"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "850",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 112,
+        "stable_payload_bytes": 66304,
+        "stable_read_calls": 32,
+        "stable_write_calls": 80,
+        "direct_read_calls": 0,
+        "native_read_calls": 32,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-vec-build-set-slice-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-vec-build-set-slice-verify-drop-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "exercise",
+          "kind": 1,
+          "count": 32,
+          "label": "vec-build-set-slice-verify-drop-32"
+        },
+        "instructions": "1167005",
+        "ledger": {
+          "static_instructions": "51214",
+          "dynamic_instructions": "4113",
+          "api_instructions": "3754",
+          "stable_api_instructions": "67924",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1167005",
+          "reported_instructions": "1167005",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "854"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "81",
+            "instructions": "67924"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "32",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "7",
+            "instructions": "4113"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "574",
+            "instructions": "574"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "3716",
+            "instructions": "50640"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "850",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 81,
+        "stable_payload_bytes": 66304,
+        "stable_read_calls": 32,
+        "stable_write_calls": 49,
+        "direct_read_calls": 0,
+        "native_read_calls": 32,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-vec-build-set-slice-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-vec-build-set-slice-verify-drop-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "67444",
+          "current": "51214",
+          "delta": "-16230"
+        },
+        "dynamic_instructions": {
+          "control": "4113",
+          "current": "4113",
+          "delta": "0"
+        },
+        "api_instructions": {
+          "control": "3754",
+          "current": "3754",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "68544",
+          "current": "67924",
+          "delta": "-620"
+        },
+        "heap_page_instructions": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "160000",
+          "current": "160000",
+          "delta": "0"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "1183855",
+          "current": "1167005",
+          "delta": "-16850"
+        },
+        "reported_instructions": {
+          "control": "1183855",
+          "current": "1167005",
+          "delta": "-16850"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    },
+    {
+      "label": "bloom-split256-build-verify-drop-32",
+      "control": {
+        "row": {
+          "method": "exercise",
+          "kind": 2,
+          "count": 32,
+          "label": "bloom-split256-build-verify-drop-32"
+        },
+        "instructions": "1194051",
+        "ledger": {
+          "static_instructions": "75621",
+          "dynamic_instructions": "4178",
+          "api_instructions": "3404",
+          "stable_api_instructions": "70848",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1194051",
+          "reported_instructions": "1194051",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "504"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "112",
+            "instructions": "70848"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "64",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "8",
+            "instructions": "4178"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "692",
+            "instructions": "692"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "5791",
+            "instructions": "74929"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "500",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 112,
+        "stable_payload_bytes": 68608,
+        "stable_read_calls": 64,
+        "stable_write_calls": 48,
+        "direct_read_calls": 0,
+        "native_read_calls": 64,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-bloom-split256-build-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-bloom-split256-build-verify-drop-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "exercise",
+          "kind": 2,
+          "count": 32,
+          "label": "bloom-split256-build-verify-drop-32"
+        },
+        "instructions": "1183521",
+        "ledger": {
+          "static_instructions": "52891",
+          "dynamic_instructions": "12050",
+          "api_instructions": "3404",
+          "stable_api_instructions": "75176",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "160000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1183521",
+          "reported_instructions": "1183521",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "504"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "1",
+            "instructions": "80000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "50",
+            "instructions": "75176"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "32",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "11",
+            "instructions": "12050"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "394",
+            "instructions": "394"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "3206",
+            "instructions": "52497"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "500",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 50,
+        "stable_payload_bytes": 74176,
+        "stable_read_calls": 32,
+        "stable_write_calls": 18,
+        "direct_read_calls": 0,
+        "native_read_calls": 32,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-bloom-split256-build-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-bloom-split256-build-verify-drop-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "75621",
+          "current": "52891",
+          "delta": "-22730"
+        },
+        "dynamic_instructions": {
+          "control": "4178",
+          "current": "12050",
+          "delta": "7872"
+        },
+        "api_instructions": {
+          "control": "3404",
+          "current": "3404",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "70848",
+          "current": "75176",
+          "delta": "4328"
+        },
+        "heap_page_instructions": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "160000",
+          "current": "160000",
+          "delta": "0"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "1194051",
+          "current": "1183521",
+          "delta": "-10530"
+        },
+        "reported_instructions": {
+          "control": "1194051",
+          "current": "1183521",
+          "delta": "-10530"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    },
+    {
+      "label": "hll-p8-build-observe-merge-estimate-verify-drop-32",
+      "control": {
+        "row": {
+          "method": "exercise",
+          "kind": 3,
+          "count": 32,
+          "label": "hll-p8-build-observe-merge-estimate-verify-drop-32"
+        },
+        "instructions": "1455160",
+        "ledger": {
+          "static_instructions": "89441",
+          "dynamic_instructions": "8729",
+          "api_instructions": "3354",
+          "stable_api_instructions": "153636",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "320000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1455160",
+          "reported_instructions": "1455160",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "454"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "2",
+            "instructions": "160000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "2",
+            "instructions": "160000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "101",
+            "instructions": "153636"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "36",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "10",
+            "instructions": "8729"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "641",
+            "instructions": "641"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "6787",
+            "instructions": "88800"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "450",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 101,
+        "stable_payload_bytes": 151616,
+        "stable_read_calls": 36,
+        "stable_write_calls": 65,
+        "direct_read_calls": 0,
+        "native_read_calls": 36,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/profile-hll-p8-build-observe-merge-estimate-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/traces/reference-hll-p8-build-observe-merge-estimate-verify-drop-32/trace.json.gz"
+      },
+      "current": {
+        "row": {
+          "method": "exercise",
+          "kind": 3,
+          "count": 32,
+          "label": "hll-p8-build-observe-merge-estimate-verify-drop-32"
+        },
+        "instructions": "1426344",
+        "ledger": {
+          "static_instructions": "80130",
+          "dynamic_instructions": "8729",
+          "api_instructions": "3354",
+          "stable_api_instructions": "134131",
+          "heap_page_instructions": "880000",
+          "stable_page_instructions": "320000",
+          "other_known_instructions": "0",
+          "raw_instructions": "1426344",
+          "reported_instructions": "1426344",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "rules": [
+          {
+            "rule_id": "ic.api.base.v1",
+            "events": "7",
+            "instructions": "2900"
+          },
+          {
+            "rule_id": "ic.api.bytes.v1",
+            "events": "2",
+            "instructions": "454"
+          },
+          {
+            "rule_id": "ic.memory.heap.access.v1",
+            "events": "6",
+            "instructions": "480000"
+          },
+          {
+            "rule_id": "ic.memory.heap.dirty.v1",
+            "events": "5",
+            "instructions": "400000"
+          },
+          {
+            "rule_id": "ic.memory.stable.access.v1",
+            "events": "2",
+            "instructions": "160000"
+          },
+          {
+            "rule_id": "ic.memory.stable.dirty.v1",
+            "events": "2",
+            "instructions": "160000"
+          },
+          {
+            "rule_id": "ic.stable.api.v1",
+            "events": "99",
+            "instructions": "134131"
+          },
+          {
+            "rule_id": "ic.stable.read.native.v1",
+            "events": "34",
+            "instructions": "0"
+          },
+          {
+            "rule_id": "ic.wasm.bulk_length.v1",
+            "events": "10",
+            "instructions": "8729"
+          },
+          {
+            "rule_id": "ic.wasm.function_entry.v1",
+            "events": "601",
+            "instructions": "601"
+          },
+          {
+            "rule_id": "ic.wasm.static.v1",
+            "events": "5284",
+            "instructions": "79529"
+          }
+        ],
+        "apiCalls": [
+          {
+            "api": "msg_arg_data_copy",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "4",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_arg_data_size",
+            "calls": "2",
+            "base_instructions": "1000",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "msg_reply_data_append",
+            "calls": "1",
+            "base_instructions": "500",
+            "byte_instructions": "450",
+            "direct_instructions": "0"
+          },
+          {
+            "api": "performance_counter",
+            "calls": "2",
+            "base_instructions": "400",
+            "byte_instructions": "0",
+            "direct_instructions": "0"
+          }
+        ],
+        "observerInstructionDelta": "0",
+        "stable_replacement_calls": 99,
+        "stable_payload_bytes": 132151,
+        "stable_read_calls": 34,
+        "stable_write_calls": 65,
+        "direct_read_calls": 0,
+        "native_read_calls": 34,
+        "profile_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/profile-hll-p8-build-observe-merge-estimate-verify-drop-32/trace.json.gz",
+        "unprofiled_trace": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/current-run-v2/traces/reference-hll-p8-build-observe-merge-estimate-verify-drop-32/trace.json.gz"
+      },
+      "ledgerComparison": {
+        "static_instructions": {
+          "control": "89441",
+          "current": "80130",
+          "delta": "-9311"
+        },
+        "dynamic_instructions": {
+          "control": "8729",
+          "current": "8729",
+          "delta": "0"
+        },
+        "api_instructions": {
+          "control": "3354",
+          "current": "3354",
+          "delta": "0"
+        },
+        "stable_api_instructions": {
+          "control": "153636",
+          "current": "134131",
+          "delta": "-19505"
+        },
+        "heap_page_instructions": {
+          "control": "880000",
+          "current": "880000",
+          "delta": "0"
+        },
+        "stable_page_instructions": {
+          "control": "320000",
+          "current": "320000",
+          "delta": "0"
+        },
+        "other_known_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        },
+        "raw_instructions": {
+          "control": "1455160",
+          "current": "1426344",
+          "delta": "-28816"
+        },
+        "reported_instructions": {
+          "control": "1455160",
+          "current": "1426344",
+          "delta": "-28816"
+        },
+        "unexplained_instructions": {
+          "control": "0",
+          "current": "0",
+          "delta": "0"
+        }
+      }
+    }
+  ],
+  "scope": "Complete build/verify/drop or grouped lookup updates; preparation included. No no-op subtraction. No KEEP/rollback qualification.",
+  "stablePayloadDerivation": "For these wasm64 nonempty replacements, pinned catalog ic.stable.api.v1 charges 20+length. Payload bytes = rule instructions - 20*rule events, combined read+write bytes. Native/heap taxes remain separate.",
+  "catalog": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/control-run-v2/session/computation-catalog.json",
+  "beforeInspections": {
+    "control": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "999996735204203",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "185980",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "4259840",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17763"
+        },
+        "memory_size": "21319165",
+        "cycles": "999996733696203",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 223,
+            "1": 65,
+            "2": 44,
+            "3": 46,
+            "4": 137,
+            "5": 193,
+            "6": 241,
+            "7": 170,
+            "8": 236,
+            "9": 4,
+            "10": 189,
+            "11": 122,
+            "12": 223,
+            "13": 80,
+            "14": 66,
+            "15": 129,
+            "16": 137,
+            "17": 20,
+            "18": 1,
+            "19": 251,
+            "20": 35,
+            "21": 52,
+            "22": 29,
+            "23": 253,
+            "24": 210,
+            "25": 85,
+            "26": 12,
+            "27": 98,
+            "28": 153,
+            "29": 67,
+            "30": 40,
+            "31": 96
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA/KwLgGAAngOAgIQCAICAhAiAAeOKAQEBBAKAmp4BAQEAy9HakN6v4wH9m5UKAGUAAAAAAAAAy9HakN6v4wEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAA8vrZnwUBIN9BLC6JwfGq7AS9et9QQoGJFAH7IzQd/dJVDGKZQyhgAA==",
+      "rawStatusSha256": "ac27eef6d1c152cdfc3e7ecff72a129c62f2801e94271dc72b7e30dc1735db94",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "current": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "999996682988778",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "192047",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "4259840",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17762"
+        },
+        "memory_size": "21325231",
+        "cycles": "999996681480778",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 182,
+            "1": 82,
+            "2": 101,
+            "3": 5,
+            "4": 247,
+            "5": 83,
+            "6": 21,
+            "7": 189,
+            "8": 109,
+            "9": 211,
+            "10": 202,
+            "11": 16,
+            "12": 147,
+            "13": 213,
+            "14": 73,
+            "15": 123,
+            "16": 87,
+            "17": 228,
+            "18": 167,
+            "19": 109,
+            "20": 81,
+            "21": 162,
+            "22": 69,
+            "23": 243,
+            "24": 67,
+            "25": 64,
+            "26": 238,
+            "27": 8,
+            "28": 211,
+            "29": 175,
+            "30": 173,
+            "31": 117
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAr9wLgGAAngOAgIQCAICAhAiAAeKKAQEBBAKAmp4BAQEAytTn992v4wGvy5UKAGUAAAAAAAAAytTn992v4wEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAA0bXjnwUBILZSZQX3UxW9bdPKEJPVSXtX5KdtUaJF80NA7gjTr611AA==",
+      "rawStatusSha256": "440c7fcf364a0e952031374e9bb315fadc077b31e75d034971550e6a61819639",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  }
+}

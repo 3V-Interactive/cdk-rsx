@@ -1,0 +1,452 @@
+{
+  "status": "pass",
+  "audited_utc": "2026-10-18T01:21:42.807039+00:00",
+  "method": "Independent read-only CSV recount, exact per-row source dictionary comparison, direct reading/hash/byte comparison of all 26 selected Wasms and measured counterparts, source guard and receipt hash checks. No IC execution or builds in this audit.",
+  "performance_packet": {
+    "path": "research/artifacts/2026-10-18-bulk-migration/performance.json",
+    "sha256": "04ced2c331024d8402ef95bb547cf2c84b455a797902eb2ccef78dcaf7e62f56"
+  },
+  "checked_packet_references": [
+    {
+      "path": "bench/results/2026-10-18-005542/merged/provenance.json",
+      "sha256": "153fc0287e2303f85c210e8837dff3af9f348cc68da92627cce8780c5320acb3"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-expanded-build/lineage.json",
+      "sha256": "4e1e35190a210d382a7861ad5854aee379c25ed0e06397dfdaf909a8eb009ab5"
+    },
+    {
+      "path": "bench/results/2026-10-18-011218/merged/provenance.json",
+      "sha256": "2aa9fe8049161915c67cbd53a21a13ee8b1b66c278b58b596f4fa381aae5f8f6"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-api-summary.csv",
+      "sha256": "0862d811f4ca228c24f1a141a7be99491f2353a86b03f2946cd1d5a239490dfc"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-old-eleven-lineage.json",
+      "sha256": "d9d6dfcee36a98c418e016e95477e19212cfeb4a98469d9c4b66fe3563ea8b43"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/hash/evidence/qualification.json",
+      "sha256": "ca932489f272cc06006a5729023c8d46d6923504efa4e7e110c748b151e4de94"
+    }
+  ],
+  "selected_summary": {
+    "cases": 3072,
+    "samples": 9216,
+    "cohorts": 78,
+    "families": 13,
+    "trials_per_case": 3,
+    "unique_case_keys": 3072,
+    "duplicate_case_keys": 0,
+    "exact_selected_source_rows": 3072,
+    "all_three_instruction_samples_repeat_exactly": true,
+    "cases_by_family": {
+      "append-log": 192,
+      "blob": 132,
+      "bloom-filter": 108,
+      "cell": 54,
+      "deque": 222,
+      "hash-map": 384,
+      "hash-set": 270,
+      "history-ring": 174,
+      "map": 552,
+      "node-store": 186,
+      "radix-map": 306,
+      "rtree": 132,
+      "set": 360
+    }
+  },
+  "partition": {
+    "inherited_non_hash_cases": 2418,
+    "inherited_samples": 7254,
+    "fresh_hash_cases": 654,
+    "fresh_hash_samples": 1962,
+    "disjoint": true,
+    "full_cohort_matrix": "13 families x 2 placements x sizes 100/10000/100000",
+    "source_samples": [
+      {
+        "path": "bench/results/2026-10-18-005542/merged/samples.csv",
+        "sha256": "62739a1b989a58aeb88754a70460ce01bab10b09e05e0f82d660cfcd50d5b3f4",
+        "selected_samples": 7254,
+        "selected_cases": 2418,
+        "samples_per_case": 3
+      },
+      {
+        "path": "bench/results/2026-10-18-011218/merged/samples.csv",
+        "sha256": "865ff6da41724ed8a9eedf84062f2e90d134ba81fd999af082f42d107364e245",
+        "selected_samples": 1962,
+        "selected_cases": 654,
+        "samples_per_case": 3
+      }
+    ]
+  },
+  "actual_wasm_checks": {
+    "selected_read": 26,
+    "inherited_read_and_byte_compared": 22,
+    "changed_hash_read_and_byte_compared_to_fresh_measurement": 4,
+    "artifacts": [
+      {
+        "name": "append-log-retained",
+        "sha256": "0681811e3d80032dca92db52908d271481b4b84a4e93ae0ea557b6d1b7b36350",
+        "bytes": 1032267,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "append-log-stable",
+        "sha256": "6521b13f8b25e7d124a86d1f15ce32bbfdec3fa020c2a98824860debd9a9e405",
+        "bytes": 1032685,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "blob-retained",
+        "sha256": "0f479d82ae59b69c7540ee9ee2f31e9f9674455fc9959ff473cc54a73534aeab",
+        "bytes": 984022,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "blob-stable",
+        "sha256": "3c7de4dce13ca1a82aa3da3858e95bbce35db51a8215547ed7a8bec57b803d03",
+        "bytes": 983695,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "bloom-filter-retained",
+        "sha256": "07b67a12f1a2d9a5a486f821d0ae21a1d3e2dea697950d728dead5255b0b649f",
+        "bytes": 1027275,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "bloom-filter-stable",
+        "sha256": "ecb476f1644c82d159a5f4a215497b894117066d5205f6ae75971e78609e7177",
+        "bytes": 1027328,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "cell-retained",
+        "sha256": "32d0ce09762e79fe7c65e8417b6f22135994e6bfaa0e8e01876def182d7ce536",
+        "bytes": 983299,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "cell-stable",
+        "sha256": "4531da19a577d8bc70c687c094ef8178357f6740d7bb3fa2d0d15f13fb93530e",
+        "bytes": 983344,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "deque-retained",
+        "sha256": "6c65d2ddeee86b37a81de66e7dd174e91f58fc606efe217e1e7852842aed3d78",
+        "bytes": 1032217,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "deque-stable",
+        "sha256": "2d7e6cfb03d1d4e5b50a4358ce0d78c1423ed67b041744ca52e0b8b22e29be4d",
+        "bytes": 1032262,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "hash-map-retained",
+        "sha256": "fb2083651b72d96daabab17a611d608c5b3ef7f36ae91b83220fd5b4551c5b78",
+        "bytes": 1107720,
+        "evidence_run": "011218 fresh"
+      },
+      {
+        "name": "hash-map-stable",
+        "sha256": "33f8231b731d44f96dbc4712c544440370de96521ded2d20d25e6c3d8ce3aa90",
+        "bytes": 1107773,
+        "evidence_run": "011218 fresh"
+      },
+      {
+        "name": "hash-set-retained",
+        "sha256": "b946f94dda375912d71ebd5b80e9a1998e41aeedcc9b62a62a5d1d0bd3d210d8",
+        "bytes": 1085863,
+        "evidence_run": "011218 fresh"
+      },
+      {
+        "name": "hash-set-stable",
+        "sha256": "813522db08ecb76a88f45fc573d61a9167c1cb56556b89d52bc4913d68e699d0",
+        "bytes": 1085916,
+        "evidence_run": "011218 fresh"
+      },
+      {
+        "name": "history-ring-retained",
+        "sha256": "79d647756b40fcc581b518d35888efe2930e1422dad24016074adcd16d3f00a1",
+        "bytes": 1029039,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "history-ring-stable",
+        "sha256": "79ef686d2f3f586e1af1062fa2a288f28ce1265ee12a92a486c8c8e433745ab0",
+        "bytes": 1029084,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "map-retained",
+        "sha256": "b74b330f407e111223a746f11f1316a8d985f379de40e4b9a94892fd39ac9996",
+        "bytes": 1275185,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "map-stable",
+        "sha256": "76353795c603c99b676c2fb6cfabb036e24e56c7d7e775cf92c893a2f5a3b219",
+        "bytes": 1274155,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "node-store-retained",
+        "sha256": "ea63be70d25f44a7f870dbaf1fa8fed3e7ffc4fa2868223655fb4c1a8b957f6b",
+        "bytes": 1097530,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "node-store-stable",
+        "sha256": "e92b715ac721fa648ba12d0a4e453937604c273e39c5dea986b49b996b997fb5",
+        "bytes": 1097585,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "radix-map-retained",
+        "sha256": "5bb06f0273a4657fba3bab6c68a4aa6bf9c9434f08f305e0506baaacd243a674",
+        "bytes": 1091895,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "radix-map-stable",
+        "sha256": "2706ba2b0636d18f1c57cd4c63019fd32ada2774f049852a03150680c3479d7e",
+        "bytes": 1092369,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "rtree-retained",
+        "sha256": "9c17c1223c8b12073718e76bb996c18963919c721602cb3c34385cf5de973198",
+        "bytes": 1011288,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "rtree-stable",
+        "sha256": "ecfa31f76ee3f87c4503cd3edc5114eacc5b17505961d97b41bb5d28ee83acde",
+        "bytes": 1011312,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "set-retained",
+        "sha256": "59f2c4c2e77b6c1076e18a68f03f34a36422a573d75f128a6cbd2dc86b321efe",
+        "bytes": 1198660,
+        "evidence_run": "005542 exact bytes"
+      },
+      {
+        "name": "set-stable",
+        "sha256": "d4c90ce296fd04ef3393df7f230220f70b4de802e6fd4f9c52bd087626a1c1cd",
+        "bytes": 1198732,
+        "evidence_run": "005542 exact bytes"
+      }
+    ]
+  },
+  "source_checks": {
+    "selected_sdk_manifest": "research/artifacts/2026-10-18-bulk-migration/selected-sdk.sha256",
+    "selected_sdk_manifest_sha256": "08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215",
+    "actual_current_selected_sdk_inputs_equal": 361,
+    "expanded_build_manifest_inputs": 445,
+    "before_after_source_manifest_equal": true,
+    "actual_current_benchmark_and_sdk_inputs_equal": 445,
+    "expanded_build_source_manifest_sha256": "e898f7309c3674f216743844316dee4fa74b17f15b900ebcb91bf1f22b1bd11f"
+  },
+  "old_matched_preservation_scope": {
+    "families": 11,
+    "cases": 2418,
+    "lower": 34,
+    "equal": 2220,
+    "higher": 164,
+    "hash_excluded": true
+  },
+  "documentation_review": {
+    "files": [
+      "kernel.md",
+      "ver1/design/kernel.md",
+      "research/2026-10-18-bulk-construction.md"
+    ],
+    "blocking_findings": [],
+    "accepted_limits": [
+      "The 3072 cases are a disjoint selected-source evidence selection, not a new single-run canonical publication.",
+      "The changed Hash Wasms inherit no old-run evidence; their four actual measured selected artifacts match.",
+      "Matched old preservation applies to eleven families only; selected Hash has separate actual matched full/default/first-V2 controls.",
+      "Startup instruction prefix, full charged cycles, committed memory capacity and separately instrumented Store peaks remain distinct.",
+      "IC tracking cost is visible in body counters, but persistent-only range traces do not attribute all residual costs or measure heap/replica peaks.",
+      "DTS and freed capacity do not reset finite installation budgets; consuming P0/P1 and grouped Hash target policies remain rejected research.",
+      "Small accepted instruction costs and original complete-cycle outliers remain explicit."
+    ]
+  },
+  "worktree_cleanup": {
+    "no_builds_or_servers_owned_running": true,
+    "unique_required_qualification_evidence_only_in_ignored_output": false,
+    "ignored_binaries_caches_and_materialized_sdk_snapshots": "Intentional generated output; canonical fixture sources, patches, inventories, actual artifact hashes, Candid/export receipts and compressed logs are versioned. Instrumented SDK snapshots reconstruct from archived patches/modules/base pins.",
+    "additional_ignored_logs_archived": [
+      {
+        "original_ignored_path": "artifacts/allocator-baseline-allocator-server.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-baseline-allocator-server.log.gz",
+        "uncompressed_sha256": "45abd380663611a4a2f536dce92034ba6ea3c4ecd682a13ce60d58f9dca61953",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-baseline-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-baseline-build.log.gz",
+        "uncompressed_sha256": "bbcc5393c02fac3b17594ca544f08b485cc8d310d45fdd985c497e22044d7cf0",
+        "uncompressed_bytes": 1909
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-candidate-allocator-server.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-candidate-allocator-server.log.gz",
+        "uncompressed_sha256": "a539924f90fc20ffb3afeb379bf0c9f954ca751eb93d2b550b2dd0fa2bb5d944",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-candidate-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-candidate-build.log.gz",
+        "uncompressed_sha256": "f748fd9646964a3eadcd2d0e2334c66524d191fdfa7aa54e4cd7678d17d76995",
+        "uncompressed_bytes": 1916
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-controls-baseline-allocator-controls-server.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-controls-baseline-allocator-controls-server.log.gz",
+        "uncompressed_sha256": "b0edafd6ca878bd0d15d5bd203f33d0eeacba4bf12f9709de88a782ab12ac65f",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-controls-baseline-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-controls-baseline-build.log.gz",
+        "uncompressed_sha256": "7081f7ab54788b83e77cc6a1dd2df5c63050687ec0deb3de9a8c57febc6b6741",
+        "uncompressed_bytes": 1984
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-controls-candidate-allocator-controls-server.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-controls-candidate-allocator-controls-server.log.gz",
+        "uncompressed_sha256": "f34638c11c1c83e4f25521da897c26a3251874d7d8c30686b3c74f6c261f0f07",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-controls-candidate-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-controls-candidate-build.log.gz",
+        "uncompressed_sha256": "18bdc313eea5846b020fdca956c05adf21499b925d4302b6a18d2a67a61851b6",
+        "uncompressed_bytes": 1991
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-controls-runner-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-controls-runner-build.log.gz",
+        "uncompressed_sha256": "4633b03ae4566b339b66aa0db5271c050d03e940e7fb7e3e990a4de54bf67761",
+        "uncompressed_bytes": 853
+      },
+      {
+        "original_ignored_path": "artifacts/allocator-runner-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--allocator-runner-build.log.gz",
+        "uncompressed_sha256": "8305b7623a494b0d22c6586fced9c6784e1254f02152edd88142ce852497908b",
+        "uncompressed_bytes": 605
+      },
+      {
+        "original_ignored_path": "artifacts/authoring-baseline-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--authoring-baseline-build.log.gz",
+        "uncompressed_sha256": "10badf34d6ae9155fd074dcd2781c3c09f6bda63acd26041fec20e1309331b18",
+        "uncompressed_bytes": 2272
+      },
+      {
+        "original_ignored_path": "artifacts/authoring-candidate-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--authoring-candidate-build.log.gz",
+        "uncompressed_sha256": "97dc60d25bdae79e9fe3584fffac7b862c5aafa2c2c04d8f1b9673853afe02a1",
+        "uncompressed_bytes": 2273
+      },
+      {
+        "original_ignored_path": "artifacts/authoring-timed-baseline-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--authoring-timed-baseline-build.log.gz",
+        "uncompressed_sha256": "c6aeeea7348440d9c04f9741551abaf461487cafd96e872f1cb5f1233c09c4e4",
+        "uncompressed_bytes": 2299
+      },
+      {
+        "original_ignored_path": "artifacts/authoring-timed-candidate-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--authoring-timed-candidate-build.log.gz",
+        "uncompressed_sha256": "290e010b73bb99240f178ed2370d3268d4669d4e6517f02ab009cf29ac3ad718",
+        "uncompressed_bytes": 2300
+      },
+      {
+        "original_ignored_path": "artifacts/baseline-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--baseline-build.log.gz",
+        "uncompressed_sha256": "8a44af89ff47ee7415d46d1deaf3b322aa11105e5069e8738285844300edbbb7",
+        "uncompressed_bytes": 3713
+      },
+      {
+        "original_ignored_path": "artifacts/combined-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--combined-build.log.gz",
+        "uncompressed_sha256": "e24781f9b8a2945318ee687292c21c837a5bfcb82493153ae4f79524c08a9348",
+        "uncompressed_bytes": 3164
+      },
+      {
+        "original_ignored_path": "artifacts/map-candidate-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--map-candidate-build.log.gz",
+        "uncompressed_sha256": "a21a936f61ddf72b5c5c4470a4f14d819ea3d48f4910b064f4dcc5e80b82be0b",
+        "uncompressed_bytes": 2628
+      },
+      {
+        "original_ignored_path": "artifacts/payload-worst-runner-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--payload-worst-runner-build.log.gz",
+        "uncompressed_sha256": "1862ed7033ead1ad93d2bf3efdc78c980e427a61a2b5e9b82e45b7f2d4e7c602",
+        "uncompressed_bytes": 861
+      },
+      {
+        "original_ignored_path": "artifacts/runner-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--runner-build.log.gz",
+        "uncompressed_sha256": "662a91777476b2ad0d2f75b2c872a45f624488d67303a1fecc84d8a029cbf633",
+        "uncompressed_bytes": 7816
+      },
+      {
+        "original_ignored_path": "artifacts/runner-large256-build.log",
+        "archived_path": "evidence/cleanup-logs/artifacts--runner-large256-build.log.gz",
+        "uncompressed_sha256": "cf824e3d475d1daf9ca51060f1113163bb3292395330ea2823b3c39d662c4dc1",
+        "uncompressed_bytes": 234
+      },
+      {
+        "original_ignored_path": "baseline-server.log",
+        "archived_path": "evidence/cleanup-logs/baseline-server.log.gz",
+        "uncompressed_sha256": "37ad727015b33f95739c79941308f798636872bbd3502d307fbaf63ab0432535",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "consuming-baseline-server.log",
+        "archived_path": "evidence/cleanup-logs/consuming-baseline-server.log.gz",
+        "uncompressed_sha256": "d8529d1e27e14cb16bd3658603649a7885b1c2667e853b79ef4cb09d065fd16a",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "consuming-candidate-server.log",
+        "archived_path": "evidence/cleanup-logs/consuming-candidate-server.log.gz",
+        "uncompressed_sha256": "97a2bb214ea47aa763c9cf836c0ca295c0e76b8e4e28da70555bd97c05894746",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "consuming-p1-worst-server.log",
+        "archived_path": "evidence/cleanup-logs/consuming-p1-worst-server.log.gz",
+        "uncompressed_sha256": "611b19afe28a0cea2b906f84671249ff8e33cc7730366559e12fcb009c1f1670",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "map-candidate-server.log",
+        "archived_path": "evidence/cleanup-logs/map-candidate-server.log.gz",
+        "uncompressed_sha256": "0c44b910fdb54b00145d62956264f261b5ef2595cab2dbeb8715a95953024e10",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "peaks-baseline-server.log",
+        "archived_path": "evidence/cleanup-logs/peaks-baseline-server.log.gz",
+        "uncompressed_sha256": "667131f340b00167d3d276d056521e270ce88caa9d4037f38ba1a024a83cc573",
+        "uncompressed_bytes": 99
+      },
+      {
+        "original_ignored_path": "peaks-candidate-server.log",
+        "archived_path": "evidence/cleanup-logs/peaks-candidate-server.log.gz",
+        "uncompressed_sha256": "1b8d900f2992da9a7176874a64f62bd87bf67f0b4fecc0fca4a01490a444a046",
+        "uncompressed_bytes": 99
+      }
+    ]
+  },
+  "limits": "Source/receipt audit, not a fresh performance run. It establishes exact selected artifact evidence scope; it does not qualify arbitrary application graphs, production boundary capacity, replica peak memory, checkpoint restart or universally lower full installation charges."
+}

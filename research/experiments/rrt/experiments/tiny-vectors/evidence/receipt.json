@@ -1,0 +1,174 @@
+{
+  "status": "HOLD adoption; all authorized native/SDK/ABI/Four/Chat gates complete; known Four throughput regression retained",
+  "runtime": "76a54fcf622112bb4698945728078f1e3254f430",
+  "tests": "b88e3f15741233ab0b3946998e004ac05db9489c",
+  "native_engine_fixture": "ed5f9c6aad89b04b872d9142200345d9f20203b5",
+  "base": "c44a48cbc4f3db7a513b3c23a9e24f00d17044c8",
+  "lifecycle_fixture": "25adf0b0",
+  "abi1_control": "0ef76588",
+  "native_checks_pass": 117,
+  "sdk_rows": 96,
+  "sdk_intervals": 288,
+  "sdk_calls": 2568,
+  "native_abba_processes_per_screen": 20,
+  "source_contract": "40B slot, explicit ABI1\u21922, no migration/legacy, canonical encodings unchanged",
+  "native_raw_replay": "../verify-native.py",
+  "files": {
+    "abi-build-receipt.json.gz": {
+      "bytes": 1093,
+      "sha256": "78e7784f71f58fbf52d77135aca3614a4e63b2cf1cbc4ffe5cf825a1d7bafff3"
+    },
+    "abi-initial-failure.json.gz": {
+      "bytes": 3125,
+      "sha256": "54361091f44d0fc88e83fd881dad5af3fc548472ee5af89e0ed12fc10c114350"
+    },
+    "abi-result.json.gz": {
+      "bytes": 3176,
+      "sha256": "13eb6dc4f628894098e9d3d801780d99b32640fc5eb6ef01ed2ea45ed669862c"
+    },
+    "abi-source-map-abi1.json.gz": {
+      "bytes": 15618,
+      "sha256": "58b532f501be1bfd694d73fd10dd4539733148f6ca757a0ecc84f848360c310f"
+    },
+    "abi-source-map-abi2.json.gz": {
+      "bytes": 15619,
+      "sha256": "19cd221f29c9ebe490d2268eb7fcbdc63febb07666e8f67d63016c94ee11c41e"
+    },
+    "abi-source-map-replacement.json.gz": {
+      "bytes": 15619,
+      "sha256": "19cd221f29c9ebe490d2268eb7fcbdc63febb07666e8f67d63016c94ee11c41e"
+    },
+    "chat-comparison.json.gz": {
+      "bytes": 7237,
+      "sha256": "0abc5150cb97682041f444249943dc4c49f1d3ae17101dee656aee1a833145ad"
+    },
+    "chat-independent-review.json": {
+      "bytes": 10849,
+      "sha256": "26e78532bd8faaf20e4bd8661f50aa3aafc695443693101f28a1b99b901fc0e8"
+    },
+    "full16-comparison.json.gz": {
+      "bytes": 1115,
+      "sha256": "9a836f80ca8bac0387984772468442aac1e8896a4f3a4ee1db2deb3afdbd4bc5"
+    },
+    "full16-independent-review.json": {
+      "bytes": 1811,
+      "sha256": "f09281521806f48d6d976d2b14c8fd1a8a97f30a8e7b6c236255d90bad04977d"
+    },
+    "full8-comparison.json.gz": {
+      "bytes": 1990,
+      "sha256": "12e691aa4159de3c14e7ce69d4baea71b568e3284aaf625e69e7c99aff6c50f6"
+    },
+    "full8-independent-review.json": {
+      "bytes": 2546,
+      "sha256": "20ac02a8be2b9dbf6ffdbdee8269c19b76843fe95b853faa3677d6eff46705bb"
+    },
+    "ic-index.json": {
+      "bytes": 30103,
+      "sha256": "97ea187b5bc12f3ce3475491218a16d7e155361ee2e34f18b765fb8917d02a31"
+    },
+    "ic-raw-and-provenance.tar.gz": {
+      "bytes": 1723946,
+      "sha256": "c4b2e3ed241cb675118dfd736dd9a13f8e204f6a6d76b3bdd42332a655c5d4d6"
+    },
+    "lifecycle-independent-review.json": {
+      "bytes": 2037,
+      "sha256": "97f47571f1f8a939afb14423ba5a4a2a3cf2046338af834c0e3d4a96d61c9d94"
+    },
+    "native-index.json": {
+      "bytes": 8904,
+      "sha256": "23c2d0c3dfdabd22807a47bac8f38cef18b580a3ba5a132e755344a6a0148a21"
+    },
+    "native-raw.tar.gz": {
+      "bytes": 67618,
+      "sha256": "f1651a36ee57a3c455822adb600726461af6a09e41c4d33078244edfedb6aad1"
+    },
+    "production.patch": {
+      "bytes": 10895,
+      "sha256": "0ab68eb6f7f11304c53ba3eb08f148d733dae194b50960c15110e41c236bcebb"
+    },
+    "round-trajectory.json": {
+      "bytes": 28451,
+      "sha256": "6363671503ad32fd99c77b9a225f64e2a442dacf732176f3c6986c52c06bf963"
+    },
+    "sdk-artifacts.json.gz": {
+      "bytes": 678,
+      "sha256": "c4be91b56c6a6f902d81a4750e53377d12b4985519268d023bb796f735b47726"
+    },
+    "sdk-comparison.json.gz": {
+      "bytes": 3299,
+      "sha256": "c76c1a5fa84af11ee55a07aefaa28ff0f1f1a8249f3705323611e054e82b30fc"
+    },
+    "sdk-independent-review.json": {
+      "bytes": 1396,
+      "sha256": "f96e26218715c03ea72be32982225ac3305271c6315d15033d0b659f8651c5df"
+    },
+    "sdk-launch.json.gz": {
+      "bytes": 1103,
+      "sha256": "a2bcfd666016a91bb7165fefacb879ad607931e5a7b7a44e180f94388d068bb9"
+    },
+    "sdk-observer-reuse.json.gz": {
+      "bytes": 189,
+      "sha256": "9a4c5665bf7c9e4943b918ea1ad2f3e6ae9a5eac060aab3f13ce861d2c8a6b7a"
+    },
+    "sdk-results.json.gz": {
+      "bytes": 39361,
+      "sha256": "4a010246a6ee7174f5d16c6632703554e0251752cb953de7f66c2830c34da2e9"
+    },
+    "sdk-source-after-build.json.gz": {
+      "bytes": 16834,
+      "sha256": "3cc666f303ed713396ee0ef78e633f91952d9db86af70da35559d09fee2a6fb4"
+    },
+    "sdk-source-after-run.json.gz": {
+      "bytes": 16834,
+      "sha256": "3cc666f303ed713396ee0ef78e633f91952d9db86af70da35559d09fee2a6fb4"
+    },
+    "sdk-source-before.json.gz": {
+      "bytes": 16834,
+      "sha256": "3cc666f303ed713396ee0ef78e633f91952d9db86af70da35559d09fee2a6fb4"
+    },
+    "short-comparison.json.gz": {
+      "bytes": 1640,
+      "sha256": "c8aa517d21ad4735dc38116170c5fa2c900b7472c8f64264b1d6e948dc8b41b9"
+    },
+    "transition-shapes.json": {
+      "bytes": 7334,
+      "sha256": "0dc0da28cb0c2e1d532a7527686c1c6b81213dfad5965f409ec6fd92377d61f1"
+    }
+  },
+  "all_authorized_execution_complete": true,
+  "no_further_builds_planned": true,
+  "abi_actual_checks": 9,
+  "chat_api_checks": 15,
+  "chat_exact_commits": 79920,
+  "qualification_limits": [
+    "Native mechanism gains do not project to IC throughput",
+    "Four8 ordinary212\u2192214 and observer212\u2192218 rounds; Four16 ordinary167\u2192174",
+    "Full8 candidate ordinary/observer placement differs; Chat control and candidate placements differ",
+    "Management Wasm allocation is not live Store payload or resident RAM",
+    "Per-round driver-ready, physical-handler and deadline histories are unavailable; causal turn-order attribution remains open",
+    "Large frozen source blobs and Wasm images are retained at shared raw paths, not duplicated in compact packet"
+  ],
+  "timings_seconds": {
+    "native_broad_checks": 25.47126392798964,
+    "sdk_canonical_builds": 21.25968403898878,
+    "sdk_execution": 18.991351453005336,
+    "four_canonical_build": 179.53716110700043,
+    "chat_canonical_build": 52.854819197033066,
+    "abi_canonical_builds": 38.408579877985176,
+    "abi_execution": 6.163203068,
+    "chat_api_process": 33.06495081004687,
+    "chat_ordinary_process": 372.98400568403304,
+    "chat_observer_process": 374.12027291202685
+  },
+  "retained_shared_raw_artifacts": [
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-fourcans-canonical",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-fourcans",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-fourcans-outer",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-chat-canonical",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-chat",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-chat-outer",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/tiny-vectors-lifecycle"
+  ],
+  "build_targets": "Heavy pair fully released to SDK after Chat canonical; SDK pair released after SDK96; const-sha native idle/warm, no active Cargo jobs in this lane",
+  "verification": "python3 rrt/research/experiments/tiny-vectors/verify-native.py"
+}

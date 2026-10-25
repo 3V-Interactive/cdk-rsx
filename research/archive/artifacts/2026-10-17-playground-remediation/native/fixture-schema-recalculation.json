@@ -1,0 +1,27 @@
+{
+  "method": "Independent Python hashlib SHA-256 and struct LE64 framing, following ContractHash and finite descriptor graph encoding; no Rust-generated fixture output used.",
+  "record": {
+    "fields": [
+      [
+        "counter",
+        492416764,
+        "u32"
+      ],
+      [
+        "enabled",
+        2117141633,
+        "bool"
+      ]
+    ],
+    "canonical_maximum_bytes": 33
+  },
+  "full_contract": "4479012ea5071d819e2a6f8c08e30b7365c766270a0298e1c764ca231a6d548c",
+  "compact_schema_hex": "811d07a52e017944",
+  "canonical_header_hex": "44 79 01 2e a5 07 1d 81",
+  "unchanged_bytes_after_header": "02 00 00 00 fc ae 59 1d 04 00 00 00 78 56 34 12 81 04 31 7e 01 00 00 00 01",
+  "specification_inputs": {
+    "ver1/crates/cdk-rsx-store/src/codec/contract.rs": "52cac3e69b454448917857ce0f74097c134b36f03161d233268d8d8a6bd60c5a",
+    "ver1/crates/cdk-rsx-store/src/codec/graph.rs": "796ef41999ceae369a7ecab29bfaefbe438a05ae60d242a8937fd4e987d61504",
+    "ver1/crates/cdk-rsx-store-derive/src/graph.rs": "ec8b2d334a6fe3d6c2f24afbc3dca37447be199e4a4fc71d85613c0ddf83a52b"
+  }
+}

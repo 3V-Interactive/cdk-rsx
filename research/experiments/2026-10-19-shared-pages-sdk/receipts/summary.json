@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "code_base": "be687a225fa71d6312e44c0dab2e1d2fe4f19731",
+  "git_head_at_build": "ab7cc3dc20b85b81f1cc8ab86d0a7b1486ff3337",
+  "source_files": 436,
+  "cohorts": 8,
+  "intervals": 96,
+  "measured_updates": 856,
+  "candidate_protocols": {
+    "rsx-retained": "wire",
+    "rsx-stable": "wire",
+    "rsx-heap": "wire",
+    "upstream-stable": "reference-candid"
+  },
+  "reused_upstream_guest_and_historical_receipt_exact": true,
+  "source_build_run_hashes_unchanged": true,
+  "build_seconds": 74.83589935302734,
+  "run_seconds": 14.640015840530396,
+  "comparisons": {
+    "first-ten": {
+      "rsx-heap": {
+        "baseline_instructions": 311766443,
+        "candidate_instructions": 268065190,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": -14.017304934899622
+      },
+      "rsx-retained": {
+        "baseline_instructions": 315497208,
+        "candidate_instructions": 287912283,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": -8.743318260997102
+      },
+      "rsx-stable": {
+        "baseline_instructions": 310393778,
+        "candidate_instructions": 306110790,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": -1.379856267608559
+      },
+      "upstream-stable": {
+        "baseline_instructions": 426177970,
+        "candidate_instructions": 426177970,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": 0.0
+      }
+    },
+    "296f": {
+      "rsx-heap": {
+        "baseline_instructions": 271615422,
+        "candidate_instructions": 268065190,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": -1.307080420492468
+      },
+      "rsx-retained": {
+        "baseline_instructions": 309917475,
+        "candidate_instructions": 287912283,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": -7.100339211269069
+      },
+      "rsx-stable": {
+        "baseline_instructions": 303308329,
+        "candidate_instructions": 306110790,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": 0.9239644058703034
+      },
+      "upstream-stable": {
+        "baseline_instructions": 426177970,
+        "candidate_instructions": 426177970,
+        "updates": 214,
+        "intervals": 24,
+        "instruction_change_percent": 0.0
+      }
+    }
+  },
+  "scope": "Successful populated SDK calls only; combined public codec/runtime/Store change. Observed end-of-wrapper instructions and whole-call cycles remain distinct. The observer adds a small counter/call overhead; it does not count scheduler-only round work. This SDK screen is a tradeoff measurement, not the complete Heavy16 selection."
+}

@@ -1,0 +1,469 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+index df090cd54c7633c641eed8fe5360ed411b5630d7..f4c7411c230185263ee4ac6dd7deacf9eee1f41d 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+@@ -539,7 +539,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         Ok(())
+     }
+     fn save_node(&self, e: &Execution<D, E>, n: Node<D, E>) -> Result<()> {
+-        e.nodes.write(self.state.scope())?.insert(n.id, n);
++        e.nodes.write(self.state.scope())?.insert(n);
+ 
+         Ok(())
+     }
+@@ -954,7 +954,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+             signature: (F::SIGNATURE).into(),
+             input: input.clone(),
+             created_at: now,
+-            nodes: SavedRc::new(RetainedCell::new(SavedMap::new())),
++            nodes: SavedRc::new(RetainedCell::new(Mem::NodeTable::new())),
+             status: SharedStatus::Running,
+             finished_at: (None).into(),
+             expiry: (None).into(),
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/mod.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/mod.rs
+index c6caeed8f8c3c391f2d277c4dd10620ebf8016cb..a826f0f13134441104050d6b3b153f568465fbc2 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/mod.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/mod.rs
+@@ -4,6 +4,7 @@
+ //! those live declarations. There is one workflow-state module per typed engine,
+ //! not one module per execution, node, request or payload.
+ pub(crate) mod cell;
++mod node_table;
+ pub mod v1;
+ pub use v1 as current;
+ pub use v1::PayloadContract;
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/node_table.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/node_table.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..11862fb54ad39af6f2cb9431b2398f2452980676
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/node_table.rs
+@@ -0,0 +1,229 @@
++//! Sorted storage for the small live node set of one execution. The saved
++//! carrier is declared in v1; this interpretation is part of its source contract.
++use super::current::{Node, NodeTable};
++use srrt_arena::{RetainedData, Vec};
++use std::ops::{Bound, RangeBounds};
++
++impl<D: RetainedData, E: RetainedData> NodeTable<D, E> {
++    pub(crate) const fn new() -> Self {
++        Self {
++            entries: Vec::new(),
++        }
++    }
++
++    pub(crate) fn len(&self) -> usize {
++        self.entries.len()
++    }
++
++    pub(crate) fn get(&self, id: &u32) -> Option<&Node<D, E>> {
++        self.entries
++            .binary_search_by_key(id, |node| node.id)
++            .ok()
++            .map(|index| &self.entries[index])
++    }
++
++    /// Existing rows are replaced without moving their neighbors or allocating.
++    /// New monotonic IDs append; a reinserted old ID still gets sorted normally.
++    pub(crate) fn insert(&mut self, node: Node<D, E>) -> Option<Node<D, E>> {
++        if self.entries.last().is_none_or(|last| last.id < node.id) {
++            self.reserve_one();
++            self.entries.push(node);
++            return None;
++        }
++        match self
++            .entries
++            .binary_search_by_key(&node.id, |saved| saved.id)
++        {
++            Ok(index) => Some(std::mem::replace(&mut self.entries[index], node)),
++            Err(index) => {
++                self.reserve_one();
++                self.entries.insert(index, node);
++                None
++            }
++        }
++    }
++
++    fn reserve_one(&mut self) {
++        if self.entries.len() == self.entries.capacity() {
++            // Vec's default minimum would reserve four large Nodes. Keep the
++            // common singleton compact, then grow geometrically with live size.
++            let additional = self.entries.len().max(1);
++            self.entries.reserve_exact(additional);
++        }
++    }
++
++    pub(crate) fn remove(&mut self, id: &u32) -> Option<Node<D, E>> {
++        let index = self.entries.binary_search_by_key(id, |node| node.id).ok()?;
++        let removed = self.entries.remove(index);
++        if self.entries.is_empty() {
++            // Completed executions retain their result, not an empty node buffer.
++            self.entries = Vec::new();
++        }
++        Some(removed)
++    }
++
++    pub(crate) fn values(&self) -> std::slice::Iter<'_, Node<D, E>> {
++        self.range(..)
++    }
++
++    pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> std::slice::Iter<'_, Node<D, E>> {
++        use Bound::{Excluded, Included, Unbounded};
++        match (range.start_bound(), range.end_bound()) {
++            (Included(start) | Excluded(start), Included(end) | Excluded(end)) => {
++                assert!(start <= end, "range start is greater than range end");
++                assert!(
++                    start != end
++                        || !matches!(
++                            (range.start_bound(), range.end_bound()),
++                            (Excluded(_), Excluded(_))
++                        ),
++                    "range start and end are equal and excluded"
++                );
++            }
++            _ => {}
++        }
++        let start = match range.start_bound() {
++            Unbounded => 0,
++            Included(id) => self.entries.partition_point(|node| node.id < *id),
++            Excluded(id) => self.entries.partition_point(|node| node.id <= *id),
++        };
++        let end = match range.end_bound() {
++            Unbounded => self.entries.len(),
++            Included(id) => self.entries.partition_point(|node| node.id <= *id),
++            Excluded(id) => self.entries.partition_point(|node| node.id < *id),
++        };
++        self.entries[start..end].iter()
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::super::current::{Phase, StoredOption};
++    use super::*;
++    use srrt_arena::Rc;
++    use std::collections::BTreeMap;
++
++    fn node(id: u32, value: u64) -> Node<u64, u64> {
++        Node {
++            id,
++            parent: StoredOption::None,
++            step: 0,
++            data: Rc::new(value),
++            visit: 0,
++            visit_finished: false,
++            phase: Phase::Ready,
++            task: StoredOption::None,
++            wake: StoredOption::None,
++            queued: false,
++            continuation: StoredOption::None,
++            producer: StoredOption::None,
++            children: StoredOption::None,
++            results: StoredOption::None,
++            remaining: 0,
++        }
++    }
++
++    fn entries(table: &NodeTable<u64, u64>) -> std::vec::Vec<(u32, u64)> {
++        table.values().map(|node| (node.id, *node.data)).collect()
++    }
++
++    #[test]
++    fn singleton_replacement_and_removal_keep_sharing_without_spare_rows() {
++        let mut table = NodeTable::new();
++        assert_eq!(table.entries.capacity(), 0);
++        let first = node(u32::MAX, 41);
++        let shared = first.data.clone();
++        assert!(table.insert(first).is_none());
++        assert_eq!(table.entries.capacity(), 1);
++        assert!(Rc::ptr_eq(&table.get(&u32::MAX).unwrap().data, &shared));
++        let buffer = table.entries.as_ptr();
++        let old = table.insert(node(u32::MAX, 42)).unwrap();
++        assert!(Rc::ptr_eq(&old.data, &shared));
++        assert_eq!(table.entries.as_ptr(), buffer);
++        assert_eq!(table.entries.capacity(), 1);
++        assert_eq!(*table.remove(&u32::MAX).unwrap().data, 42);
++        assert_eq!(table.entries.capacity(), 0);
++        assert_eq!(table.len(), 0);
++        assert!(table.get(&u32::MAX).is_none());
++        assert!(table.remove(&u32::MAX).is_none());
++    }
++
++    #[test]
++    fn sparse_out_of_order_replacements_and_removals_match_ordered_map() {
++        let mut table = NodeTable::new();
++        let mut expected = BTreeMap::new();
++        for i in 0u32..128 {
++            let id = i.wrapping_mul(0x9e37_79b9);
++            assert!(table.insert(node(id, u64::from(i))).is_none());
++            expected.insert(id, u64::from(i));
++        }
++        assert_eq!(table.len(), 128);
++        assert_eq!(
++            entries(&table),
++            expected
++                .iter()
++                .map(|(&id, &value)| (id, value))
++                .collect::<std::vec::Vec<_>>()
++        );
++        let capacity = table.entries.capacity();
++        for i in (0u32..128).step_by(3) {
++            let id = i.wrapping_mul(0x9e37_79b9);
++            let old = table.insert(node(id, u64::from(i) + 1000)).unwrap();
++            assert_eq!(*old.data, expected.insert(id, u64::from(i) + 1000).unwrap());
++        }
++        assert_eq!(table.entries.capacity(), capacity);
++        for i in (0u32..128).step_by(2) {
++            let id = i.wrapping_mul(0x9e37_79b9);
++            assert_eq!(
++                *table.remove(&id).unwrap().data,
++                expected.remove(&id).unwrap()
++            );
++        }
++        // Reinsert old sparse IDs after removals; append-only is not assumed.
++        for id in [0, u32::MAX - 1, u32::MAX] {
++            let old = table.insert(node(id, 2000)).map(|node| *node.data);
++            assert_eq!(old, expected.insert(id, 2000));
++        }
++        assert_eq!(
++            entries(&table),
++            expected
++                .iter()
++                .map(|(&id, &value)| (id, value))
++                .collect::<std::vec::Vec<_>>()
++        );
++        for (&id, &value) in &expected {
++            assert_eq!(*table.get(&id).unwrap().data, value);
++        }
++    }
++
++    #[test]
++    fn inclusive_exclusive_and_maximum_id_ranges_keep_ascending_order() {
++        use Bound::{Excluded, Included, Unbounded};
++        let mut table = NodeTable::new();
++        let mut expected = BTreeMap::new();
++        for id in [u32::MAX, 9, 0, u32::MAX - 1, 3] {
++            table.insert(node(id, u64::from(id)));
++            expected.insert(id, u64::from(id));
++        }
++        for bounds in [
++            (Unbounded, Unbounded),
++            (Included(3), Excluded(u32::MAX)),
++            (Excluded(3), Included(u32::MAX)),
++            (Included(u32::MAX), Included(u32::MAX)),
++            (Excluded(u32::MAX), Unbounded),
++            (Included(4), Excluded(8)),
++            (Included(9), Excluded(9)),
++            (Excluded(9), Included(9)),
++        ] {
++            let actual = table
++                .range(bounds)
++                .map(|node| (node.id, *node.data))
++                .collect::<std::vec::Vec<_>>();
++            let reference = expected
++                .range(bounds)
++                .map(|(&id, &value)| (id, value))
++                .collect::<std::vec::Vec<_>>();
++            assert_eq!(actual, reference);
++        }
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/v1.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/v1.rs
+index f8f919126ae21f6ff1c97748bac46026e2bd6c92..a8792161855fd7f1cb05bd3b012f27410b6818e2 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/v1.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/v1.rs
+@@ -71,7 +71,11 @@ unsafe impl<D: PayloadContract, E: PayloadContract> srrt_store::ModuleMemory for
+     type Children = ();
+     const CONTRACT: [u8; 32] = srrt_abi::semantic_contract(
+         "takt/workflow/memory/v1",
+-        &[include_str!("v1.rs"), include_str!("cell.rs")],
++        &[
++            include_str!("v1.rs"),
++            include_str!("cell.rs"),
++            include_str!("node_table.rs"),
++        ],
+         &[D::CONTRACT, E::CONTRACT],
+     );
+     fn physical_contract() -> [u8; 32] {
+@@ -343,7 +347,14 @@ pub(crate) struct Node<D: RetainedData, E: RetainedData> {
+     pub results: StoredOption<Rc<Cell<Map<u32, SharedOutcome<D, E>>>>>,
+     pub remaining: u32,
+ }
+-pub(crate) type Nodes<D, E> = Rc<Cell<Map<u32, Node<D, E>>>>;
++/// Sorted live nodes only. IDs remain the full monotonic execution-local u32;
++/// neither their magnitude nor removed IDs determine allocation size.
++#[repr(C)]
++#[derive(RetainedData)]
++pub(crate) struct NodeTable<D: RetainedData, E: RetainedData> {
++    pub(super) entries: Vec<Node<D, E>>,
++}
++pub(crate) type Nodes<D, E> = Rc<Cell<NodeTable<D, E>>>;
+ #[repr(C)]
+ #[derive(Clone, RetainedData)]
+ pub(crate) struct Execution<D: RetainedData, E: RetainedData> {
+@@ -459,7 +470,11 @@ unsafe impl srrt_store::ModuleMemory for RuntimeMemory {
+     type Children = ();
+     const CONTRACT: [u8; 32] = srrt_abi::semantic_contract(
+         "takt/runtime/memory/v1",
+-        &[include_str!("v1.rs"), include_str!("cell.rs")],
++        &[
++            include_str!("v1.rs"),
++            include_str!("cell.rs"),
++            include_str!("node_table.rs"),
++        ],
+         &[],
+     );
+     fn physical_contract() -> [u8; 32] {
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
+index 8adb546c3534013e082e28e301235e64c102c3c3..54f7db1b24f22cd5a9e50e81265cf54d2fd01a72 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
+@@ -325,6 +325,127 @@ fn branch_ids_terminal_payload_and_history_survive_each_turn() -> Result<()> {
+     Ok(())
+ }
+ #[test]
++fn repeated_parallel_rounds_keep_sparse_lifetime_ids_with_three_live_nodes() -> Result<()> {
++    let host = setup(
++        Settings {
++            max_nodes: 3,
++            ..Default::default()
++        },
++        RuntimeSettings::default(),
++    )?;
++    host.run(|app| {
++        app.first().send(&ParallelRounds, 140, 0, 0)?.unwrap();
++        Ok(())
++    })?;
++    let mut children = std::collections::BTreeSet::new();
++    let mut finished = false;
++    for now in 1..2000 {
++        finished = host.run(|app| {
++            assert!(matches!(
++                app.first().run_one(&ParallelRounds, now)?,
++                Run::Progress
++            ));
++            let saved = app.first().snapshot(0)?.unwrap();
++            assert!(saved.nodes.len() <= 3);
++            assert!(
++                saved
++                    .nodes
++                    .windows(2)
++                    .all(|pair| pair[0].key.node < pair[1].key.node)
++            );
++            for node in &saved.nodes {
++                children.extend(node.children.iter().copied());
++            }
++            if matches!(saved.status, Status::Running) {
++                return Ok(false);
++            }
++            assert_eq!(saved.status, Status::Succeeded(0));
++            assert!(saved.nodes.is_empty());
++            Ok(true)
++        })?;
++        if finished {
++            break;
++        }
++    }
++    assert!(finished, "bounded repeated parallel graph completed");
++    assert_eq!(
++        children.into_iter().collect::<Vec<_>>(),
++        (1..=280).collect::<Vec<_>>()
++    );
++    Ok(())
++}
++
++struct FanoutLimit {
++    branches: usize,
++}
++impl Definition for FanoutLimit {
++    type Data = u64;
++    type Error = u32;
++    const ID: &'static str = "tests.node-capacity";
++    const VERSION: u32 = 1;
++    const START: u32 = 0;
++    fn kind(&self, _: u32) -> NodeKind {
++        NodeKind::Control
++    }
++    fn step(&self, node: u32, data: &u64, _: &Context) -> Step<u64, u32> {
++        if node == 0 {
++            Step::Parallel {
++                branches: (0..self.branches).map(|i| (1, i as u64)).collect(),
++                next: Some(2),
++            }
++        } else {
++            Step::Succeed(*data)
++        }
++    }
++    fn join(&self, _: u32, _: &u64, values: &[u64]) -> u64 {
++        values.len() as u64
++    }
++}
++
++#[test]
++fn maximum_live_node_capacity_admits_128_and_rejects_the_next_before_branches() -> Result<()> {
++    for branches in [127, 128] {
++        let host = setup(
++            Settings {
++                max_nodes: 128,
++                ..Default::default()
++            },
++            RuntimeSettings::default(),
++        )?;
++        let definition = FanoutLimit { branches };
++        host.run(|app| {
++            app.first().send(&definition, 0, 0, 0)?.unwrap();
++            assert!(matches!(
++                app.first().run_one(&definition, 1)?,
++                Run::Progress
++            ));
++            let saved = app.first().snapshot(0)?.unwrap();
++            if branches == 128 {
++                assert_eq!(saved.status, Status::Failed(Failure::Capacity));
++                assert!(saved.nodes.is_empty());
++                assert_eq!(app.runtime().workflow_metrics()?.entered, 1);
++                return Ok(());
++            }
++            assert_eq!(saved.nodes.len(), 128);
++            assert_eq!(
++                saved.nodes.iter().map(|n| n.key.node).collect::<Vec<_>>(),
++                (0..128).collect::<Vec<_>>()
++            );
++            for _ in 0..500 {
++                if matches!(app.first().run_one(&definition, 2)?, Run::Idle) {
++                    break;
++                }
++            }
++            assert_eq!(
++                app.first().snapshot(0)?.unwrap().status,
++                Status::Succeeded(127)
++            );
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++#[test]
+ fn admission_caps_shared_across_typed_engines() -> Result<()> {
+     let h = setup(
+         Settings::default(),
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/lib.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/lib.rs
+index 285d0fd6aee1d03be4832d64e4f4fbb9b9ed4907..23c75d665cdfae30d68053af53a541f7f1c475ad 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/lib.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/lib.rs
+@@ -204,7 +204,7 @@ mod tests {
+         assert_eq!(copy_task.key, key);
+         assert_eq!(copy_task.attempt, 6);
+         assert!(copy_task.uncertain);
+-        let nodes = Rc::new(Cell::new(Map::new()));
++        let nodes = Rc::new(Cell::new(NodeTable::new()));
+         let history = Rc::new(Cell::new(Queue::with_capacity(2)));
+         let execution = Execution {
+             id: 2,
+@@ -231,7 +231,7 @@ mod tests {
+         let mut state = State::default();
+         image
+             .with(|scope| {
+-                nodes.write(scope)?.insert(node.id, node);
++                nodes.write(scope)?.insert(node);
+                 results
+                     .write(scope)?
+                     .insert(0, SharedOutcome::Ok(Rc::new(15)));

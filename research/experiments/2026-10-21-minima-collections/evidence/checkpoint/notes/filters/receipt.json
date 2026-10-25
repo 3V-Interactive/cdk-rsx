@@ -1,0 +1,68 @@
+{
+  "base": "c2e3b59e",
+  "foundation_commits": [
+    "a1661f57",
+    "32f6c69a"
+  ],
+  "owned_commits": {
+    "bitmap_prefix": "c8932bb0",
+    "shared_hash": "95ce9d7c",
+    "bloom": "3fff615a"
+  },
+  "native": {
+    "command": "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections-minima --offline --locked",
+    "unit_tests_passed": 26,
+    "compile_fail_doctests_passed": 1,
+    "exit_code": 0,
+    "scope": "filters modules only; local lib declarations excluded from commits"
+  },
+  "toolchain": {
+    "release": "1.101.0-nightly",
+    "commit": "7df81381d027710708209f36b98d11b1c88f8d2e",
+    "host": "x86_64-unknown-linux-gnu",
+    "rustup": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "cargo_home": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "isolated_target": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/filters"
+  },
+  "fixed_layouts": {
+    "bitmap": "LSB-first bit per u64 ID; 32768 IDs per 4096B node; no node header",
+    "prefix": "LE u64 prefix per input; 512 entries per 4096B node; retained length and total",
+    "bloom": "eight LE u32 lanes per 32B split block; 128 split blocks per 4096B node; XXH64 seed0 over exact FixedKey bytes"
+  },
+  "bloom_sample": {
+    "inserted_even_keys": 16384,
+    "known_absent_odd_keys": 16384,
+    "split_blocks": 1024,
+    "logical_bits_per_key": 16,
+    "false_negatives": 0,
+    "false_positives": 18,
+    "false_positive_percent": 0.10986328125,
+    "grouped_distinct_4096B_nodes": 8,
+    "source": "native-bloom.log",
+    "qualification": "finite deterministic sample, not a universal rate guarantee"
+  },
+  "reference": {
+    "parquet": "https://parquet.apache.org/docs/file-format/bloomfilter/",
+    "xxhash_spec": "https://github.com/Cyan4973/xxHash/blob/v0.8.3/doc/xxhash_spec.md",
+    "xxhash_reference_header": "https://raw.githubusercontent.com/Cyan4973/xxHash/v0.8.3/xxhash.h",
+    "goldens": "51 boundary-length/seed hashes +7 u64LE hashes +7 block/lane masks; original upstream license retained in reference header",
+    "oracle_hashes": {
+      "xxhash-v0.8.3.h": "17973c0dc49d9854ca26caa191f0e12f7a424b68858d9a78de3860d959d85e4b",
+      "vectors.c": "7c06a4ab6038d36956491af04a730bd9569041236473b113cf52a85f143bc55d",
+      "vectors.txt": "45892fea6f0d1e57a0b034aa993c57674a317670d576f4596ab76761c86cb916",
+      "vectors": "bf82e3bf7a458f5f56428e93840c2d30a9959b52539300f1d75b3b1292c09634"
+    },
+    "independent_review": "../review/xxh64/result.json reports 1747 independent C/Rust agreements"
+  },
+  "owned_source_sha256": {
+    "bitmap_set.rs": "16d9fee6f837edb96a1c6611ad5a9686b5f1e41ab0cc6012db8b86bf8724171b",
+    "bitmap_set_tests.rs": "c26b88cfb42999d0bee0cc84126bb770e65e558076a385f97f7bfc8369ffc3e5",
+    "prefix_sums.rs": "795767f941e7521c59edb61b004a5c824696b866732d647ce03866beb47e6a9b",
+    "prefix_sums_tests.rs": "f3737177d97df90a0ef8191dee87a85a38822ee9b7afd3c6939093a3e32ba7f5",
+    "hash.rs": "eebbe67d447465d8966a057c5ced583e278c1e42562c34303bf96ab22075ab23",
+    "hash_tests.rs": "622c915b1be0a7b8e08f3aa48a3a43f9fe5713d5ab6074dea18af7d950df6fbb",
+    "bloom_filter.rs": "3dd7745205bbd879c12e49edd48504bc5c42720e8d3e9e92831d8ae37385af7e",
+    "bloom_filter_tests.rs": "7d97d339a75a57f3f21bc25212e722cbb9f1df0232f1abcdccdd196b93c6ac78"
+  },
+  "actual_ic": "Parent owns matched complete instructions, latency, page traces, and Bloom+FrozenHash avoided-exact-lookup benchmarks. Native provider counts are not IC costs."
+}

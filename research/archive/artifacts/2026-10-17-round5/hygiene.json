@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "nonignored_untracked_files": 741,
+  "bytes": 194159975,
+  "unexpected_elf_wasm_pe_or_native_archive": false,
+  "symlinks": false,
+  "retained_logs_manifest_sha256": "0e53e499d030cf5c016a6da38f925c336964036408b845e2cf24d7190dbff388",
+  "source_guard_sha256": "e3ef222251c1475ad471934f7cf38173858ff88f6f2f82cc5121f0593e18c879",
+  "scope": "Read-only magic/path audit of nonignored new files; ignored compiled artifacts and targets are not staged."
+}

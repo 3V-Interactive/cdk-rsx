@@ -1,0 +1,130 @@
+{
+  "scope": "Focused actual wasm64 IC qualification of ranked-edge index omission; no fullRRT or throughput claim. Exact existing native-safety V1 fixture source, ordinary generated endpoints,203SDK/tool/fixture inputs unchanged. No native heap substitution.",
+  "productionHead": "4f2556828d6ef4364c6cda2a193dfb9002510a46",
+  "passed": true,
+  "groupedChecks": [
+    {
+      "name": "fresh_format11_segmented_bytes_labels_and_shared_aliases",
+      "payloadBytes": 1100001,
+      "labels": 17,
+      "sharedIdentity": "10"
+    },
+    {
+      "name": "move_partial_detach_and_shared_child_mutation"
+    },
+    {
+      "name": "inline_external_numeric_replacement_traps_rollback"
+    },
+    {
+      "name": "late_endpoint_trap_restores_values_identity_and_memory_size"
+    },
+    {
+      "name": "format11_keep_and_post_keep_shared_write"
+    },
+    {
+      "name": "format11_to10_rejected_atomically_state_and_module_hash_preserved"
+    },
+    {
+      "name": "format10_to11_rejected_atomically_state_and_module_hash_preserved_with_post_rejection_write"
+    },
+    {
+      "name": "replace_previous_graph_and_second_keep_preserve_new_aliases"
+    }
+  ],
+  "expectedRejections": {
+    "numericRollback": 2,
+    "latePublicationRollback": 1,
+    "unsupportedFormatUpgrade": 2
+  },
+  "artifacts": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/ranked-edge-safety/rrt-native-safety-canister.wasm",
+      "bytes": 1065910,
+      "sha256": "26cf7a3ca7d4f7e945e1aeb0fc4fc26ce2d0d1de29df27a880de545ba0b2041a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/native-safety/v1/rrt-native-safety-canister.wasm",
+      "bytes": 1065019,
+      "sha256": "8de114e3d8d7e0950e9f51294db5e971ff0b72ef6ec506f79d1716fa21dc10a3"
+    }
+  ],
+  "pocketIc": {
+    "binary": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "hostBuildWallSeconds": 78.320276,
+  "buildCargoFinishedLines": [
+    "Finished `release` profile [optimized] target(s) in 9.34s",
+    "Finished `release` profile [optimized] target(s) in 33.34s",
+    "Finished `release` profile [optimized] target(s) in 35.13s"
+  ],
+  "hostExecutionMillis": 2611.136338,
+  "firstRunnerAttempt": "Host assertion expected Array for Candid vecnat64, which PicJS decodes asBigUint64Array. Payload/alias work had completed. Corrected only Array.from in assertion; same candidateWasm/source used. Failed harness/log archived. Finalrunner also strengthens exactUnsupportedFormat rejection and replaces the previousgraph before secondKEEP.",
+  "acceptance": "Freshformat11 and KEEP11\u219211 preserve native aliases, committed bytes, numeric slots and postKEEPwrites. Both10\u219211 and11\u219210 upgrades reject UnsupportedFormat atomically, preserve fullsnapshot andmodulehash, and oldcanister remains writable. Ranknativegraph tests are separate; finalcombinedRRT behavior/performance stillrequires matchedgates.",
+  "files": {
+    "actual-ic-receipt.json": {
+      "bytes": 14463,
+      "sha256": "898cec293a037bdb9e13628781c92491f072c372829026e83aa3d117fd28f4b4"
+    },
+    "source.json.gz": {
+      "bytes": 546895,
+      "sha256": "751dfcda25fcdf670bca5ba74721d5e0a16265dc8e9fe1e6314cd119810949e2"
+    },
+    "source.json": {
+      "bytes": 32301,
+      "sha256": "1ebf09a5c968d2517f57168c8f5f2854477a60a0cf86e43cdecd14ca9174e0de"
+    },
+    "source-build-receipt.json": {
+      "bytes": 884,
+      "sha256": "f3a08fa47f68140e7e0e5df9565a333413eeab50c9bb9d85d511cd27a79d89b7"
+    },
+    "build.log.gz": {
+      "bytes": 1040,
+      "sha256": "4f2a720c31b12c008476521357d7ad59c7c3a3d6f83ffb0c30183e57db724cb8"
+    },
+    "rrt-native-safety-canister.build.json.gz": {
+      "bytes": 693,
+      "sha256": "8c298a04c00ff842fb66a10fa8d536a22543cf26c2bcc3291addc4c51a2aadeb"
+    },
+    "rrt-native-safety-canister.inspect.json": {
+      "bytes": 59,
+      "sha256": "a080932a51134afef294ee9cd0a12cbd81f379398ceea0e5ecfcc14507e0f15b"
+    },
+    "rrt-native-safety-canister.memory.json": {
+      "bytes": 626,
+      "sha256": "cd0e4083bc11deb6abb2a63f8ad48689712ca80f029586d347b41cd33c88bcce"
+    },
+    "rrt-native-safety-canister.did": {
+      "bytes": 798,
+      "sha256": "1588f83eaf5e206bec76834cb24b44789dd313668840c5a59e25f529da9e744f"
+    },
+    "safety.idl.mjs": {
+      "bytes": 1318,
+      "sha256": "c8f6d83ce48db8967fcf28f503dc9d3ecb91bfa93a9a982324a4c29343cb7188"
+    },
+    "old.idl.mjs": {
+      "bytes": 1318,
+      "sha256": "c8f6d83ce48db8967fcf28f503dc9d3ecb91bfa93a9a982324a4c29343cb7188"
+    },
+    "runner.mjs": {
+      "bytes": 8404,
+      "sha256": "e8e1345f4ff54cfc7e5067dd9309c21c893991ddee6fab8318f90e7a544db905"
+    },
+    "build-guard.py": {
+      "bytes": 2651,
+      "sha256": "34e11f94f2ac49eb0a9556038c3cee63208233d54c2478a4f76dba232f65b2ab"
+    },
+    "actual.log.gz": {
+      "bytes": 366,
+      "sha256": "04986885768b8ae24f9570e834124846f41b319393195e7366d7a43428c3427f"
+    },
+    "initial-typed-array-failed-runner.mjs.gz": {
+      "bytes": 2587,
+      "sha256": "eca1c4140c72d8507a3eec05e99d05e4ae0e91f9eab4e63937f0695138565c12"
+    },
+    "initial-typed-array-failed.log.gz": {
+      "bytes": 388,
+      "sha256": "df9e1f793be780be6061cc04138010932d8bf5e6231c6076e4b2cb126f033643"
+    }
+  }
+}

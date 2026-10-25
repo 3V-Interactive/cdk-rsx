@@ -1,0 +1,918 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "update",
+      "name": "bfs_start",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "item": {
+              "bits": 32,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "bfs_step",
+      "request": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type0"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "freeze",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type2"
+            },
+            "k": "list"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 12,
+      "requestNodes": 1048576,
+      "response": {
+        "k": "ref",
+        "name": "Type3"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "grow",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type3"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "intersection",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "item": {
+              "bits": 32,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type4"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "lookup",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type2"
+            },
+            "k": "list"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type6"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "mutate",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type7"
+            },
+            "k": "list"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type8"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "neighbors",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "item": {
+              "bits": 32,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type9"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 16,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type10"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "noop",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "reset",
+      "request": {
+        "items": [
+          {
+            "bits": 8,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type3"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "scan",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "item": {
+              "bits": 32,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type12"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "query",
+      "name": "status",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 524288,
+      "requestBytes": 65536,
+      "requestDepth": 12,
+      "requestNodes": 8192,
+      "response": {
+        "k": "ref",
+        "name": "Type3"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 12,
+      "responseNodes": 32768
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "status",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "distance",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "work",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "batches",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "edges_loaded",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "edges_examined",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "visited",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "frontier",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type1": {
+      "fields": [
+        {
+          "name": "body_instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "reads",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "writes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "read_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "write_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type10": {
+      "fields": [
+        {
+          "name": "edges",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type11"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "has_more",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "revision",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type11": {
+      "fields": [
+        {
+          "name": "target",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "relation",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "weight",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type12": {
+      "fields": [
+        {
+          "name": "checksum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "edges",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "pages",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type2": {
+      "fields": [
+        {
+          "name": "source",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "target",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "relation",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "weight",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type3": {
+      "fields": [
+        {
+          "name": "collection_policy",
+          "value": {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "array",
+            "max": 32
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "vertices",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "edges",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "revision",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "blocks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "root_blocks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "reverse",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "bfs_pending",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type4": {
+      "fields": [
+        {
+          "name": "entries",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type5"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "complete",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "work",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "batches",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "edges_loaded",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type5": {
+      "fields": [
+        {
+          "name": "target",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "relation",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "left_weight",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "right_weight",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type6": {
+      "fields": [
+        {
+          "name": "values",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 32,
+                "k": "u"
+              },
+              "k": "option"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "revision",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type7": {
+      "fields": [
+        {
+          "name": "remove",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "edge",
+          "value": {
+            "k": "ref",
+            "name": "Type2"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type8": {
+      "fields": [
+        {
+          "name": "previous",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 32,
+                "k": "u"
+              },
+              "k": "option"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "revision",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "measurement",
+          "value": {
+            "k": "ref",
+            "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type9": {
+      "fields": [
+        {
+          "name": "relation",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "target",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

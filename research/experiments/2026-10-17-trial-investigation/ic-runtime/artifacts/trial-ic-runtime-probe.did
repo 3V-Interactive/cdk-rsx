@@ -1,0 +1,8 @@
+service : () -> {
+  read_as_update : (nat8, bool, nat16) -> (vec nat64);
+  read_probe : (nat8, bool, nat16) -> (vec nat64) query;
+  reset : () -> ();
+  seed : () -> ();
+  stats : () -> (vec nat64) query;
+  write_probe : (nat8, bool) -> (vec nat64);
+}

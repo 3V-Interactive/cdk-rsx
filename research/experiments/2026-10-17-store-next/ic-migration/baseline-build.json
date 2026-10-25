@@ -1,0 +1,74 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/ver1",
+  "sdk_git_head": "28a1d8dcd7bceddf49a771ad3f322eb59994a35c",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/evidence/semantic-fixture-source",
+  "sdk_source_inventory_sha256": "c5e34d5ff845f3350ec751c88107fe88508b606deeecb296db59824aaa544f27",
+  "fixture_inputs": {
+    "Cargo.lock": "75c967aecebd05ea2776666c65dc23e2a8561b856c0779eedcf4c54ba8955ed6",
+    "Cargo.toml": "d8d1ff9b532e0c0e2346cdfd4bc5cebf9b0f71d7998982b855e00c2368594387",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "2710c25542ecd21a231378d670703f95f77d9c2721c99544483e878e671cfdc0",
+    "src/lib.rs": "f53cb30a103a3d7ef90021a2d7187f9bc7d36f23c30d32aec4f301ebee2e2bab",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "built_versions": [
+    "v1",
+    "v2",
+    "fail"
+  ],
+  "expected_source_endpoints": {
+    "seed": "update",
+    "info": "query",
+    "observe": "update",
+    "verify": "query",
+    "scalar_read": "query",
+    "scalar_scan": "query",
+    "scalar_write": "update",
+    "stats": "query"
+  },
+  "fresh_artifact_checks": {
+    "retained-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  },
+  "artifacts": {
+    "retained-fail.wasm": "963e2d55f7d55e5905257daef399dc05bfb5410b5be66241a82e21680958d746",
+    "retained-v1.wasm": "fbd1dd469449f031139046fb209b01a1944fc1caa08a0d07a5454146209c8979",
+    "retained-v2.wasm": "1a839b4b9666b9c9df7f16917e1c8e29d0447d8637f841e131eef068806f4cd4",
+    "stable-fail.wasm": "39c9167969659dbb9494fd9418483f32b25f41b865588f50a57a279333bfc2d5",
+    "stable-v1.wasm": "c4b23862babad2d498a5cf96bbc8d4e1dbe27201ed31169e5a3d21e8b0682e4e",
+    "stable-v2.wasm": "bf42fb5035891f46dd052ebe3bb3c5918e6c8d2c5ed98060032c4a8f42533c20"
+  }
+}

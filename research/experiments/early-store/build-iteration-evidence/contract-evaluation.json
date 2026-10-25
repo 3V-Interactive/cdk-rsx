@@ -1,0 +1,32 @@
+{
+  "baseline_git_revision": "06eddc3589334ca1542da618cebdf5efd6b43a85",
+  "candidate_patch": "candidate.patch",
+  "archive_sha256": "8a12dbd75d8e9df30bee220913afe9d6884e88aaa42a99db6c0c1520ba67d874",
+  "files": {
+    "build-fourcans.py": "fd3a5ae173f5a86e430530527fd4f276c1d9140e6153bf5a7ea2e188df9c984c",
+    "digests.py": "c17e6dc770bdf0ae82f51ad82b6887662030cc7a9647ddfc0d569c7372f29472",
+    "digests.rs": "3410b72a904ada5ea7e553bec018dd579e03467477a8e49a4ee8997e383e1551",
+    "candidate.patch": "bf88371b0d3e7440becf96240689c72965b6463eb0eadf05af30335f5ca45b74",
+    "fourcans-baseline.result.json": "62116dc2c8737f00aa3b95f52a25f318f3a145a45f80aa4c8c11beb408ed76db",
+    "fourcans-prefix-schema.result.json": "69c32f8348852da49756be621321421234085c703a4adc5184a8a2ff6e8ebc48",
+    "fourcans-baseline.events.json": "0ebb2be2d12a4a0cf7fa3c75a9e5955af79a649af77824d5f47b288d294cbab0",
+    "fourcans-prefix-schema.events.json": "e1f4932dcbd04f79ba5ae6040078ea0e114de48addde605324a466ec42975e71",
+    "digests-baseline.txt": "0a4b4538eba8b7631fb3bbe52edddf3e5b9cfacc3223bd9ac118904ae6576ab4",
+    "digests-prefix-schema.txt": "0a4b4538eba8b7631fb3bbe52edddf3e5b9cfacc3223bd9ac118904ae6576ab4",
+    "fourcans-baseline.stderr": "01ab3201af7bbbd085d7e47435783bbbf53e8a30128d2777c68f9aa2672d82bd",
+    "fourcans-prefix-schema.stderr": "101af44ddd7490664c10c8e4dd844a6908d014359e551af049429e4b4e49c6f3",
+    "ctfe-lib-tests.log": "fd2b333b08cb5a064cf27ae75f1409c2942e6dd25f11bc6300a8a6c4d6218ea9",
+    "ctfe-contract-tests.log": "fb9b2dc0d053bc5ea53da6b1b6be52217fd1945907fe2a45c689d4e6c8365785",
+    "results.json": "6939691f830861b5260f67b3efe04d00f2aeb21c3a1e391e83c3154e6538b168",
+    "prefix-results.json": "fc030f4f196c97f8bcd0925478086453496a95220ff81b3998f1a1b8c5968883",
+    "prepare.py": "b4b38c010807b1888f64a64e1a04f5d0e89a1f6c99c2dfea8b9a8980e0935888",
+    "run.py": "545a09bc3d5c67174734d08b8fd48053bb59e7fdeb741ad4e187b7c485db0f80",
+    "prefix.py": "aa691ffc9548755f4083c8c73ea615a050a8207ae41a7c02a22572d720b9ddd0",
+    "stress-lib.rs": "74ea3b52cf2cfbabd4e14d34b59efbe392665253e9099671f651dc97681046b3",
+    "stress-app.rs": "a5f57c11e74cfc04de5b9ac37eb7b27e443fa9368848b4cc18a75b27364d3e4c",
+    "graph-original.rs": "847da41ae2f41164f44676cf46f27d327384a116a50ae0987e2afaf39e4de2d9",
+    "contract-baseline.rs": "52cac3e69b454448917857ce0f74097c134b36f03161d233268d8d8a6bd60c5a",
+    "contract-unrolled.rs": "3ef580c48a0578cd6ccbf74e659d484effe07785d79803a7197b46b2af26c92a",
+    "fast_sha.rs": "9d4b2a7268269b3f04803cf08cab8ec63e985b13d478ee1aec936dff6957f376"
+  }
+}

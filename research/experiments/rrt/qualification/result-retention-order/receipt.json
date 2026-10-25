@@ -1,0 +1,296 @@
+{
+  "negative_runtime": "e757e488",
+  "runtime_baseline": "3a2c1606",
+  "native_map_adoption_included": false,
+  "negative": "1 regression test failed with both terminal heads retained and deadline110",
+  "positive": "1 regression test passed; prior result removed, deadline120; all counters/expiry/reopen/bounded cleanup exact",
+  "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --test result_retention --locked -j16 -- --nocapture",
+  "jobs": 16,
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read",
+  "env": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "positive_source_sha256": {
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "563ffadec851e8b3d4f7461b3a1126eff7de41b62b32f32fc6a3c1d6845207f6",
+    "rrt/crates/cdk-rsx-takt/tests/result_retention.rs": "c4bed4cab36636542b8f210b66d29f9689c0812a415ae7b8d7cc8b2f014cc21a"
+  },
+  "negative_engine_blob": "0ea03882a1b9b8275acc910843bb6a7b905fcdbc",
+  "fingerprints": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/21acad61c408f224/fingerprint/test-integration-test-result_retention.json",
+      "sha256": "c64dc5a27ae2dbecc48b793013aadf6c49ff77e59cd9a0d78828962d0eabf569",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 5602434727056324999,
+        "profile": 14317819268458157334,
+        "path": 17355464933813344485,
+        "deps": [
+          [
+            235858863222824488,
+            "cdk_rsx",
+            false,
+            6689082320348893156
+          ],
+          [
+            2745010787529550460,
+            "cdk_rsx_collections",
+            false,
+            17765571576371326101
+          ],
+          [
+            4461199204059561416,
+            "cdk_rsx_takt",
+            false,
+            12778816463431207743
+          ],
+          [
+            4984584214016795770,
+            "cdk_rsx_store",
+            false,
+            5518480310161185805
+          ],
+          [
+            6557439603276904804,
+            "serde",
+            false,
+            5579841584509164851
+          ],
+          [
+            13560161232024223282,
+            "cdk_rsx_reactor",
+            false,
+            8634518652485820246
+          ],
+          [
+            16738012194578975275,
+            "candid",
+            false,
+            5127294927949182055
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/21acad61c408f224/fingerprint/dep-test-integration-test-result_retention",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 13270707523875659407
+      }
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/686fd025738dd50d/fingerprint/lib-cdk_rsx_takt.json",
+      "sha256": "6475da16811bc42421f7210f1116010e41f149b5c2f1da587455b3fa9defb523",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 11636856466861364842,
+        "profile": 656555795690433346,
+        "path": 8327363264728908062,
+        "deps": [
+          [
+            235858863222824488,
+            "cdk_rsx",
+            false,
+            6689082320348893156
+          ],
+          [
+            2745010787529550460,
+            "cdk_rsx_collections",
+            false,
+            17765571576371326101
+          ],
+          [
+            4984584214016795770,
+            "cdk_rsx_store",
+            false,
+            5518480310161185805
+          ],
+          [
+            6557439603276904804,
+            "serde",
+            false,
+            5579841584509164851
+          ],
+          [
+            13560161232024223282,
+            "cdk_rsx_reactor",
+            false,
+            8634518652485820246
+          ],
+          [
+            16738012194578975275,
+            "candid",
+            false,
+            5127294927949182055
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/686fd025738dd50d/fingerprint/dep-lib-cdk_rsx_takt",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 13270707523875659407
+      }
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/debug/build/cdk-rsx-store-derive/4a98441b4d37cd7f/fingerprint/lib-cdk_rsx_store_derive.json",
+      "sha256": "4b125795b46086077872e4635567eb627aac42c860977761df031f1d79765987",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 15892814997098998084,
+        "profile": 7333259681545804295,
+        "path": 12634496971340632211,
+        "deps": [
+          [
+            8949245912927223590,
+            "quote",
+            false,
+            5225875132783634047
+          ],
+          [
+            9857275760291862238,
+            "sha2",
+            false,
+            10058254219647987560
+          ],
+          [
+            10190449710562616856,
+            "syn",
+            false,
+            10612121395117950194
+          ],
+          [
+            16346726298725429545,
+            "proc_macro2",
+            false,
+            17990658738700502609
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "debug/build/cdk-rsx-store-derive/4a98441b4d37cd7f/fingerprint/dep-lib-cdk_rsx_store_derive",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 0
+      }
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/debug/build/cdk-rsx-store-derive/b4a422020b83707e/fingerprint/lib-cdk_rsx_store_derive.json",
+      "sha256": "29591c1bc0a2535809c763a6337ebdc4a3eb353870cf6dc6b91574cec24151bd",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 15892814997098998084,
+        "profile": 7333259681545804295,
+        "path": 12634496971340632211,
+        "deps": [
+          [
+            8949245912927223590,
+            "quote",
+            false,
+            3403577859055737686
+          ],
+          [
+            9857275760291862238,
+            "sha2",
+            false,
+            10058254219647987560
+          ],
+          [
+            10190449710562616856,
+            "syn",
+            false,
+            13488499787021545072
+          ],
+          [
+            16346726298725429545,
+            "proc_macro2",
+            false,
+            5828240073197148981
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "debug/build/cdk-rsx-store-derive/b4a422020b83707e/fingerprint/dep-lib-cdk_rsx_store_derive",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 0
+      }
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/debug/build/cdk-rsx-store-derive/9e679311f9a5bb73/fingerprint/lib-cdk_rsx_store_derive.json",
+      "sha256": "6279a12376efc8aa36a3f53cdc15a4adcb79dc02108a287dae7107e2b4698b6b",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 15892814997098998084,
+        "profile": 656555795690433346,
+        "path": 11098335925702768076,
+        "deps": [
+          [
+            8949245912927223590,
+            "quote",
+            false,
+            7022312492003419018
+          ],
+          [
+            9857275760291862238,
+            "sha2",
+            false,
+            13201167771091971975
+          ],
+          [
+            10190449710562616856,
+            "syn",
+            false,
+            3960564651856856041
+          ],
+          [
+            16346726298725429545,
+            "proc_macro2",
+            false,
+            13845031243471506331
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "debug/build/cdk-rsx-store-derive/9e679311f9a5bb73/fingerprint/dep-lib-cdk_rsx_store_derive",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,3101 @@
+{
+  "sizes": [
+    100000
+  ],
+  "trials": 1,
+  "cohorts": [
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "cases": {
+        "get-first": {
+          "body": {
+            "mean": 255277,
+            "min": 255277,
+            "max": 255277,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 246055,
+            "min": 246055,
+            "max": 246055,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9122366,
+            "min": 9122366,
+            "max": 9122366,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-middle": {
+          "body": {
+            "mean": 175512,
+            "min": 175512,
+            "max": 175512,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 166290,
+            "min": 166290,
+            "max": 166290,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8962836,
+            "min": 8962836,
+            "max": 8962836,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-last": {
+          "body": {
+            "mean": 256348,
+            "min": 256348,
+            "max": 256348,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 247126,
+            "min": 247126,
+            "max": 247126,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9124508,
+            "min": 9124508,
+            "max": 9124508,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-miss": {
+          "body": {
+            "mean": 255633,
+            "min": 255633,
+            "max": 255633,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 246411,
+            "min": 246411,
+            "max": 246411,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9123078,
+            "min": 9123078,
+            "max": 9123078,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-one": {
+          "body": {
+            "mean": 506636,
+            "min": 506636,
+            "max": 506636,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 416925,
+            "min": 416925,
+            "max": 416925,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9626310,
+            "min": 9626310,
+            "max": 9626310,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-128": {
+          "body": {
+            "mean": 1233193,
+            "min": 1233193,
+            "max": 1233193,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1048224,
+            "min": 1048224,
+            "max": 1048224,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13133360,
+            "min": 13133360,
+            "max": 13133360,
+            "samples": 1
+          },
+          "operations": 128
+        },
+        "get-1024": {
+          "body": {
+            "mean": 4845582,
+            "min": 4845582,
+            "max": 4845582,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 4831242,
+            "min": 4831242,
+            "max": 4831242,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 34891350,
+            "min": 34891350,
+            "max": 34891350,
+            "samples": 1
+          },
+          "operations": 1024
+        },
+        "same-key-get-32": {
+          "body": {
+            "mean": 201651,
+            "min": 201651,
+            "max": 201651,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 187278,
+            "min": 187278,
+            "max": 187278,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9518722,
+            "min": 9518722,
+            "max": 9518722,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "same-key-point-get-32": {
+          "body": {
+            "mean": 261750,
+            "min": 261750,
+            "max": 261750,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 252532,
+            "min": 252532,
+            "max": 252532,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9637366,
+            "min": 9637366,
+            "max": 9637366,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "near-keys-point-get-32": {
+          "body": {
+            "mean": 509310,
+            "min": 509310,
+            "max": 509310,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 500092,
+            "min": 500092,
+            "max": 500092,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10132486,
+            "min": 10132486,
+            "max": 10132486,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "far-keys-point-get-32": {
+          "body": {
+            "mean": 2191400,
+            "min": 2191400,
+            "max": 2191400,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 2182182,
+            "min": 2182182,
+            "max": 2182182,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13496666,
+            "min": 13496666,
+            "max": 13496666,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-same-key-1": {
+          "body": {
+            "mean": 176375,
+            "min": 176375,
+            "max": 176375,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1114,
+            "min": 1114,
+            "max": 1114,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8965382,
+            "min": 8965382,
+            "max": 8965382,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-same-key-32": {
+          "body": {
+            "mean": 229412,
+            "min": 229412,
+            "max": 229412,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 27278,
+            "min": 27278,
+            "max": 27278,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9573046,
+            "min": 9573046,
+            "max": 9573046,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-far-keys-32": {
+          "body": {
+            "mean": 2168768,
+            "min": 2168768,
+            "max": 2168768,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 36984,
+            "min": 36984,
+            "max": 36984,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13451758,
+            "min": 13451758,
+            "max": 13451758,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "scan": {
+          "body": {
+            "mean": 8997601,
+            "min": 8997601,
+            "max": 8997601,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 8983423,
+            "min": 8983423,
+            "max": 8983423,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 26589310,
+            "min": 26589310,
+            "max": 26589310,
+            "samples": 1
+          },
+          "operations": 100000
+        },
+        "replace-one": {
+          "body": {
+            "mean": 426047,
+            "min": 426047,
+            "max": 426047,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 336336,
+            "min": 336336,
+            "max": 336336,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9465132,
+            "min": 9465132,
+            "max": 9465132,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-get-16384": {
+          "body": {
+            "mean": 23283023,
+            "min": 23283023,
+            "max": 23283023,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 18416002,
+            "min": 18416002,
+            "max": 18416002,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 71765574,
+            "min": 71765574,
+            "max": 71765574,
+            "samples": 1
+          },
+          "operations": 16384
+        }
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": {
+            "mean": 175552.6875,
+            "min": 175512,
+            "max": 175554,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8969338.25,
+            "min": 8962836,
+            "max": 8969548,
+            "samples": 32
+          }
+        },
+        "near-keys-32": {
+          "body": {
+            "mean": 248288.9375,
+            "min": 175512,
+            "max": 255963,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 9114810.75,
+            "min": 8962836,
+            "max": 9130366,
+            "samples": 32
+          }
+        },
+        "far-keys-32": {
+          "body": {
+            "mean": 243354.25,
+            "min": 175379,
+            "max": 256390,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 9104941.375,
+            "min": 8969198,
+            "max": 9131220,
+            "samples": 32
+          }
+        },
+        "spread-keys-32": {
+          "body": {
+            "mean": 245864.0625,
+            "min": 95499,
+            "max": 256271,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 9109961,
+            "min": 8809438,
+            "max": 9130982,
+            "samples": 32
+          }
+        }
+      },
+      "population": {
+        "body": 601997637,
+        "hot": 541986488,
+        "observed_cycle_debit": "3664967872"
+      },
+      "memory": {
+        "empty": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 18153472,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6424297472,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                19968
+              ],
+              [
+                "allocated_blocks",
+                15
+              ],
+              [
+                "live_resources",
+                4
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                1328128
+              ],
+              [
+                "retained_exposed_bytes",
+                1327616
+              ],
+              [
+                "stable_exposed_bytes",
+                65536
+              ]
+            ],
+            "length": 0,
+            "revision": 1
+          }
+        },
+        "populated": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 22347776,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6420103168,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                4216064
+              ],
+              [
+                "allocated_blocks",
+                79
+              ],
+              [
+                "live_resources",
+                4
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                5522432
+              ],
+              [
+                "retained_exposed_bytes",
+                5521920
+              ],
+              [
+                "stable_exposed_bytes",
+                65536
+              ]
+            ],
+            "length": 100000,
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "cases": {
+        "get-first": {
+          "body": {
+            "mean": 109983,
+            "min": 109983,
+            "max": 109983,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 100501,
+            "min": 100501,
+            "max": 100501,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8832716,
+            "min": 8832716,
+            "max": 8832716,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-middle": {
+          "body": {
+            "mean": 30147,
+            "min": 30147,
+            "max": 30147,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 20665,
+            "min": 20665,
+            "max": 20665,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8673044,
+            "min": 8673044,
+            "max": 8673044,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-last": {
+          "body": {
+            "mean": 30058,
+            "min": 30058,
+            "max": 30058,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 20576,
+            "min": 20576,
+            "max": 20576,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8672866,
+            "min": 8672866,
+            "max": 8672866,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-miss": {
+          "body": {
+            "mean": 29588,
+            "min": 29588,
+            "max": 29588,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 20106,
+            "min": 20106,
+            "max": 20106,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8671926,
+            "min": 8671926,
+            "max": 8671926,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-one": {
+          "body": {
+            "mean": 522945,
+            "min": 522945,
+            "max": 522945,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 432767,
+            "min": 432767,
+            "max": 432767,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9660162,
+            "min": 9660162,
+            "max": 9660162,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-128": {
+          "body": {
+            "mean": 5476342,
+            "min": 5476342,
+            "max": 5476342,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 5386153,
+            "min": 5386153,
+            "max": 5386153,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21627228,
+            "min": 21627228,
+            "max": 21627228,
+            "samples": 1
+          },
+          "operations": 128
+        },
+        "get-1024": {
+          "body": {
+            "mean": 21947416,
+            "min": 21947416,
+            "max": 21947416,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 21937899,
+            "min": 21937899,
+            "max": 21937899,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 69043124,
+            "min": 69043124,
+            "max": 69043124,
+            "samples": 1
+          },
+          "operations": 1024
+        },
+        "same-key-get-32": {
+          "body": {
+            "mean": 749151,
+            "min": 749151,
+            "max": 749151,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 739664,
+            "min": 739664,
+            "max": 739664,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10615546,
+            "min": 10615546,
+            "max": 10615546,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "same-key-point-get-32": {
+          "body": {
+            "mean": 749148,
+            "min": 749148,
+            "max": 749148,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 739666,
+            "min": 739666,
+            "max": 739666,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10613646,
+            "min": 10613646,
+            "max": 10613646,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "near-keys-point-get-32": {
+          "body": {
+            "mean": 907677,
+            "min": 907677,
+            "max": 907677,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 898195,
+            "min": 898195,
+            "max": 898195,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10930704,
+            "min": 10930704,
+            "max": 10930704,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "far-keys-point-get-32": {
+          "body": {
+            "mean": 827512,
+            "min": 827512,
+            "max": 827512,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 818030,
+            "min": 818030,
+            "max": 818030,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10770374,
+            "min": 10770374,
+            "max": 10770374,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-same-key-1": {
+          "body": {
+            "mean": 363018,
+            "min": 363018,
+            "max": 363018,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 333157,
+            "min": 333157,
+            "max": 333157,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9339790,
+            "min": 9339790,
+            "max": 9339790,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-same-key-32": {
+          "body": {
+            "mean": 1160462,
+            "min": 1160462,
+            "max": 1160462,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 412158,
+            "min": 412158,
+            "max": 412158,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11437342,
+            "min": 11437342,
+            "max": 11437342,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-far-keys-32": {
+          "body": {
+            "mean": 5717190,
+            "min": 5717190,
+            "max": 5717190,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 4890522,
+            "min": 4890522,
+            "max": 4890522,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 20550798,
+            "min": 20550798,
+            "max": 20550798,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "scan": {
+          "body": {
+            "mean": 95890908,
+            "min": 95890908,
+            "max": 95890908,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 95881609,
+            "min": 95881609,
+            "max": 95881609,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 200376928,
+            "min": 200376928,
+            "max": 200376928,
+            "samples": 1
+          },
+          "operations": 100000
+        },
+        "replace-one": {
+          "body": {
+            "mean": 520463,
+            "min": 520463,
+            "max": 520463,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 430285,
+            "min": 430285,
+            "max": 430285,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9655198,
+            "min": 9655198,
+            "max": 9655198,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-get-16384": {
+          "body": {
+            "mean": 232010952,
+            "min": 232010952,
+            "max": 232010952,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 210082239,
+            "min": 210082239,
+            "max": 210082239,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 489169586,
+            "min": 489169586,
+            "max": 489169586,
+            "samples": 1
+          },
+          "operations": 16384
+        }
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": {
+            "mean": 29751.75,
+            "min": 29739,
+            "max": 30147,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8683316.625,
+            "min": 8673044,
+            "max": 8683648,
+            "samples": 32
+          }
+        },
+        "near-keys-32": {
+          "body": {
+            "mean": 29705.78125,
+            "min": 29521,
+            "max": 30147,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8683224.6875,
+            "min": 8673044,
+            "max": 8683672,
+            "samples": 32
+          }
+        },
+        "far-keys-32": {
+          "body": {
+            "mean": 32200.625,
+            "min": 29521,
+            "max": 109983,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8688214.375,
+            "min": 8683212,
+            "max": 8832716,
+            "samples": 32
+          }
+        },
+        "spread-keys-32": {
+          "body": {
+            "mean": 29713.59375,
+            "min": 29473,
+            "max": 30147,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8683240.3125,
+            "min": 8673044,
+            "max": 8683756,
+            "samples": 32
+          }
+        }
+      },
+      "population": {
+        "body": 3898410969,
+        "hot": 3889563483,
+        "observed_cycle_debit": "10256160374"
+      },
+      "memory": {
+        "empty": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 18153472,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6424297472,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                19712
+              ],
+              [
+                "allocated_blocks",
+                14
+              ],
+              [
+                "live_resources",
+                4
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                1328128
+              ],
+              [
+                "retained_exposed_bytes",
+                1327616
+              ],
+              [
+                "stable_exposed_bytes",
+                65536
+              ]
+            ],
+            "length": 0,
+            "revision": 1
+          }
+        },
+        "populated": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 18153472,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6424297472,
+          "stable_bytes": 7667712,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536863244288,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                7078144
+              ],
+              [
+                "allocated_blocks",
+                8959
+              ],
+              [
+                "live_resources",
+                4
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                8946688
+              ],
+              [
+                "retained_exposed_bytes",
+                1327616
+              ],
+              [
+                "stable_exposed_bytes",
+                7667712
+              ]
+            ],
+            "length": 100000,
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "cases": {
+        "get-first": {
+          "body": {
+            "mean": 1415,
+            "min": 1415,
+            "max": 1415,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 690,
+            "min": 690,
+            "max": 690,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21658618,
+            "min": 21658618,
+            "max": 21658618,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-middle": {
+          "body": {
+            "mean": 81955,
+            "min": 81955,
+            "max": 81955,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81230,
+            "min": 81230,
+            "max": 81230,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21819698,
+            "min": 21819698,
+            "max": 21819698,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-last": {
+          "body": {
+            "mean": 82785,
+            "min": 82785,
+            "max": 82785,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 82060,
+            "min": 82060,
+            "max": 82060,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21821358,
+            "min": 21821358,
+            "max": 21821358,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-miss": {
+          "body": {
+            "mean": 81986,
+            "min": 81986,
+            "max": 81986,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81261,
+            "min": 81261,
+            "max": 81261,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21819760,
+            "min": 21819760,
+            "max": 21819760,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-one": {
+          "body": {
+            "mean": 82084,
+            "min": 82084,
+            "max": 82084,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81560,
+            "min": 81560,
+            "max": 81560,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21821282,
+            "min": 21821282,
+            "max": 21821282,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-128": {
+          "body": {
+            "mean": 338066,
+            "min": 338066,
+            "max": 338066,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 337542,
+            "min": 337542,
+            "max": 337542,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 24397090,
+            "min": 24397090,
+            "max": 24397090,
+            "samples": 1
+          },
+          "operations": 128
+        },
+        "get-1024": {
+          "body": {
+            "mean": 1346103,
+            "min": 1346103,
+            "max": 1346103,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1345378,
+            "min": 1345378,
+            "max": 1345378,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 41260322,
+            "min": 41260322,
+            "max": 41260322,
+            "samples": 1
+          },
+          "operations": 1024
+        },
+        "same-key-get-32": {
+          "body": {
+            "mean": 111467,
+            "min": 111467,
+            "max": 111467,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 110742,
+            "min": 110742,
+            "max": 110742,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22385586,
+            "min": 22385586,
+            "max": 22385586,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "same-key-point-get-32": {
+          "body": {
+            "mean": 111467,
+            "min": 111467,
+            "max": 111467,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 110742,
+            "min": 110742,
+            "max": 110742,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22383914,
+            "min": 22383914,
+            "max": 22383914,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "near-keys-point-get-32": {
+          "body": {
+            "mean": 191893,
+            "min": 191893,
+            "max": 191893,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 191168,
+            "min": 191168,
+            "max": 191168,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22544766,
+            "min": 22544766,
+            "max": 22544766,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "far-keys-point-get-32": {
+          "body": {
+            "mean": 275055,
+            "min": 275055,
+            "max": 275055,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 274330,
+            "min": 274330,
+            "max": 274330,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22711090,
+            "min": 22711090,
+            "max": 22711090,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-same-key-1": {
+          "body": {
+            "mean": 82917,
+            "min": 82917,
+            "max": 82917,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1230,
+            "min": 1230,
+            "max": 1230,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21823000,
+            "min": 21823000,
+            "max": 21823000,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-same-key-32": {
+          "body": {
+            "mean": 141445,
+            "min": 141445,
+            "max": 141445,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 30742,
+            "min": 30742,
+            "max": 30742,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22445260,
+            "min": 22445260,
+            "max": 22445260,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-far-keys-32": {
+          "body": {
+            "mean": 308621,
+            "min": 308621,
+            "max": 308621,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 34330,
+            "min": 34330,
+            "max": 34330,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 22779612,
+            "min": 22779612,
+            "max": 22779612,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "scan": {
+          "body": {
+            "mean": 7551272,
+            "min": 7551272,
+            "max": 7551272,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 7550740,
+            "min": 7550740,
+            "max": 7550740,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 36741306,
+            "min": 36741306,
+            "max": 36741306,
+            "samples": 1
+          },
+          "operations": 100000
+        },
+        "replace-one": {
+          "body": {
+            "mean": 81727,
+            "min": 81727,
+            "max": 81727,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81203,
+            "min": 81203,
+            "max": 81203,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 21820568,
+            "min": 21820568,
+            "max": 21820568,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-get-16384": {
+          "body": {
+            "mean": 19011570,
+            "min": 19011570,
+            "max": 19011570,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 17682103,
+            "min": 17682103,
+            "max": 17682103,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 76590962,
+            "min": 76590962,
+            "max": 76590962,
+            "samples": 1
+          },
+          "operations": 16384
+        }
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": {
+            "mean": 81955,
+            "min": 81955,
+            "max": 81955,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 22142043.75,
+            "min": 21819698,
+            "max": 22152442,
+            "samples": 32
+          }
+        },
+        "near-keys-32": {
+          "body": {
+            "mean": 94468.3125,
+            "min": 81754,
+            "max": 162075,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 22167070.375,
+            "min": 21819698,
+            "max": 22312682,
+            "samples": 32
+          }
+        },
+        "far-keys-32": {
+          "body": {
+            "mean": 29567.125,
+            "min": 1415,
+            "max": 162040,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 22022268,
+            "min": 21658618,
+            "max": 22154102,
+            "samples": 32
+          }
+        },
+        "spread-keys-32": {
+          "body": {
+            "mean": 12075.03125,
+            "min": 1745,
+            "max": 82250,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 21997283.8125,
+            "min": 21819698,
+            "max": 22153032,
+            "samples": 32
+          }
+        }
+      },
+      "population": {
+        "body": 161324622,
+        "hot": 161273270,
+        "observed_cycle_debit": "3470293430"
+      },
+      "memory": {
+        "empty": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 18153472,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6424297472,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                18944
+              ],
+              [
+                "allocated_blocks",
+                11
+              ],
+              [
+                "live_resources",
+                3
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                1328128
+              ],
+              [
+                "retained_exposed_bytes",
+                1327616
+              ],
+              [
+                "stable_exposed_bytes",
+                65536
+              ]
+            ],
+            "length": 0,
+            "revision": 1
+          }
+        },
+        "populated": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 18153472,
+          "main_limit_bytes": 6442450944,
+          "main_remaining_to_platform_limit": 6424297472,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "allocated_block_bytes",
+                18944
+              ],
+              [
+                "allocated_blocks",
+                11
+              ],
+              [
+                "live_resources",
+                3
+              ],
+              [
+                "retired_resources",
+                0
+              ],
+              [
+                "store_high_water_bytes",
+                1328128
+              ],
+              [
+                "retained_exposed_bytes",
+                1327616
+              ],
+              [
+                "stable_exposed_bytes",
+                65536
+              ]
+            ],
+            "length": 100000,
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "cases": {
+        "get-first": {
+          "body": {
+            "mean": 267216,
+            "min": 267216,
+            "max": 267216,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 266520,
+            "min": 266520,
+            "max": 266520,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 7761308,
+            "min": 7761308,
+            "max": 7761308,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-middle": {
+          "body": {
+            "mean": 507579,
+            "min": 507579,
+            "max": 507579,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 506883,
+            "min": 506883,
+            "max": 506883,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8001671,
+            "min": 8001671,
+            "max": 8001671,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-last": {
+          "body": {
+            "mean": 510078,
+            "min": 510078,
+            "max": 510078,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 509382,
+            "min": 509382,
+            "max": 509382,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8004170,
+            "min": 8004170,
+            "max": 8004170,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-miss": {
+          "body": {
+            "mean": 506383,
+            "min": 506383,
+            "max": 506383,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 505687,
+            "min": 505687,
+            "max": 505687,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8000475,
+            "min": 8000475,
+            "max": 8000475,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-one": {
+          "body": {
+            "mean": 679260,
+            "min": 679260,
+            "max": 679260,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 678779,
+            "min": 678779,
+            "max": 678779,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8174305,
+            "min": 8174305,
+            "max": 8174305,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-128": {
+          "body": {
+            "mean": 7595126,
+            "min": 7595126,
+            "max": 7595126,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 7594645,
+            "min": 7594645,
+            "max": 7594645,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 17139409,
+            "min": 17139409,
+            "max": 17139409,
+            "samples": 1
+          },
+          "operations": 128
+        },
+        "get-1024": {
+          "body": {
+            "mean": 32113683,
+            "min": 32113683,
+            "max": 32113683,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 32112987,
+            "min": 32112987,
+            "max": 32112987,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 56086085,
+            "min": 56086085,
+            "max": 56086085,
+            "samples": 1
+          },
+          "operations": 1024
+        },
+        "same-key-get-32": {
+          "body": {
+            "mean": 1339441,
+            "min": 1339441,
+            "max": 1339441,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1338745,
+            "min": 1338745,
+            "max": 1338745,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9336177,
+            "min": 9336177,
+            "max": 9336177,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "same-key-point-get-32": {
+          "body": {
+            "mean": 1339441,
+            "min": 1339441,
+            "max": 1339441,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1338745,
+            "min": 1338745,
+            "max": 1338745,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9334823,
+            "min": 9334823,
+            "max": 9334823,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "near-keys-point-get-32": {
+          "body": {
+            "mean": 1590814,
+            "min": 1590814,
+            "max": 1590814,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1590118,
+            "min": 1590118,
+            "max": 1590118,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 9586196,
+            "min": 9586196,
+            "max": 9586196,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "far-keys-point-get-32": {
+          "body": {
+            "mean": 5046610,
+            "min": 5046610,
+            "max": 5046610,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 5045914,
+            "min": 5045914,
+            "max": 5045914,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13041992,
+            "min": 13041992,
+            "max": 13041992,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-same-key-1": {
+          "body": {
+            "mean": 534205,
+            "min": 534205,
+            "max": 534205,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 26883,
+            "min": 26883,
+            "max": 26883,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8028964,
+            "min": 8028964,
+            "max": 8028964,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-same-key-32": {
+          "body": {
+            "mean": 2197340,
+            "min": 2197340,
+            "max": 2197340,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 858745,
+            "min": 858745,
+            "max": 858745,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 10193431,
+            "min": 10193431,
+            "max": 10193431,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-far-keys-32": {
+          "body": {
+            "mean": 5931678,
+            "min": 5931678,
+            "max": 5931678,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 885914,
+            "min": 885914,
+            "max": 885914,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13927769,
+            "min": 13927769,
+            "max": 13927769,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "scan": {
+          "body": {
+            "mean": 149505723,
+            "min": 149505723,
+            "max": 149505723,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 149505203,
+            "min": 149505203,
+            "max": 149505203,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 156983437,
+            "min": 156983437,
+            "max": 156983437,
+            "samples": 1
+          },
+          "operations": 100000
+        },
+        "replace-one": {
+          "body": {
+            "mean": 598192,
+            "min": 598192,
+            "max": 598192,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 597711,
+            "min": 597711,
+            "max": 597711,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 8093237,
+            "min": 8093237,
+            "max": 8093237,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-get-16384": {
+          "body": {
+            "mean": 467821049,
+            "min": 467821049,
+            "max": 467821049,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 435727060,
+            "min": 435727060,
+            "max": 435727060,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 491793394,
+            "min": 491793394,
+            "max": 491793394,
+            "samples": 1
+          },
+          "operations": 16384
+        }
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": {
+            "mean": 507798.03125,
+            "min": 507579,
+            "max": 508042,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 8006347.375,
+            "min": 8001671,
+            "max": 8007239,
+            "samples": 32
+          }
+        },
+        "near-keys-32": {
+          "body": {
+            "mean": 480821.15625,
+            "min": 337521,
+            "max": 508042,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 7979377.28125,
+            "min": 7835956,
+            "max": 8007146,
+            "samples": 32
+          }
+        },
+        "far-keys-32": {
+          "body": {
+            "mean": 493537.90625,
+            "min": 267216,
+            "max": 674130,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 7991767.28125,
+            "min": 7761308,
+            "max": 8171893,
+            "samples": 32
+          }
+        },
+        "spread-keys-32": {
+          "body": {
+            "mean": 497890.09375,
+            "min": 344937,
+            "max": 673218,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 7995932.90625,
+            "min": 7843877,
+            "max": 8172158,
+            "samples": 32
+          }
+        }
+      },
+      "population": {
+        "body": 4912939591,
+        "hot": 4912892453,
+        "observed_cycle_debit": "7256600316"
+      },
+      "memory": {
+        "empty": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 1179648,
+          "main_limit_bytes": 4294967296,
+          "main_remaining_to_platform_limit": 4293787648,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "map_region_capacity_bytes",
+                65536
+              ]
+            ],
+            "length": 0,
+            "revision": 1
+          }
+        },
+        "populated": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 1179648,
+          "main_limit_bytes": 4294967296,
+          "main_remaining_to_platform_limit": 4293787648,
+          "stable_bytes": 3997696,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536866914304,
+          "state": {
+            "counters": [
+              [
+                "map_region_capacity_bytes",
+                3997696
+              ]
+            ],
+            "length": 100000,
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "size": 100000,
+      "cases": {
+        "get-first": {
+          "body": {
+            "mean": 1287,
+            "min": 1287,
+            "max": 1287,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 595,
+            "min": 595,
+            "max": 595,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11334185,
+            "min": 11334185,
+            "max": 11334185,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-middle": {
+          "body": {
+            "mean": 81750,
+            "min": 81750,
+            "max": 81750,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81058,
+            "min": 81058,
+            "max": 81058,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11414648,
+            "min": 11414648,
+            "max": 11414648,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-last": {
+          "body": {
+            "mean": 162462,
+            "min": 162462,
+            "max": 162462,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 161770,
+            "min": 161770,
+            "max": 161770,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11495360,
+            "min": 11495360,
+            "max": 11495360,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "get-miss": {
+          "body": {
+            "mean": 81775,
+            "min": 81775,
+            "max": 81775,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 81083,
+            "min": 81083,
+            "max": 81083,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11414673,
+            "min": 11414673,
+            "max": 11414673,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-one": {
+          "body": {
+            "mean": 161895,
+            "min": 161895,
+            "max": 161895,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 161420,
+            "min": 161420,
+            "max": 161420,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11495693,
+            "min": 11495693,
+            "max": 11495693,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "insert-128": {
+          "body": {
+            "mean": 383213,
+            "min": 383213,
+            "max": 383213,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 382738,
+            "min": 382738,
+            "max": 382738,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13926416,
+            "min": 13926416,
+            "max": 13926416,
+            "samples": 1
+          },
+          "operations": 128
+        },
+        "get-1024": {
+          "body": {
+            "mean": 2300404,
+            "min": 2300404,
+            "max": 2300404,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 2299712,
+            "min": 2299712,
+            "max": 2299712,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 30112062,
+            "min": 30112062,
+            "max": 30112062,
+            "samples": 1
+          },
+          "operations": 1024
+        },
+        "same-key-get-32": {
+          "body": {
+            "mean": 106798,
+            "min": 106798,
+            "max": 106798,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 106106,
+            "min": 106106,
+            "max": 106106,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11942822,
+            "min": 11942822,
+            "max": 11942822,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "same-key-point-get-32": {
+          "body": {
+            "mean": 106798,
+            "min": 106798,
+            "max": 106798,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 106106,
+            "min": 106106,
+            "max": 106106,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11941497,
+            "min": 11941497,
+            "max": 11941497,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "near-keys-point-get-32": {
+          "body": {
+            "mean": 267177,
+            "min": 267177,
+            "max": 267177,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 266485,
+            "min": 266485,
+            "max": 266485,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 12021876,
+            "min": 12021876,
+            "max": 12021876,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "far-keys-point-get-32": {
+          "body": {
+            "mean": 1389881,
+            "min": 1389881,
+            "max": 1389881,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1389189,
+            "min": 1389189,
+            "max": 1389189,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13064580,
+            "min": 13064580,
+            "max": 13064580,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-same-key-1": {
+          "body": {
+            "mean": 82553,
+            "min": 82553,
+            "max": 82553,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 1058,
+            "min": 1058,
+            "max": 1058,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11416071,
+            "min": 11416071,
+            "max": 11416071,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-same-key-32": {
+          "body": {
+            "mean": 132122,
+            "min": 132122,
+            "max": 132122,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 26106,
+            "min": 26106,
+            "max": 26106,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11967513,
+            "min": 11967513,
+            "max": 11967513,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "warm-far-keys-32": {
+          "body": {
+            "mean": 1418288,
+            "min": 1418288,
+            "max": 1418288,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 29189,
+            "min": 29189,
+            "max": 29189,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 13093679,
+            "min": 13093679,
+            "max": 13093679,
+            "samples": 1
+          },
+          "operations": 32
+        },
+        "scan": {
+          "body": {
+            "mean": 7469605,
+            "min": 7469605,
+            "max": 7469605,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 7469120,
+            "min": 7469120,
+            "max": 7469120,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 18626298,
+            "min": 18626298,
+            "max": 18626298,
+            "samples": 1
+          },
+          "operations": 100000
+        },
+        "replace-one": {
+          "body": {
+            "mean": 161554,
+            "min": 161554,
+            "max": 161554,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 161079,
+            "min": 161079,
+            "max": 161079,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 11495352,
+            "min": 11495352,
+            "max": 11495352,
+            "samples": 1
+          },
+          "operations": 1
+        },
+        "warm-get-16384": {
+          "body": {
+            "mean": 17314565,
+            "min": 17314565,
+            "max": 17314565,
+            "samples": 1
+          },
+          "hot": {
+            "mean": 15031807,
+            "min": 15031807,
+            "max": 15031807,
+            "samples": 1
+          },
+          "cycles": {
+            "mean": 45125590,
+            "min": 45125590,
+            "max": 45125590,
+            "samples": 1
+          },
+          "operations": 16384
+        }
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": {
+            "mean": 121750,
+            "min": 81750,
+            "max": 161750,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 11419333.4375,
+            "min": 11414648,
+            "max": 11419502,
+            "samples": 32
+          }
+        },
+        "near-keys-32": {
+          "body": {
+            "mean": 79261.84375,
+            "min": 1581,
+            "max": 161870,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 11361845.28125,
+            "min": 11339315,
+            "max": 11419587,
+            "samples": 32
+          }
+        },
+        "far-keys-32": {
+          "body": {
+            "mean": 164346.34375,
+            "min": 1287,
+            "max": 401973,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 11454429.78125,
+            "min": 11334185,
+            "max": 11659707,
+            "samples": 32
+          }
+        },
+        "spread-keys-32": {
+          "body": {
+            "mean": 159353.28125,
+            "min": 1761,
+            "max": 321733,
+            "samples": 32
+          },
+          "cycles": {
+            "mean": 11456936.71875,
+            "min": 11339441,
+            "max": 11579664,
+            "samples": 32
+          }
+        }
+      },
+      "population": {
+        "body": 200790283,
+        "hot": 200743733,
+        "observed_cycle_debit": "2796417753"
+      },
+      "memory": {
+        "empty": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 1179648,
+          "main_limit_bytes": 4294967296,
+          "main_remaining_to_platform_limit": 4293787648,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "map_region_capacity_bytes",
+                65536
+              ]
+            ],
+            "length": 0,
+            "revision": 1
+          }
+        },
+        "populated": {
+          "configured_wasm_memory_limit_bytes": 3221225472,
+          "main_bytes": 3801088,
+          "main_limit_bytes": 4294967296,
+          "main_remaining_to_platform_limit": 4291166208,
+          "stable_bytes": 65536,
+          "stable_limit_bytes": 536870912000,
+          "stable_remaining_to_platform_limit": 536870846464,
+          "state": {
+            "counters": [
+              [
+                "map_region_capacity_bytes",
+                65536
+              ]
+            ],
+            "length": 100000,
+            "revision": 1
+          }
+        }
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "control": "rsx-retained",
+      "trace": "same",
+      "size": 100000,
+      "body": {
+        "mean": 574422,
+        "min": 574422,
+        "max": 574422,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7976896,
+        "min": 7976896,
+        "max": 7976896,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "trace": "near",
+      "size": 100000,
+      "body": {
+        "mean": 647158.25,
+        "min": 574422,
+        "max": 654831,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 8122368.5,
+        "min": 7976896,
+        "max": 8137714,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "trace": "far",
+      "size": 100000,
+      "body": {
+        "mean": 642223.5625,
+        "min": 574247,
+        "max": 655258,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 8112499.125,
+        "min": 7976546,
+        "max": 8138568,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "trace": "same",
+      "size": 100000,
+      "body": {
+        "mean": 429361,
+        "min": 429361,
+        "max": 429361,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7686774,
+        "min": 7686774,
+        "max": 7686774,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "trace": "near",
+      "size": 100000,
+      "body": {
+        "mean": 429315.03125,
+        "min": 429143,
+        "max": 429373,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7686682.0625,
+        "min": 7686338,
+        "max": 7686798,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "trace": "far",
+      "size": 100000,
+      "body": {
+        "mean": 431809.875,
+        "min": 429143,
+        "max": 509197,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7691671.75,
+        "min": 7686338,
+        "max": 7846446,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "trace": "same",
+      "size": 100000,
+      "body": {
+        "mean": 561158,
+        "min": 561158,
+        "max": 561158,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 8110238,
+        "min": 8110238,
+        "max": 8110238,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "trace": "near",
+      "size": 100000,
+      "body": {
+        "mean": 551171.4375,
+        "min": 480958,
+        "max": 561333,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 8090264.875,
+        "min": 7949838,
+        "max": 8110588,
+        "samples": 32
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "trace": "far",
+      "size": 100000,
+      "body": {
+        "mean": 553770.1875,
+        "min": 400618,
+        "max": 641423,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 8095462.375,
+        "min": 7789158,
+        "max": 8270768,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "trace": "same",
+      "size": 100000,
+      "body": {
+        "mean": 826740,
+        "min": 826740,
+        "max": 826740,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7490697,
+        "min": 7490697,
+        "max": 7490697,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "trace": "near",
+      "size": 100000,
+      "body": {
+        "mean": 799882.125,
+        "min": 656877,
+        "max": 826740,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7463839.125,
+        "min": 7320834,
+        "max": 7490697,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "trace": "far",
+      "size": 100000,
+      "body": {
+        "mean": 812435.125,
+        "min": 586371,
+        "max": 993467,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7476392.125,
+        "min": 7250328,
+        "max": 7657424,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "trace": "same",
+      "size": 100000,
+      "body": {
+        "mean": 561034,
+        "min": 561034,
+        "max": 561034,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7226991,
+        "min": 7226991,
+        "max": 7226991,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "trace": "near",
+      "size": 100000,
+      "body": {
+        "mean": 551045.46875,
+        "min": 480862,
+        "max": 561184,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7217002.46875,
+        "min": 7146819,
+        "max": 7227141,
+        "samples": 32
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "trace": "far",
+      "size": 100000,
+      "body": {
+        "mean": 541130.15625,
+        "min": 400571,
+        "max": 721141,
+        "samples": 32
+      },
+      "cycles": {
+        "mean": 7207087.15625,
+        "min": 7066528,
+        "max": 7387098,
+        "samples": 32
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "control": "rsx-retained",
+      "transition": "V1-to-identical-V1",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 2146295612,
+        "min": 2146295612,
+        "max": 2146295612,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 357727,
+        "min": 357727,
+        "max": 357727,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 9155020,
+        "min": 9155020,
+        "max": 9155020,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "transition": "V1-to-business-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 4791122192,
+        "min": 4791122192,
+        "max": 4791122192,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 357727,
+        "min": 357727,
+        "max": 357727,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 9155020,
+        "min": 9155020,
+        "max": 9155020,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "transition": "V2-to-identical-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 2146295612,
+        "min": 2146295612,
+        "max": 2146295612,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 357727,
+        "min": 357727,
+        "max": 357727,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 9155020,
+        "min": 9155020,
+        "max": 9155020,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "transition": "V1-to-identical-V1",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 2259068525,
+        "min": 2259068525,
+        "max": 2259068525,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 121392,
+        "min": 121392,
+        "max": 121392,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8676958,
+        "min": 8676958,
+        "max": 8676958,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "transition": "V1-to-business-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 5051189285,
+        "min": 5051189285,
+        "max": 5051189285,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 121392,
+        "min": 121392,
+        "max": 121392,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8676958,
+        "min": 8676958,
+        "max": 8676958,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "transition": "V2-to-identical-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 2259068525,
+        "min": 2259068525,
+        "max": 2259068525,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 121392,
+        "min": 121392,
+        "max": 121392,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8676958,
+        "min": 8676958,
+        "max": 8676958,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "transition": "V1-to-identical-V1",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 2029357418,
+        "min": 2029357418,
+        "max": 2029357418,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 1051,
+        "min": 1051,
+        "max": 1051,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8437318,
+        "min": 8437318,
+        "max": 8437318,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "transition": "V1-to-business-V2",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 4553233718,
+        "min": 4553233718,
+        "max": 4553233718,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 1051,
+        "min": 1051,
+        "max": 1051,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8437318,
+        "min": 8437318,
+        "max": 8437318,
+        "samples": 1
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "transition": "V2-to-identical-V2",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 4553233718,
+        "min": 4553233718,
+        "max": 4553233718,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 1051,
+        "min": 1051,
+        "max": 1051,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 8437318,
+        "min": 8437318,
+        "max": 8437318,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "transition": "V1-to-identical-V1",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 1644596584,
+        "min": 1644596584,
+        "max": 1644596584,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 508084,
+        "min": 508084,
+        "max": 508084,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7963606,
+        "min": 7963606,
+        "max": 7963606,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "transition": "V1-to-business-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 3854579524,
+        "min": 3854579524,
+        "max": 3854579524,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 508084,
+        "min": 508084,
+        "max": 508084,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7963606,
+        "min": 7963606,
+        "max": 7963606,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "transition": "V2-to-identical-V2",
+      "size": 100000,
+      "durable": true,
+      "cycles": {
+        "mean": 1644596584,
+        "min": 1644596584,
+        "max": 1644596584,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 508084,
+        "min": 508084,
+        "max": 508084,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7963606,
+        "min": 7963606,
+        "max": 7963606,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "transition": "V1-to-identical-V1",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 1644596584,
+        "min": 1644596584,
+        "max": 1644596584,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 995,
+        "min": 995,
+        "max": 995,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7455241,
+        "min": 7455241,
+        "max": 7455241,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "transition": "V1-to-business-V2",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 3854579524,
+        "min": 3854579524,
+        "max": 3854579524,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 995,
+        "min": 995,
+        "max": 995,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7455241,
+        "min": 7455241,
+        "max": 7455241,
+        "samples": 1
+      }
+    },
+    {
+      "control": "upstream-heap",
+      "transition": "V2-to-identical-V2",
+      "size": 100000,
+      "durable": false,
+      "cycles": {
+        "mean": 3854579524,
+        "min": 3854579524,
+        "max": 3854579524,
+        "samples": 1
+      },
+      "first_body": {
+        "mean": 995,
+        "min": 995,
+        "max": 995,
+        "samples": 1
+      },
+      "first_cycles": {
+        "mean": 7455241,
+        "min": 7455241,
+        "max": 7455241,
+        "samples": 1
+      }
+    }
+  ]
+}

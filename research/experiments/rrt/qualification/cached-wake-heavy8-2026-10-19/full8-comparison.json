@@ -1,0 +1,391 @@
+{
+  "runtime": "0c34661c",
+  "control_runtime": "5938b760",
+  "composition": [
+    "cached transient weak base wake only; no protocol/workload changes"
+  ],
+  "byte_format_change": "None: same native Wire protocol, Action schema and saved bytes as5938.",
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireFramesOffered": "360000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "configuration": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 8,
+    "mixSize": 120,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "loads": [
+      1,
+      8,
+      32
+    ],
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "replicaProfiling": false,
+    "replicaRoundInstructions": null,
+    "replicaNonDtsInstructions": null,
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "all_work_matches": true,
+  "all_tails_zero": true,
+  "all_errors_rejections_traps_zero": true,
+  "control_ordinary": {
+    "rounds": 114,
+    "simulatedMillis": 68400,
+    "physicalCalls": "2518",
+    "cyclesCharged": 1282108569301,
+    "wallMillis": 107320.01237,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 53400,
+      "p95": 60600,
+      "maximum": 63000
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-568553b6.json",
+    "sha256": "9dbea3b425b1251e34b3675fec6877163e95a0eae3100fe3c6efcd52a9d16707",
+    "wasm_sha256": "568553b6cd4cb8f5505240d5858eb74172e08d130e2a4f88f5f66676e1cd180d",
+    "memory": {
+      "resourcesBefore": {
+        "wasm_memory_size": 8617721856,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10090456
+      },
+      "resourcesAfterDrain": {
+        "wasm_memory_size": 9168224256,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10090456
+      }
+    }
+  },
+  "control_observer": {
+    "rounds": 114,
+    "simulatedMillis": 68400,
+    "physicalCalls": "2518",
+    "cyclesCharged": 1282120381487,
+    "wallMillis": 106418.557667,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 53400,
+      "p95": 60600,
+      "maximum": 63000
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-16f9d3b5.json",
+    "sha256": "da857609ee630ca786f8e14a987260938941764b08b824949d8e6cb64729adb3",
+    "wasm_sha256": "16f9d3b5821edd00d9b7b8271840d6182331324e157d63c471bb37861f754244",
+    "memory": {
+      "resourcesBefore": {
+        "wasm_memory_size": 8617721856,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10098888
+      },
+      "resourcesAfterDrain": {
+        "wasm_memory_size": 9168224256,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10098888
+      }
+    },
+    "instructions": "548096775754",
+    "returningEntries": "25218",
+    "entries": [
+      {
+        "label": "canister_update addPeer",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "30195112934",
+        "count": "2518",
+        "mean": 11991704.89833201
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "instructions": "407265669292",
+        "count": "811",
+        "mean": 502177150.7916153
+      },
+      {
+        "label": "canister_update rechain_reconcile_no_archive_created",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update rechain_retry_maintenance",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update setEndpointTelemetry",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update setWorkflowTracing",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update start",
+        "instructions": "94103059168",
+        "count": "18000",
+        "mean": 5227947.731555556
+      },
+      {
+        "label": "canister_update test_reject_next",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "249773036",
+        "count": "288",
+        "mean": 867267.4861111111
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "4154808570",
+        "count": "136",
+        "mean": 30550063.01470588
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "12008543707",
+        "count": "3329",
+        "mean": 3607252.5404025232
+      },
+      {
+        "label": "cdk_cleanup",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "119809047",
+        "count": "136",
+        "mean": 880948.875
+      },
+      {
+        "label": "timer_scope_cleanup",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      }
+    ]
+  },
+  "candidate_ordinary": {
+    "rounds": 108,
+    "simulatedMillis": 64800,
+    "physicalCalls": "2593",
+    "cyclesCharged": 1274958555797,
+    "wallMillis": 100029.69348599999,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 49200,
+      "p95": 57000,
+      "maximum": 58800
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-wake-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-87285fc4.json",
+    "sha256": "11930436a2c019feb36927548a75a69919390c58cc311530534d2e787852cc84",
+    "wasm_sha256": "87285fc4bc4a082eeb09b1ecb0d6168f2b857d82fcfbf5b70da7c3b45a60faa4",
+    "memory": {
+      "resourcesBefore": {
+        "wasm_memory_size": 8617721856,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10137720
+      },
+      "resourcesAfterDrain": {
+        "wasm_memory_size": 9145417728,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10137720
+      }
+    }
+  },
+  "candidate_observer": {
+    "rounds": 108,
+    "simulatedMillis": 64800,
+    "physicalCalls": "2593",
+    "cyclesCharged": 1274970449695,
+    "wallMillis": 99017.43989699999,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 49200,
+      "p95": 57000,
+      "maximum": 58800
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round7/rrt-wake-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5830672f.json",
+    "sha256": "f14f2dc9726f1653b14bdee2735fcf19289778fd7b876d5a2800fb4f7ecb12a7",
+    "wasm_sha256": "5830672fe8f0c2cf34897660c0e6d01fe55629a964550877c581cd1d9d135a56",
+    "memory": {
+      "resourcesBefore": {
+        "wasm_memory_size": 8617721856,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10144544
+      },
+      "resourcesAfterDrain": {
+        "wasm_memory_size": 9145417728,
+        "stable_memory_size": 524288,
+        "wasm_binary_size": 10144544
+      }
+    },
+    "instructions": "544071287525",
+    "returningEntries": "25393",
+    "entries": [
+      {
+        "label": "canister_update addPeer",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "29069369553",
+        "count": "2593",
+        "mean": 11210709.43038951
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "instructions": "409819071447",
+        "count": "816",
+        "mean": 502229254.2242647
+      },
+      {
+        "label": "canister_update rechain_reconcile_no_archive_created",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update rechain_retry_maintenance",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update setEndpointTelemetry",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update setWorkflowTracing",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_update start",
+        "instructions": "88873574401",
+        "count": "18000",
+        "mean": 4937420.800055556
+      },
+      {
+        "label": "canister_update test_reject_next",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "263603885",
+        "count": "291",
+        "mean": 905855.2749140894
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "4184854433",
+        "count": "142",
+        "mean": 29470805.866197184
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "11740348072",
+        "count": "3409",
+        "mean": 3443927.2725139335
+      },
+      {
+        "label": "cdk_cleanup",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "120465734",
+        "count": "142",
+        "mean": 848350.2394366197
+      },
+      {
+        "label": "timer_scope_cleanup",
+        "instructions": "0",
+        "count": "0",
+        "mean": null
+      }
+    ]
+  },
+  "control_placement_equal": true,
+  "candidate_placement_equal": true,
+  "instruction_change_percent": -0.7344484417851627,
+  "ordinary_cycle_charge_change_percent": -0.5576761340810754,
+  "scope": "All returning-entry instructions including runtime/encoding/callback/timer tails. Ordinary rounds/latencies are primary; observer placement remains separately visible. Management memory metrics are logical allocated lengths outside measured work, not live or resident bytes."
+}

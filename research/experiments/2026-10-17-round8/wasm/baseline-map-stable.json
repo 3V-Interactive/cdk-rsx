@@ -1,0 +1,261 @@
+{
+  "artifact": "map-stable",
+  "wasm_sha256": "6a084f1ed6dee529f28b08534bc83a061cea4f3b64e0ffdeb142b641ae37f298",
+  "wasm_bytes": 1260386,
+  "provenance": "bench/results/2026-10-17-114639/merged/provenance.json",
+  "provenance_sha256": "eb962783ca591d96027ac20f71ce878c8a051961fc247b2236c2db065f09431c",
+  "functions": [
+    {
+      "role": "locate-owned-leaf",
+      "symbol": "$_RINvMsc_NtCs2Jymg4ThaI3_19cdk_rsx_collections3mapINtB6_3MapyyE11locate_leafINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1g_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2t_12StableMemoryEEECshiBouQKXZTh_24cdk_rsx_bench_map_stable",
+      "wat_lines": 587,
+      "stack_frame_bytes": 304,
+      "static_bulk_operations": [],
+      "selected_call_contexts": [],
+      "extract_sha256": "1763a772294dd89e2cf31b6f42daec264472c42c9821c0d64b7ef2610d542541"
+    },
+    {
+      "role": "rewrite-owned-leaf",
+      "symbol": "$_RINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage8mutationINtB2_5WriteINtNtB4_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1v_12StableMemoryEEuNCINvMsc_NtCs2Jymg4ThaI3_19cdk_rsx_collections3mapINtB2U_3MapyyE12rewrite_leafBO_E0ECshiBouQKXZTh_24cdk_rsx_bench_map_stable",
+      "wat_lines": 995,
+      "stack_frame_bytes": 480,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 37,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 54,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 89,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 604,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 611,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 663,
+          "constant_bytes": 168
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 765,
+          "constant_bytes": 88
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 154,
+          "wat": "              i32.eqz\n              br_if 0 (;@5;)\n              local.get 3\n              i64.load offset=64\n              local.tee 2\n              i64.eqz\n              br_if 0 (;@5;)\n              i64.const 1076613\n              local.get 3\n              i64.load offset=72\n              i64.const 1\n              local.get 2\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 169,
+          "wat": "            i64.const -1\n            i64.eq\n            br_if 2 (;@2;)\n            block  ;; label = @5\n              local.get 9\n              i64.eqz\n              br_if 0 (;@5;)\n              i64.const 1076613\n              local.get 3\n              i64.load offset=16\n              i64.const 1\n              local.get 9\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 426,
+          "wat": "                  local.get 3\n                  v128.load offset=280 align=8\n                  v128.store align=8\n                  local.get 16\n                  i64.eqz\n                  br_if 3 (;@4;)\n                  i64.const 1076613\n                  local.get 15\n                  i64.const 8\n                  local.get 16\n                  i64.const 5\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 448,
+          "wat": "              end\n            end\n            block  ;; label = @5\n              local.get 16\n              i64.eqz\n              br_if 0 (;@5;)\n              i64.const 1076613\n              local.get 15\n              i64.const 8\n              local.get 16\n              i64.const 5\n              i64.shl\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 556,
+          "wat": "                end\n              end\n              block  ;; label = @6\n                local.get 15\n                i64.eqz\n                br_if 0 (;@6;)\n                i64.const 1076613\n                local.get 14\n                i64.const 8\n                local.get 15\n                i64.const 5\n                i64.shl\n                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 718,
+          "wat": "                      i32.eqz\n                      br_if 0 (;@9;)\n                      local.get 3\n                      i64.load offset=64\n                      local.tee 2\n                      i64.eqz\n                      br_if 0 (;@9;)\n                      i64.const 1076613\n                      local.get 3\n                      i64.load offset=72\n                      i64.const 1\n                      local.get 2\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 733,
+          "wat": "                    i64.const -1\n                    i64.eq\n                    br_if 7 (;@1;)\n                    block  ;; label = @9\n                      local.get 9\n                      i64.eqz\n                      br_if 0 (;@9;)\n                      i64.const 1076613\n                      local.get 3\n                      i64.load offset=16\n                      i64.const 1\n                      local.get 9\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 747,
+          "wat": "                    local.get 3\n                    i64.load offset=32\n                    local.tee 2\n                    i64.eqz\n                    br_if 7 (;@1;)\n                    i64.const 1076613\n                    local.get 3\n                    i64.load offset=40\n                    i64.const 8\n                    local.get 2\n                    i64.const 5\n                    i64.shl\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 797,
+          "wat": "                    i32.eqz\n                    br_if 0 (;@8;)\n                    local.get 3\n                    i64.load offset=64\n                    local.tee 2\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1076613\n                    local.get 3\n                    i64.load offset=72\n                    i64.const 1\n                    local.get 2\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 812,
+          "wat": "                  i64.const -1\n                  i64.eq\n                  br_if 6 (;@1;)\n                  block  ;; label = @8\n                    local.get 9\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1076613\n                    local.get 3\n                    i64.load offset=16\n                    i64.const 1\n                    local.get 9\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 826,
+          "wat": "                  local.get 3\n                  i64.load offset=32\n                  local.tee 2\n                  i64.eqz\n                  br_if 6 (;@1;)\n                  i64.const 1076613\n                  local.get 3\n                  i64.load offset=40\n                  i64.const 8\n                  local.get 2\n                  i64.const 5\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 882,
+          "wat": "            i32.eqz\n            br_if 0 (;@4;)\n            local.get 3\n            i64.load offset=160\n            local.tee 2\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1076613\n            local.get 3\n            i64.load offset=168\n            i64.const 1\n            local.get 2\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 903,
+          "wat": "                i64.const 1\n                i64.gt_u\n                br_if 0 (;@6;)\n                local.get 2\n                i32.wrap_i64\n                br_table 2 (;@4;) 1 (;@5;) 2 (;@4;)\n              end\n              i64.const 1076613\n              local.get 3\n              i64.load offset=112\n              i64.const 1\n              local.get 13\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 917,
+          "wat": "            local.get 3\n            i64.load offset=128\n            local.tee 2\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1076613\n            local.get 3\n            i64.load offset=136\n            i64.const 8\n            local.get 2\n            i64.const 5\n            i64.shl\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 934,
+          "wat": "            i32.eqz\n            br_if 0 (;@4;)\n            local.get 3\n            i64.load offset=64\n            local.tee 2\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1076613\n            local.get 3\n            i64.load offset=72\n            i64.const 1\n            local.get 2\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 949,
+          "wat": "          i64.const -1\n          i64.eq\n          br_if 1 (;@2;)\n          block  ;; label = @4\n            local.get 9\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1076613\n            local.get 3\n            i64.load offset=16\n            i64.const 1\n            local.get 9\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 964,
+          "wat": "          i64.load offset=32\n          local.tee 2\n          i64.eqz\n          br_if 1 (;@2;)\n        end\n        i64.const 1076613\n        local.get 3\n        i64.load offset=40\n        i64.const 8\n        local.get 2\n        i64.const 5\n        i64.shl\n        call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "d36d7f5e37c59f9f19cba4077d6ca98dfe46dd86cea1c1968d6834be0dba690b"
+    },
+    {
+      "role": "api-write",
+      "symbol": "$_RNvMs_NtNtCshiBouQKXZTh_24cdk_rsx_bench_map_stable11map_service3apiINtB6_9BenchViewINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7binding6UpdateINtNtB1o_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2C_12StableMemoryEEE9api_writeB8_",
+      "wat_lines": 7981,
+      "stack_frame_bytes": 1696,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 3805,
+          "constant_bytes": 336
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 3963,
+          "constant_bytes": 368
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 3974,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 4802,
+          "constant_bytes": 336
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 4981,
+          "constant_bytes": 368
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 4992,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 5694,
+          "constant_bytes": 168
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 6003,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 6376,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 7560,
+          "constant_bytes": 336
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 7737,
+          "constant_bytes": 368
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 7748,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 7909,
+          "constant_bytes": 104
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 1169,
+          "wat": "                                                                                                          i64.const 255\n                                                                                                          i64.and\n                                                                                                          i32.wrap_i64\n                                                                                                          br_table 2 (;@49;) 0 (;@51;) 2 (;@49;) 0 (;@51;)\n                                                                                                        end\n                                                                                                        local.get 29\n                                                                                                        i64.eqz\n                                                                                                        br_if 1 (;@49;)\n                                                                                                        i64.const 1076613\n                                                                                                        local.get 30\n                                                                                                        i64.const 1\n                                                                                                        local.get 29\n                                                                                                        call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1285,
+          "wat": "                                                                                                  i64.const 255\n                                                                                                  i64.and\n                                                                                                  i32.wrap_i64\n                                                                                                  br_table 1 (;@46;) 0 (;@47;) 1 (;@46;) 0 (;@47;)\n                                                                                                end\n                                                                                                local.get 29\n                                                                                                i64.eqz\n                                                                                                br_if 0 (;@46;)\n                                                                                                i64.const 1076613\n                                                                                                local.get 30\n                                                                                                i64.const 1\n                                                                                                local.get 29\n                                                                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1433,
+          "wat": "                                                                                      local.get 3\n                                                                                      i64.load offset=56\n                                                                                      local.tee 10\n                                                                                      i64.eqz\n                                                                                      br_if 0 (;@41;)\n                                                                                      i64.const 1076613\n                                                                                      local.get 3\n                                                                                      i64.load offset=64\n                                                                                      i64.const 8\n                                                                                      local.get 10\n                                                                                      i64.const 4\n                                                                                      i64.shl\n                                                                                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 2398,
+          "wat": "                                                                    local.get 3\n                                                                    i64.load offset=56\n                                                                    local.tee 4\n                                                                    i64.eqz\n                                                                    br_if 0 (;@32;)\n                                                                    i64.const 1076613\n                                                                    local.get 3\n                                                                    i64.load offset=64\n                                                                    i64.const 8\n                                                                    local.get 4\n                                                                    i64.const 4\n                                                                    i64.shl\n                                                                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 2933,
+          "wat": "                                                i32.eqz\n                                                br_if 4 (;@18;)\n                                                local.get 3\n                                                i64.load offset=440\n                                                local.tee 9\n                                                i64.eqz\n                                                br_if 4 (;@18;)\n                                                i64.const 1076613\n                                                local.get 3\n                                                i64.load offset=448\n                                                i64.const 1\n                                                local.get 9\n                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 3331,
+          "wat": "                                i32.eqz\n                                br_if 4 (;@10;)\n                                local.get 3\n                                i64.load offset=440\n                                local.tee 9\n                                i64.eqz\n                                br_if 4 (;@10;)\n                                i64.const 1076613\n                                local.get 3\n                                i64.load offset=448\n                                i64.const 1\n                                local.get 9\n                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 5523,
+          "wat": "                                                                          i32.eqz\n                                                                          br_if 0 (;@35;)\n                                                                          local.get 3\n                                                                          i64.load offset=440\n                                                                          local.tee 10\n                                                                          i64.eqz\n                                                                          br_if 0 (;@35;)\n                                                                          i64.const 1076613\n                                                                          local.get 3\n                                                                          i64.load offset=448\n                                                                          i64.const 1\n                                                                          local.get 10\n                                                                          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 6327,
+          "wat": "                                                                          i64.load offset=320\n                                                                          local.set 16\n                                                                          block  ;; label = @36\n                                                                            local.get 14\n                                                                            i64.eqz\n                                                                            br_if 0 (;@36;)\n                                                                            i64.const 1076613\n                                                                            local.get 12\n                                                                            i64.const 8\n                                                                            local.get 14\n                                                                            i64.const 5\n                                                                            i64.shl\n                                                                            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 6366,
+          "wat": "                                                                      end\n                                                                    end\n                                                                    block  ;; label = @33\n                                                                      local.get 14\n                                                                      i64.eqz\n                                                                      br_if 0 (;@33;)\n                                                                      i64.const 1076613\n                                                                      local.get 12\n                                                                      i64.const 8\n                                                                      local.get 14\n                                                                      i64.const 5\n                                                                      i64.shl\n                                                                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 6527,
+          "wat": "                                                              i32.eqz\n                                                              br_if 0 (;@29;)\n                                                              local.get 3\n                                                              i64.load offset=464\n                                                              local.tee 2\n                                                              i64.eqz\n                                                              br_if 0 (;@29;)\n                                                              i64.const 1076613\n                                                              local.get 3\n                                                              i64.load offset=472\n                                                              i64.const 1\n                                                              local.get 2\n                                                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 6550,
+          "wat": "                                                                local.tee 2\n                                                                i64.const 1\n                                                                i64.gt_u\n                                                                br_if 0 (;@30;)\n                                                                local.get 2\n                                                                i32.wrap_i64\n                                                                br_table 3 (;@27;) 1 (;@29;) 3 (;@27;)\n                                                              end\n                                                              i64.const 1076613\n                                                              local.get 43\n                                                              i64.const 1\n                                                              local.get 45\n                                                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 6562,
+          "wat": "                                                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n                                                            end\n                                                            local.get 41\n                                                            i64.eqz\n                                                            br_if 1 (;@27;)\n                                                            i64.const 1076613\n                                                            local.get 3\n                                                            i64.load offset=440\n                                                            i64.const 8\n                                                            local.get 41\n                                                            i64.const 5\n                                                            i64.shl\n                                                            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 7255,
+          "wat": "                                    i32.eqz\n                                    br_if 0 (;@16;)\n                                    local.get 3\n                                    i64.load offset=440\n                                    local.tee 10\n                                    i64.eqz\n                                    br_if 0 (;@16;)\n                                    i64.const 1076613\n                                    local.get 3\n                                    i64.load offset=448\n                                    i64.const 1\n                                    local.get 10\n                                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "517a3e7f2b5ffa861b1f810823e9fa76e2c07d798d1b4db897309c794db4643a"
+    }
+  ],
+  "limits": "Static submitted code shape; sites can lie on different paths. Per-function reservations are not peak stack. No dynamic frequency, total allocation or IC charge attribution."
+}

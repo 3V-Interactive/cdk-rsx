@@ -1,0 +1,65 @@
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {PocketIc} from '@dfinity/pic';
+import {installSingleSubmissionTick} from './strict-tick.mjs';
+
+export function instanceOptions(subnets = 8, processingTimeoutMs = 120_000) {
+  return {application: Array.from({length: subnets}, () => ({state: {type: 'new'},
+    enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false})), processingTimeoutMs};
+}
+
+export async function createSession({binary, subnets = 8, processingTimeoutMs = 120_000, observeTick} = {}) {
+  if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
+  const directory = await mkdtemp(join(tmpdir(), 'fkinchat-pic-'));
+  const portFile = join(directory, 'port');
+  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
+    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
+    stdio: ['ignore', 'ignore', 'pipe'], env: {...process.env},
+  });
+  let failure, diagnostics = '', closed = false;
+  child.on('error', error => {failure = error});
+  child.stderr.on('data', bytes => {diagnostics = (diagnostics + bytes.toString()).slice(-65_536)});
+  async function shutdown() {
+    if (closed) return;
+    closed = true;
+    if (child.exitCode === null && child.signalCode === null && child.pid) {
+      const exited = once(child, 'exit');
+      child.kill('SIGTERM');
+      const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
+      try {await exited} finally {clearTimeout(force)}
+    }
+    await rm(directory, {recursive: true, force: true});
+  }
+  try {
+    let port;
+    const deadline = Date.now() + 90_000;
+    while (!port) {
+      if (failure || child.exitCode !== null || child.signalCode !== null) {
+        throw new Error(`PocketIC failed to start: ${failure ?? diagnostics}`);
+      }
+      try {port = Number(await readFile(portFile, 'utf8'))} catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      if (port) break;
+      if (Date.now() >= deadline) throw new Error(`PocketIC startup timed out: ${diagnostics}`);
+      await delay(100);
+    }
+    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, instanceOptions(subnets, processingTimeoutMs));
+    installSingleSubmissionTick(pic, observeTick);
+    // This endpoint exists only in the pinned profiling build. Absence is
+    // recorded explicitly and never replaced with estimated XNet counters.
+    let profileSupported = true;
+    const profile = async () => {
+      if (!profileSupported) return null;
+      const response = await pic.client.serverClient.request({method: 'GET', path: `${pic.client.instancePath}/read/reactor_profile`});
+      if (response.status === 404) {profileSupported = false; return null}
+      if (!response.ok) throw new Error(`PocketIC profiling returned HTTP ${response.status}`);
+      return response.json();
+    };
+    return {pic, shutdown, profile, diagnostics: () => diagnostics};
+  } catch (error) {await shutdown(); throw error}
+}

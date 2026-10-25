@@ -1,0 +1,369 @@
+{
+  "cohorts": [
+    {
+      "kind": "native-map",
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 0
+        },
+        {
+          "body": 256313,
+          "method": "profile_measure",
+          "observed_cycles": "9142380",
+          "prefix_counters": [
+            227,
+            811393,
+            1068498,
+            1157610,
+            1164294,
+            1165190
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 1
+        },
+        {
+          "body": 256313,
+          "method": "profile_measure",
+          "observed_cycles": "9142380",
+          "prefix_counters": [
+            227,
+            811393,
+            1068498,
+            1157610,
+            1164294,
+            1165190
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 2
+        },
+        {
+          "body": 256313,
+          "method": "profile_measure",
+          "observed_cycles": "9142380",
+          "prefix_counters": [
+            227,
+            811393,
+            1068498,
+            1157610,
+            1164294,
+            1165190
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "heap-native-map",
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627208",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571813,
+            573708,
+            574604
+          ],
+          "trial": 0
+        },
+        {
+          "body": 162387,
+          "method": "profile_measure",
+          "observed_cycles": "8952446",
+          "prefix_counters": [
+            227,
+            809298,
+            972477,
+            1062643,
+            1069327,
+            1070223
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627208",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571813,
+            573708,
+            574604
+          ],
+          "trial": 1
+        },
+        {
+          "body": 162387,
+          "method": "profile_measure",
+          "observed_cycles": "8952446",
+          "prefix_counters": [
+            227,
+            809298,
+            972477,
+            1062643,
+            1069327,
+            1070223
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627208",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571813,
+            573708,
+            574604
+          ],
+          "trial": 2
+        },
+        {
+          "body": 162387,
+          "method": "profile_measure",
+          "observed_cycles": "8952446",
+          "prefix_counters": [
+            227,
+            809298,
+            972477,
+            1062643,
+            1069327,
+            1070223
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "heap-btree-map",
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10184038",
+          "prefix_counters": [
+            227,
+            1847846,
+            1848046,
+            1850333,
+            1852123,
+            1853019
+          ],
+          "trial": 0
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22166044",
+          "prefix_counters": [
+            227,
+            7504843,
+            7587530,
+            7669686,
+            7676126,
+            7677022
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10504038",
+          "prefix_counters": [
+            227,
+            1847846,
+            1848046,
+            2010333,
+            2012123,
+            2013019
+          ],
+          "trial": 1
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22166044",
+          "prefix_counters": [
+            227,
+            7504843,
+            7587530,
+            7669686,
+            7676126,
+            7677022
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10184038",
+          "prefix_counters": [
+            227,
+            1687846,
+            1688046,
+            1850333,
+            1852123,
+            1853019
+          ],
+          "trial": 2
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22166044",
+          "prefix_counters": [
+            227,
+            7504843,
+            7587530,
+            7669686,
+            7676126,
+            7677022
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "stable-map",
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 0
+        },
+        {
+          "body": 111714,
+          "method": "profile_measure",
+          "observed_cycles": "8850450",
+          "prefix_counters": [
+            227,
+            810027,
+            922533,
+            1011645,
+            1018329,
+            1019225
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 1
+        },
+        {
+          "body": 111714,
+          "method": "profile_measure",
+          "observed_cycles": "8850450",
+          "prefix_counters": [
+            227,
+            810027,
+            922533,
+            1011645,
+            1018329,
+            1019225
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626922",
+          "prefix_counters": [
+            227,
+            569033,
+            569233,
+            571784,
+            573565,
+            574461
+          ],
+          "trial": 2
+        },
+        {
+          "body": 111714,
+          "method": "profile_measure",
+          "observed_cycles": "8850450",
+          "prefix_counters": [
+            227,
+            810027,
+            922533,
+            1011645,
+            1018329,
+            1019225
+          ],
+          "trial": 2
+        }
+      ]
+    }
+  ],
+  "labels": [
+    "raw entry",
+    "after arguments",
+    "after body",
+    "after reply encoding",
+    "after reply",
+    "after executor teardown"
+  ],
+  "status": "passed"
+}

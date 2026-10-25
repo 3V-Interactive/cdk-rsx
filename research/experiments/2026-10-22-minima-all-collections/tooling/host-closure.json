@@ -1,0 +1,189 @@
+{
+  "format": "minima-final-host-source-closure-v1",
+  "status": "EXACT_SOURCE_CLOSURE_PRESERVED",
+  "createdAt": "2026-10-22T03:05:15.935579+00:00",
+  "records": [
+    {
+      "logicalPath": "bench/minima/run.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/bench/minima/run.mjs",
+        "bytes": 43317,
+        "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/run.mjs",
+        "bytes": 43317,
+        "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+      }
+    },
+    {
+      "logicalPath": "bench/minima/sketches.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/bench/minima/sketches.mjs",
+        "bytes": 36368,
+        "sha256": "ff553e93eb2ed17dabc82546a07559847709ee515da546e6648ed952ae7ba5cb"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/sketches.mjs",
+        "bytes": 36368,
+        "sha256": "ff553e93eb2ed17dabc82546a07559847709ee515da546e6648ed952ae7ba5cb"
+      }
+    },
+    {
+      "logicalPath": "bench/minima/measurement.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/bench/minima/measurement.mjs",
+        "bytes": 17451,
+        "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/measurement.mjs",
+        "bytes": 17451,
+        "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+      }
+    },
+    {
+      "logicalPath": "bench/minima/pic-http.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/bench/minima/pic-http.mjs",
+        "bytes": 2642,
+        "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/pic-http.mjs",
+        "bytes": 2642,
+        "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+      }
+    },
+    {
+      "logicalPath": "ver1/tools/wire-client.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/ver1/tools/wire-client.mjs",
+        "bytes": 5414,
+        "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/ver1/tools/wire-client.mjs",
+        "bytes": 5414,
+        "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+      }
+    },
+    {
+      "logicalPath": "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+        "bytes": 16657,
+        "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+        "bytes": 16657,
+        "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+      }
+    },
+    {
+      "logicalPath": "rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+        "bytes": 1834,
+        "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+        "bytes": 1834,
+        "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+      }
+    },
+    {
+      "logicalPath": "rrt/bench/chat-rsx/package.json",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/package.json",
+        "bytes": 502,
+        "sha256": "71d03f7fc5be53c0158596607fb6a3ee0b0f8c52f0799c2e19988b9720cab75a"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/package.json",
+        "bytes": 502,
+        "sha256": "71d03f7fc5be53c0158596607fb6a3ee0b0f8c52f0799c2e19988b9720cab75a"
+      }
+    },
+    {
+      "logicalPath": "rrt/bench/chat-rsx/package-lock.json",
+      "source": {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/package-lock.json",
+        "bytes": 25396,
+        "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+      },
+      "capsule": {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/package-lock.json",
+        "bytes": 25396,
+        "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+      }
+    }
+  ],
+  "relativeEsmImportsResolved": [
+    {
+      "importer": "bench/minima/run.mjs",
+      "specifier": "./measurement.mjs",
+      "resolvedCapsulePath": "bench/minima/measurement.mjs"
+    },
+    {
+      "importer": "bench/minima/run.mjs",
+      "specifier": "../../ver1/tools/wire-client.mjs",
+      "resolvedCapsulePath": "ver1/tools/wire-client.mjs"
+    },
+    {
+      "importer": "bench/minima/run.mjs",
+      "specifier": "../../rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "resolvedCapsulePath": "rrt/bench/chat-rsx/scripts/verify-build.mjs"
+    },
+    {
+      "importer": "bench/minima/sketches.mjs",
+      "specifier": "./run.mjs",
+      "resolvedCapsulePath": "bench/minima/run.mjs"
+    },
+    {
+      "importer": "bench/minima/sketches.mjs",
+      "specifier": "./measurement.mjs",
+      "resolvedCapsulePath": "bench/minima/measurement.mjs"
+    },
+    {
+      "importer": "bench/minima/sketches.mjs",
+      "specifier": "../../ver1/tools/wire-client.mjs",
+      "resolvedCapsulePath": "ver1/tools/wire-client.mjs"
+    },
+    {
+      "importer": "bench/minima/measurement.mjs",
+      "specifier": "./pic-http.mjs",
+      "resolvedCapsulePath": "bench/minima/pic-http.mjs"
+    },
+    {
+      "importer": "bench/minima/measurement.mjs",
+      "specifier": "./pic-http.mjs",
+      "resolvedCapsulePath": "bench/minima/pic-http.mjs"
+    },
+    {
+      "importer": "ver1/tools/wire-client.mjs",
+      "specifier": "../crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "resolvedCapsulePath": "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs"
+    }
+  ],
+  "dynamicPackageAnchor": "rrt/bench/chat-rsx/package.json",
+  "externalDependencies": {
+    "node": "v24.11.1",
+    "npmLock": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/package-lock.json",
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+    },
+    "picJsVersion": "0.16.1",
+    "picJsPackageJsonSha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0",
+    "pocketIcSha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f"
+  },
+  "limitations": [
+    "This capsule preserves host JS source imports and the exact dependency lock. Installed node_modules and native executable payloads are not duplicated here.",
+    "Source-receipt fixture reads are supplied by retained exact build source archives, not rewritten to capsule paths.",
+    "Frozen auditors/configs retain recorded absolute paths. Portable member hashes/path mappings are distinct from unchanged auditor replay after relocation.",
+    "Original control host bdb056dd remains in the unchanged control source archives; the approved two-field recorder relationship is proved in final comparison matching-proof.json."
+  ]
+}

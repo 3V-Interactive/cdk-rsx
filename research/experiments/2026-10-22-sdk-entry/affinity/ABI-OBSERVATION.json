@@ -1,0 +1,129 @@
+{
+  "format": "allocator-affinity-abi-observation-v1",
+  "status": "EARLY_REJECTION_AND_OLD_STATE_RETENTION_ESTABLISHED_WITH_POST_REJECTION_KEEP_RATE_LIMITED",
+  "originalAttemptStatus": "FAILURE_RETAINED_UNCHANGED",
+  "candidateSource": "af832c1108c03397ff9bda5b473e02d89cd59dd6",
+  "oldArtifactSha256": "3112d200ce74d73ddc123afb493a7521cb41b2b406222dceafc72341f94477fb",
+  "candidateArtifactSha256": "a49c275aaf6dc161f30a1306ab4ec8b801db0509ab06c1de7a5e8cbdc7f8b951",
+  "serverSha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+  "properties": {
+    "oldPopulatedExactArtifactKeepBeforeAttempt": "PASS",
+    "newIncompatibleCatalogRejectedBeforeOriginalPostUpgrade": "ESTABLISHED_BY_EXACT_TRACE_AND_ARTIFACT",
+    "oldModuleAfterAttempt": "EXACT_IN_PROCESS_ASSERTION_PASS",
+    "oldApplicationStateAllFourAfterAttempt": "EXACT_IN_PROCESS_ASSERTION_PASS",
+    "oldCompleteTypedHistoryAllFourAfterAttempt": "EXACT_IN_PROCESS_ASSERTION_PASS",
+    "oldQueryExecutionAfterAttempt": "PASS_WITH_STATE_AND_TYPED_HISTORY_READS",
+    "oldPostRejectionKeepRetry": "SERVER_INSTALL_CODE_RATE_LIMITED",
+    "freshHeavyLoadAfterRejectedUpgrade": "NOT_RUN_AFTER_RATE_LIMIT"
+  },
+  "sourceGuardRelease": {
+    "time": "2026-10-22T14:40:34.860Z",
+    "status": "SOURCE_POSTGUARD_PASS_RELEASED",
+    "artifacts": [
+      {
+        "manifest": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/nyxus/manifest.json",
+        "filesChecked": 12267,
+        "wasmSha256": "3112d200ce74d73ddc123afb493a7521cb41b2b406222dceafc72341f94477fb",
+        "sourceUnchangedDuringBuild": true
+      },
+      {
+        "manifest": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/nyxus/manifest.json",
+        "filesChecked": 12267,
+        "wasmSha256": "a49c275aaf6dc161f30a1306ab4ec8b801db0509ab06c1de7a5e8cbdc7f8b951",
+        "sourceUnchangedDuringBuild": true
+      }
+    ],
+    "bounds": "Runtime gate failure is retained separately, including two passed pre-failure property assertions; this source release is not a reclassification of that failure."
+  },
+  "admissionProof": {
+    "manualFourcansSource": "rrt/bench/fourcans/src/root/admission.rs:9",
+    "sourceSha256": "b5a3e68ff770417f58cc91142a6c482e3afbfcbc3092e89ecc94fa5319770591",
+    "admissionFunction": 2282,
+    "postUpgradeWrapperFunction": 3624,
+    "originalPostUpgradeFunction": 2284,
+    "originalPostUpgradeObserved": false,
+    "executedWrapperFinalBlock": {
+      "bodyOffset": 400,
+      "endBodyOffset": 401,
+      "hits": 1
+    },
+    "staticLedgerReconciled": true,
+    "recordedStaticBlockInstructions": "22698454",
+    "explanation": "The exact manual admission compares saved and target catalog digests and returns i32::from(accepted). Official WABT shows wrapper calls admission, compares returned value to1, and executes unreachable before call2284. The trace records admission and wrapper rejection endpoint, with no original postupgrade entry; all recorded static charges sum to the ledger."
+  },
+  "bounds": [
+    "This is a bounded property observation from a failed longer host gate; its original failure/log are preserved and are not reclassified as a whole-gate PASS.",
+    "State/history/module were compared exactly in process, but their raw values were not serialized before the subsequent unrelated rate-limit exception. Frozen script and its named completed assertions are retained.",
+    "Outer trace and execution/page details are complete with zero dropped executions/instructions; instruction_profile.truncated is true because the origin dictionary exceeded the trace budget. All368 recorded charge blocks were resolved against exact external DWARF/source artifacts, and their static charges reconcile. No missing-origin dictionary is described as complete.",
+    "The manual Fourcans admission returns0, so textual root catalog rejected was never a route promise; generic unreachable is explained by the exact wrapper and observed blocks.",
+    "Management canister_status reports the exact installed gzip hash; execution trace separately identifies installed uncompressed hashes.",
+    "No further fresh ABI gate was run solely for an error string; Main source was released after recorded artifact/source postguards."
+  ],
+  "evidence": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-rejection.mjs",
+      "bytes": 10218,
+      "sha256": "c5561a03ad31149ed1f18cb094cc90083a6383712699f7e7531fea8af48f4325"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-old-source-release.json",
+      "bytes": 851,
+      "sha256": "9474091b5cb790d57be66bdb81384507d918ae54be307377c371b1708062dada"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/failure.json",
+      "bytes": 2050,
+      "sha256": "e4a42220864f4baf793d3983083aba99490957f8d635704e5a0caf0a40f2ed9b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/attempted-upgrade-trace.json.gz",
+      "bytes": 166872,
+      "sha256": "85fe19e986a05c0003c9e1151218731f471d1ffb3f1f6d766271894f3cca2d0f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/candidate-attempt-only.json.gz",
+      "bytes": 85238,
+      "sha256": "70fdc0005ff06ff76584b11b951238578c0fdbc7d0ee0a9bdb8016b6acb84ce3"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/candidate-attempt-symbolized.json",
+      "bytes": 2226284,
+      "sha256": "2dd5cfa0aa8835d6f88e2505a93f4ee3059fbb6c9495bbd8c6e32dc551d1252d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/exact-admission-and-wrapper.wat.txt",
+      "bytes": 4079,
+      "sha256": "afffcc411dd9531c325adc3e768f4d444470534e77ab1db4f756593c171be5ca"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/wabt-receipt.json",
+      "bytes": 610,
+      "sha256": "fafb129a1c273c5cfe53545d6e12ab44c819a690b114f211603eca44a8dec166"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/canister-logs.json",
+      "bytes": 104,
+      "sha256": "7e02d58c9c1506c5419af0be2dffaeb56d791712ed0a16c64cf58bf0ebbe03e9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/session/receipt.json",
+      "bytes": 1747,
+      "sha256": "7336f3e41961cf38c58611f0967d1fb582c31e0caec5773c88701d4e9fe501fd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/session/shutdown.json",
+      "bytes": 242,
+      "sha256": "458894e2a278c17477e21691f98d50ac3755547dd5438532a9fab36a79a44094"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/nyxus/reactor_cell.manifest.json",
+      "bytes": 3323127,
+      "sha256": "073ae5f103993275338daba3165bdaaca9392617a25f39b36e3b7a1feab40b15"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/nyxus/reactor_cell.origin.json",
+      "bytes": 1405580,
+      "sha256": "7fbf53e997b937a6a4ff5c016f5eaa34a493c1a53555ce4fca3c4b52b662abcc"
+    }
+  ]
+}

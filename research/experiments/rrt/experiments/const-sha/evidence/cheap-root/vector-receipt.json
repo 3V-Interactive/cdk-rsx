@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "vectors": 24,
+  "runs": [
+    {
+      "mode": "control",
+      "stage": "library",
+      "seconds": 0.05549162096576765,
+      "command": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2018",
+        "--crate-name",
+        "sha2_const_stable",
+        "--crate-type=rlib",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/research/experiments/const-sha/control/src/lib.rs",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/control",
+        "-Copt-level=0"
+      ]
+    },
+    {
+      "mode": "control",
+      "stage": "vectors",
+      "seconds": 0.7067705619847402,
+      "command": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "const_sha_vectors",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/research/experiments/const-sha/vectors.rs",
+        "--extern",
+        "sha2_const_stable=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/control/libsha2_const_stable.rlib",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/control/vectors",
+        "-Copt-level=0"
+      ]
+    },
+    {
+      "mode": "fixed-shifts",
+      "stage": "library",
+      "seconds": 0.061939746025018394,
+      "command": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2018",
+        "--crate-name",
+        "sha2_const_stable",
+        "--crate-type=rlib",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/research/experiments/const-sha/fixed-shifts/src/lib.rs",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/fixed-shifts",
+        "-Copt-level=0"
+      ]
+    },
+    {
+      "mode": "fixed-shifts",
+      "stage": "vectors",
+      "seconds": 0.3882995860185474,
+      "command": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "const_sha_vectors",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/research/experiments/const-sha/vectors.rs",
+        "--extern",
+        "sha2_const_stable=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/fixed-shifts/libsha2_const_stable.rlib",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/const-sha/rrt/tmp/const-sha/fixed-shifts/vectors",
+        "-Copt-level=0"
+      ]
+    }
+  ]
+}

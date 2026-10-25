@@ -1,0 +1,5 @@
+{
+  "status": "failed-fixture-time-expectation",
+  "sdk_failure": false,
+  "reason": "PocketIC advances1ns per executed update round despite disabled realtime auto-progress;32updates advanced32ns. All32responses and positive cycle debits passed before the incorrect fixed-time assertion. Next run records monotonic delta."
+}

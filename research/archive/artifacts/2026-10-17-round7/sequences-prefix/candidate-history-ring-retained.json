@@ -1,0 +1,2766 @@
+{
+  "artifact": {
+    "bytes": 1028868,
+    "path": "/srv/shared/code/icrustmem/bench/results/2026-10-17-111948/merged/artifacts/history-ring-retained.wasm",
+    "sha256": "c328723a703cd8348b8fbc5c54435f6f9673d700d1fb36053f9f9ff596cf6003"
+  },
+  "fixture": {
+    "cross_chunk": "physical slot=(ordinal+16)%32; ordinal50031 starts at slot31",
+    "population": "ascending values 0..99999 via ordinary measure Build, 512 items per update",
+    "population_messages_per_trial": 196,
+    "read_endpoint": "api_measure(request,true), an update using immutable root::read",
+    "trial": "fresh canister and population; populated snapshot restored before every measured request",
+    "verification": "all100000 values via ordinary check Read,512 per query",
+    "warmups": 0
+  },
+  "host_binary_sha256": "d4a421b5fd52c2b3d37116ca6cbdf141526f3b767c195b76b6b53545f966662f",
+  "kind": "history-ring",
+  "memory_metric": "Committed before/after capacity and Store counters, not allocation traffic or intra-call peak.",
+  "metric": "Body includes root scope; inner includes module field access, iterator and checksum sink. Candid transport, setup, snapshots, verification and memory queries excluded.",
+  "placement": "retained",
+  "pocketic": {
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "version": "pocket-ic-server 16.0.0"
+  },
+  "population": [
+    {
+      "empty": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              19968
+            ],
+            [
+              "allocated_blocks",
+              15
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "populated": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "trial": 1,
+      "verified_values": 100000
+    },
+    {
+      "empty": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              19968
+            ],
+            [
+              "allocated_blocks",
+              15
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "populated": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "trial": 2,
+      "verified_values": 100000
+    },
+    {
+      "empty": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              19968
+            ],
+            [
+              "allocated_blocks",
+              15
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "populated": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "trial": 3,
+      "verified_values": 100000
+    }
+  ],
+  "samples": [
+    {
+      "case": "prefix1_first",
+      "checked_values": [
+        0
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 98025,
+      "loop_instructions": 13135,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 0,
+        "operation": "iter_from"
+      },
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "case": "prefix1_middle",
+      "checked_values": [
+        50000
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 259451,
+      "loop_instructions": 174561,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 50000,
+        "operation": "iter_from"
+      },
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "case": "prefix1_last",
+      "checked_values": [
+        99999
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 177806,
+      "loop_instructions": 92916,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 99999,
+        "operation": "iter_from"
+      },
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "case": "prefix32_cross_chunk",
+      "checked_values": [
+        50031,
+        50032,
+        50033,
+        50034,
+        50035,
+        50036,
+        50037,
+        50038,
+        50039,
+        50040,
+        50041,
+        50042,
+        50043,
+        50044,
+        50045,
+        50046,
+        50047,
+        50048,
+        50049,
+        50050,
+        50051,
+        50052,
+        50053,
+        50054,
+        50055,
+        50056,
+        50057,
+        50058,
+        50059,
+        50060,
+        50061,
+        50062
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "instructions": 265770,
+      "loop_instructions": 180880,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 32,
+        "offset": 50031,
+        "operation": "iter_from"
+      },
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "case": "prefix1_first",
+      "checked_values": [
+        0
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 98025,
+      "loop_instructions": 13135,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 0,
+        "operation": "iter_from"
+      },
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "case": "prefix1_middle",
+      "checked_values": [
+        50000
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 259451,
+      "loop_instructions": 174561,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 50000,
+        "operation": "iter_from"
+      },
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "case": "prefix1_last",
+      "checked_values": [
+        99999
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 177806,
+      "loop_instructions": 92916,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 99999,
+        "operation": "iter_from"
+      },
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "case": "prefix32_cross_chunk",
+      "checked_values": [
+        50031,
+        50032,
+        50033,
+        50034,
+        50035,
+        50036,
+        50037,
+        50038,
+        50039,
+        50040,
+        50041,
+        50042,
+        50043,
+        50044,
+        50045,
+        50046,
+        50047,
+        50048,
+        50049,
+        50050,
+        50051,
+        50052,
+        50053,
+        50054,
+        50055,
+        50056,
+        50057,
+        50058,
+        50059,
+        50060,
+        50061,
+        50062
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "instructions": 265770,
+      "loop_instructions": 180880,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 32,
+        "offset": 50031,
+        "operation": "iter_from"
+      },
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "case": "prefix1_first",
+      "checked_values": [
+        0
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 98025,
+      "loop_instructions": 13135,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 0,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 0,
+        "operation": "iter_from"
+      },
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "case": "prefix1_middle",
+      "checked_values": [
+        50000
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 259451,
+      "loop_instructions": 174561,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 50000,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 50000,
+        "operation": "iter_from"
+      },
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "case": "prefix1_last",
+      "checked_values": [
+        99999
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "instructions": 177806,
+      "loop_instructions": 92916,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 99999,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 1
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 1,
+        "offset": 99999,
+        "operation": "iter_from"
+      },
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "case": "prefix32_cross_chunk",
+      "checked_values": [
+        50031,
+        50032,
+        50033,
+        50034,
+        50035,
+        50036,
+        50037,
+        50038,
+        50039,
+        50040,
+        50041,
+        50042,
+        50043,
+        50044,
+        50045,
+        50046,
+        50047,
+        50048,
+        50049,
+        50050,
+        50051,
+        50052,
+        50053,
+        50054,
+        50055,
+        50056,
+        50057,
+        50058,
+        50059,
+        50060,
+        50061,
+        50062
+      ],
+      "expected": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "instructions": 265770,
+      "loop_instructions": 180880,
+      "memory_after": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "memory_before": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1393152
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1328128
+            ],
+            [
+              "allocated_block_bytes",
+              966400
+            ],
+            [
+              "allocated_blocks",
+              247
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "live_resources",
+              4
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "declared_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100000
+        },
+        "total_capacity_bytes": 18219008,
+        "wasm_capacity_bytes": 18153472
+      },
+      "output": {
+        "bytes": [],
+        "checksum": 12276938074914319424,
+        "ids": [],
+        "next": null,
+        "values": [],
+        "visited": 32
+      },
+      "request": {
+        "bytes": [],
+        "ids": [],
+        "keys": [],
+        "limit": 32,
+        "offset": 50031,
+        "operation": "iter_from"
+      },
+      "trial": 3,
+      "verified": true
+    }
+  ],
+  "schema_version": 1,
+  "size": 100000,
+  "status": "passed",
+  "trials": 3
+}

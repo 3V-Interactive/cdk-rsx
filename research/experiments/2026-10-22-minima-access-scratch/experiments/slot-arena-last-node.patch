@@ -1,0 +1,204 @@
+commit 9694cdec695cc39968d3f9d445d7c822696ea06f
+Author:     Anvil <4953655+furs@users.noreply.github.com>
+AuthorDate: Thu Oct 22 09:04:02 2026 +0000
+Commit:     Anvil <4953655+furs@users.noreply.github.com>
+CommitDate: Thu Oct 22 09:04:02 2026 +0000
+
+    Reuse the last SlotArena source node during batch preflight
+
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs b/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
+index fbbdbd43..c73e9f5c 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs
+@@ -267,6 +267,8 @@ impl<T: Fixed> SlotArena<T> {
+     /// mutation. Fresh slots need no stable reads. The returned ID vector also
+     /// stages the allocation plan; reuse adds one transient index permutation
+     /// to reject free-list cycles and group adjacent complete slots per node.
++    /// Preflight reuses the last source node in the borrowed workspace, reading
++    /// only its occupied header envelope. An uncached final header stays narrow.
+     /// No unrelated slot or node tail is rewritten. Temporary space is bounded
+     /// by the input length; provider mutation failures abort for IC rollback.
+     pub fn allocate_from_slice(
+@@ -284,17 +286,36 @@ impl<T: Fixed> SlotArena<T> {
+         let collection = self.identity();
+         let mut ids = Vec::with_capacity(values.len());
+         let mut free = self.free;
++        let mut source_node = None;
+         while free != NONE && ids.len() < values.len() {
+             if free >= self.slots {
+                 return Err(Error::Corrupt("Minima SlotArena free head"));
+             }
+             let (node, at) = position(free, Self::SLOTS_PER_NODE, Self::SLOT_BYTES);
+-            self.collection.read_at(
+-                storage,
+-                logical_at(node, at)?,
+-                &mut workspace.bytes_mut()[..HEADER_BYTES],
+-            )?;
+-            let (generation, next) = self.header(&workspace.bytes()[..HEADER_BYTES])?;
++            let address = logical_at(node, at)?;
++            let header_at = if source_node == Some(node) {
++                at
++            } else if ids.len() + 1 == values.len() {
++                self.collection.read_at(
++                    storage,
++                    address,
++                    &mut workspace.bytes_mut()[..HEADER_BYTES],
++                )?;
++                0
++            } else {
++                let first = free - free % Self::SLOTS_PER_NODE;
++                let occupied = (self.slots - first).min(Self::SLOTS_PER_NODE) as usize;
++                let span = (occupied - 1) * Self::SLOT_BYTES + HEADER_BYTES;
++                self.collection.read_at(
++                    storage,
++                    address - at as u64,
++                    &mut workspace.bytes_mut()[..span],
++                )?;
++                source_node = Some(node);
++                at
++            };
++            let (generation, next) =
++                self.header(&workspace.bytes()[header_at..header_at + HEADER_BYTES])?;
+             if next == LIVE || next == RETIRED {
+                 return Err(Error::Corrupt("Minima SlotArena free slot"));
+             }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs b/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs
+index 20476926..31f379de 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs
+@@ -69,10 +69,10 @@ fn slot_slice_reads_reject_before_mutation_and_late_writes_abort() {
+     let mut w = buffer.workspace();
+     let mut slots = SlotArena::<u64>::new(&mut arena).unwrap();
+     let ids = slots
+-        .allocate_from_slice(&mut arena, &[1, 2], &mut w)
++        .allocate_from_slice(&mut arena, &[1; 171], &mut w)
+         .unwrap();
+-    for id in &ids {
+-        slots.remove(&mut arena, *id, &mut w).unwrap();
++    for id in [ids[0], ids[170]] {
++        slots.remove(&mut arena, id, &mut w).unwrap();
+     }
+     let writes = faults.writes.get();
+     faults.read_after.set(Some(1));
+@@ -81,14 +81,14 @@ fn slot_slice_reads_reject_before_mutation_and_late_writes_abort() {
+         Err(Error::Capacity)
+     );
+     assert_eq!(faults.writes.get(), writes);
+-    assert_eq!(slots.len(), 0);
++    assert_eq!(slots.len(), 169);
+     faults.read_after.set(None);
+     let new = slots
+         .allocate_from_slice(&mut arena, &[3, 4], &mut w)
+         .unwrap();
+     assert_eq!(
+         (new[0].index(), new[1].index()),
+-        (ids[1].index(), ids[0].index())
++        (ids[170].index(), ids[0].index())
+     );
+     let outcome = catch_unwind(AssertUnwindSafe(move || {
+         let mut slots = SlotArena::<u64>::new(&mut arena).unwrap();
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/slot_arena.rs b/ver1/crates/cdk-rsx-collections-minima/tests/slot_arena.rs
+index 3a8e41e5..bf812273 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/tests/slot_arena.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/slot_arena.rs
+@@ -54,7 +54,11 @@ fn slice_allocation_preserves_free_order_generations_and_input_values() {
+         .allocate_from_slice(&mut storage, &values, &mut w)
+         .unwrap();
+     let counts = counter.counts();
+-    counts.assert_span_reads(16, 6);
++    assert_eq!(counts.reads.len(), 5);
++    assert_eq!(counts.read_bytes(), 4 * 4072 + 1432);
++    assert!(counts.reads.iter().all(|(at, len)| {
++        at % 4096 == 0 && *len <= 4096 && at / 4096 == (at + *len as u64 - 1) / 4096
++    }));
+     assert_eq!(counts.writes.len(), 5);
+     assert_eq!(counts.write_bytes(), values.len() * 24);
+     assert_eq!(counts.grows, 0);
+@@ -82,6 +86,87 @@ fn slice_allocation_preserves_free_order_generations_and_input_values() {
+     );
+ }
+ 
++#[test]
++fn slice_reuse_reads_consecutive_free_nodes_once_and_refreshes_workspace() {
++    let (mut storage, counter) = storage();
++    let mut buffer = cdk_rsx_engine_minima::NodeBuffer::new();
++    let mut w = buffer.workspace();
++    let mut slots = SlotArena::<u64>::new(&mut storage).unwrap();
++    let values: Vec<_> = (0..400).collect();
++    let old = slots
++        .allocate_from_slice(&mut storage, &values, &mut w)
++        .unwrap();
++    for id in &old {
++        slots.remove(&mut storage, *id, &mut w).unwrap();
++    }
++    counter.reset();
++    w.bytes_mut().fill(0xa5);
++    let reused = slots
++        .allocate_from_slice(&mut storage, &values, &mut w)
++        .unwrap();
++    let counts = counter.counts();
++    assert_eq!(counts.reads.len(), 3);
++    assert_eq!(counts.read_bytes(), 2 * 4072 + 1432);
++    assert_eq!(counts.write_bytes(), values.len() * 24);
++    for (input, id) in reused.iter().enumerate() {
++        assert_eq!((id.index(), id.generation()), ((399 - input) as u64, 2));
++        assert_eq!(
++            slots.get(&storage, *id, &mut w).unwrap(),
++            Some(values[input])
++        );
++    }
++    slots.remove(&mut storage, reused[0], &mut w).unwrap();
++    counter.reset();
++    w.bytes_mut().fill(0xff);
++    let singleton = slots
++        .allocate_from_slice(&mut storage, &[77], &mut w)
++        .unwrap();
++    counter.counts().assert_span_reads(16, 1);
++    assert_eq!((singleton[0].index(), singleton[0].generation()), (399, 3));
++    assert_eq!(slots.get(&storage, singleton[0], &mut w).unwrap(), Some(77));
++}
++
++#[test]
++fn slice_reuse_preserves_values_at_narrow_and_wide_slot_geometries() {
++    fn check<const WIDTH: usize>() {
++        use cdk_rsx_collections_minima::FixedBytes;
++        let (mut storage, counter) = storage();
++        let mut buffer = cdk_rsx_engine_minima::NodeBuffer::new();
++        let mut w = buffer.workspace();
++        let mut slots = SlotArena::<FixedBytes<WIDTH>>::new(&mut storage).unwrap();
++        let values: Vec<_> = (0..40).map(|i| FixedBytes([i; WIDTH])).collect();
++        let old = slots
++            .allocate_from_slice(&mut storage, &values, &mut w)
++            .unwrap();
++        for id in &old {
++            slots.remove(&mut storage, *id, &mut w).unwrap();
++        }
++        counter.reset();
++        w.bytes_mut().fill(0xa5);
++        let reused = slots
++            .allocate_from_slice(&mut storage, &values, &mut w)
++            .unwrap();
++        let counts = counter.counts();
++        assert!(
++            counts
++                .reads
++                .iter()
++                .all(|(at, len)| { *len <= 4096 && at / 4096 == (at + *len as u64 - 1) / 4096 })
++        );
++        for (input, id) in reused.iter().enumerate() {
++            assert_eq!((id.index(), id.generation()), ((39 - input) as u64, 2));
++            assert_eq!(
++                slots.get(&storage, *id, &mut w).unwrap(),
++                Some(values[input].clone())
++            );
++        }
++    }
++    check::<1>();
++    check::<10>();
++    check::<1000>();
++    check::<4080>();
++}
++
+ #[test]
+ fn slot_batches_check_every_generation_and_preserve_sorted_visits() {
+     let (mut storage, counter) = storage();

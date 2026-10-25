@@ -1,0 +1,1262 @@
+[
+  {
+    "codec": "fixed_object7",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object7",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 290304,
+      "allocated_blocks": 81,
+      "private_slots": 1036,
+      "private_slot_bytes": 249200,
+      "pool_reserved_bytes": 270336,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 290304,
+      "allocated_blocks": 81,
+      "private_slots": 1036,
+      "private_slot_bytes": 249200,
+      "pool_reserved_bytes": 270336,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object7",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 327168,
+      "allocated_blocks": 90,
+      "private_slots": 1036,
+      "private_slot_bytes": 281232,
+      "pool_reserved_bytes": 307200,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 322816,
+      "allocated_blocks": 88,
+      "private_slots": 1036,
+      "private_slot_bytes": 281792,
+      "pool_reserved_bytes": 303104,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 560,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 23808,
+      "allocated_blocks": 15,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 505456,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 625920,
+      "allocated_blocks": 162,
+      "private_slots": 1036,
+      "private_slot_bytes": 513856,
+      "pool_reserved_bytes": 606208,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 7936,
+      "allocated_blocks": 1,
+      "private_slots": 0,
+      "private_slot_bytes": 8400,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 23808,
+      "allocated_blocks": 15,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 537488,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 537488,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2075024,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "bounded": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2075024,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "retained",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 1093632,
+      "physical_bytes": 1093632
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "retained",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2331280,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "bounded": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2331280,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "retained",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 4276224,
+      "physical_bytes": 4276224
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object7",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object7",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 290304,
+      "allocated_blocks": 81,
+      "private_slots": 1036,
+      "private_slot_bytes": 249200,
+      "pool_reserved_bytes": 270336,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 290304,
+      "allocated_blocks": 81,
+      "private_slots": 1036,
+      "private_slot_bytes": 249200,
+      "pool_reserved_bytes": 270336,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object7",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 327168,
+      "allocated_blocks": 90,
+      "private_slots": 1036,
+      "private_slot_bytes": 281232,
+      "pool_reserved_bytes": 307200,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 322816,
+      "allocated_blocks": 88,
+      "private_slots": 1036,
+      "private_slot_bytes": 281792,
+      "pool_reserved_bytes": 303104,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 560,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object8",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 23808,
+      "allocated_blocks": 15,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 505456,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 625920,
+      "allocated_blocks": 162,
+      "private_slots": 1036,
+      "private_slot_bytes": 513856,
+      "pool_reserved_bytes": 606208,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 7936,
+      "allocated_blocks": 1,
+      "private_slots": 0,
+      "private_slot_bytes": 8400,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object15",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 23808,
+      "allocated_blocks": 15,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": -4352,
+      "allocated_blocks": -2,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": -4096,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 537488,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 617984,
+      "allocated_blocks": 161,
+      "private_slots": 1036,
+      "private_slot_bytes": 537488,
+      "pool_reserved_bytes": 598016,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object16",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2075024,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "bounded": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2075024,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "fixed_object64",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "stable",
+    "phase": "empty",
+    "production": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "bounded": {
+      "allocated_bytes": 19456,
+      "allocated_blocks": 13,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 2154496,
+      "physical_bytes": 2154496
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "stable",
+    "phase": "full",
+    "production": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2331280,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "bounded": {
+      "allocated_bytes": 4132352,
+      "allocated_blocks": 1019,
+      "private_slots": 1036,
+      "private_slot_bytes": 2331280,
+      "pool_reserved_bytes": 4112384,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  },
+  {
+    "codec": "variable_inline64",
+    "storage": "stable",
+    "phase": "drained",
+    "production": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "bounded": {
+      "allocated_bytes": 28160,
+      "allocated_blocks": 17,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 8192,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 5337088,
+      "physical_bytes": 5337088
+    },
+    "delta": {
+      "allocated_bytes": 0,
+      "allocated_blocks": 0,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "group_reserved_bytes": 0,
+      "logical_bytes": 0,
+      "physical_bytes": 0
+    }
+  }
+]

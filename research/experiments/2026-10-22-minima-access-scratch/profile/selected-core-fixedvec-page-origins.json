@@ -1,0 +1,1092 @@
+{
+  "scope": "SelectedMain native fault first-touch origins only; observed page-event order. Call phases derive from exact archived source. No new guest run.",
+  "sourceCommit": "614c714fa372e48132ecf85006ccd43f056f3110",
+  "manifest": "playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.manifest.json",
+  "manifestSha256": "00361b696701e3c65b25b4d96e17f880f934849b8dc4d61ef5b62b15a328d0d6",
+  "installedSha256": "4edf71221ad311767a1fb86dc767ae06d8c7a3bca002a63f8b0c536507c01f22",
+  "rawSha256": "1c50766c7dbbf3004c1ea315bf455d12e69056010345a62e0aeec1ed2eda0909",
+  "trace": "playground/minima-access-r3-20261022/results/selected-main/core-run/traces/profile-fixed-vec-distant-1-scalar/trace.json.gz",
+  "traceSha256": "8c0c23213acecdc40da48c8667d4e1e3c1066b6640e56557887690b8a3976ec1",
+  "traceRawSha256": "469a936ccb32576e35174e1d2711d43f2b0e9326949e2e75a8f322f2f32502bc",
+  "sequence": "4929",
+  "instructions": "736679",
+  "heapPageInstructions": "720000",
+  "ledger": {
+    "static_instructions": "8676",
+    "dynamic_instructions": "4319",
+    "api_instructions": "3656",
+    "stable_api_instructions": "28",
+    "heap_page_instructions": "720000",
+    "stable_page_instructions": "0",
+    "other_known_instructions": "0",
+    "raw_instructions": "736679",
+    "reported_instructions": "736679",
+    "adjustment": "0",
+    "adjustment_reason": "",
+    "unexplained_instructions": "0",
+    "reconciled": true
+  },
+  "traceTruncated": false,
+  "originMapTruncated": false,
+  "profileTruncated": false,
+  "pageDetailsTruncated": false,
+  "stackDetailsTruncated": false,
+  "apiCalls": [
+    {
+      "api": "msg_arg_data_copy",
+      "calls": "1",
+      "base_instructions": "500",
+      "byte_instructions": "6",
+      "direct_instructions": "0"
+    },
+    {
+      "api": "msg_arg_data_size",
+      "calls": "2",
+      "base_instructions": "1000",
+      "byte_instructions": "0",
+      "direct_instructions": "0"
+    },
+    {
+      "api": "msg_reply",
+      "calls": "1",
+      "base_instructions": "500",
+      "byte_instructions": "0",
+      "direct_instructions": "0"
+    },
+    {
+      "api": "msg_reply_data_append",
+      "calls": "1",
+      "base_instructions": "500",
+      "byte_instructions": "750",
+      "direct_instructions": "0"
+    },
+    {
+      "api": "performance_counter",
+      "calls": "2",
+      "base_instructions": "400",
+      "byte_instructions": "0",
+      "direct_instructions": "0"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "ic.api.base.v1",
+      "events": "7",
+      "instructions": "2900"
+    },
+    {
+      "rule_id": "ic.api.bytes.v1",
+      "events": "2",
+      "instructions": "756"
+    },
+    {
+      "rule_id": "ic.memory.heap.access.v1",
+      "events": "5",
+      "instructions": "400000"
+    },
+    {
+      "rule_id": "ic.memory.heap.dirty.v1",
+      "events": "4",
+      "instructions": "320000"
+    },
+    {
+      "rule_id": "ic.stable.api.v1",
+      "events": "1",
+      "instructions": "28"
+    },
+    {
+      "rule_id": "ic.stable.read.direct.v1",
+      "events": "1",
+      "instructions": "0"
+    },
+    {
+      "rule_id": "ic.wasm.bulk_length.v1",
+      "events": "7",
+      "instructions": "4319"
+    },
+    {
+      "rule_id": "ic.wasm.function_entry.v1",
+      "events": "67",
+      "instructions": "67"
+    },
+    {
+      "rule_id": "ic.wasm.static.v1",
+      "events": "616",
+      "instructions": "8609"
+    }
+  ],
+  "dynamicCharges": [
+    {
+      "function_index": null,
+      "body_offset": null,
+      "operator_ordinal": null,
+      "category": "stable_api",
+      "events": "1",
+      "instructions": "28"
+    },
+    {
+      "function_index": 232,
+      "body_offset": "683",
+      "operator_ordinal": "284",
+      "category": "bulk_length",
+      "events": "1",
+      "instructions": "4096"
+    },
+    {
+      "function_index": 533,
+      "body_offset": "83",
+      "operator_ordinal": "33",
+      "category": "bulk_length",
+      "events": "1",
+      "instructions": "104"
+    },
+    {
+      "function_index": 533,
+      "body_offset": "237",
+      "operator_ordinal": "76",
+      "category": "bulk_length",
+      "events": "1",
+      "instructions": "104"
+    },
+    {
+      "function_index": 645,
+      "body_offset": "283",
+      "operator_ordinal": "136",
+      "category": "bulk_length",
+      "events": "4",
+      "instructions": "15"
+    }
+  ],
+  "observerInstructionDelta": 0,
+  "referenceTrace": "playground/minima-access-r3-20261022/results/selected-main/core-run/traces/reference-fixed-vec-distant-1-scalar/trace.json.gz",
+  "referenceTraceSha256": "62435a2f7d600e684e3ad54315d189dc8499f155cd263344b5473607f76c4c86",
+  "rows": [
+    {
+      "memory": "heap",
+      "region_index": "17",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140664913516482",
+      "module_offset": "980316",
+      "origin_id": 193026,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x110000",
+      "regionEndExclusive": "0x120000",
+      "operator": {
+        "origin_id": 193026,
+        "function_index": 756,
+        "body_offset": "24",
+        "operator_ordinal": 7,
+        "weight": "2"
+      },
+      "rawDwarfPc": 480174,
+      "frames": [
+        {
+          "function": "get<std::sys::sync::once::no_threads::State>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 558,
+          "column": 18,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        unsafe { *self.value.get() }"
+        },
+        {
+          "function": "is_completed",
+          "file": "/rust-src/library/std/src/sys/sync/once/no_threads.rs",
+          "line": 58,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "59dff914a5a59b35a62f1f70f91943c8759c0648f5703b62557aedadba02f019",
+          "source": "        self.state.get() == State::Complete"
+        },
+        {
+          "function": "call_once<cdk_rsx_executor::machinery::setup_panic_hook::{closure_env#0}>",
+          "file": "/rust-src/library/std/src/sync/once.rs",
+          "line": 162,
+          "column": 23,
+          "discriminator": 0,
+          "source_sha256": "5f9d3edd937c6e66592d4472384dd8d5cbb947f83fe67a2d9363698ce211ff13",
+          "source": "        if self.inner.is_completed() {"
+        },
+        {
+          "function": "setup_panic_hook",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 454,
+          "column": 11,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    SETUP.call_once(|| {"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "17",
+      "kind": "dirty",
+      "instructions": "80000",
+      "native_pc": "140664912874322",
+      "module_offset": "786920",
+      "origin_id": 157343,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x110000",
+      "regionEndExclusive": "0x120000",
+      "operator": {
+        "origin_id": 157343,
+        "function_index": 582,
+        "body_offset": "74",
+        "operator_ordinal": 20,
+        "weight": "2"
+      },
+      "rawDwarfPc": 379377,
+      "frames": [
+        {
+          "function": "replace<isize>",
+          "file": "/rust-src/library/core/src/mem/mod.rs",
+          "line": 978,
+          "column": 49,
+          "discriminator": 0,
+          "source_sha256": "aa24b0374401ec7349eef2e7d1bf399e44b9236653096d1a26a2c2a3dffe38b5",
+          "source": "        crate::intrinsics::write_via_move(dest, src);"
+        },
+        {
+          "function": "replace<isize>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 516,
+          "column": 9,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        mem::replace(unsafe { &mut *self.value.get() }, val)"
+        },
+        {
+          "function": "new",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 2071,
+          "column": 24,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "                borrow.replace(UNUSED - 1);"
+        },
+        {
+          "function": "try_borrow_mut<core::option::Option<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 1259,
+          "column": 15,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        match BorrowRefMut::new(&self.borrow) {"
+        },
+        {
+          "function": "borrow_mut<core::option::Option<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 1225,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        match self.try_borrow_mut() {"
+        },
+        {
+          "function": "borrow_mut<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 129,
+          "column": 28,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        RefMut::map(self.0.borrow_mut(), |value| {"
+        },
+        {
+          "function": "{closure#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 38,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "try_with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 470,
+          "column": 12,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        Ok(f(thread_local))"
+        },
+        {
+          "function": "with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 434,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        match self.try_with(f) {"
+        },
+        {
+          "function": "with_borrow_mut<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "in_tracking_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 103,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));"
+        },
+        {
+          "function": "in_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+          "line": 12,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+          "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+        },
+        {
+          "function": "__canister_method_lookup",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 17,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "#[cdk_rsx::update]"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "33",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140664912876251",
+      "module_offset": "787644",
+      "origin_id": 157465,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x210000",
+      "regionEndExclusive": "0x220000",
+      "operator": {
+        "origin_id": 157465,
+        "function_index": 582,
+        "body_offset": "522",
+        "operator_ordinal": 142,
+        "weight": "2"
+      },
+      "rawDwarfPc": 379825,
+      "frames": [
+        {
+          "function": "try_insert_with_key<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext, slotmap::basic::{impl#5}::insert::{closure_env#0}<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, slotmap::util::Never>",
+          "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+          "line": 406,
+          "column": 17,
+          "discriminator": 0,
+          "source_sha256": "dd4e5c6c87d08086f454b1e062d109582818626f1d8316dcc6a91adb3ed31192",
+          "source": "                slot.u.value = ManuallyDrop::new(value);"
+        },
+        {
+          "function": "insert<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>",
+          "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+          "line": 343,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "dd4e5c6c87d08086f454b1e062d109582818626f1d8316dcc6a91adb3ed31192",
+          "source": "        self.try_insert_with_key::<_, Never>(move |_| Ok(value))"
+        },
+        {
+          "function": "{closure#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 103,
+          "column": 60,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));"
+        },
+        {
+          "function": "{closure#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "try_with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 470,
+          "column": 12,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        Ok(f(thread_local))"
+        },
+        {
+          "function": "with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 434,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        match self.try_with(f) {"
+        },
+        {
+          "function": "with_borrow_mut<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "in_tracking_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 103,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));"
+        },
+        {
+          "function": "in_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+          "line": 12,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+          "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+        },
+        {
+          "function": "__canister_method_lookup",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 17,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "#[cdk_rsx::update]"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "33",
+      "kind": "dirty",
+      "instructions": "80000",
+      "native_pc": "140664912876251",
+      "module_offset": "787644",
+      "origin_id": 157465,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x210000",
+      "regionEndExclusive": "0x220000",
+      "operator": {
+        "origin_id": 157465,
+        "function_index": 582,
+        "body_offset": "522",
+        "operator_ordinal": 142,
+        "weight": "2"
+      },
+      "rawDwarfPc": 379825,
+      "frames": [
+        {
+          "function": "try_insert_with_key<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext, slotmap::basic::{impl#5}::insert::{closure_env#0}<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, slotmap::util::Never>",
+          "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+          "line": 406,
+          "column": 17,
+          "discriminator": 0,
+          "source_sha256": "dd4e5c6c87d08086f454b1e062d109582818626f1d8316dcc6a91adb3ed31192",
+          "source": "                slot.u.value = ManuallyDrop::new(value);"
+        },
+        {
+          "function": "insert<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>",
+          "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+          "line": 343,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "dd4e5c6c87d08086f454b1e062d109582818626f1d8316dcc6a91adb3ed31192",
+          "source": "        self.try_insert_with_key::<_, Never>(move |_| Ok(value))"
+        },
+        {
+          "function": "{closure#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 103,
+          "column": 60,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));"
+        },
+        {
+          "function": "{closure#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "try_with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 470,
+          "column": 12,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        Ok(f(thread_local))"
+        },
+        {
+          "function": "with<cdk_rsx_executor::lifecycle::Reclaimable<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow_mut::{closure_env#0}<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>, cdk_rsx_executor::machinery::MethodId>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 434,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        match self.try_with(f) {"
+        },
+        {
+          "function": "with_borrow_mut<slotmap::basic::SlotMap<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#0}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 157,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&mut slot.borrow_mut()))"
+        },
+        {
+          "function": "in_tracking_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 103,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));"
+        },
+        {
+          "function": "in_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+          "line": 12,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+          "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+        },
+        {
+          "function": "__canister_method_lookup",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 17,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "#[cdk_rsx::update]"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "15",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140664913503245",
+      "module_offset": "976465",
+      "origin_id": 192352,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0xf0000",
+      "regionEndExclusive": "0x100000",
+      "operator": {
+        "origin_id": 192352,
+        "function_index": 747,
+        "body_offset": "292",
+        "operator_ordinal": 89,
+        "weight": "2"
+      },
+      "rawDwarfPc": 478218,
+      "frames": [
+        {
+          "function": "for_method",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 336,
+          "column": 6,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    }"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "15",
+      "kind": "dirty",
+      "instructions": "80000",
+      "native_pc": "140664913503245",
+      "module_offset": "976465",
+      "origin_id": 192352,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0xf0000",
+      "regionEndExclusive": "0x100000",
+      "operator": {
+        "origin_id": 192352,
+        "function_index": 747,
+        "body_offset": "292",
+        "operator_ordinal": 89,
+        "weight": "2"
+      },
+      "rawDwarfPc": 478218,
+      "frames": [
+        {
+          "function": "for_method",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 336,
+          "column": 6,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    }"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "16",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140664912883620",
+      "module_offset": "789866",
+      "origin_id": 157914,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x100000",
+      "regionEndExclusive": "0x110000",
+      "operator": {
+        "origin_id": 157914,
+        "function_index": 582,
+        "body_offset": "1738",
+        "operator_ordinal": 591,
+        "weight": "2"
+      },
+      "rawDwarfPc": 381041,
+      "frames": [
+        {
+          "function": "using_read<core::result::Result<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::hylix_read::{closure_env#1}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::read::{closure_env#0}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-engine-hylix/src/context.rs",
+          "line": 171,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "a36946c63953a6b96f0fef9a8f2b28d949ad3beef610345a9c94bcce23ebe64b",
+          "source": "    storage.frame_begin(false)?;"
+        },
+        {
+          "function": "hylix_read<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::read::{closure_env#0}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 182,
+          "column": 30,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "            Some(storage) => cdk_rsx_engine_hylix::using_read(storage, || Ok(f()))"
+        },
+        {
+          "function": "read<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 415,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "        self.hylix_read(|| scope::execute_read(self, f))"
+        },
+        {
+          "function": "read<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/lib.rs",
+          "line": 305,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "49040ebf5714715f55e876d9b60bbe7c4784d6ddd423054cb7783b7fd61c5a50",
+          "source": "        self.store.read(|cx| f(cx, self.root))"
+        },
+        {
+          "function": "read<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>",
+          "file": "/icrustmem/bench/minima/src/root/mod.rs",
+          "line": 19,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+          "source": "#[cdk_rsx::service(actor = actor)]"
+        },
+        {
+          "function": "{closure#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>",
+          "file": "/icrustmem/bench/minima/src/root/mod.rs",
+          "line": 2,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+          "source": "#[cdk_rsx::root(state = App, init = install, restore = reopen)]"
+        },
+        {
+          "function": "{closure#0}<core::option::Option<minima_bench_canister::root::App>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 154,
+          "column": 26,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&slot.borrow()))"
+        },
+        {
+          "function": "try_with<cdk_rsx_executor::lifecycle::Reclaimable<core::option::Option<minima_bench_canister::root::App>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow::{closure_env#0}<core::option::Option<minima_bench_canister::root::App>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 470,
+          "column": 12,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        Ok(f(thread_local))"
+        },
+        {
+          "function": "with<cdk_rsx_executor::lifecycle::Reclaimable<core::option::Option<minima_bench_canister::root::App>>, cdk_rsx_executor::lifecycle::{impl#4}::with_borrow::{closure_env#0}<core::option::Option<minima_bench_canister::root::App>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>>",
+          "file": "/rust-src/library/std/src/thread/local.rs",
+          "line": 434,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "8ec8b844aea709576794bc22d7efc54eebb610d58de3ed13d422c87034aaeda2",
+          "source": "        match self.try_with(f) {"
+        },
+        {
+          "function": "with_borrow<core::option::Option<minima_bench_canister::root::App>, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+          "line": 154,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "b9f0c0856bbbc457603bc829030c75360cd00ac76914f4cd21a885da7e281ed1",
+          "source": "        self.with(|slot| f(&slot.borrow()))"
+        },
+        {
+          "function": "read<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>",
+          "file": "/icrustmem/bench/minima/src/root/mod.rs",
+          "line": 2,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+          "source": "#[cdk_rsx::root(state = App, init = install, restore = reopen)]"
+        },
+        {
+          "function": "lookup",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 19,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "    root::read(|app| app.tables().lookup(kind, pattern, start, count, grouped))"
+        },
+        {
+          "function": "{closure#0}",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 17,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "#[cdk_rsx::update]"
+        },
+        {
+          "function": "{closure#1}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 106,
+          "column": 19,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "        let res = f();"
+        },
+        {
+          "function": "enter_current_method<(), cdk_rsx_executor::machinery::in_tracking_executor_context::{closure_env#1}<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 300,
+          "column": 13,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    let r = f();"
+        },
+        {
+          "function": "in_tracking_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+          "line": 105,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640",
+          "source": "    enter_current_method(guard, || {"
+        },
+        {
+          "function": "in_executor_context<(), minima_bench_canister::__canister_method_lookup::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+          "line": 12,
+          "column": 5,
+          "discriminator": 0,
+          "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+          "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+        },
+        {
+          "function": "__canister_method_lookup",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 17,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "#[cdk_rsx::update]"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "34",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140664911176621",
+      "module_offset": "309460",
+      "origin_id": 66752,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x220000",
+      "regionEndExclusive": "0x230000",
+      "operator": {
+        "origin_id": 66752,
+        "function_index": 232,
+        "body_offset": "464",
+        "operator_ordinal": 189,
+        "weight": "2"
+      },
+      "rawDwarfPc": 148493,
+      "frames": [
+        {
+          "function": "{closure#0}",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 266,
+          "column": 32,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "            if id.namespace != d.namespace {"
+        },
+        {
+          "function": "directory<core::result::Result<usize, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::resolve_bound::{closure_env#0}>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 225,
+          "column": 22,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "            unsafe { f(&mut *self.directory.as_ptr()) }"
+        },
+        {
+          "function": "resolve_bound",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 265,
+          "column": 14,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "        self.directory(|d| {"
+        },
+        {
+          "function": "resolve<minima_bench_canister::tables::memory::v1::Memory>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs",
+          "line": 59,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "0a18656eebe1b045dbfa3fb0d824a5541ca41fb7fdc00aee05dd9ea8863d5874",
+          "source": "        self.store.resolve_bound("
+        },
+        {
+          "function": "read<minima_bench_canister::tables::memory::v1::Memory, cdk_rsx_store::scope::ReadScope>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/lib.rs",
+          "line": 165,
+          "column": 23,
+          "discriminator": 0,
+          "source_sha256": "49040ebf5714715f55e876d9b60bbe7c4784d6ddd423054cb7783b7fd61c5a50",
+          "source": "        let cell = cx.resolve::<M>(*self)?;"
+        },
+        {
+          "function": "read<cdk_rsx_store::scope::ReadScope, minima_bench_canister::tables::memory::v1::Memory>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/binding.rs",
+          "line": 128,
+          "column": 31,
+          "discriminator": 0,
+          "source_sha256": "3485f97e1c3cfc986ab245b0f4264e8b2d7935c375b77367fb58bbf0b474cd06",
+          "source": "        self.memory.reference.read(self.access, self.memory.key)"
+        },
+        {
+          "function": "lookup<cdk_rsx_store::scope::ReadScope>",
+          "file": "/icrustmem/bench/minima/src/tables/mod.rs",
+          "line": 248,
+          "column": 32,
+          "discriminator": 0,
+          "source_sha256": "500be29a17357373b15216070538126116558466a4cfa47f49797a2261d231c2",
+          "source": "        let data = self.memory.read()?;"
+        },
+        {
+          "function": "{closure#0}",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 19,
+          "column": 35,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "    root::read(|app| app.tables().lookup(kind, pattern, start, count, grouped))"
+        },
+        {
+          "function": "{closure#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>",
+          "file": "/icrustmem/bench/minima/src/root/mod.rs",
+          "line": 19,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+          "source": "#[cdk_rsx::service(actor = actor)]"
+        },
+        {
+          "function": "{closure#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/lib.rs",
+          "line": 305,
+          "column": 30,
+          "discriminator": 0,
+          "source_sha256": "49040ebf5714715f55e876d9b60bbe7c4784d6ddd423054cb7783b7fd61c5a50",
+          "source": "        self.store.read(|cx| f(cx, self.root))"
+        },
+        {
+          "function": "execute_read<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs",
+          "line": 481,
+          "column": 18,
+          "discriminator": 0,
+          "source_sha256": "0a18656eebe1b045dbfa3fb0d824a5541ca41fb7fdc00aee05dd9ea8863d5874",
+          "source": "    let result = f(&ReadScope {"
+        },
+        {
+          "function": "{closure#0}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 415,
+          "column": 28,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "        self.hylix_read(|| scope::execute_read(self, f))"
+        }
+      ]
+    },
+    {
+      "memory": "heap",
+      "region_index": "34",
+      "kind": "dirty",
+      "instructions": "80000",
+      "native_pc": "140664911178618",
+      "module_offset": "309947",
+      "origin_id": 66824,
+      "origin_evidence": "native_fault_pc",
+      "regionBase": "0x220000",
+      "regionEndExclusive": "0x230000",
+      "operator": {
+        "origin_id": 66824,
+        "function_index": 232,
+        "body_offset": "621",
+        "operator_ordinal": 261,
+        "weight": "2"
+      },
+      "rawDwarfPc": 148650,
+      "frames": [
+        {
+          "function": "replace<isize>",
+          "file": "/rust-src/library/core/src/mem/mod.rs",
+          "line": 978,
+          "column": 49,
+          "discriminator": 0,
+          "source_sha256": "aa24b0374401ec7349eef2e7d1bf399e44b9236653096d1a26a2c2a3dffe38b5",
+          "source": "        crate::intrinsics::write_via_move(dest, src);"
+        },
+        {
+          "function": "replace<isize>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 516,
+          "column": 9,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        mem::replace(unsafe { &mut *self.value.get() }, val)"
+        },
+        {
+          "function": "new",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 1578,
+          "column": 20,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "            borrow.replace(b);"
+        },
+        {
+          "function": "try_borrow<minima_bench_canister::tables::memory::v1::Data>",
+          "file": "/rust-src/library/core/src/cell.rs",
+          "line": 1162,
+          "column": 15,
+          "discriminator": 0,
+          "source_sha256": "2bc5acbab3ff2fac122bb2cb1bb343631d9ea9d99d192869376ec16189272fb3",
+          "source": "        match BorrowRef::new(&self.borrow) {"
+        },
+        {
+          "function": "read<minima_bench_canister::tables::memory::v1::Memory, cdk_rsx_store::scope::ReadScope>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/lib.rs",
+          "line": 169,
+          "column": 31,
+          "discriminator": 0,
+          "source_sha256": "49040ebf5714715f55e876d9b60bbe7c4784d6ddd423054cb7783b7fd61c5a50",
+          "source": "        let value = cell.data.try_borrow().map_err(|_| Error::Borrowed)?;"
+        },
+        {
+          "function": "read<cdk_rsx_store::scope::ReadScope, minima_bench_canister::tables::memory::v1::Memory>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/binding.rs",
+          "line": 128,
+          "column": 31,
+          "discriminator": 0,
+          "source_sha256": "3485f97e1c3cfc986ab245b0f4264e8b2d7935c375b77367fb58bbf0b474cd06",
+          "source": "        self.memory.reference.read(self.access, self.memory.key)"
+        },
+        {
+          "function": "lookup<cdk_rsx_store::scope::ReadScope>",
+          "file": "/icrustmem/bench/minima/src/tables/mod.rs",
+          "line": 248,
+          "column": 32,
+          "discriminator": 0,
+          "source_sha256": "500be29a17357373b15216070538126116558466a4cfa47f49797a2261d231c2",
+          "source": "        let data = self.memory.read()?;"
+        },
+        {
+          "function": "{closure#0}",
+          "file": "/icrustmem/bench/minima/src/lib.rs",
+          "line": 19,
+          "column": 35,
+          "discriminator": 0,
+          "source_sha256": "283c645ea6e7fc58d9f049c5a99f5d620343d0809bd3f79f9a75cc3e3214b86c",
+          "source": "    root::read(|app| app.tables().lookup(kind, pattern, start, count, grouped))"
+        },
+        {
+          "function": "{closure#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>",
+          "file": "/icrustmem/bench/minima/src/root/mod.rs",
+          "line": 19,
+          "column": 1,
+          "discriminator": 0,
+          "source_sha256": "2ef57ed6d1ba14d360e492928df769cff75467465f179869c243faf5ca9eb3f7",
+          "source": "#[cdk_rsx::service(actor = actor)]"
+        },
+        {
+          "function": "{closure#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/lib.rs",
+          "line": 305,
+          "column": 30,
+          "discriminator": 0,
+          "source_sha256": "49040ebf5714715f55e876d9b60bbe7c4784d6ddd423054cb7783b7fd61c5a50",
+          "source": "        self.store.read(|cx| f(cx, self.root))"
+        },
+        {
+          "function": "execute_read<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs",
+          "line": 481,
+          "column": 18,
+          "discriminator": 0,
+          "source_sha256": "0a18656eebe1b045dbfa3fb0d824a5541ca41fb7fdc00aee05dd9ea8863d5874",
+          "source": "    let result = f(&ReadScope {"
+        },
+        {
+          "function": "{closure#0}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>",
+          "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+          "line": 415,
+          "column": 28,
+          "discriminator": 0,
+          "source_sha256": "995f17d3e86bc219a78e29fbdfdc914382bd87cb781989f7f5a85d86b9cde061",
+          "source": "        self.hylix_read(|| scope::execute_read(self, f))"
+        }
+      ]
+    }
+  ]
+}

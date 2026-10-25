@@ -1,0 +1,40 @@
+warning: unused imports: `Exclusive`, `ResourceId`, and `Result`
+ --> src/main.rs:2:21
+  |
+2 | use cdk_rsx_store::{Result, ResourceId, module::consuming::{Context, Exclusive}};
+  |                     ^^^^^^  ^^^^^^^^^^                               ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Cell`, `Map`, and `consuming::MapConsumption`
+ --> src/main.rs:3:33
+  |
+3 | use cdk_rsx_collections::{map::{Map, consuming::MapConsumption}, Cell};
+  |                                 ^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^   ^^^^
+
+error[E0277]: the trait bound `cdk_rsx_store::module::consuming::Context<'_>: StoreWrite` is not satisfied
+    --> src/main.rs:6:46
+     |
+   6 | fn invalid(cx: &mut Context<'_>){needs_write(cx);}
+     |                                  ----------- ^^ the trait `StoreWrite` is not implemented for `cdk_rsx_store::module::consuming::Context<'_>`
+     |                                  |
+     |                                  required by a bound introduced by this call
+     |
+help: the following other types implement trait `StoreWrite`
+    --> /srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1/crates/cdk-rsx-store/src/storage.rs:3287:1
+     |
+3287 | impl<M: Memory> StoreWrite for Write<'_, M> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `cdk_rsx_store::storage::Write<'_, M>`
+     |
+    ::: /srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1/crates/cdk-rsx-store/src/module/migration.rs:255:1
+     |
+ 255 | impl<W: StoreWrite> StoreWrite for MigrationWrite<'_, W> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MigrationWrite<'_, W>`
+note: required by a bound in `needs_write`
+    --> src/main.rs:5:29
+     |
+   5 | fn needs_write(_: &mut impl cdk_rsx_store::StoreWrite) {}
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `needs_write`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `consuming-contract-fixture` (bin "consuming-contract-fixture") due to 1 previous error; 2 warnings emitted

@@ -1,0 +1,46 @@
+type InitArgs = record { expected_len : opt nat64 };
+type ReadManySample = record { values : vec opt nat64; instructions : nat64 };
+type ReadSample = record { value : opt nat64; instructions : nat64 };
+type Sample = record { count : nat64; instructions : nat64 };
+type State = record {
+  len : nat64;
+  stats : Stats;
+  actual_stable : bool;
+  expected_len : nat64;
+};
+type Stats = record {
+  private_slots : nat64;
+  logical_bytes : nat64;
+  retired_resources : nat64;
+  pool_reserved_bytes : nat64;
+  arena_count : nat64;
+  allocated_bytes : nat64;
+  retained_logical_bytes : nat64;
+  live_resources : nat64;
+  private_slot_bytes : nat64;
+  stable_logical_bytes : nat64;
+  stable_physical_bytes : nat64;
+  allocation_groups : nat64;
+  group_reserved_bytes : nat64;
+  allocated_blocks : nat64;
+  physical_bytes : nat64;
+  descriptor_pages : nat64;
+  retained_physical_bytes : nat64;
+};
+type WriteSample = record { instructions : nat64; inserted : bool };
+service : (InitArgs) -> {
+  check : (nat8, vec nat64) -> (vec opt nat64) query;
+  clear : (nat8, nat32) -> (Sample);
+  fill : (nat8, nat64, nat64, nat32) -> (Sample);
+  fill_interleaved : (nat64, nat32) -> (Sample);
+  fill_trap : (nat8, nat64, nat64, nat32) -> ();
+  first_keys : (nat8, nat32) -> (vec nat64) query;
+  get_many : (vec record { nat8; nat64 }, nat64) -> (ReadManySample) query;
+  lookup : (nat8, nat64, nat64) -> (ReadSample) query;
+  put : (nat8, nat64, nat64) -> (WriteSample);
+  put_trap : (nat8, nat64, nat64) -> ();
+  reclaim : () -> (nat64);
+  set_expected_len : (nat8, nat64) -> ();
+  set_expected_len_trap : (nat8, nat64) -> ();
+  state : (nat8) -> (State) query;
+}

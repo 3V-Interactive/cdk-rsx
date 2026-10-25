@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/takt-compact-compose/rrt/examples/chat/Cargo.toml",
+  "package": "rrt-chat-canister",
+  "library": "rrt_chat_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target/wasm64-unknown-unknown/release/rrt_chat_canister.wasm",
+  "raw_wasm_sha256": "1e4e1df7aee61d82afbce81cc5474cdf8beba93673795fcf09b7c2a6cfceea90",
+  "wasm_tool_sha256": "db2afedd5b3bcdcd9101ad22d7ed885334dd8fdc186a5ba81a17f550a059c707",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 26.6508402400068,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "did_sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2"
+      },
+      "wasm": {
+        "seconds": 56.614242245967034,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target/wasm64-unknown-unknown/release/rrt_chat_canister.wasm",
+        "raw_sha256": "1e4e1df7aee61d82afbce81cc5474cdf8beba93673795fcf09b7c2a6cfceea90"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-chat-canonical/frozen-inputs.json",
+    "input_manifest_sha256": "9fc5f70cdce1c07d3bbabe01dc4ddaab0e66512ee4f6aafb25f31fcc2eae65a8"
+  }
+}

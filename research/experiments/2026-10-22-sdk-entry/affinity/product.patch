@@ -1,0 +1,1248 @@
+diff --git a/ver1/crates/cdk-rsx-engine-nyxus/README.md b/ver1/crates/cdk-rsx-engine-nyxus/README.md
+index f73ff7db..ff56e059 100644
+--- a/ver1/crates/cdk-rsx-engine-nyxus/README.md
++++ b/ver1/crates/cdk-rsx-engine-nyxus/README.md
+@@ -13,11 +13,13 @@ requires complete platform/allocator ABI admission before interpreting private
+ Heap metadata; matching magic or compiler identity alone is insufficient.
+ `contains` checks page-domain membership, not object liveness or access rights.
+ 
+-`allocator_layout_types()` supplies the actual Heap, Slab and PageHeader
++`allocator_layout_types()` supplies the actual HintedHeap (three slab-origin
++rows and two page-bin rows), Slab and PageHeader
+ physical roots. All three participate in certification, including exhausted
+ page headers recovered by address arithmetic. `ALLOCATOR_POLICY: [u8;32]` is
+ computed on the build host from the allocator/data/derive and complete Platform
+-provider/Heap sources. Compose it with the compiler/physical/semantic contracts;
++provider/Heap/priority sources. Stored domain/band bytes route release and resize
++independently of the current context. Compose the policy with the compiler/physical/semantic contracts;
+ source text and source hashing are absent from the running canister.
+ 
+ The whitelist rejects transient containers, references, callbacks, raw pointers,
+diff --git a/ver1/crates/cdk-rsx-engine-nyxus/build.rs b/ver1/crates/cdk-rsx-engine-nyxus/build.rs
+index 9d1f430b..caa976f7 100644
+--- a/ver1/crates/cdk-rsx-engine-nyxus/build.rs
++++ b/ver1/crates/cdk-rsx-engine-nyxus/build.rs
+@@ -19,7 +19,7 @@ fn main() {
+         "../cdk-rsx-platform/src/transient.rs",
+         "../cdk-rsx-platform/src/wasm.rs",
+         "../cdk-rsx-platform/src/runtime_heap.rs",
+-        "../cdk-rsx-platform/src/codec_heap.rs",
++        "../cdk-rsx-platform/src/allocation.rs",
+         "../cdk-rsx-platform/src/stable_capacity.rs",
+         "../cdk-rsx-platform/src/memory.rs",
+         "../cdk-rsx-platform/src/memory/error.rs",
+diff --git a/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs b/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs
+index ee4a4666..23bc0af6 100644
+--- a/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs
++++ b/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs
+@@ -8,7 +8,7 @@ use std::alloc::{AllocError, Allocator, AllocatorClone, GlobalAlloc, StaticAlloc
+ 
+ // This is the same pinned allocation algorithm used by the platform. Its
+ // concrete private types are an explicit root of the separate ABI certificate.
+-use cdk_rsx_platform::transient::{self as heap, Heap, PageSource};
++use cdk_rsx_platform::transient::{self as heap, HintedHeap as Heap, PageSource};
+ 
+ pub const PAGE_BYTES: usize = 65_536;
+ pub const MARK_OFFSET: usize = 64;
+@@ -154,25 +154,9 @@ impl Nyxus {
+             unsafe { self.deallocate(pointer, old) };
+             return Ok(slice(new.dangling_ptr(), 0));
+         }
+-        let next = if old.align() == new.align() {
+-            // SAFETY: the Heap resize contract preserves the actual old extent.
+-            unsafe { backend::resize(pointer, old, new.size())? }
+-        } else {
+-            // Heap::resize retains alignment. A changed alignment needs a new
+-            // allocation even when its byte size belongs to the same class.
+-            let next = self.allocate(new)?.cast::<u8>();
+-            // SAFETY: distinct live allocations; copy only initialized old bytes
+-            // that fit the destination, then release the old allocation.
+-            unsafe {
+-                ptr::copy_nonoverlapping(
+-                    pointer.as_ptr(),
+-                    next.as_ptr(),
+-                    old.size().min(new.size()),
+-                );
+-                self.deallocate(pointer, old);
+-            }
+-            next
+-        };
++        // The original small slab band survives alignment-changing resize too.
++        // Direct runs are unbanded; current placement context never governs free.
++        let next = unsafe { backend::resize(pointer, old, new)? };
+         if zero_tail && new.size() > old.size() {
+             // SAFETY: added bytes belong to the new live extent. Never clear
+             // the preserved prefix, including on an in-place class resize.
+@@ -296,8 +280,14 @@ mod backend {
+     }
+     pub(super) fn allocate(layout: Layout) -> Result<NonNull<u8>, AllocError> {
+         with(|s| {
+-            NonNull::new(unsafe { s.heap.allocate(&mut Pages(&mut s.runs), layout, false) })
+-                .ok_or(AllocError)
++            NonNull::new(unsafe {
++                s.heap.allocate(
++                    &mut Pages(&mut s.runs),
++                    layout,
++                    cdk_rsx_platform::allocation::allocation_priority(),
++                )
++            })
++            .ok_or(AllocError)
+         })
+     }
+     pub(super) unsafe fn deallocate(pointer: NonNull<u8>, layout: Layout) {
+@@ -309,12 +299,12 @@ mod backend {
+     pub(super) unsafe fn resize(
+         pointer: NonNull<u8>,
+         old: Layout,
+-        size: usize,
++        new: Layout,
+     ) -> Result<NonNull<u8>, AllocError> {
+         with(|s| {
+             NonNull::new(unsafe {
+                 s.heap
+-                    .resize(&mut Pages(&mut s.runs), pointer.as_ptr(), old, size)
++                    .resize_layout(&mut Pages(&mut s.runs), pointer.as_ptr(), old, new)
+             })
+             .ok_or(AllocError)
+         })
+@@ -463,7 +453,14 @@ mod backend {
+     }
+     pub(super) fn allocate(layout: Layout) -> Result<NonNull<u8>, AllocError> {
+         with(|heap, pages| {
+-            NonNull::new(unsafe { heap.allocate(pages, layout, false) }).ok_or(AllocError)
++            NonNull::new(unsafe {
++                heap.allocate(
++                    pages,
++                    layout,
++                    cdk_rsx_platform::allocation::allocation_priority(),
++                )
++            })
++            .ok_or(AllocError)
+         })
+         .ok_or(AllocError)?
+     }
+@@ -475,10 +472,10 @@ mod backend {
+     pub(super) unsafe fn resize(
+         pointer: NonNull<u8>,
+         old: Layout,
+-        size: usize,
++        new: Layout,
+     ) -> Result<NonNull<u8>, AllocError> {
+         with(|heap, pages| {
+-            NonNull::new(unsafe { heap.resize(pages, pointer.as_ptr(), old, size) })
++            NonNull::new(unsafe { heap.resize_layout(pages, pointer.as_ptr(), old, new) })
+                 .ok_or(AllocError)
+         })
+         .ok_or(AllocError)?
+diff --git a/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs b/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs
+index 54733df6..6a8c2412 100644
+--- a/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs
++++ b/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs
+@@ -33,6 +33,35 @@ const HEAP: [Physical; 3] = [
+     physical_type(allocator_layout_types()[2]),
+ ];
+ 
++#[test]
++fn retained_allocator_certificate_visits_the_actual_three_by_two_head_tables() {
++    let mut nodes = std::vec::Vec::new();
++    HEAP[0].visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
++    let pointer = core::mem::size_of::<usize>();
++    assert!(nodes.iter().any(|(name, size, _)| {
++        name.contains("AllocatorHeap") && *size == (3 * 77 + 2 * 8) * pointer
++    }));
++    // These are the two nested outer arrays, not only the outer Heap's size.
++    assert!(nodes.iter().any(|(_, size, _)| *size == 3 * 77 * pointer));
++    assert!(nodes.iter().any(|(_, size, _)| *size == 2 * 8 * pointer));
++    let mut slab = std::vec::Vec::new();
++    let mut page = std::vec::Vec::new();
++    HEAP[1].visit(|name, bytes, align| slab.push((name.to_owned(), bytes, align)));
++    HEAP[2].visit(|name, bytes, align| page.push((name.to_owned(), bytes, align)));
++    assert!(
++        slab.iter()
++            .any(|(name, bytes, _)| name.ends_with("::Slab") && *bytes == 32)
++    );
++    assert!(
++        page.iter()
++            .any(|(name, _, _)| name.ends_with("::PageHeader"))
++    );
++    // Complete field labels/offsets, including domain/band bytes that can fit
++    // padding, are hashed by Physical::digest; their meaning is source-policy.
++    assert_ne!(HEAP[0].digest(), HEAP[1].digest());
++    assert_ne!(HEAP[1].digest(), HEAP[2].digest());
++}
++
+ #[test]
+ fn actual_private_allocator_and_native_module_roots_form_one_closed_catalog() {
+     let policies = [
+diff --git a/ver1/crates/cdk-rsx-platform/README.md b/ver1/crates/cdk-rsx-platform/README.md
+index 32c569a4..dd59d6d1 100644
+--- a/ver1/crates/cdk-rsx-platform/README.md
++++ b/ver1/crates/cdk-rsx-platform/README.md
+@@ -18,11 +18,16 @@ not a runtime quota or a request to grow to that size. Canister settings also ap
+ 
+ Runtime small/medium layouts share compact spans within pages. Layout determines
+ class and free/realloc geometry; no per-object external descriptor/tag is needed.
+-Codec scope chooses partial-slab preference in the same engine, without a fixed
+-partition. Whole empty pages return to the provider; large/over-aligned layouts
++Numeric Nyxus allocation priorities choose three partial-slab origins. Write-hot
++spans use their own page bins; mixed/default and read-mostly spans share bins.
++Global ignores the context. These are placement hints with no reserved capacity,
++ownership or lifetime meaning. Whole empty pages return to the provider; large/over-aligned layouts
+ use direct runs. Live pointers remain pinned across calls, await and unrelated
+ growth. Failure preserves realloc ownership. Zeroed allocation initializes its
+ payload; recycled retained claims are zeroed before exposure.
++Direct runs keep no priority header; a later shrink to a small allocation uses
++the default band. Synchronous scopes restore before returning, including before
++a returned future is polled. Existing-buffer reads need no scope.
+ 
+ Quiescent KEEP first executes the final transform's raw format 3 guard at the
+ protected bootstrap. Only then are stack/statics reset and replayed. Lazy runtime
+diff --git a/ver1/crates/cdk-rsx-platform/src/allocation.rs b/ver1/crates/cdk-rsx-platform/src/allocation.rs
+new file mode 100644
+index 00000000..515529a1
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-platform/src/allocation.rs
+@@ -0,0 +1,130 @@
++//! Optional placement intent for future small Nyxus allocations, never access rights.
++use core::cell::Cell;
++
++/// Lower values expect more writes; higher values expect mostly reads.
++/// The allocator coarsens these values into a small number of placement bands.
++/// This is neither a lifetime promise nor a restriction on later mutation.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++#[repr(transparent)]
++pub struct WritePriority(pub u8);
++
++impl Default for WritePriority {
++    fn default() -> Self {
++        Self::MIXED
++    }
++}
++
++impl WritePriority {
++    pub const WRITE_HOT: Self = Self(0);
++    pub const MIXED: Self = Self(128);
++    pub const READ_MOSTLY: Self = Self(255);
++
++    pub(crate) const fn band(self) -> usize {
++        if self.0 < 85 {
++            0
++        } else if self.0 < 171 {
++            1
++        } else {
++            2
++        }
++    }
++
++    pub(crate) const fn from_band(band: usize) -> Self {
++        [Self::WRITE_HOT, Self::MIXED, Self::READ_MOSTLY][band]
++    }
++}
++
++pub(crate) fn selected<T>(
++    selection: &Cell<WritePriority>,
++    priority: WritePriority,
++    f: impl FnOnce() -> T,
++) -> T {
++    struct Restore<'a>(&'a Cell<WritePriority>, WritePriority);
++    impl Drop for Restore<'_> {
++        fn drop(&mut self) {
++            self.0.set(self.1);
++        }
++    }
++    let _restore = Restore(selection, selection.replace(priority));
++    f()
++}
++
++#[cfg(not(target_family = "wasm"))]
++std::thread_local! {
++    static PRIORITY: Cell<WritePriority> = const { Cell::new(WritePriority::MIXED) };
++}
++
++/// Run synchronous Nyxus allocation work with optional placement intent.
++/// Ordinary Global allocation ignores this hint and keeps its existing policy.
++/// Owned results may escape. The private restoration guard cannot escape this
++/// call. A returned future is polled after restoration and inherits no priority.
++/// Enter this only when allocating/growing; existing-buffer reads need no scope.
++pub fn with_allocation_priority<T>(priority: WritePriority, f: impl FnOnce() -> T) -> T {
++    #[cfg(target_family = "wasm")]
++    {
++        crate::wasm::with_allocation_priority(priority, f)
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        PRIORITY.with(|selection| selected(selection, priority, f))
++    }
++}
++
++#[doc(hidden)]
++pub fn allocation_priority() -> WritePriority {
++    #[cfg(target_family = "wasm")]
++    {
++        crate::wasm::allocation_priority()
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        PRIORITY.with(Cell::get)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn priorities_nest_restore_on_unwind_and_do_not_follow_owned_results() {
++        assert_eq!(allocation_priority(), WritePriority::MIXED);
++        let escaped = with_allocation_priority(WritePriority(17), || {
++            assert_eq!(allocation_priority(), WritePriority(17));
++            with_allocation_priority(WritePriority(231), || {
++                assert_eq!(allocation_priority(), WritePriority(231));
++            });
++            assert_eq!(allocation_priority(), WritePriority(17));
++            Box::new(42)
++        });
++        assert_eq!(allocation_priority(), WritePriority::MIXED);
++        assert_eq!(*escaped, 42);
++        let mut deferred = Box::pin(with_allocation_priority(
++            WritePriority::WRITE_HOT,
++            || async { allocation_priority() },
++        ));
++        let mut cx = core::task::Context::from_waker(core::task::Waker::noop());
++        assert_eq!(
++            core::future::Future::poll(deferred.as_mut(), &mut cx),
++            core::task::Poll::Ready(WritePriority::MIXED)
++        );
++        let _ = std::panic::catch_unwind(|| {
++            with_allocation_priority(WritePriority(255), || panic!("scope"))
++        });
++        assert_eq!(allocation_priority(), WritePriority::MIXED);
++        std::thread::spawn(|| assert_eq!(allocation_priority(), WritePriority::MIXED))
++            .join()
++            .unwrap();
++    }
++
++    #[test]
++    fn all_numeric_priorities_map_to_at_most_three_monotone_bands() {
++        let mut previous = 0;
++        for value in 0..=255 {
++            let band = WritePriority(value).band();
++            assert!(band < 3 && band >= previous);
++            previous = band;
++            assert_eq!(WritePriority::from_band(band).band(), band);
++        }
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-platform/src/codec_heap.rs b/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+deleted file mode 100644
+index 5ed7e67d..00000000
+--- a/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
++++ /dev/null
+@@ -1,33 +0,0 @@
+-//! Synchronous codec placement preference over the one runtime heap.
+-//! Values may escape the scope and remain live across calls/await.
+-use core::cell::Cell;
+-
+-pub(crate) fn selected<T>(selection: &Cell<bool>, f: impl FnOnce() -> T) -> T {
+-    struct Restore<'a>(&'a Cell<bool>, bool);
+-    impl Drop for Restore<'_> {
+-        fn drop(&mut self) {
+-            self.0.set(self.1);
+-        }
+-    }
+-    let _restore = Restore(selection, selection.replace(true));
+-    f()
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    #[test]
+-    fn selection_nests_and_restores_even_on_unwind() {
+-        let s = Cell::new(false);
+-        selected(&s, || {
+-            assert!(s.get());
+-            selected(&s, || assert!(s.get()));
+-            assert!(s.get());
+-        });
+-        assert!(!s.get());
+-        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+-            selected(&s, || panic!("test"))
+-        }));
+-        assert!(!s.get());
+-    }
+-}
+diff --git a/ver1/crates/cdk-rsx-platform/src/lib.rs b/ver1/crates/cdk-rsx-platform/src/lib.rs
+index b00e9f3f..d4b8f6b4 100644
+--- a/ver1/crates/cdk-rsx-platform/src/lib.rs
++++ b/ver1/crates/cdk-rsx-platform/src/lib.rs
+@@ -19,8 +19,8 @@ pub use memory::{
+ };
+ pub use profile::{ANCHOR_SIZE, ARENA_LIMIT, CONTROL_BASE, STATIC_LIMIT, WASM_PAGE};
+ 
+-#[cfg(any(target_family = "wasm", test))]
+-mod codec_heap;
++pub mod allocation;
++pub use allocation::{WritePriority, with_allocation_priority};
+ #[cfg(any(target_family = "wasm", test))]
+ mod runtime_heap;
+ #[cfg(any(target_family = "wasm", test))]
+@@ -33,9 +33,6 @@ mod wasm;
+ #[doc(hidden)]
+ pub use runtime_heap::global_live_blocks;
+ #[cfg(target_family = "wasm")]
+-#[doc(hidden)]
+-pub use wasm::with_codec_allocations;
+-#[cfg(target_family = "wasm")]
+ pub use wasm::{
+     PagePoolStats, RetainedMemory, RuntimeAllocator, StableMemory, runtime_owns, shared_page_stats,
+ };
+diff --git a/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs b/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs
+index bb772765..16811e6a 100644
+--- a/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs
++++ b/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs
+@@ -1,7 +1,7 @@
+ //! Transient allocator controls in their private startup-reset gap partition.
+ //! The retained Heap has a separate protected bootstrap address. Nothing rounds
+ //! this header to a page or derives a payload address from its own location.
+-use crate::transient::Heap;
++use crate::{allocation::WritePriority, transient::Heap};
+ use core::{
+     cell::{Cell, UnsafeCell},
+     mem::MaybeUninit,
+@@ -11,7 +11,7 @@ use core::{
+ #[repr(C)]
+ pub(crate) struct RuntimeHeap {
+     pub(crate) heap: UnsafeCell<Heap>,
+-    pub(crate) codec: Cell<bool>,
++    pub(crate) priority: Cell<WritePriority>,
+     pub(crate) pool_ready: Cell<bool>,
+     global_live_blocks: AtomicUsize,
+ }
+@@ -19,7 +19,7 @@ impl RuntimeHeap {
+     pub(crate) const fn new() -> Self {
+         Self {
+             heap: UnsafeCell::new(Heap::empty()),
+-            codec: Cell::new(false),
++            priority: Cell::new(WritePriority::MIXED),
+             pool_ready: Cell::new(false),
+             global_live_blocks: AtomicUsize::new(0),
+         }
+@@ -74,13 +74,20 @@ const _: () = {
+     // No allocator operation needs more alignment than Heap itself. The two
+     // flags follow it directly; only natural tail padding remains.
+     let alignment = align_of::<Heap>();
+-    let counter_offset =
+-        (size_of::<Heap>() + 2 * size_of::<Cell<bool>>() + alignment - 1) & !(alignment - 1);
++    assert!(size_of::<Cell<WritePriority>>() == 1);
++    let counter_offset = (size_of::<Heap>()
++        + size_of::<Cell<WritePriority>>()
++        + size_of::<Cell<bool>>()
++        + alignment
++        - 1)
++        & !(alignment - 1);
+     let end = counter_offset + size_of::<AtomicUsize>();
+     assert!(align_of::<RuntimeHeap>() == alignment);
+     assert!(offset_of!(RuntimeHeap, heap) == 0);
+-    assert!(offset_of!(RuntimeHeap, codec) == size_of::<Heap>());
+-    assert!(offset_of!(RuntimeHeap, pool_ready) == size_of::<Heap>() + size_of::<Cell<bool>>());
++    assert!(offset_of!(RuntimeHeap, priority) == size_of::<Heap>());
++    assert!(
++        offset_of!(RuntimeHeap, pool_ready) == size_of::<Heap>() + size_of::<Cell<WritePriority>>()
++    );
+     assert!(align_of::<AtomicUsize>() <= alignment);
+     assert!(offset_of!(RuntimeHeap, global_live_blocks) == counter_offset);
+     assert!(size_of::<RuntimeHeap>() == (end + alignment - 1) & !(alignment - 1));
+@@ -100,7 +107,7 @@ mod tests {
+         assert_eq!(align_of::<RuntimeHeap>(), align_of::<Heap>());
+         assert_eq!(size_of::<RuntimeHeap>(), 1312);
+         assert_eq!(align_of::<RuntimeHeap>(), 8);
+-        assert!(!header.codec.get());
++        assert_eq!(header.priority.get(), WritePriority::MIXED);
+         assert!(!header.pool_ready.get());
+         assert_eq!(
+             header
+@@ -108,10 +115,10 @@ mod tests {
+                 .load(core::sync::atomic::Ordering::Relaxed),
+             0
+         );
+-        header.codec.set(true);
++        header.priority.set(WritePriority::WRITE_HOT);
+         assert!(!header.pool_ready.get());
+         header.pool_ready.set(true);
+-        assert!(header.codec.get());
++        assert_eq!(header.priority.get(), WritePriority::WRITE_HOT);
+     }
+     #[test]
+     fn startup_storage_initializes_once_without_resetting_live_header_flags() {
+@@ -120,14 +127,14 @@ mod tests {
+             value: UnsafeCell::new(MaybeUninit::uninit()),
+         };
+         let first = storage.get();
+-        first.codec.set(true);
++        first.priority.set(WritePriority::WRITE_HOT);
+         first.pool_ready.set(true);
+         first
+             .global_live_blocks
+             .store(7, core::sync::atomic::Ordering::Relaxed);
+         let second = storage.get();
+         assert!(core::ptr::eq(first, second));
+-        assert!(second.codec.get());
++        assert_eq!(second.priority.get(), WritePriority::WRITE_HOT);
+         assert!(second.pool_ready.get());
+         assert_eq!(
+             second
+diff --git a/ver1/crates/cdk-rsx-platform/src/transient.rs b/ver1/crates/cdk-rsx-platform/src/transient.rs
+index 38de99ac..ea2f5180 100644
+--- a/ver1/crates/cdk-rsx-platform/src/transient.rs
++++ b/ver1/crates/cdk-rsx-platform/src/transient.rs
+@@ -2,15 +2,18 @@
+ //!
+ //! Small allocations have no per-object header or external descriptor. Their
+ //! `Layout` determines a slot class and aligned span; the span header and free
+-//! slots live in the same page as the payload. Different classes and codec
+-//! preferences share pages. Layouts up to 16 KiB with alignment at most 32 bytes
++//! slots live in the same page as the payload. Optional numeric priorities
++//! select three coarse slab bands for Nyxus. Write-hot spans occupy separate
++//! pages; mixed/default and read-mostly spans share pages. Global ignores hints.
++//! Layouts up to 16 KiB with alignment at most 32 bytes
+ //! use these spans. Large or more-aligned allocations own direct page runs.
+-//! Only wholly empty pages return to the provider; no codec capacity is reserved.
++//! Only wholly empty pages return to the provider; no band reserves capacity.
+ //! Exact power-of-two payloads may leave padding in their compact spans, and
+ //! over-aligned tiny allocations use a whole page. These are space tradeoffs,
+-//! not hidden fixed quotas. Nothing is reset at message or codec-scope boundaries.
++//! not hidden fixed quotas. Nothing is reset at message or priority-scope boundaries.
+ //! Buddy availability stays in each page's reserved header. Global free bins
+ //! contain each nonexhausted page once, by its largest available buddy order.
++use crate::allocation::WritePriority;
+ use core::{
+     alloc::Layout,
+     ptr::{self, NonNull},
+@@ -23,6 +26,11 @@ const MIN_BLOCK: usize = 256;
+ const PAGE_HEADER: usize = 512;
+ const ORDERS: usize = 8; // 256 through 32768; the page header occupies the first 512 B.
+ const CLASSES: usize = 77;
++const BANDS: usize = 3;
++const PAGE_BANDS: usize = 2;
++const fn page_band<const PAGE_BANDS: usize>(band: usize) -> usize {
++    if PAGE_BANDS == 1 || band == 0 { 0 } else { 1 }
++}
+ const SMALL_MAX: usize = 16_384;
+ const NO_SLOT: u16 = u16::MAX;
+ const CELLS: usize = PAGE / MIN_BLOCK;
+@@ -60,6 +68,7 @@ struct PageHeader {
+     live_spans: u16,
+     available: u8,
+     nonempty_words: u8,
++    band: u8,
+ }
+ #[repr(C, align(16))]
+ struct Slab {
+@@ -98,9 +107,15 @@ const _: () = {
+     }
+ };
+ 
+-pub struct Heap {
+-    partial: [[*mut Slab; CLASSES]; 2],
+-    pages: [*mut PageHeader; ORDERS],
++/// The ordinary Global policy keeps its exact compact control dimensions.
++pub type Heap = AllocatorHeap<2, 1>;
++/// Write-hot page isolation for explicit retained allocations. Mixed/default
++/// and read-mostly allocations share capacity; hints never govern ownership.
++pub type HintedHeap = AllocatorHeap<BANDS, PAGE_BANDS>;
++
++pub struct AllocatorHeap<const BANDS: usize, const PAGE_BANDS: usize> {
++    partial: [[*mut Slab; CLASSES]; BANDS],
++    pages: [[*mut PageHeader; ORDERS]; PAGE_BANDS],
+ }
+ /// Complete physical type roots used by the retained allocator's compiled ABI
+ /// guard, including exhausted pages reached from live slots by address arithmetic
+@@ -108,17 +123,18 @@ pub struct Heap {
+ #[allow(dead_code)]
+ pub const fn physical_types() -> [core::any::TypeId; 3] {
+     [
+-        core::any::TypeId::of::<Heap>(),
++        core::any::TypeId::of::<HintedHeap>(),
+         core::any::TypeId::of::<Slab>(),
+         core::any::TypeId::of::<PageHeader>(),
+     ]
+ }
+ 
+-impl Heap {
++impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BANDS> {
+     pub const fn empty() -> Self {
++        assert!((BANDS == 2 && PAGE_BANDS == 1) || (BANDS == 3 && PAGE_BANDS == 2));
+         Self {
+-            partial: [[ptr::null_mut(); CLASSES]; 2],
+-            pages: [ptr::null_mut(); ORDERS],
++            partial: [[ptr::null_mut(); CLASSES]; BANDS],
++            pages: [[ptr::null_mut(); ORDERS]; PAGE_BANDS],
+         }
+     }
+ 
+@@ -127,13 +143,14 @@ impl Heap {
+         &mut self,
+         source: &mut impl PageSource,
+         layout: Layout,
+-        codec: bool,
++        priority: WritePriority,
+     ) -> *mut u8 {
+         if let Some(class) = small_class(layout) {
+-            let domain = usize::from(codec);
++            let domain = if BANDS == 2 { 0 } else { priority.band() };
+             let mut slab = self.partial[domain][class];
+             if slab.is_null() {
+-                let Some(block) = (unsafe { self.acquire_span(source, span_order(class)) }) else {
++                let Some(block) = (unsafe { self.acquire_span(source, span_order(class), domain) })
++                else {
+                     return ptr::null_mut();
+                 };
+                 slab = block.cast::<Slab>();
+@@ -224,6 +241,19 @@ impl Heap {
+         let Ok(new) = Layout::from_size_align(new_size, old.align()) else {
+             return ptr::null_mut();
+         };
++        unsafe { self.resize_layout(source, pointer, old, new) }
++    }
++
++    /// Resize including alignment changes, preserving the recorded slab band.
++    /// Direct runs have no placement metadata and are deliberately unbanded.
++    /// Hints are best effort: a later direct-to-small resize uses the default.
++    pub unsafe fn resize_layout(
++        &mut self,
++        source: &mut impl PageSource,
++        pointer: *mut u8,
++        old: Layout,
++        new: Layout,
++    ) -> *mut u8 {
+         let previous = small_class(old);
+         let next = small_class(new);
+         if previous.is_some() && previous == next {
+@@ -232,13 +262,21 @@ impl Heap {
+         if previous.is_none() && next.is_none() && run_geometry(old) == run_geometry(new) {
+             return pointer;
+         }
+-        let codec = previous.is_some_and(|class| unsafe {
+-            (*span_base(pointer, class).cast::<Slab>()).domain != 0
+-        });
+-        let result = unsafe { self.allocate(source, new, codec) };
++        // The unbanded Global/control policy never needs origin conversion.
++        // Keep its resize path independent of the optional Nyxus context.
++        let priority = if BANDS == 2 {
++            WritePriority::MIXED
++        } else {
++            previous.map_or(WritePriority::MIXED, |class| unsafe {
++                WritePriority::from_band(
++                    (*span_base(pointer, class).cast::<Slab>()).domain as usize,
++                )
++            })
++        };
++        let result = unsafe { self.allocate(source, new, priority) };
+         if !result.is_null() {
+             unsafe {
+-                ptr::copy_nonoverlapping(pointer, result, old.size().min(new_size));
++                ptr::copy_nonoverlapping(pointer, result, old.size().min(new.size()));
+                 self.release(source, pointer, old);
+             }
+         }
+@@ -275,9 +313,11 @@ impl Heap {
+         &mut self,
+         source: &mut impl PageSource,
+         order: usize,
++        band: usize,
+     ) -> Option<*mut u8> {
++        let band = page_band::<PAGE_BANDS>(band);
+         let mut previous_bin = order;
+-        while previous_bin < ORDERS && self.pages[previous_bin].is_null() {
++        while previous_bin < ORDERS && self.pages[band][previous_bin].is_null() {
+             previous_bin += 1;
+         }
+         let page = if previous_bin == ORDERS {
+@@ -292,11 +332,12 @@ impl Heap {
+                     live_spans: 0,
+                     available: ((1u16 << ORDERS) - 2) as u8,
+                     nonempty_words: INITIAL_WORDS,
++                    band: band as u8,
+                 });
+             }
+             page
+         } else {
+-            self.pages[previous_bin]
++            self.pages[band][previous_bin]
+         };
+         unsafe {
+             let mut found = ((*page).available & (u8::MAX << order)).trailing_zeros() as usize;
+@@ -362,12 +403,13 @@ impl Heap {
+     }
+     unsafe fn link_page(&mut self, page: *mut PageHeader, order: usize) {
+         unsafe {
++            let band = (*page).band as usize;
+             (*page).previous = ptr::null_mut();
+-            (*page).next = self.pages[order];
+-            if !self.pages[order].is_null() {
+-                (*self.pages[order]).previous = page;
++            (*page).next = self.pages[band][order];
++            if !self.pages[band][order].is_null() {
++                (*self.pages[band][order]).previous = page;
+             }
+-            self.pages[order] = page;
++            self.pages[band][order] = page;
+         }
+     }
+     unsafe fn unlink_page(&mut self, page: *mut PageHeader, order: usize) {
+@@ -375,7 +417,7 @@ impl Heap {
+             let previous = (*page).previous;
+             let next = (*page).next;
+             if previous.is_null() {
+-                self.pages[order] = next;
++                self.pages[(*page).band as usize][order] = next;
+             } else {
+                 (*previous).next = next;
+             }
+@@ -560,10 +602,10 @@ mod tests {
+         fn used(&self) -> usize {
+             self.occupied.iter().filter(|&&v| v).count()
+         }
+-        fn empty(&self, heap: &Heap) {
++        fn empty<const B: usize, const P: usize>(&self, heap: &AllocatorHeap<B, P>) {
+             assert!(self.runs.is_empty());
+             assert_eq!(self.used(), 0);
+-            assert!(heap.pages.iter().all(|p| p.is_null()));
++            assert!(heap.pages.iter().flatten().all(|p| p.is_null()));
+             assert!(heap.partial.iter().flatten().all(|p| p.is_null()));
+         }
+         fn offset(&self, p: *mut u8) -> usize {
+@@ -623,6 +665,185 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn global_geometry_and_origin_ignore_optional_nyxus_context() {
++        let mut source = Source::new(8);
++        let mut heap = Heap::empty();
++        assert_eq!(core::mem::size_of::<Heap>(), 1296);
++        let l = layout(73);
++        let mut live = Vec::new();
++        for priority in [WritePriority(0), WritePriority(128), WritePriority(255)] {
++            let pointer = crate::with_allocation_priority(priority, || unsafe {
++                heap.allocate(&mut source, l, priority)
++            });
++            assert!(!pointer.is_null());
++            unsafe {
++                assert_eq!(
++                    (*span_base(pointer, small_class(l).unwrap()).cast::<Slab>()).domain,
++                    0
++                );
++                assert_eq!((*page_base(pointer)).band, 0);
++                fill(pointer, l.size(), 0x73);
++            }
++            live.push(pointer);
++        }
++        assert_eq!(source.used(), 1);
++        for pointer in live {
++            let next = Layout::from_size_align(1536, 32).unwrap();
++            let grown = crate::with_allocation_priority(WritePriority(255), || unsafe {
++                heap.resize_layout(&mut source, pointer, l, next)
++            });
++            assert!(!grown.is_null());
++            unsafe {
++                check(grown, l.size(), 0x73);
++                assert_eq!(
++                    (*span_base(grown, small_class(next).unwrap()).cast::<Slab>()).domain,
++                    0
++                );
++                heap.release(&mut source, grown, next);
++            }
++        }
++        source.empty(&heap);
++    }
++
++    #[test]
++    fn default_control_and_cold_payload_share_pages_separate_from_hot_allocations() {
++        fn populate() -> usize {
++            let mut source = Source::new(32);
++            let mut heap = HintedHeap::empty();
++            let mut live = Vec::new();
++            let control = layout(512);
++            let root = unsafe { heap.allocate(&mut source, control, WritePriority::MIXED) };
++            assert!(!root.is_null());
++            unsafe { fill(root, control.size(), 0x91) };
++            live.push((root, control));
++            let mut hot_pages = std::collections::BTreeSet::new();
++            let mut cold_pages = std::collections::BTreeSet::new();
++            // Representative current vector/node classes and lifetimes, not
++            // a claim that this models every private std BTreeMap allocation.
++            for index in 0..512 {
++                for priority in [WritePriority::WRITE_HOT, WritePriority::READ_MOSTLY] {
++                    for size in [
++                        Some(192),
++                        (index % 6 == 0).then_some(368),
++                        (index % 36 == 0).then_some(464),
++                    ]
++                    .into_iter()
++                    .flatten()
++                    {
++                        let l = layout(size);
++                        let pointer = unsafe { heap.allocate(&mut source, l, priority) };
++                        assert!(!pointer.is_null());
++                        unsafe { fill(pointer, l.size(), 0x91) };
++                        if priority == WritePriority::WRITE_HOT {
++                            hot_pages.insert(source.offset(pointer) / PAGE);
++                        } else {
++                            cold_pages.insert(source.offset(pointer) / PAGE);
++                        }
++                        live.push((pointer, l));
++                    }
++                }
++            }
++            assert!(hot_pages.is_disjoint(&cold_pages));
++            assert_eq!(hot_pages.len(), 3);
++            assert_eq!(cold_pages.len(), 3);
++            assert!(cold_pages.contains(&(source.offset(root) / PAGE)));
++            let used = source.used();
++            for (pointer, l) in live.into_iter().rev() {
++                unsafe {
++                    check(pointer, l.size(), 0x91);
++                    heap.release(&mut source, pointer, l);
++                }
++            }
++            source.empty(&heap);
++            used
++        }
++        assert_eq!(populate(), 6);
++    }
++
++    #[test]
++    fn allocation_bands_survive_scope_exit_and_alignment_changing_resize() {
++        let mut source = Source::new(64);
++        let mut heap = HintedHeap::empty();
++        for priority in [0, 84, 85, 128, 170, 171, 255].map(WritePriority) {
++            let old = Layout::from_size_align(73, 8).unwrap();
++            let pointer = unsafe { heap.allocate(&mut source, old, priority) };
++            assert!(!pointer.is_null());
++            unsafe { fill(pointer, old.size(), 0x69) };
++            let next = Layout::from_size_align(800, 32).unwrap();
++            let moved =
++                crate::with_allocation_priority(WritePriority(255 - priority.0), || unsafe {
++                    heap.resize_layout(&mut source, pointer, old, next)
++                });
++            assert!(!moved.is_null());
++            assert_eq!(moved.addr() % next.align(), 0);
++            unsafe {
++                check(moved, old.size(), 0x69);
++                assert_eq!(
++                    (*span_base(moved, small_class(next).unwrap()).cast::<Slab>()).domain as usize,
++                    priority.band()
++                );
++                fill(moved, next.size(), 0x41);
++            }
++            // Exact direct runs have no prefix/header and deliberately forget
++            // placement intent. A later small allocation starts in Mixed.
++            let direct = Layout::from_size_align(PAGE, PAGE * 2).unwrap();
++            let large = unsafe { heap.resize_layout(&mut source, moved, next, direct) };
++            assert!(!large.is_null());
++            assert_eq!(large.addr() % direct.align(), 0);
++            assert_eq!(source.used(), 1, "no extra run-header page");
++            unsafe { check(large, next.size(), 0x41) };
++            let small = unsafe { heap.resize_layout(&mut source, large, direct, old) };
++            assert!(!small.is_null());
++            unsafe {
++                check(small, old.size(), 0x41);
++                assert_eq!(
++                    (*span_base(small, small_class(old).unwrap()).cast::<Slab>()).domain as usize,
++                    WritePriority::MIXED.band()
++                );
++                crate::with_allocation_priority(WritePriority::WRITE_HOT, || {
++                    heap.release(&mut source, small, old)
++                });
++            }
++            source.empty(&heap);
++        }
++    }
++
++    #[test]
++    fn three_bands_keep_dense_geometry_and_reclaim_independently() {
++        let mut source = Source::new(8);
++        let mut heap = HintedHeap::empty();
++        let l = layout(128);
++        let priorities = [
++            WritePriority::WRITE_HOT,
++            WritePriority::MIXED,
++            WritePriority::READ_MOSTLY,
++        ];
++        let pointers =
++            priorities.map(|priority| unsafe { heap.allocate(&mut source, l, priority) });
++        assert!(pointers.iter().all(|p| !p.is_null()));
++        assert_eq!(source.used(), PAGE_BANDS);
++        for (pointer, priority) in pointers.into_iter().zip(priorities) {
++            let slab = span_base(pointer, small_class(l).unwrap()).cast::<Slab>();
++            unsafe {
++                assert_eq!((*slab).domain as usize, priority.band());
++                assert_eq!(
++                    (*page_base(pointer)).band as usize,
++                    page_band::<PAGE_BANDS>(priority.band())
++                );
++                heap.release(&mut source, pointer, l);
++            }
++        }
++        source.empty(&heap);
++        // Every released cohort page is available to a different band and to
++        // direct runs; there is no reserved capacity or empty-page cache.
++        let l = Layout::from_size_align(PAGE * 8, PAGE).unwrap();
++        let run = unsafe { heap.allocate(&mut source, l, WritePriority::READ_MOSTLY) };
++        assert!(!run.is_null());
++        unsafe { heap.release(&mut source, run, l) };
++        source.empty(&heap);
++    }
++
+     #[test]
+     fn every_layout_derives_the_same_header_for_every_slot() {
+         for size in 1..=SMALL_MAX {
+@@ -655,11 +876,11 @@ mod tests {
+             }
+         }
+         let mut source = Source::new(2);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let mut live = Vec::new();
+         for alignment in [1, 2, 4, 8, 16, 32] {
+             let l = Layout::from_size_align(17, alignment).unwrap();
+-            let p = unsafe { heap.allocate(&mut source, l, false) };
++            let p = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+             assert_eq!(p.addr() % alignment, 0);
+             assert_eq!(source.offset(p) / PAGE, 0);
+             live.push((p, l));
+@@ -674,23 +895,23 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn sparse_classes_and_codec_preferences_share_one_page() {
++    fn sparse_classes_share_pages_within_their_hot_or_mixed_cold_group() {
+         let mut source = Source::new(4);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let mut live = Vec::new();
+-        for codec in [false, true] {
++        for priority in [WritePriority::WRITE_HOT, WritePriority::READ_MOSTLY] {
+             for size in [8, 24, 64, 128, 160, 320, 768, 1600, 4096] {
+                 let l = layout(size);
+-                let p = unsafe { heap.allocate(&mut source, l, codec) };
++                let p = unsafe { heap.allocate(&mut source, l, priority) };
+                 assert!(!p.is_null());
+-                assert_eq!(source.offset(p) / PAGE, 0);
++                assert_eq!(source.offset(p) / PAGE, priority.band() / 2);
+                 unsafe {
+                     fill(p, size, 0x51);
+                 }
+                 live.push((p, l));
+             }
+         }
+-        assert_eq!(source.calls, 1);
++        assert_eq!(source.calls, 2);
+         for (p, l) in live.into_iter().rev() {
+             unsafe {
+                 check(p, l.size(), 0x51);
+@@ -703,12 +924,14 @@ mod tests {
+     #[test]
+     fn every_class_spills_reuses_slots_and_reclaims_all_pages() {
+         let mut source = Source::new(16);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         for class in 0..CLASSES {
+             let l = layout(stride(class));
+             let mut allocations = Vec::new();
+             for index in 0..slots(class) * 3 + 1 {
+-                let p = unsafe { heap.allocate(&mut source, l, class % 2 != 0) };
++                let p = unsafe {
++                    heap.allocate(&mut source, l, WritePriority((class % 3 * 127) as u8))
++                };
+                 assert!(!p.is_null());
+                 assert_eq!(p.addr() % l.align(), 0);
+                 unsafe {
+@@ -732,12 +955,12 @@ mod tests {
+     #[test]
+     fn realloc_moves_across_classes_and_domains_without_losing_bytes() {
+         let mut source = Source::new(32);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let sizes = [
+             17, 23, 129, 1600, 4096, 16384, 16385, 100_000, 100_001, 32, 8,
+         ];
+         let mut l = layout(sizes[0]);
+-        let mut p = unsafe { heap.allocate(&mut source, l, true) };
++        let mut p = unsafe { heap.allocate(&mut source, l, WritePriority::READ_MOSTLY) };
+         unsafe {
+             fill(p, l.size(), 0xa6);
+         }
+@@ -763,10 +986,10 @@ mod tests {
+     #[test]
+     fn failed_grow_preserves_live_allocation_and_alignment() {
+         let mut source = Source::new(3);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         for size in [4096, 40_000] {
+             let l = layout(size);
+-            let p = unsafe { heap.allocate(&mut source, l, true) };
++            let p = unsafe { heap.allocate(&mut source, l, WritePriority::READ_MOSTLY) };
+             unsafe {
+                 fill(p, size, 0x35);
+             }
+@@ -784,7 +1007,7 @@ mod tests {
+         }
+         for alignment in [1, 2, 4, 8, 16, 32, 64, 256, PAGE, 4 * PAGE, 16 * PAGE] {
+             let l = Layout::from_size_align(37, alignment).unwrap();
+-            let p = unsafe { heap.allocate(&mut source, l, false) };
++            let p = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+             assert!(!p.is_null());
+             assert_eq!(p.addr() % alignment, 0);
+             unsafe {
+@@ -798,9 +1021,9 @@ mod tests {
+     #[test]
+     fn mixed_churn_keeps_pinned_payloads_and_returns_only_empty_pages() {
+         let mut source = Source::new(128);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let held_layout = layout(1700);
+-        let held = unsafe { heap.allocate(&mut source, held_layout, true) };
++        let held = unsafe { heap.allocate(&mut source, held_layout, WritePriority::READ_MOSTLY) };
+         unsafe {
+             fill(held, held_layout.size(), 0x63);
+         }
+@@ -821,7 +1044,7 @@ mod tests {
+                 let size =
+                     [8, 31, 200, 384, 767, 1599, 4000, 8100, 16_000, 70_000][seed as usize % 10];
+                 let l = layout(size);
+-                let p = unsafe { heap.allocate(&mut source, l, seed & 0x100 != 0) };
++                let p = unsafe { heap.allocate(&mut source, l, WritePriority((seed >> 8) as u8)) };
+                 assert!(!p.is_null());
+                 unsafe {
+                     fill(p, size, turn as u8);
+@@ -849,15 +1072,15 @@ mod tests {
+     #[test]
+     fn dirty_reused_runs_and_zeroed_allocations_have_distinct_contracts() {
+         let mut source = Source::new(8);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         for size in [64, 2048, 64_000, 150_000] {
+             let l = layout(size);
+-            let first = unsafe { heap.allocate(&mut source, l, false) };
++            let first = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+             unsafe {
+                 fill(first, size, 0x91);
+                 heap.release(&mut source, first, l);
+             }
+-            let reused = unsafe { heap.allocate(&mut source, l, true) };
++            let reused = unsafe { heap.allocate(&mut source, l, WritePriority::READ_MOSTLY) };
+             assert_eq!(first, reused);
+             // RuntimeAllocator::alloc_zeroed owns this exact requested-byte clear.
+             unsafe {
+@@ -873,11 +1096,11 @@ mod tests {
+     fn source_excluded_holes_are_never_runtime_headers_or_payload() {
+         let mut source = Source::new(16);
+         source.occupied[1] = true; // stand-in for a bootstrap/Store-owned page
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let mut live = Vec::new();
+         for _ in 0..80 {
+             let l = layout(4096);
+-            let p = unsafe { heap.allocate(&mut source, l, false) };
++            let p = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+             assert!(!p.is_null());
+             assert_ne!(source.offset(p) / PAGE, 1);
+             unsafe {
+@@ -901,11 +1124,11 @@ mod tests {
+     #[test]
+     fn burst_drain_restores_contiguous_large_run() {
+         let mut source = Source::new(128);
+-        let mut heap = Heap::empty();
++        let mut heap = HintedHeap::empty();
+         let l = layout(8100);
+         let mut live = Vec::new();
+         for _ in 0..400 {
+-            let p = unsafe { heap.allocate(&mut source, l, false) };
++            let p = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+             assert!(!p.is_null());
+             live.push(p);
+         }
+@@ -916,7 +1139,7 @@ mod tests {
+         }
+         source.empty(&heap);
+         let l = layout(6 * 1024 * 1024);
+-        let p = unsafe { heap.allocate(&mut source, l, false) };
++        let p = unsafe { heap.allocate(&mut source, l, WritePriority::WRITE_HOT) };
+         assert!(!p.is_null());
+         unsafe {
+             p.write_volatile(0x42);
+@@ -932,21 +1155,24 @@ mod tests {
+ 
+     // The independent cell model covers both reserved bytes and every live/free
+     // span. It does not derive coverage from the allocator's summaries or bins.
+-    fn buddy_state(source: &Source, heap: &Heap, live: &[(*mut u8, usize, u8)]) {
++    fn buddy_state(source: &Source, heap: &HintedHeap, live: &[(*mut u8, usize, u8)]) {
+         let mut membership = BTreeMap::new();
+-        for order in 0..ORDERS {
+-            let mut page = heap.pages[order];
+-            let mut previous = ptr::null_mut();
+-            while !page.is_null() {
+-                let offset = source.offset(page.cast());
+-                assert_eq!(offset % PAGE, 0);
+-                assert_eq!(source.runs.get(&(offset / PAGE)), Some(&1));
+-                assert!(membership.insert(offset / PAGE, order).is_none());
+-                unsafe {
+-                    assert_eq!((*page).previous, previous);
+-                    assert_eq!(largest_order((*page).available), order);
+-                    previous = page;
+-                    page = (*page).next;
++        for band in 0..PAGE_BANDS {
++            for order in 0..ORDERS {
++                let mut page = heap.pages[band][order];
++                let mut previous = ptr::null_mut();
++                while !page.is_null() {
++                    let offset = source.offset(page.cast());
++                    assert_eq!(offset % PAGE, 0);
++                    assert_eq!(source.runs.get(&(offset / PAGE)), Some(&1));
++                    assert!(membership.insert(offset / PAGE, order).is_none());
++                    unsafe {
++                        assert_eq!((*page).band as usize, band);
++                        assert_eq!((*page).previous, previous);
++                        assert_eq!(largest_order((*page).available), order);
++                        previous = page;
++                        page = (*page).next;
++                    }
+                 }
+             }
+         }
+@@ -1025,10 +1251,10 @@ mod tests {
+         let mut failures = 0;
+         for order in 0..ORDERS {
+             let mut source = Source::new(1);
+-            let mut heap = Heap::empty();
++            let mut heap = HintedHeap::empty();
+             let mut live = Vec::new();
+             loop {
+-                let block = unsafe { heap.acquire_span(&mut source, order) };
++                let block = unsafe { heap.acquire_span(&mut source, order, 0) };
+                 operations += 1;
+                 if let Some(block) = block {
+                     let value = live.len() as u8;
+@@ -1044,7 +1270,7 @@ mod tests {
+             assert_eq!(source.used(), 1);
+             if order == 0 {
+                 assert_eq!(live.len(), (PAGE - PAGE_HEADER) / MIN_BLOCK);
+-                assert!(heap.pages.iter().all(|page| page.is_null()));
++                assert!(heap.pages.iter().flatten().all(|page| page.is_null()));
+             }
+             // Refill interior holes, then remove in a non-LIFO permutation.
+             for _ in 0..live.len() / 2 {
+@@ -1055,7 +1281,7 @@ mod tests {
+                 }
+                 operations += 1;
+                 buddy_state(&source, &heap, &live);
+-                let block = unsafe { heap.acquire_span(&mut source, order) }.unwrap();
++                let block = unsafe { heap.acquire_span(&mut source, order, 0) }.unwrap();
+                 unsafe { fill(block, block_bytes(order), value) };
+                 live.push((block, order, value));
+                 operations += 1;
+@@ -1075,8 +1301,8 @@ mod tests {
+ 
+         let mut source = Source::new(8);
+         source.occupied[1] = true;
+-        let mut heap = Heap::empty();
+-        let held = unsafe { heap.acquire_span(&mut source, 0) }.unwrap();
++        let mut heap = HintedHeap::empty();
++        let held = unsafe { heap.acquire_span(&mut source, 0, 0) }.unwrap();
+         unsafe { fill(held, MIN_BLOCK, 0xa7) };
+         let mut live = vec![(held, 0, 0xa7)];
+         let mut seed = 0x6fa3_21b8u64;
+@@ -1093,7 +1319,7 @@ mod tests {
+                 }
+             } else {
+                 let order = (seed >> 8) as usize % ORDERS;
+-                if let Some(block) = unsafe { heap.acquire_span(&mut source, order) } {
++                if let Some(block) = unsafe { heap.acquire_span(&mut source, order, 0) } {
+                     unsafe { fill(block, block_bytes(order), turn as u8) };
+                     live.push((block, order, turn as u8));
+                 } else {
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index a1f0f8cc..4da23273 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -5,7 +5,10 @@ use crate::profile::{self, ANCHOR_WORDS, BOOTSTRAP_BASE, CONTROL_BASE};
+ use crate::runtime_heap::runtime_heap;
+ use crate::stable_capacity::{CapacityError, StableCapacity};
+ use crate::{ARENA_LIMIT, WASM_PAGE};
+-use crate::{codec_heap::selected, transient::PageSource};
++use crate::{
++    allocation::{WritePriority, selected},
++    transient::PageSource,
++};
+ use core::alloc::{GlobalAlloc, Layout};
+ use core::arch::wasm64 as wasm;
+ use core::{ops::Range, ptr::NonNull};
+@@ -462,7 +465,7 @@ unsafe impl Memory for StableMemory {
+ 
+ /// Runtime allocator over the same page authority as retained Store. All live
+ /// allocations keep their addresses across calls/await. Only wholly empty runs
+-/// return; codec scope is a placement preference, never an ownership reset.
++/// return. Optional Nyxus priority scopes never change Global placement.
+ pub struct RuntimeAllocator;
+ struct RuntimePages;
+ // SAFETY: exact owner/boundary authority excludes Store and control pages;
+@@ -500,8 +503,11 @@ unsafe impl PageSource for RuntimePages {
+ }
+ #[doc(hidden)]
+ #[inline]
+-pub fn with_codec_allocations<T>(f: impl FnOnce() -> T) -> T {
+-    selected(&runtime_heap().codec, f)
++pub(crate) fn with_allocation_priority<T>(priority: WritePriority, f: impl FnOnce() -> T) -> T {
++    selected(&runtime_heap().priority, priority, f)
++}
++pub(crate) fn allocation_priority() -> WritePriority {
++    runtime_heap().priority.get()
+ }
+ unsafe impl GlobalAlloc for RuntimeAllocator {
+     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+@@ -516,7 +522,7 @@ unsafe impl GlobalAlloc for RuntimeAllocator {
+                 (&mut *runtime_heap().heap.get()).allocate(
+                     &mut RuntimePages,
+                     layout,
+-                    runtime_heap().codec.get(),
++                    WritePriority::MIXED,
+                 )
+             }
+         })
+diff --git a/ver1/crates/cdk-rsx/Cargo.toml b/ver1/crates/cdk-rsx/Cargo.toml
+index bf854c0d..0db11477 100644
+--- a/ver1/crates/cdk-rsx/Cargo.toml
++++ b/ver1/crates/cdk-rsx/Cargo.toml
+@@ -13,6 +13,7 @@ default-target = "wasm64-unknown-unknown"
+ page-profile = ["cdk-rsx-page-profile/markers", "cdk-rsx-platform/page-profile"]
+ 
+ [dependencies]
++cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+ cdk-rsx-collections = { path = "../cdk-rsx-collections" }
+ cdk-rsx-page-profile = { path = "../cdk-rsx-page-profile" }
+ cdk-rsx-wire = { path = "../cdk-rsx-wire" }
+@@ -26,9 +27,6 @@ pin-project-lite = "0.2.17"
+ serde = { version = "1", features = ["derive"] }
+ thiserror = "2.0"
+ 
+-[target.'cfg(target_family = "wasm")'.dependencies]
+-cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+-
+ [target.'cfg(not(target_family = "wasm"))'.dependencies]
+ inventory = "0.3"
+ serde_json = "1"
+diff --git a/ver1/crates/cdk-rsx/src/lib.rs b/ver1/crates/cdk-rsx/src/lib.rs
+index c9ba8191..37018d56 100644
+--- a/ver1/crates/cdk-rsx/src/lib.rs
++++ b/ver1/crates/cdk-rsx/src/lib.rs
+@@ -23,6 +23,7 @@ mod memory;
+ mod wasm;
+ pub use cdk_rsx_macros::WireType;
+ pub use cdk_rsx_page_profile as page_profile;
++pub use cdk_rsx_platform::{WritePriority, with_allocation_priority};
+ pub use ic_principal::Principal;
+ pub use memory::*;
+ pub use serde;

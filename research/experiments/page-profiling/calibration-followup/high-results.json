@@ -1,0 +1,273 @@
+{
+  "launch": {
+    "command": [
+      "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+      "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+      "--repository=/srv/shared/code/icrustmem",
+      "--artifact=/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-03/probe.wasm",
+      "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "--output=/srv/shared/code/icrustmem/rrt/tmp/page-profile/high-pic16-01",
+      "--only=heap_read_above_4GiB,heap_write_above_4GiB"
+    ],
+    "startedAt": "2026-10-19T15:17:53.829Z",
+    "wasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-03/probe.wasm",
+      "bytes": 5254,
+      "sha256": "224a0e417ef39c910b893f81d29fe03dd0bf7901b3caefa5f0ba3bc568d31d12"
+    },
+    "server": {
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "bytes": 124304016,
+      "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+    },
+    "sources": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+        "bytes": 7528,
+        "sha256": "8b80ae025441f29983a3f53e14ae5720130454d067ad7eb4ae676ee197bd0479"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+        "bytes": 3810,
+        "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+      }
+    ],
+    "scope": "Uninstrumented original WAT body Counter0 spans. Argument copy, heap prewarm and reply buffer are outside spans. Adjacent first/repeat pairs execute identical work; stable helper branches can differ. These are actual charged instructions, not a logical-page fee formula."
+  },
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "results": [
+    {
+      "case": "heap_read_above_4GiB",
+      "entry": 0,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295036928",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295036928",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "65539",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "80236",
+        "236",
+        "236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "heap_read_above_4GiB",
+      "entry": 1,
+      "work": [
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295036928",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "4295036928",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "65539",
+      "bodyInstructions": [
+        "80236",
+        "236",
+        "80236",
+        "236",
+        "236",
+        "236"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "heap_write_above_4GiB",
+      "entry": 0,
+      "work": [
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295036928",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295036928",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "65539",
+      "bodyInstructions": [
+        "160315",
+        "315",
+        "160315",
+        "315",
+        "315",
+        "315"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "160000",
+        "0"
+      ]
+    },
+    {
+      "case": "heap_write_above_4GiB",
+      "entry": 1,
+      "work": [
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295032832",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295036928",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "4295036928",
+          "1",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "65539",
+      "bodyInstructions": [
+        "160315",
+        "315",
+        "160315",
+        "315",
+        "315",
+        "315"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "160000",
+        "0"
+      ]
+    }
+  ],
+  "scope": "First/repeat differences establish metering behavior for these exact uninstrumented operations; stable first/repeat takes different runtime helper paths. No runtime configuration or charged-page size is inferred solely from logical page counts."
+}

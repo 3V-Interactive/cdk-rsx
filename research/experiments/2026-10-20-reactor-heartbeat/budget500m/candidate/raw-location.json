@@ -1,0 +1,5 @@
+{
+  "result": "research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e18ec43f-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+  "result_sha256": "2d9d40bade3f65517fec7ddb1e8e24d209d3dcd410f43e4ed92b642b340d4c4f",
+  "trace_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-heartbeat-500m-complete/memory-trace/1000load-1024batch/completed"
+}

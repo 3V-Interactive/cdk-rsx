@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "bench/benchmark.mjs",
+    "--users=100000",
+    "--rates-per-subnet=250",
+    "--subnets=8",
+    "--canisters-per-subnet=8",
+    "--channels=2000",
+    "--seed=42",
+    "--payload-bytes=128",
+    "--warmup-rounds=40",
+    "--measure-rounds=80",
+    "--round-ms=333",
+    "--max-drain-rounds=300",
+    "--batch-items=1024",
+    "--batch-bytes=1900000",
+    "--instruction-budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=130",
+    "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "--build-dir=/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1-ordinary-100k-250"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1",
+  "wasm_sha256": "84d265b0ea545cbe0f8dfe71591817830cc2532515e81b9d2611b1d8d2c8d821",
+  "sourceCommit": "f07c96d0",
+  "builderWorkspaceCommit": "bcda133a",
+  "started_at": "2026-10-19T08:12:34.477165+00:00",
+  "compilation_performed": false,
+  "controlPins": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-control-pins.json",
+    "bytes": 10646,
+    "sha256": "00cd5f6ae135b87edaee6b9ba6d789475c6c7a55ba2487aae35464e85ffcfc9f"
+  },
+  "scope": "Same selected623 workload and checks; independent PocketIC servers. Host wall is not a sequential speed comparison.",
+  "returncode": 0,
+  "wall_seconds": 599.4739270650316,
+  "changed_inputs": [],
+  "source_guarded": 245,
+  "harness_guarded": 37
+}

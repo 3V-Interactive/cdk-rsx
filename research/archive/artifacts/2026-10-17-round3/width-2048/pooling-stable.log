@@ -1,0 +1,7 @@
+2026-10-17T03:20:21.587574Z  INFO pocket_ic_server: The PocketIC server is listening on port 44903
+
+thread 'main' (2178054) panicked at src/main.rs:217:5:
+assertion `left == right` failed
+  left: Array [Number(5), Number(744), Number(16384), Number(2655232), Number(28), Number(38656), Number(6), Number(0), Number(1327616), Number(1327616)]
+ right: Array [Number(5), Number(744), Number(16384), Number(2655232), Number(29), Number(38912), Number(6), Number(1), Number(1327616), Number(1327616)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

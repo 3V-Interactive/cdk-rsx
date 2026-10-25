@@ -1,0 +1,3482 @@
+[
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9377231122062427,
+      "min": 0.8820824021329767,
+      "max": 1.052082822943477
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 732535,
+        "map-slot": 686915
+      },
+      "allocations": {
+        "map-cell": 27,
+        "map-slot": 24
+      },
+      "reads": {
+        "map-cell": 259,
+        "map-slot": 197
+      },
+      "read_bytes": {
+        "map-cell": 4531,
+        "map-slot": 3301
+      },
+      "writes": {
+        "map-cell": 408,
+        "map-slot": 360
+      },
+      "write_bytes": {
+        "map-cell": 42432,
+        "map-slot": 62521
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 52224
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 0.49240034413535994,
+      "min": 0.36193574623830826,
+      "max": 0.5213325540619521
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 34900,
+        "map-slot": 17840
+      },
+      "allocations": {
+        "map-cell": 207,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 3,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 1760,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 52224
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 0.8884431414905107,
+      "min": 0.6542260530950219,
+      "max": 0.8921943390720747
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 65790,
+        "map-slot": 57580
+      },
+      "allocations": {
+        "map-cell": 200,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 200,
+        "map-slot": 200
+      },
+      "read_bytes": {
+        "map-cell": 164000,
+        "map-slot": 15200
+      },
+      "writes": {
+        "map-cell": 100,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 300,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 52224
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 0.8974025974025974,
+      "min": 0.6400367309458218,
+      "max": 0.9462987886944818
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 7700,
+        "map-slot": 6970
+      },
+      "allocations": {
+        "map-cell": 24,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 24,
+        "map-slot": 24
+      },
+      "read_bytes": {
+        "map-cell": 19680,
+        "map-slot": 1824
+      },
+      "writes": {
+        "map-cell": 12,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 96,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 36,
+        "map-slot": 12
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 52224
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.18208516886930984,
+      "min": 0.1564039408866995,
+      "max": 0.21137026239067055
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 6860,
+        "map-slot": 1260
+      },
+      "allocations": {
+        "map-cell": 4,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 85,
+        "map-slot": 15
+      },
+      "read_bytes": {
+        "map-cell": 2002,
+        "map-slot": 256
+      },
+      "writes": {
+        "map-cell": 28,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 1756,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 20992,
+        "map-slot": 52224
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9212963111197917,
+      "min": 0.34942779327231543,
+      "max": 1.0387963170733472
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 624634,
+        "map-slot": 547164
+      },
+      "allocations": {
+        "map-cell": 27,
+        "map-slot": 24
+      },
+      "reads": {
+        "map-cell": 259,
+        "map-slot": 199
+      },
+      "read_bytes": {
+        "map-cell": 4531,
+        "map-slot": 3317
+      },
+      "writes": {
+        "map-cell": 407,
+        "map-slot": 356
+      },
+      "write_bytes": {
+        "map-cell": 41768,
+        "map-slot": 52636
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 35840
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 0.44206724090025007,
+      "min": 0.3389944284084044,
+      "max": 0.5472189526933962
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 37480,
+        "map-slot": 15820
+      },
+      "allocations": {
+        "map-cell": 207,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 3,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 1096,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 35840
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 0.836412048593776,
+      "min": 0.4835452505609574,
+      "max": 0.8817579351238228
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 59250,
+        "map-slot": 50260
+      },
+      "allocations": {
+        "map-cell": 200,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 200,
+        "map-slot": 200
+      },
+      "read_bytes": {
+        "map-cell": 97600,
+        "map-slot": 15200
+      },
+      "writes": {
+        "map-cell": 100,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 300,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 35840
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 0.850132625994695,
+      "min": 0.8282548476454293,
+      "max": 0.8708333333333333
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 7220,
+        "map-slot": 6180
+      },
+      "allocations": {
+        "map-cell": 24,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 24,
+        "map-slot": 24
+      },
+      "read_bytes": {
+        "map-cell": 11712,
+        "map-slot": 1824
+      },
+      "writes": {
+        "map-cell": 12,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 96,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 36,
+        "map-slot": 12
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 23296,
+        "map-slot": 35840
+      },
+      "live_resources": {
+        "map-cell": 4,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.19410745233968804,
+      "min": 0.07006802721088436,
+      "max": 0.2773333333333333
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 5770,
+        "map-slot": 1040
+      },
+      "allocations": {
+        "map-cell": 4,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 85,
+        "map-slot": 15
+      },
+      "read_bytes": {
+        "map-cell": 2002,
+        "map-slot": 256
+      },
+      "writes": {
+        "map-cell": 28,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 1756,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 20992,
+        "map-slot": 35840
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8262735584997201,
+      "min": 0.3027801998123016,
+      "max": 1.163009326835061
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 53590,
+        "map-slot": 45291
+      },
+      "allocations": {
+        "map-cell": 34,
+        "map-slot": 30
+      },
+      "reads": {
+        "map-cell": 335,
+        "map-slot": 275
+      },
+      "read_bytes": {
+        "map-cell": 6489,
+        "map-slot": 5065
+      },
+      "writes": {
+        "map-cell": 470,
+        "map-slot": 442
+      },
+      "write_bytes": {
+        "map-cell": 45894,
+        "map-slot": 66283
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 53504
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 0.4844544940644432,
+      "min": 0.2453164946005225,
+      "max": 0.7376551724137931
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 36250,
+        "map-slot": 17740
+      },
+      "allocations": {
+        "map-cell": 206,
+        "map-slot": 3
+      },
+      "reads": {
+        "map-cell": 3,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 1760,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 53504
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 0.8851851851851852,
+      "min": 0.6532078938493563,
+      "max": 0.9088429885428433
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 64530,
+        "map-slot": 56321
+      },
+      "allocations": {
+        "map-cell": 200,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 200,
+        "map-slot": 200
+      },
+      "read_bytes": {
+        "map-cell": 164000,
+        "map-slot": 15200
+      },
+      "writes": {
+        "map-cell": 100,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 300,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 53504
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 1.0152012071180057,
+      "min": 0.7084998277643817,
+      "max": 1.0360175038336388
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 80211,
+        "map-slot": 81410
+      },
+      "allocations": {
+        "map-cell": 102,
+        "map-slot": 102
+      },
+      "reads": {
+        "map-cell": 1557,
+        "map-slot": 1536
+      },
+      "read_bytes": {
+        "map-cell": 61280,
+        "map-slot": 40759
+      },
+      "writes": {
+        "map-cell": 942,
+        "map-slot": 1006
+      },
+      "write_bytes": {
+        "map-cell": 46747,
+        "map-slot": 47479
+      },
+      "regions": {
+        "map-cell": 36,
+        "map-slot": 12
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 27136,
+        "map-slot": 56064
+      },
+      "live_resources": {
+        "map-cell": 7,
+        "map-slot": 6
+      },
+      "retired_resources": {
+        "map-cell": 1,
+        "map-slot": 1
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7370874803562074,
+      "min": 0.5388769306295079,
+      "max": 0.7634291915355399
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 19090,
+        "map-slot": 14071
+      },
+      "allocations": {
+        "map-cell": 13,
+        "map-slot": 7
+      },
+      "reads": {
+        "map-cell": 370,
+        "map-slot": 245
+      },
+      "read_bytes": {
+        "map-cell": 8969,
+        "map-slot": 5502
+      },
+      "writes": {
+        "map-cell": 191,
+        "map-slot": 144
+      },
+      "write_bytes": {
+        "map-cell": 8348,
+        "map-slot": 6503
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 21504,
+        "map-slot": 52736
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8974011299435029,
+      "min": 0.2708835626152319,
+      "max": 1.0392066196154781
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 43611,
+        "map-slot": 40110
+      },
+      "allocations": {
+        "map-cell": 34,
+        "map-slot": 30
+      },
+      "reads": {
+        "map-cell": 335,
+        "map-slot": 277
+      },
+      "read_bytes": {
+        "map-cell": 6489,
+        "map-slot": 5081
+      },
+      "writes": {
+        "map-cell": 469,
+        "map-slot": 438
+      },
+      "write_bytes": {
+        "map-cell": 45230,
+        "map-slot": 56398
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 37120
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1700,
+    "time_ratio": {
+      "median": 0.47696319907273255,
+      "min": 0.44630961897148946,
+      "max": 0.4878462408140192
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 34510,
+        "map-slot": 16460
+      },
+      "allocations": {
+        "map-cell": 206,
+        "map-slot": 3
+      },
+      "reads": {
+        "map-cell": 3,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 1096,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 200,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 37120
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 6750,
+    "time_ratio": {
+      "median": 0.8674514243852084,
+      "min": 0.6324121837386392,
+      "max": 0.8986392184228891
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 60061,
+        "map-slot": 51491
+      },
+      "allocations": {
+        "map-cell": 200,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 200,
+        "map-slot": 200
+      },
+      "read_bytes": {
+        "map-cell": 97600,
+        "map-slot": 15200
+      },
+      "writes": {
+        "map-cell": 100,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 300,
+        "map-slot": 100
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24576,
+        "map-slot": 37120
+      },
+      "live_resources": {
+        "map-cell": 5,
+        "map-slot": 4
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 1404,
+    "time_ratio": {
+      "median": 0.9915793542331001,
+      "min": 0.907463284546331,
+      "max": 1.1195002048340843
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 73230,
+        "map-slot": 72480
+      },
+      "allocations": {
+        "map-cell": 102,
+        "map-slot": 102
+      },
+      "reads": {
+        "map-cell": 1557,
+        "map-slot": 1536
+      },
+      "read_bytes": {
+        "map-cell": 53312,
+        "map-slot": 40759
+      },
+      "writes": {
+        "map-cell": 942,
+        "map-slot": 1006
+      },
+      "write_bytes": {
+        "map-cell": 46747,
+        "map-slot": 47479
+      },
+      "regions": {
+        "map-cell": 36,
+        "map-slot": 12
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 27136,
+        "map-slot": 39680
+      },
+      "live_resources": {
+        "map-cell": 7,
+        "map-slot": 6
+      },
+      "retired_resources": {
+        "map-cell": 1,
+        "map-slot": 1
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 1,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7034845496383958,
+      "min": 0.6284722222222222,
+      "max": 0.7197070572569907
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15210,
+        "map-slot": 10810
+      },
+      "allocations": {
+        "map-cell": 13,
+        "map-slot": 7
+      },
+      "reads": {
+        "map-cell": 370,
+        "map-slot": 245
+      },
+      "read_bytes": {
+        "map-cell": 8969,
+        "map-slot": 5502
+      },
+      "writes": {
+        "map-cell": 191,
+        "map-slot": 144
+      },
+      "write_bytes": {
+        "map-cell": 8348,
+        "map-slot": 6503
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 21504,
+        "map-slot": 36352
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.41063300596730273,
+      "min": 0.3347862987285866,
+      "max": 0.4454194148240695
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 106211,
+        "map-slot": 43070
+      },
+      "allocations": {
+        "map-cell": 96,
+        "map-slot": 25
+      },
+      "reads": {
+        "map-cell": 1510,
+        "map-slot": 231
+      },
+      "read_bytes": {
+        "map-cell": 41857,
+        "map-slot": 5737
+      },
+      "writes": {
+        "map-cell": 1285,
+        "map-slot": 462
+      },
+      "write_bytes": {
+        "map-cell": 98853,
+        "map-slot": 136651
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 150528
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.09229947202716543,
+      "min": 0.0887111170480834,
+      "max": 0.1258321165150324
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1646930,
+        "map-slot": 151731
+      },
+      "allocations": {
+        "map-cell": 10768,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 5084,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 3138560,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 150528
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.36997212613469316,
+      "min": 0.344886301829072,
+      "max": 0.6251786505674992
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2200174,
+        "map-slot": 781715
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6800,
+        "map-slot": 1700
+      },
+      "read_bytes": {
+        "map-cell": 5754400,
+        "map-slot": 231200
+      },
+      "writes": {
+        "map-cell": 1600,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4800,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 150528
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.36837864743319093,
+      "min": 0.3429140580535003,
+      "max": 0.3792228215700015
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 258161,
+        "map-slot": 95101
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 816,
+        "map-slot": 204
+      },
+      "read_bytes": {
+        "map-cell": 690528,
+        "map-slot": 27744
+      },
+      "writes": {
+        "map-cell": 192,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 1536,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 576,
+        "map-slot": 192
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 150528
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.1215711735107937,
+      "min": 0.0988682190711591,
+      "max": 0.12370430987452265
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 71460,
+        "map-slot": 7960
+      },
+      "allocations": {
+        "map-cell": 78,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 1107,
+        "map-slot": 30
+      },
+      "read_bytes": {
+        "map-cell": 28877,
+        "map-slot": 2416
+      },
+      "writes": {
+        "map-cell": 791,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 32016,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24064,
+        "map-slot": 150528
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.34194795345006157,
+      "min": 0.19947152997254028,
+      "max": 0.9499650844699566
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 156091,
+        "map-slot": 43080
+      },
+      "allocations": {
+        "map-cell": 96,
+        "map-slot": 25
+      },
+      "reads": {
+        "map-cell": 1510,
+        "map-slot": 231
+      },
+      "read_bytes": {
+        "map-cell": 41857,
+        "map-slot": 5737
+      },
+      "writes": {
+        "map-cell": 1269,
+        "map-slot": 424
+      },
+      "write_bytes": {
+        "map-cell": 88229,
+        "map-slot": 96811
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 84992
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.08268878755633635,
+      "min": 0.061583838417844906,
+      "max": 0.09063028210659956
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1453699,
+        "map-slot": 117071
+      },
+      "allocations": {
+        "map-cell": 10766,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 5083,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 2075920,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 84992
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.3671180238278846,
+      "min": 0.2814976672167553,
+      "max": 0.37278972649164754
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1839761,
+        "map-slot": 669345
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6800,
+        "map-slot": 1700
+      },
+      "read_bytes": {
+        "map-cell": 3629600,
+        "map-slot": 231200
+      },
+      "writes": {
+        "map-cell": 1600,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4800,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 84992
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.3713418065302212,
+      "min": 0.36498078255667316,
+      "max": 0.41194305600651204
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 218671,
+        "map-slot": 80971
+      },
+      "allocations": {
+        "map-cell": 1296,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 816,
+        "map-slot": 204
+      },
+      "read_bytes": {
+        "map-cell": 435552,
+        "map-slot": 27744
+      },
+      "writes": {
+        "map-cell": 192,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 1536,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 576,
+        "map-slot": 192
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 64768,
+        "map-slot": 84992
+      },
+      "live_resources": {
+        "map-cell": 19,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.09053618517433343,
+      "min": 0.08417508417508418,
+      "max": 0.11364381764512956
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 68260,
+        "map-slot": 6210
+      },
+      "allocations": {
+        "map-cell": 80,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 1108,
+        "map-slot": 30
+      },
+      "read_bytes": {
+        "map-cell": 29117,
+        "map-slot": 2416
+      },
+      "writes": {
+        "map-cell": 791,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 32016,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 24064,
+        "map-slot": 84992
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 3.385813119161579,
+      "min": 3.0346882529756387,
+      "max": 7.3183835852845025
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 235112,
+        "map-slot": 755215
+      },
+      "allocations": {
+        "map-cell": 275,
+        "map-slot": 146
+      },
+      "reads": {
+        "map-cell": 2736,
+        "map-slot": 2068
+      },
+      "read_bytes": {
+        "map-cell": 87921,
+        "map-slot": 61925
+      },
+      "writes": {
+        "map-cell": 2067,
+        "map-slot": 1484
+      },
+      "write_bytes": {
+        "map-cell": 151482,
+        "map-slot": 191419
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 167168
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.0972412586568857,
+      "min": 0.08822682908486809,
+      "max": 0.13196411250927156
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1700091,
+        "map-slot": 157161
+      },
+      "allocations": {
+        "map-cell": 10752,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 5076,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 3131952,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 167168
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.3769905388483283,
+      "min": 0.3678779912526217,
+      "max": 0.6266233228601046
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2178224,
+        "map-slot": 823665
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6800,
+        "map-slot": 1700
+      },
+      "read_bytes": {
+        "map-cell": 5754400,
+        "map-slot": 231200
+      },
+      "writes": {
+        "map-cell": 1600,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4800,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 167168
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.9171993515158288,
+      "min": 0.8590531848451652,
+      "max": 1.3590121588400308
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1673441,
+        "map-slot": 1519459
+      },
+      "allocations": {
+        "map-cell": 3821,
+        "map-slot": 2717
+      },
+      "reads": {
+        "map-cell": 25324,
+        "map-slot": 29372
+      },
+      "read_bytes": {
+        "map-cell": 1498147,
+        "map-slot": 996341
+      },
+      "writes": {
+        "map-cell": 15058,
+        "map-slot": 14699
+      },
+      "write_bytes": {
+        "map-cell": 778993,
+        "map-slot": 757786
+      },
+      "regions": {
+        "map-cell": 576,
+        "map-slot": 192
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 206592,
+        "map-slot": 296192
+      },
+      "live_resources": {
+        "map-cell": 67,
+        "map-slot": 51
+      },
+      "retired_resources": {
+        "map-cell": 124,
+        "map-slot": 124
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8925511806325815,
+      "min": 0.8445823012341349,
+      "max": 1.1595193092644756
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 367072,
+        "map-slot": 329122
+      },
+      "allocations": {
+        "map-cell": 622,
+        "map-slot": 632
+      },
+      "reads": {
+        "map-cell": 7479,
+        "map-slot": 6332
+      },
+      "read_bytes": {
+        "map-cell": 186315,
+        "map-slot": 170230
+      },
+      "writes": {
+        "map-cell": 5265,
+        "map-slot": 4546
+      },
+      "write_bytes": {
+        "map-cell": 193900,
+        "map-slot": 149631
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 57344,
+        "map-slot": 183808
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.781498891578113,
+      "min": 0.65862029336788,
+      "max": 0.8658983152178426
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 235921,
+        "map-slot": 170981
+      },
+      "allocations": {
+        "map-cell": 275,
+        "map-slot": 146
+      },
+      "reads": {
+        "map-cell": 2736,
+        "map-slot": 2068
+      },
+      "read_bytes": {
+        "map-cell": 87921,
+        "map-slot": 61925
+      },
+      "writes": {
+        "map-cell": 2051,
+        "map-slot": 1446
+      },
+      "write_bytes": {
+        "map-cell": 140858,
+        "map-slot": 151579
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 101632
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 27200,
+    "time_ratio": {
+      "median": 0.09404069021695967,
+      "min": 0.08072350785408114,
+      "max": 0.15022402545490587
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1382209,
+        "map-slot": 133801
+      },
+      "allocations": {
+        "map-cell": 10748,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 5074,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 2071728,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 3200,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 101632
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 108000,
+    "time_ratio": {
+      "median": 0.40577792388339884,
+      "min": 0.3487426358832964,
+      "max": 0.5658972987594212
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1911752,
+        "map-slot": 733205
+      },
+      "allocations": {
+        "map-cell": 10800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6800,
+        "map-slot": 1700
+      },
+      "read_bytes": {
+        "map-cell": 3629600,
+        "map-slot": 231200
+      },
+      "writes": {
+        "map-cell": 1600,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4800,
+        "map-slot": 1600
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 77568,
+        "map-slot": 101632
+      },
+      "live_resources": {
+        "map-cell": 35,
+        "map-slot": 19
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 22464,
+    "time_ratio": {
+      "median": 0.8802902609962572,
+      "min": 0.862527112294193,
+      "max": 1.1354777057767425
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1592360,
+        "map-slot": 1401739
+      },
+      "allocations": {
+        "map-cell": 3807,
+        "map-slot": 2717
+      },
+      "reads": {
+        "map-cell": 25316,
+        "map-slot": 29370
+      },
+      "read_bytes": {
+        "map-cell": 1242675,
+        "map-slot": 996325
+      },
+      "writes": {
+        "map-cell": 15058,
+        "map-slot": 14694
+      },
+      "write_bytes": {
+        "map-cell": 778993,
+        "map-slot": 757711
+      },
+      "regions": {
+        "map-cell": 576,
+        "map-slot": 192
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 206592,
+        "map-slot": 230656
+      },
+      "live_resources": {
+        "map-cell": 67,
+        "map-slot": 51
+      },
+      "retired_resources": {
+        "map-cell": 124,
+        "map-slot": 124
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 16,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.8138374536821086,
+      "min": 0.7415236119829335,
+      "max": 0.8464188003444405
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 376992,
+        "map-slot": 310612
+      },
+      "allocations": {
+        "map-cell": 622,
+        "map-slot": 632
+      },
+      "reads": {
+        "map-cell": 7479,
+        "map-slot": 6332
+      },
+      "read_bytes": {
+        "map-cell": 186315,
+        "map-slot": 170230
+      },
+      "writes": {
+        "map-cell": 5265,
+        "map-slot": 4546
+      },
+      "write_bytes": {
+        "map-cell": 193900,
+        "map-slot": 149631
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 57344,
+        "map-slot": 118272
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.15479890537160404,
+      "min": 0.14345351338511708,
+      "max": 0.20995326230259548
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 706924,
+        "map-slot": 129241
+      },
+      "allocations": {
+        "map-cell": 940,
+        "map-slot": 36
+      },
+      "reads": {
+        "map-cell": 12581,
+        "map-slot": 463
+      },
+      "read_bytes": {
+        "map-cell": 410534,
+        "map-slot": 30647
+      },
+      "writes": {
+        "map-cell": 7967,
+        "map-slot": 1041
+      },
+      "write_bytes": {
+        "map-cell": 582172,
+        "map-slot": 557349
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 707840
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.08500638780805347,
+      "min": 0.07305704800636682,
+      "max": 0.110880724555922
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 16193062,
+        "map-slot": 1381728
+      },
+      "allocations": {
+        "map-cell": 81934,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 38967,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 24899280,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 707840
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.31516848805254244,
+      "min": 0.27886249627883986,
+      "max": 0.35175413148667406
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 21390154,
+        "map-slot": 6713172
+      },
+      "allocations": {
+        "map-cell": 81934,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 51867,
+        "map-slot": 12900
+      },
+      "read_bytes": {
+        "map-cell": 45789680,
+        "map-slot": 5530400
+      },
+      "writes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 38400,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 707840
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.3156016849861287,
+      "min": 0.29784231728342375,
+      "max": 0.3178072954926705
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2553796,
+        "map-slot": 791255
+      },
+      "allocations": {
+        "map-cell": 9832,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6224,
+        "map-slot": 1548
+      },
+      "read_bytes": {
+        "map-cell": 5494752,
+        "map-slot": 663648
+      },
+      "writes": {
+        "map-cell": 1536,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12288,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4608,
+        "map-slot": 1536
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 707840
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.11140372485592599,
+      "min": 0.049018462430344405,
+      "max": 0.11512109553239956
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 612383,
+        "map-slot": 66291
+      },
+      "allocations": {
+        "map-cell": 1136,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 10507,
+        "map-slot": 142
+      },
+      "read_bytes": {
+        "map-cell": 339970,
+        "map-slot": 55408
+      },
+      "writes": {
+        "map-cell": 6628,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 255469,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 88832,
+        "map-slot": 707840
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.24749919050188882,
+      "min": 0.16169133361295865,
+      "max": 0.26708617643155963
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 701275,
+        "map-slot": 164441
+      },
+      "allocations": {
+        "map-cell": 940,
+        "map-slot": 31
+      },
+      "reads": {
+        "map-cell": 12581,
+        "map-slot": 417
+      },
+      "read_bytes": {
+        "map-cell": 410534,
+        "map-slot": 26275
+      },
+      "writes": {
+        "map-cell": 7839,
+        "map-slot": 808
+      },
+      "write_bytes": {
+        "map-cell": 497180,
+        "map-slot": 376056
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 396544
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.07231115379925054,
+      "min": 0.06792419211409602,
+      "max": 0.07958066067752759
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 13717146,
+        "map-slot": 995726
+      },
+      "allocations": {
+        "map-cell": 81802,
+        "map-slot": 2
+      },
+      "reads": {
+        "map-cell": 38901,
+        "map-slot": 1
+      },
+      "read_bytes": {
+        "map-cell": 16384240,
+        "map-slot": 64
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 396544
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.2998866807396533,
+      "min": 0.26788066390007137,
+      "max": 0.3449222020023149
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 18731038,
+        "map-slot": 5683856
+      },
+      "allocations": {
+        "map-cell": 81800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 51800,
+        "map-slot": 12900
+      },
+      "read_bytes": {
+        "map-cell": 28775200,
+        "map-slot": 3072800
+      },
+      "writes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 38400,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 396544
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.2941939979580091,
+      "min": 0.26680884648824227,
+      "max": 0.3022147257260194
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 2261454,
+        "map-slot": 675844
+      },
+      "allocations": {
+        "map-cell": 9816,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 6216,
+        "map-slot": 1548
+      },
+      "read_bytes": {
+        "map-cell": 3453024,
+        "map-slot": 368736
+      },
+      "writes": {
+        "map-cell": 1536,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 12288,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 4608,
+        "map-slot": 1536
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 416256,
+        "map-slot": 396544
+      },
+      "live_resources": {
+        "map-cell": 131,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 0,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.07951230681927543,
+      "min": 0.07560791877315513,
+      "max": 0.09879588453458682
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 615954,
+        "map-slot": 47920
+      },
+      "allocations": {
+        "map-cell": 1134,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 10506,
+        "map-slot": 142
+      },
+      "read_bytes": {
+        "map-cell": 339730,
+        "map-slot": 30832
+      },
+      "writes": {
+        "map-cell": 6628,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 255469,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 88832,
+        "map-slot": 396544
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7609163870173713,
+      "min": 0.7105005593345397,
+      "max": 0.776289237583937
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1334978,
+        "map-slot": 1011296
+      },
+      "allocations": {
+        "map-cell": 2030,
+        "map-slot": 1458
+      },
+      "reads": {
+        "map-cell": 22216,
+        "map-slot": 18915
+      },
+      "read_bytes": {
+        "map-cell": 745184,
+        "map-slot": 644384
+      },
+      "writes": {
+        "map-cell": 14190,
+        "map-slot": 9293
+      },
+      "write_bytes": {
+        "map-cell": 1060528,
+        "map-slot": 1051465
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 871936
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.08935493391799326,
+      "min": 0.08711808595136453,
+      "max": 0.09415784745157392
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15607398,
+        "map-slot": 1398329
+      },
+      "allocations": {
+        "map-cell": 81900,
+        "map-slot": 6
+      },
+      "reads": {
+        "map-cell": 38950,
+        "map-slot": 3
+      },
+      "read_bytes": {
+        "map-cell": 24895200,
+        "map-slot": 736
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 871936
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3086931435588664,
+      "min": 0.30246653236069804,
+      "max": 0.3199388549407726
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 21312044,
+        "map-slot": 6695453
+      },
+      "allocations": {
+        "map-cell": 81900,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 51850,
+        "map-slot": 12900
+      },
+      "read_bytes": {
+        "map-cell": 45785600,
+        "map-slot": 5530400
+      },
+      "writes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 38400,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 871936
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.9752247875674647,
+      "min": 0.8902983339650846,
+      "max": 1.0602904431121265
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 16009671,
+        "map-slot": 15613028
+      },
+      "allocations": {
+        "map-cell": 31488,
+        "map-slot": 24245
+      },
+      "reads": {
+        "map-cell": 197262,
+        "map-slot": 264043
+      },
+      "read_bytes": {
+        "map-cell": 12042636,
+        "map-slot": 9640350
+      },
+      "writes": {
+        "map-cell": 113933,
+        "map-slot": 112617
+      },
+      "write_bytes": {
+        "map-cell": 6312129,
+        "map-slot": 6154851
+      },
+      "regions": {
+        "map-cell": 4608,
+        "map-slot": 1536
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "map-slot": 3424768
+      },
+      "allocated_bytes": {
+        "map-cell": 1823744,
+        "map-slot": 2147840
+      },
+      "live_resources": {
+        "map-cell": 515,
+        "map-slot": 387
+      },
+      "retired_resources": {
+        "map-cell": 1244,
+        "map-slot": 1244
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 1632,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.9695279419327619,
+      "min": 0.8597087773262464,
+      "max": 1.13634758434945
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 3281460,
+        "map-slot": 3201331
+      },
+      "allocations": {
+        "map-cell": 5962,
+        "map-slot": 6211
+      },
+      "reads": {
+        "map-cell": 66128,
+        "map-slot": 59948
+      },
+      "read_bytes": {
+        "map-cell": 1696973,
+        "map-slot": 1713064
+      },
+      "writes": {
+        "map-cell": 46619,
+        "map-slot": 40702
+      },
+      "write_bytes": {
+        "map-cell": 1668686,
+        "map-slot": 1288077
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "map-slot": 3424768
+      },
+      "allocated_bytes": {
+        "map-cell": 498944,
+        "map-slot": 1117952
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "create",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.7610832273947615,
+      "min": 0.6214268797367372,
+      "max": 0.7917996771056929
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 1320168,
+        "map-slot": 1009376
+      },
+      "allocations": {
+        "map-cell": 2030,
+        "map-slot": 1453
+      },
+      "reads": {
+        "map-cell": 22216,
+        "map-slot": 18875
+      },
+      "read_bytes": {
+        "map-cell": 745184,
+        "map-slot": 640076
+      },
+      "writes": {
+        "map-cell": 14062,
+        "map-slot": 9062
+      },
+      "write_bytes": {
+        "map-cell": 975536,
+        "map-slot": 870188
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 560640
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "query",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 217600,
+    "time_ratio": {
+      "median": 0.08119837656802208,
+      "min": 0.07697973863927457,
+      "max": 0.08290599631226704
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 13332003,
+        "map-slot": 1082537
+      },
+      "allocations": {
+        "map-cell": 81802,
+        "map-slot": 6
+      },
+      "reads": {
+        "map-cell": 38901,
+        "map-slot": 3
+      },
+      "read_bytes": {
+        "map-cell": 16384240,
+        "map-slot": 544
+      },
+      "writes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 25600,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 560640
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "scalar",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 864000,
+    "time_ratio": {
+      "median": 0.3305511989636819,
+      "min": 0.29840442201674594,
+      "max": 0.3623129202804584
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 18429725,
+        "map-slot": 6020458
+      },
+      "allocations": {
+        "map-cell": 81800,
+        "map-slot": 0
+      },
+      "reads": {
+        "map-cell": 51800,
+        "map-slot": 12900
+      },
+      "read_bytes": {
+        "map-cell": 28775200,
+        "map-slot": 3072800
+      },
+      "writes": {
+        "map-cell": 12800,
+        "map-slot": 0
+      },
+      "write_bytes": {
+        "map-cell": 102400,
+        "map-slot": 0
+      },
+      "regions": {
+        "map-cell": 38400,
+        "map-slot": 12800
+      },
+      "physical_bytes": {
+        "map-cell": 1327616,
+        "map-slot": 1327616
+      },
+      "allocated_bytes": {
+        "map-cell": 547840,
+        "map-slot": 560640
+      },
+      "live_resources": {
+        "map-cell": 259,
+        "map-slot": 131
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  },
+  {
+    "phase": "replace",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 179712,
+    "time_ratio": {
+      "median": 0.9640021052859561,
+      "min": 0.9129248817459957,
+      "max": 0.9947136385385198
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 15369247,
+        "map-slot": 15172015
+      },
+      "allocations": {
+        "map-cell": 31500,
+        "map-slot": 24246
+      },
+      "reads": {
+        "map-cell": 197252,
+        "map-slot": 264041
+      },
+      "read_bytes": {
+        "map-cell": 9992732,
+        "map-slot": 9339318
+      },
+      "writes": {
+        "map-cell": 113933,
+        "map-slot": 112607
+      },
+      "write_bytes": {
+        "map-cell": 6312129,
+        "map-slot": 6154687
+      },
+      "regions": {
+        "map-cell": 4608,
+        "map-slot": 1536
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "map-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 1823744,
+        "map-slot": 1836544
+      },
+      "live_resources": {
+        "map-cell": 515,
+        "map-slot": 387
+      },
+      "retired_resources": {
+        "map-cell": 1244,
+        "map-slot": 1244
+      }
+    }
+  },
+  {
+    "phase": "remove-and-reclaim",
+    "slot_bytes": 968,
+    "heads": 128,
+    "body_bytes": 304,
+    "checksum": 0,
+    "time_ratio": {
+      "median": 0.955326946490721,
+      "min": 0.9193511182665104,
+      "max": 1.0100009183607053
+    },
+    "metrics": {
+      "nanos": {
+        "map-cell": 3270550,
+        "map-slot": 3124720
+      },
+      "allocations": {
+        "map-cell": 5962,
+        "map-slot": 6211
+      },
+      "reads": {
+        "map-cell": 66128,
+        "map-slot": 59788
+      },
+      "read_bytes": {
+        "map-cell": 1696973,
+        "map-slot": 1686806
+      },
+      "writes": {
+        "map-cell": 46619,
+        "map-slot": 40596
+      },
+      "write_bytes": {
+        "map-cell": 1668686,
+        "map-slot": 1287271
+      },
+      "regions": {
+        "map-cell": 0,
+        "map-slot": 0
+      },
+      "physical_bytes": {
+        "map-cell": 2376192,
+        "map-slot": 2376192
+      },
+      "allocated_bytes": {
+        "map-cell": 498944,
+        "map-slot": 806656
+      },
+      "live_resources": {
+        "map-cell": 3,
+        "map-slot": 3
+      },
+      "retired_resources": {
+        "map-cell": 0,
+        "map-slot": 0
+      }
+    }
+  }
+]

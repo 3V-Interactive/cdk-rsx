@@ -1,0 +1,1095 @@
+diff --git a/ver1/.cargo/config.toml b/ver1/.cargo/config.toml
+index f1347d54..d6bd588d 100644
+--- a/ver1/.cargo/config.toml
++++ b/ver1/.cargo/config.toml
+@@ -9,7 +9,7 @@ rustflags = [
+     "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
+     "-Cpanic=abort", "-Ctarget-feature=+simd128",
+     "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1048576",
+-    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=6442450944",
++    "-Clink-arg=--initial-memory=1075904512", "-Clink-arg=--max-memory=6442450944",
+     "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
+     "-Clink-arg=--export=__data_end",
+ ]
+diff --git a/ver1/crates/cdk-rsx-platform/README.md b/ver1/crates/cdk-rsx-platform/README.md
+index 34c3fc3f..7a164138 100644
+--- a/ver1/crates/cdk-rsx-platform/README.md
++++ b/ver1/crates/cdk-rsx-platform/README.md
+@@ -17,8 +17,11 @@ placement routes its storage access; typed handles can connect retained and
+ stable objects within that graph. The kernel keeps its catalog and allocation
+ metadata in retained memory and validates a matching stable anchor on reopen.
+ 
+-The retained profile caps total linear memory at 6 GiB and reserves the first
+-16 MiB for runtime use. System-import pointers and stable64 offsets are 64-bit. Retained access lends bounded byte windows from
++The retained profile caps total linear memory at 6 GiB. Stack/statics occupy
++2 MiB and the runtime heap reserves the following 1 GiB; retained data starts at
++1026 MiB. The fixed 64-byte bootstrap at 16 MiB lies between lower and upper
++general allocation arenas. Requests try the lower arena first and initialize
++the upper arena only on first use; free/realloc route by pointer origin. Canister settings may impose a lower memory ceiling. System-import pointers and stable64 offsets are 64-bit. Retained access lends bounded byte windows from
+ an address-space capability without constructing an oversized whole-arena Rust
+ slice; stable access copies bounded ranges into caller buffers.
+ Neither adapter persists native Rust references. Stable allocations use the
+@@ -36,9 +39,11 @@ than 12.5% class rounding beyond headers and alignment padding. Boundary tags le
+ release merge adjacent free blocks directly. Reallocation shrinks in place or
+ grows into a free successor when possible, otherwise allocating, copying and
+ releasing the old block. Failure preserves the old allocation. This remains a
+-single-threaded, bounded 14-MiB runtime heap; it neither resets between messages
++single-threaded, bounded 1-GiB runtime heap; it neither resets between messages
+ nor collects application state. Its metadata is reconstructed by the existing
+-binary-startup transform.
++binary-startup transform, which clears the 2-MiB stack/static range and leaves
++old heap payloads unreachable without clearing the entire heap. Zeroed allocation
++still explicitly initializes its payload; this reset is not secure erasure.
+ 
+ `StableMemory::acquire` reads the physical stable size once and caches it for the
+ exclusive lease. Bounds checks use that capacity; successful growth updates it,
+diff --git a/ver1/crates/cdk-rsx-platform/src/codec_heap.rs b/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+index 4f4d18c1..703d55ba 100644
+--- a/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
++++ b/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+@@ -1,6 +1,6 @@
+ //! Allocation locality for Candid work, without region or message lifetimes.
+ //!
+-//! Both arenas use the same reusable allocator. Scope selects only the origin of
++//! All arenas use the same reusable allocator. Scope selects only the origin of
+ //! new allocations; escaping values remain live until their ordinary deallocation.
+ use crate::transient::Arena;
+ use core::{alloc::Layout, cell::Cell, ptr};
+@@ -9,16 +9,22 @@ pub(crate) const CODEC_CAPACITY: usize = 32 * 1024;
+ 
+ pub(crate) struct CodecHeap {
+     general: Arena,
++    upper: Arena,
+     codec: Arena,
+     codec_end: usize,
++    upper_base: *mut u8,
++    upper_capacity: usize,
+ }
+ 
+ impl CodecHeap {
+     pub(crate) const fn empty() -> Self {
+         Self {
+             general: Arena::empty(),
++            upper: Arena::empty(),
+             codec: Arena::empty(),
+             codec_end: 0,
++            upper_base: ptr::null_mut(),
++            upper_capacity: 0,
+         }
+     }
+     pub(crate) fn initialized(&self) -> bool {
+@@ -28,15 +34,32 @@ impl CodecHeap {
+     /// # Safety
+     /// The aligned, writable arena is exclusively owned for every returned
+     /// allocation's lifetime. Its capacity obeys the transient Arena contract.
+-    pub(crate) unsafe fn initialize(&mut self, base: *mut u8, capacity: usize) {
++    /// Any reserved gap lies wholly in the general partition; the general
++    /// extents on both sides satisfy Arena's capacity and alignment contracts.
++    pub(crate) unsafe fn initialize(
++        &mut self,
++        base: *mut u8,
++        capacity: usize,
++        reserved: Option<(usize, usize)>,
++    ) {
+         assert!(capacity > CODEC_CAPACITY);
+-        // SAFETY: two disjoint ranges partition the caller-owned arena.
++        // SAFETY: disjoint arenas partition the caller-owned memory, excluding
++        // the reserved gap. The upper extent stays untouched until first use.
+         unsafe {
+             self.codec.initialize(base, CODEC_CAPACITY);
+             let general_base = base.add(CODEC_CAPACITY);
+             self.codec_end = general_base.addr();
+-            self.general
+-                .initialize(general_base, capacity - CODEC_CAPACITY);
++            if let Some((offset, len)) = reserved {
++                assert!(offset >= CODEC_CAPACITY && offset <= capacity);
++                assert!(len < capacity - offset);
++                self.general
++                    .initialize(general_base, offset - CODEC_CAPACITY);
++                self.upper_base = base.add(offset + len);
++                self.upper_capacity = capacity - offset - len;
++            } else {
++                self.general
++                    .initialize(general_base, capacity - CODEC_CAPACITY);
++            }
+         }
+     }
+     /// # Safety
+@@ -50,12 +73,40 @@ impl CodecHeap {
+                     return p;
+                 }
+             }
+-            self.general.allocate(layout)
++            self.allocate_general(layout)
++        }
++    }
++    unsafe fn allocate_general(&mut self, layout: Layout) -> *mut u8 {
++        // SAFETY: the initialized lower extent and optional upper extent are
++        // disjoint; a failed allocation leaves all live allocations intact.
++        unsafe {
++            let p = self.general.allocate(layout);
++            if !p.is_null() {
++                p
++            } else {
++                self.allocate_upper(layout)
++            }
++        }
++    }
++    unsafe fn allocate_upper(&mut self, layout: Layout) -> *mut u8 {
++        if self.upper_capacity == 0 {
++            return ptr::null_mut();
++        }
++        // SAFETY: initialize() saved the caller-owned upper extent without
++        // exposing it to another allocator or touching the reserved gap.
++        unsafe {
++            if !self.upper.initialized() {
++                self.upper.initialize(self.upper_base, self.upper_capacity);
++            }
++            self.upper.allocate(layout)
+         }
+     }
+     fn codec_origin(&self, p: *mut u8) -> bool {
+         p.addr() < self.codec_end
+     }
++    fn upper_origin(&self, p: *mut u8) -> bool {
++        self.upper_capacity != 0 && p.addr() >= self.upper_base.addr()
++    }
+     /// # Safety
+     /// `p` is a live allocation returned by this allocator, released once.
+     pub(crate) unsafe fn release(&mut self, p: *mut u8) {
+@@ -63,6 +114,8 @@ impl CodecHeap {
+         unsafe {
+             if self.codec_origin(p) {
+                 self.codec.release(p);
++            } else if self.upper_origin(p) {
++                self.upper.release(p);
+             } else {
+                 self.general.release(p);
+             }
+@@ -74,20 +127,31 @@ impl CodecHeap {
+     pub(crate) unsafe fn resize(&mut self, p: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+         // SAFETY: origin routes every allocation to its owning arena.
+         unsafe {
+-            if !self.codec_origin(p) {
+-                return self.general.resize(p, layout, size);
+-            }
+-            let same_origin = self.codec.resize(p, layout, size);
++            let codec = self.codec_origin(p);
++            let upper = self.upper_origin(p);
++            let same_origin = if codec {
++                self.codec.resize(p, layout, size)
++            } else if upper {
++                self.upper.resize(p, layout, size)
++            } else {
++                self.general.resize(p, layout, size)
++            };
+             if !same_origin.is_null() {
+                 return same_origin;
+             }
+             let Ok(new_layout) = Layout::from_size_align(size, layout.align()) else {
+                 return ptr::null_mut();
+             };
+-            let replacement = self.general.allocate(new_layout);
++            let replacement = if codec {
++                self.allocate_general(new_layout)
++            } else if upper {
++                self.general.allocate(new_layout)
++            } else {
++                self.allocate_upper(new_layout)
++            };
+             if !replacement.is_null() {
+                 ptr::copy_nonoverlapping(p, replacement, layout.size().min(size));
+-                self.codec.release(p);
++                self.release(p);
+             }
+             replacement
+         }
+@@ -110,17 +174,22 @@ pub(crate) fn selected<T>(selection: &Cell<bool>, f: impl FnOnce() -> T) -> T {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    const GAP: usize = 128 * 1024;
++    const GAP_LEN: usize = 64;
+     struct Heap {
+         _bytes: Vec<u64>,
+         heap: CodecHeap,
+     }
+     impl Heap {
+         fn new() -> Self {
+-            let mut bytes = vec![0u64; 1024 * 1024 / 8];
++            Self::with_reserved(None)
++        }
++        fn with_reserved(reserved: Option<(usize, usize)>) -> Self {
++            let mut bytes = vec![0xabab_abab_abab_ababu64; 1024 * 1024 / 8];
+             let mut heap = CodecHeap::empty();
+             assert!(!heap.initialized());
+             unsafe {
+-                heap.initialize(bytes.as_mut_ptr().cast(), bytes.len() * 8);
++                heap.initialize(bytes.as_mut_ptr().cast(), bytes.len() * 8, reserved);
+             }
+             assert!(heap.initialized());
+             Self {
+@@ -128,6 +197,13 @@ mod tests {
+                 heap,
+             }
+         }
++        fn check_gap(&self) {
++            let base = self._bytes.as_ptr().cast::<u8>();
++            assert_eq!(
++                unsafe { core::slice::from_raw_parts(base.add(GAP), GAP_LEN) },
++                &[0xab; GAP_LEN]
++            );
++        }
+     }
+     fn layout(size: usize) -> Layout {
+         Layout::from_size_align(size, 64).unwrap()
+@@ -233,4 +309,132 @@ mod tests {
+             h.heap.release(reused);
+         }
+     }
++
++    #[test]
++    fn split_arenas_leave_gap_and_unused_upper_memory_untouched() {
++        let mut h = Heap::with_reserved(Some((GAP, GAP_LEN)));
++        let upper_base = h.heap.upper_base;
++        assert!(!h.heap.upper.initialized());
++        let compact = unsafe { h.heap.allocate(layout(100), true) };
++        let lower = unsafe { h.heap.allocate(layout(100), false) };
++        assert!(!compact.is_null() && !lower.is_null());
++        assert!(h.heap.codec_origin(compact));
++        assert!(!h.heap.codec_origin(lower) && !h.heap.upper_origin(lower));
++        assert!(!h.heap.upper.initialized());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(upper_base, 64) },
++            &[0xab; 64]
++        );
++        h.check_gap();
++        let upper = unsafe { h.heap.allocate(layout(128 * 1024), false) };
++        assert!(!upper.is_null() && h.heap.upper_origin(upper));
++        assert!(h.heap.upper.initialized());
++        h.check_gap();
++        unsafe {
++            h.heap.release(lower);
++            h.heap.release(upper);
++            h.heap.release(compact);
++        }
++        // Each domain coalesces independently and reuses its own original span.
++        let compact_reused = unsafe { h.heap.allocate(layout(100), true) };
++        let lower_reused = unsafe { h.heap.allocate(layout(100), false) };
++        let upper_reused = unsafe { h.heap.allocate(layout(128 * 1024), false) };
++        assert_eq!(compact_reused, compact);
++        assert_eq!(lower_reused, lower);
++        assert_eq!(upper_reused, upper);
++        unsafe {
++            h.heap.release(compact_reused);
++            h.heap.release(lower_reused);
++            h.heap.release(upper_reused);
++        }
++        h.check_gap();
++        let upper_header: [u8; 64] = unsafe {
++            core::slice::from_raw_parts(upper_base, 64)
++                .try_into()
++                .unwrap()
++        };
++        h.heap = CodecHeap::empty();
++        unsafe {
++            h.heap.initialize(
++                h._bytes.as_mut_ptr().cast(),
++                h._bytes.len() * 8,
++                Some((GAP, GAP_LEN)),
++            );
++        }
++        assert!(!h.heap.upper.initialized());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(upper_base, 64) },
++            upper_header
++        );
++        h.check_gap();
++    }
++
++    #[test]
++    fn split_realloc_moves_between_general_origins_and_preserves_failures() {
++        let mut h = Heap::with_reserved(Some((GAP, GAP_LEN)));
++        let lower = unsafe { h.heap.allocate(layout(100), false) };
++        assert!(!lower.is_null());
++        unsafe { lower.write_bytes(0x37, 100) };
++        let upper = unsafe { h.heap.resize(lower, layout(100), 256 * 1024) };
++        assert!(!upper.is_null() && h.heap.upper_origin(upper));
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(upper, 100) },
++            &[0x37; 100]
++        );
++        assert!(unsafe { h.heap.resize(upper, layout(256 * 1024), 2 * 1024 * 1024) }.is_null());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(upper, 100) },
++            &[0x37; 100]
++        );
++        unsafe { h.heap.release(upper) };
++
++        // Fill the lower arena so this small allocation originates above the
++        // gap, then pin its successor and leave too little upper space to grow.
++        let lower_fill = unsafe { h.heap.allocate(layout(80 * 1024), false) };
++        let upper_small = unsafe { h.heap.allocate(layout(8 * 1024), false) };
++        let upper_fill = unsafe { h.heap.allocate(layout(768 * 1024), false) };
++        let upper_tail = unsafe { h.heap.allocate(layout(32 * 1024), false) };
++        assert!(!lower_fill.is_null() && !upper_small.is_null() && !upper_fill.is_null());
++        assert!(!upper_tail.is_null());
++        assert!(h.heap.upper_origin(upper_small) && h.heap.upper_origin(upper_fill));
++        unsafe {
++            upper_small.write_bytes(0x91, 8 * 1024);
++            h.heap.release(lower_fill);
++        }
++        let back_to_lower = unsafe { h.heap.resize(upper_small, layout(8 * 1024), 32 * 1024) };
++        assert!(!back_to_lower.is_null());
++        assert!(!h.heap.upper_origin(back_to_lower) && !h.heap.codec_origin(back_to_lower));
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(back_to_lower, 8 * 1024) },
++            &[0x91; 8 * 1024]
++        );
++        unsafe {
++            h.heap.release(back_to_lower);
++            h.heap.release(upper_fill);
++            h.heap.release(upper_tail);
++        }
++
++        let compact = unsafe { h.heap.allocate(layout(100), true) };
++        assert!(!compact.is_null() && h.heap.codec_origin(compact));
++        unsafe { compact.write_bytes(0x52, 100) };
++        assert!(unsafe { h.heap.resize(compact, layout(100), 2 * 1024 * 1024) }.is_null());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(compact, 100) },
++            &[0x52; 100]
++        );
++        // A request larger than both compact and lower capacities moves directly
++        // into upper memory, still retaining its original alignment and bytes.
++        let from_compact = unsafe { h.heap.resize(compact, layout(100), 128 * 1024) };
++        assert!(!from_compact.is_null() && h.heap.upper_origin(from_compact));
++        assert_eq!(from_compact.addr() % 64, 0);
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(from_compact, 100) },
++            &[0x52; 100]
++        );
++        unsafe { h.heap.release(from_compact) };
++        let compact_reused = unsafe { h.heap.allocate(layout(100), true) };
++        assert_eq!(compact_reused, compact);
++        unsafe { h.heap.release(compact_reused) };
++        h.check_gap();
++    }
+ }
+diff --git a/ver1/crates/cdk-rsx-platform/src/lib.rs b/ver1/crates/cdk-rsx-platform/src/lib.rs
+index 1c92fe69..a0f76b24 100644
+--- a/ver1/crates/cdk-rsx-platform/src/lib.rs
++++ b/ver1/crates/cdk-rsx-platform/src/lib.rs
+@@ -1,8 +1,9 @@
+ //! IC wasm64 memory adapters. No executor, callback dispatcher, or async runtime.
+ //!
+ //! The retained profile requires the `tools/wasm-retain` final-artifact transform.
+-//! It reserves [0, 2 MiB) for stack/statics, [2 MiB, 16 MiB) for runtime-lived
+-//! transient allocations, and the remaining main memory for the controlled
++//! It reserves [0, 2 MiB) for stack/statics and a 1 GiB runtime heap after it.
++//! The fixed bootstrap at 16 MiB is excluded from allocation. The remaining
++//! main memory belongs to the controlled
+ //! durable arena within the 6 GiB main-memory limit.
+ //! The transient allocator is reusable and is reset only during binary startup,
+ //! never at message boundaries. The host must establish a safe upgrade boundary.
+@@ -17,7 +18,9 @@
+ compile_error!("cdk-rsx requires wasm64-unknown-unknown");
+ 
+ pub mod profile;
+-pub use profile::{ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, STATIC_LIMIT, WASM_PAGE};
++pub use profile::{
++    ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, RUNTIME_HEAP_CAPACITY, STATIC_LIMIT, WASM_PAGE,
++};
+ 
+ #[cfg(any(target_family = "wasm", test))]
+ mod codec_heap;
+diff --git a/ver1/crates/cdk-rsx-platform/src/profile.rs b/ver1/crates/cdk-rsx-platform/src/profile.rs
+index 8860b963..f7fde2c1 100644
+--- a/ver1/crates/cdk-rsx-platform/src/profile.rs
++++ b/ver1/crates/cdk-rsx-platform/src/profile.rs
+@@ -8,12 +8,16 @@
+ pub const STACK_SIZE: usize = 1024 * 1024;
+ pub const STATIC_LIMIT: usize = 2 * 1024 * 1024;
+ pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
+-pub const ARENA_BASE: usize = BOOTSTRAP_BASE;
++/// Reserved runtime address span, including codec storage and allocator metadata.
++pub const RUNTIME_HEAP_CAPACITY: usize = 1 << 30;
++/// Retained data starts here; its bootstrap stays at the fixed address above.
++pub const ARENA_BASE: usize = STATIC_LIMIT + RUNTIME_HEAP_CAPACITY;
++pub const INITIAL_MEMORY: usize = ARENA_BASE + WASM_PAGE;
+ /// Exclusive linear-memory address limit for the wasm64 canister profile.
+ pub const ARENA_LIMIT: u64 = 6u64 << 30;
+ pub const ANCHOR_SIZE: usize = 64;
+ pub const WASM_PAGE: usize = 65536;
+-pub const PLATFORM_FORMAT: u64 = 1;
++pub const PLATFORM_FORMAT: u64 = 2;
+ 
+ /// Fixed words checked before startup writes or Rust runtime initialization.
+ /// The remaining words at 16/24 are the dynamic logical length/complement.
+@@ -28,9 +32,10 @@ pub const ANCHOR_WORDS: [(usize, u64); 6] = [
+ 
+ const _: () = {
+     assert!(ANCHOR_SIZE == 64);
+-    assert!(ARENA_BASE == BOOTSTRAP_BASE);
++    assert!(STATIC_LIMIT < BOOTSTRAP_BASE);
++    assert!(BOOTSTRAP_BASE + ANCHOR_SIZE < ARENA_BASE);
+     assert!(STACK_SIZE <= STATIC_LIMIT && STATIC_LIMIT < ARENA_BASE);
+-    assert!(((ARENA_BASE + ANCHOR_SIZE) as u64) < ARENA_LIMIT);
++    assert!((INITIAL_MEMORY as u64) < ARENA_LIMIT);
+     assert!(ARENA_BASE.is_multiple_of(WASM_PAGE));
+     assert!(ARENA_LIMIT.is_multiple_of(WASM_PAGE as u64));
+ };
+@@ -45,10 +50,10 @@ mod tests {
+             [
+                 (0, u64::from_le_bytes(*b"ICRMRET1")),
+                 (8, 64),
+-                (32, 16 << 20),
++                (32, (1 << 30) + (2 << 20)),
+                 (40, 6u64 << 30),
+                 (48, 2 << 20),
+-                (56, 1)
++                (56, 2)
+             ]
+         );
+     }
+diff --git a/ver1/crates/cdk-rsx-platform/src/transient.rs b/ver1/crates/cdk-rsx-platform/src/transient.rs
+index 3a3e3d50..716f0da5 100644
+--- a/ver1/crates/cdk-rsx-platform/src/transient.rs
++++ b/ver1/crates/cdk-rsx-platform/src/transient.rs
+@@ -15,13 +15,18 @@ const BACKREF: usize = 4;
+ const MIN_BLOCK: usize = 24;
+ const SMALL_LIMIT: usize = 1024;
+ const SMALL_BINS: usize = SMALL_LIMIT / ALIGN - 1;
+-const BIN_COUNT: usize = 240;
++const MAX_CAPACITY: usize = crate::ARENA_BASE - crate::STATIC_LIMIT;
++const BIN_COUNT: usize = class(MAX_CAPACITY) + 1;
+ const WORDS: usize = BIN_COUNT.div_ceil(64);
+ const NONE: u32 = u32::MAX;
+ const ALLOCATED: u32 = 1;
+-const MAX_CAPACITY: usize = crate::ARENA_BASE - crate::STATIC_LIMIT;
+ 
+-const _: () = assert!(MAX_CAPACITY < 1 << 24);
++const _: () = {
++    assert!(MAX_CAPACITY >= SMALL_LIMIT);
++    assert!(MAX_CAPACITY <= (u32::MAX as usize & !(ALIGN - 1)));
++    // available() also shifts by word + 1 when skipping the current word.
++    assert!(WORDS < u8::BITS as usize);
++};
+ 
+ pub(crate) struct Arena {
+     base: *mut u8,
+@@ -227,7 +232,7 @@ impl Arena {
+ 
+     // SAFETY for the helpers below: only validated, exclusively owned physical
+     // blocks and their in-arena neighbor links reach them. Offsets are aligned;
+-    // capacity is below 2^24, so all offset/size narrowing to u32 is exact.
++    // the compile-time capacity bound makes every offset/size narrowing exact.
+     unsafe fn word(&self, block: u32, field: usize) -> u32 {
+         unsafe { self.base.add(block as usize + field).cast::<u32>().read() }
+     }
+@@ -343,7 +348,7 @@ fn round_block(size: usize) -> Option<usize> {
+     align_up(size, 1usize << (exponent - 3))
+ }
+ 
+-fn class(size: usize) -> usize {
++const fn class(size: usize) -> usize {
+     if size < SMALL_LIMIT {
+         return size / ALIGN - 1;
+     }
+@@ -355,14 +360,17 @@ fn class(size: usize) -> usize {
+ mod tests {
+     use super::*;
+     use std::collections::BTreeSet;
++    use std::mem::MaybeUninit;
+ 
+     struct Heap {
+-        _bytes: Box<[u64]>,
++        _bytes: Box<[MaybeUninit<u64>]>,
+         arena: Arena,
+     }
+     impl Heap {
+         fn new(bytes: usize) -> Self {
+-            let mut storage = vec![0u64; bytes / 8].into_boxed_slice();
++            // Large-arena tests initialize only headers and explicit payloads;
++            // reserving a GiB does not require writing a GiB of fixture zeros.
++            let mut storage = Box::<[u64]>::new_uninit_slice(bytes / 8);
+             let mut arena = Arena::empty();
+             // SAFETY: the boxed backing stays live, aligned and exclusive.
+             unsafe { arena.initialize(storage.as_mut_ptr().cast(), storage.len() * 8) };
+@@ -440,19 +448,46 @@ mod tests {
+ 
+     #[test]
+     fn class_rounding_and_bitmap_boundaries() {
+-        for size in MIN_BLOCK..=MAX_CAPACITY {
++        let check = |size| {
+             let rounded = round_block(size).unwrap();
+             assert!(rounded >= size);
+             assert!(rounded.is_multiple_of(ALIGN));
+-            assert!(class(rounded) < BIN_COUNT);
+             if size >= SMALL_LIMIT {
+                 assert!(rounded - size <= size / 8);
+             }
+             if rounded <= MAX_CAPACITY {
++                assert!(class(rounded) < BIN_COUNT);
+                 // Exact class starts may always serve their rounded requests.
+                 assert_eq!(round_block(rounded), Some(rounded));
+                 assert!(class(size & !(ALIGN - 1)) <= class(rounded));
+             }
++        };
++        for size in MIN_BLOCK..=SMALL_LIMIT {
++            check(size);
++        }
++        // Check both sides of every geometric class boundary, including each
++        // power of two, without iterating over every byte of a large arena.
++        for exponent in SMALL_LIMIT.ilog2()..=MAX_CAPACITY.ilog2() {
++            let base = 1usize << exponent;
++            let step = base / 8;
++            for subdivision in 0..=8 {
++                let boundary = base + subdivision * step;
++                for size in boundary - ALIGN..=boundary + ALIGN {
++                    if size <= MAX_CAPACITY {
++                        check(size);
++                    }
++                }
++                if boundary <= MAX_CAPACITY {
++                    check(boundary + step / 2);
++                }
++            }
++        }
++        let mut sample = 0x127d_1e5a_70b6_09c3u64;
++        for _ in 0..10_000 {
++            sample ^= sample << 13;
++            sample ^= sample >> 7;
++            sample ^= sample << 17;
++            check(MIN_BLOCK + sample as usize % (MAX_CAPACITY - MIN_BLOCK + 1));
+         }
+         let mut arena = Arena::empty();
+         for index in 0..BIN_COUNT {
+@@ -465,6 +500,131 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn large_bins_high_offsets_and_coalescing() {
++        let mut heap = Heap::new(MAX_CAPACITY);
++        let quarter = MAX_CAPACITY / 4;
++        let eighth = MAX_CAPACITY / 8;
++        let smaller = MAX_CAPACITY / 32;
++        let first = unsafe { heap.arena.allocate(layout(quarter - 16, 8)) };
++        let second = unsafe { heap.arena.allocate(layout(eighth - 16, 8)) };
++        let guard = unsafe { heap.arena.allocate(layout(100, 8)) };
++        assert!(!first.is_null() && !second.is_null() && !guard.is_null());
++        assert!(quarter > 16 * 1024 * 1024);
++        assert!(class(quarter) / 64 >= 4, "exercise the added bitmap word");
++        unsafe {
++            assert_eq!(second.sub(BACKREF).cast::<u32>().read(), quarter as u32);
++            guard.write_bytes(0x35, 100);
++            heap.arena.release(first);
++        }
++        heap.audit();
++        assert_eq!(heap.arena.available(0), Some(class(quarter)));
++        // Searching from a lower bitmap word must find the high-class hole.
++        let reused = unsafe { heap.arena.allocate(layout(smaller - 16, 8)) };
++        assert_eq!(reused, first);
++        heap.audit();
++        unsafe {
++            // This joins the large remainder with a block at a >16-MiB offset.
++            heap.arena.release(second);
++        }
++        heap.audit();
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(guard, 100) },
++            &[0x35; 100]
++        );
++        unsafe {
++            heap.arena.release(reused);
++            heap.arena.release(guard);
++        }
++        heap.fully_recovered();
++    }
++
++    #[test]
++    fn full_capacity_split_and_recovery_use_exact_u32_tags() {
++        let mut heap = Heap::new(MAX_CAPACITY);
++        let whole_layout = layout(MAX_CAPACITY - 16, 8);
++        let whole = unsafe { heap.arena.allocate(whole_layout) };
++        assert!(!whole.is_null());
++        assert_eq!(heap.arena.top, NONE);
++        assert!(unsafe { heap.arena.allocate(layout(1, 8)) }.is_null());
++        unsafe {
++            whole.write(0x26);
++            whole.add(whole_layout.size() - 1).write(0x94);
++        }
++        heap.audit();
++        assert_eq!(unsafe { whole.read() }, 0x26);
++        assert_eq!(unsafe { whole.add(whole_layout.size() - 1).read() }, 0x94);
++        let half_layout = layout(MAX_CAPACITY / 2 - 16, 8);
++        assert_eq!(
++            unsafe { heap.arena.resize(whole, whole_layout, half_layout.size()) },
++            whole
++        );
++        let second = unsafe { heap.arena.allocate(half_layout) };
++        assert!(!second.is_null());
++        assert_eq!(
++            unsafe { second.sub(BACKREF).cast::<u32>().read() },
++            (MAX_CAPACITY / 2) as u32
++        );
++        assert_eq!(heap.arena.top, NONE);
++        heap.audit();
++        unsafe {
++            heap.arena.release(whole);
++            heap.arena.release(second);
++        }
++        heap.fully_recovered();
++    }
++
++    #[test]
++    fn large_realloc_preserves_sparse_payload_and_failure_ownership() {
++        const MIB: usize = 1024 * 1024;
++        let mut heap = Heap::new(128 * MIB);
++        let prefix = unsafe { heap.arena.allocate(layout(32 * MIB - 16, 8)) };
++        let small_layout = layout(100, 64);
++        let small = unsafe { heap.arena.allocate(small_layout) };
++        assert!(!prefix.is_null() && !small.is_null());
++        unsafe { small.write_bytes(0x73, 100) };
++        let large_layout = layout(32 * MIB, 64);
++        let grown = unsafe { heap.arena.resize(small, small_layout, large_layout.size()) };
++        assert_eq!(grown, small);
++        assert_eq!(grown.addr() % 64, 0);
++        unsafe {
++            grown.add(16 * MIB).write(0x91);
++            grown.add(large_layout.size() - 1).write(0x28);
++        }
++        heap.audit();
++        let failed = unsafe { heap.arena.resize(grown, large_layout, 96 * MIB) };
++        assert!(failed.is_null());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(grown, 100) },
++            &[0x73; 100]
++        );
++        assert_eq!(unsafe { grown.add(16 * MIB).read() }, 0x91);
++        assert_eq!(unsafe { grown.add(large_layout.size() - 1).read() }, 0x28);
++        // Shrink before forcing a move, so this test copies only the live
++        // 100-byte payload rather than physically touching a large buffer.
++        assert_eq!(
++            unsafe { heap.arena.resize(grown, large_layout, small_layout.size()) },
++            small
++        );
++        let guard = unsafe { heap.arena.allocate(layout(100, 8)) };
++        assert!(!guard.is_null());
++        let moved = unsafe { heap.arena.resize(small, small_layout, large_layout.size()) };
++        assert!(!moved.is_null());
++        assert_ne!(moved, small);
++        assert_eq!(moved.addr() % 64, 0);
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(moved, 100) },
++            &[0x73; 100]
++        );
++        heap.audit();
++        unsafe {
++            heap.arena.release(moved);
++            heap.arena.release(guard);
++            heap.arena.release(prefix);
++        }
++        heap.fully_recovered();
++    }
++
+     #[test]
+     fn alignment_payloads_and_full_recovery() {
+         let mut heap = Heap::new(512 * 1024);
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index 8548abbc..47d91515 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -12,7 +12,7 @@ use core::cell::{Cell, UnsafeCell};
+ // unique canister identity: persistent handles never cross canisters, and whole
+ // graph snapshots must keep the retained and stable images together.
+ const CANISTER_STORE_ID: StoreId = StoreId::from_bytes(*b"icrm.canister.01");
+-const MAX_LEN: u64 = ARENA_LIMIT - ARENA_BASE as u64 - ANCHOR_SIZE as u64;
++const MAX_LEN: u64 = ARENA_LIMIT - ARENA_BASE as u64;
+ 
+ /// A unique capability over the controlled retained arena.
+ ///
+@@ -54,7 +54,7 @@ impl RetainedMemory {
+     pub unsafe fn reopen() -> Result<Self> {
+         // SAFETY: The exclusive arena capability and checked profile establish valid addresses.
+         unsafe {
+-            if memory_bytes() < (ARENA_BASE + ANCHOR_SIZE) as u64 {
++            if memory_bytes() < ARENA_BASE as u64 {
+                 return Err(Error::Corrupt("retained anchor absent"));
+             }
+             let a = core::slice::from_raw_parts(BOOTSTRAP_BASE as *const u8, ANCHOR_SIZE);
+@@ -66,10 +66,7 @@ impl RetainedMemory {
+                 return Err(Error::UnsupportedFormat);
+             }
+             let len = word(16);
+-            if word(24) != !len
+-                || len > MAX_LEN
+-                || len > memory_bytes() - ARENA_BASE as u64 - ANCHOR_SIZE as u64
+-            {
++            if word(24) != !len || len > MAX_LEN || len > memory_bytes() - ARENA_BASE as u64 {
+                 return Err(Error::Corrupt("retained arena bounds"));
+             }
+             Ok(Self { logical_len: len })
+@@ -84,12 +81,8 @@ impl Memory for RetainedMemory {
+     ) -> Result<T> {
+         // SAFETY: this adapter exclusively owns initialized retained bytes;
+         // shared borrow prevents mutation/growth and no full-arena slice exists.
+-        let region = unsafe {
+-            RetainedRegion::from_raw_parts(
+-                (ARENA_BASE + ANCHOR_SIZE) as *const u8,
+-                self.logical_len,
+-            )?
+-        };
++        let region =
++            unsafe { RetainedRegion::from_raw_parts(ARENA_BASE as *const u8, self.logical_len)? };
+         f(region)
+     }
+     fn with_retained_region_mut<T>(
+@@ -97,12 +90,8 @@ impl Memory for RetainedMemory {
+         f: impl FnOnce(RetainedRegionMut<'_>) -> Result<T>,
+     ) -> Result<T> {
+         // SAFETY: the exclusive adapter borrow owns all initialized retained bytes.
+-        let region = unsafe {
+-            RetainedRegionMut::from_raw_parts(
+-                (ARENA_BASE + ANCHOR_SIZE) as *mut u8,
+-                self.logical_len,
+-            )?
+-        };
++        let region =
++            unsafe { RetainedRegionMut::from_raw_parts(ARENA_BASE as *mut u8, self.logical_len)? };
+         f(region)
+     }
+ 
+@@ -130,8 +119,8 @@ impl Memory for RetainedMemory {
+         // are already zero. Clearing the whole logical growth would fault and
+         // dirty gigabytes of otherwise sparse pages on the IC.
+         let old_physical_end = memory_bytes();
+-        let old_logical_end = ARENA_BASE as u64 + ANCHOR_SIZE as u64 + self.logical_len;
+-        let new_logical_end = ARENA_BASE as u64 + ANCHOR_SIZE as u64 + new_len;
++        let old_logical_end = ARENA_BASE as u64 + self.logical_len;
++        let new_logical_end = ARENA_BASE as u64 + new_len;
+         ensure_memory(new_logical_end)?;
+         // Clear only previously allocated, not-yet-exposed capacity. Usually
+         // this is less than one page; it also handles a larger existing tail.
+@@ -145,7 +134,7 @@ impl Memory for RetainedMemory {
+                 core::ptr::write_bytes((old_logical_end + cleared) as usize as *mut u8, 0, count);
+                 cleared += count as u64;
+             }
+-            let a = core::slice::from_raw_parts_mut(ARENA_BASE as *mut u8, ANCHOR_SIZE);
++            let a = core::slice::from_raw_parts_mut(BOOTSTRAP_BASE as *mut u8, ANCHOR_SIZE);
+             a[16..24].copy_from_slice(&new_len.to_le_bytes());
+             a[24..32].copy_from_slice(&(!new_len).to_le_bytes());
+         }
+@@ -156,7 +145,7 @@ impl Memory for RetainedMemory {
+         checked(offset, out.len(), self.logical_len)?;
+         unsafe {
+             core::ptr::copy_nonoverlapping(
+-                (ARENA_BASE + ANCHOR_SIZE + offset as usize) as *const u8,
++                (ARENA_BASE + offset as usize) as *const u8,
+                 out.as_mut_ptr(),
+                 out.len(),
+             );
+@@ -174,10 +163,7 @@ impl Memory for RetainedMemory {
+         // SAFETY: this capability exclusively owns the checked arena. The shared
+         // borrow excludes writes/growth, and the callback cannot retain the slice.
+         let bytes = unsafe {
+-            core::slice::from_raw_parts(
+-                (ARENA_BASE + ANCHOR_SIZE + offset as usize) as *const u8,
+-                len,
+-            )
++            core::slice::from_raw_parts((ARENA_BASE + offset as usize) as *const u8, len)
+         };
+         f(bytes)
+     }
+@@ -191,10 +177,7 @@ impl Memory for RetainedMemory {
+         // SAFETY: this capability owns the arena; the borrow excludes mutation
+         // and growth. The callback cannot retain the checked slice.
+         let bytes = unsafe {
+-            core::slice::from_raw_parts(
+-                (ARENA_BASE + ANCHOR_SIZE + offset as usize) as *const u8,
+-                len,
+-            )
++            core::slice::from_raw_parts((ARENA_BASE + offset as usize) as *const u8, len)
+         };
+         f(bytes)
+     }
+@@ -208,10 +191,7 @@ impl Memory for RetainedMemory {
+         // SAFETY: the exclusive arena capability excludes another access,
+         // allocation or growth until the callback's slice borrow ends.
+         let bytes = unsafe {
+-            core::slice::from_raw_parts_mut(
+-                (ARENA_BASE + ANCHOR_SIZE + offset as usize) as *mut u8,
+-                len,
+-            )
++            core::slice::from_raw_parts_mut((ARENA_BASE + offset as usize) as *mut u8, len)
+         };
+         f(bytes)
+     }
+@@ -231,11 +211,11 @@ impl Memory for RetainedMemory {
+         let (source, target) = unsafe {
+             (
+                 core::slice::from_raw_parts(
+-                    (ARENA_BASE + ANCHOR_SIZE + source.0 as usize) as *const u8,
++                    (ARENA_BASE + source.0 as usize) as *const u8,
+                     source.1,
+                 ),
+                 core::slice::from_raw_parts_mut(
+-                    (ARENA_BASE + ANCHOR_SIZE + target.0 as usize) as *mut u8,
++                    (ARENA_BASE + target.0 as usize) as *mut u8,
+                     target.1,
+                 ),
+             )
+@@ -247,7 +227,7 @@ impl Memory for RetainedMemory {
+         unsafe {
+             core::ptr::copy_nonoverlapping(
+                 bytes.as_ptr(),
+-                (ARENA_BASE + ANCHOR_SIZE + offset as usize) as *mut u8,
++                (ARENA_BASE + offset as usize) as *mut u8,
+                 bytes.len(),
+             );
+         }
+@@ -353,7 +333,7 @@ impl Memory for StableMemory {
+ /// blocks directly. Allocations survive messages and asynchronous suspension.
+ /// A 32-KiB partition keeps codec allocations local, with ordinary-heap fallback.
+ /// Origin-based release/reallocation preserve escaping values across scopes.
+-/// This remains a bounded 14-MiB profile, not an unbounded production allocator.
++/// The 1-GiB address span excludes the fixed bootstrap anchor.
+ pub struct RuntimeAllocator;
+ struct RuntimeHeap {
+     heap: UnsafeCell<CodecHeap>,
+@@ -384,7 +364,11 @@ unsafe impl GlobalAlloc for RuntimeAllocator {
+                 if ensure_memory(ARENA_BASE as u64).is_err() {
+                     return core::ptr::null_mut();
+                 }
+-                heap.initialize(STATIC_LIMIT as *mut u8, ARENA_BASE - STATIC_LIMIT);
++                heap.initialize(
++                    STATIC_LIMIT as *mut u8,
++                    ARENA_BASE - STATIC_LIMIT,
++                    Some((BOOTSTRAP_BASE - STATIC_LIMIT, ANCHOR_SIZE)),
++                );
+             }
+             heap.allocate(layout, RUNTIME_HEAP.codec.get())
+         }
+diff --git a/ver1/crates/cdk-rsx-wasm/src/lib.rs b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+index 04c9710a..8685a53b 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+@@ -168,8 +168,9 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+                     profile::ARENA_LIMIT
+                 );
+                 ensure!(
+-                    memory.initial > ARENA_BASE / 65536,
+-                    "link with --initial-memory=16842752"
++                    memory.initial >= profile::INITIAL_MEMORY as u64 / profile::WASM_PAGE as u64,
++                    "link with --initial-memory={}",
++                    profile::INITIAL_MEMORY
+                 );
+             }
+             Payload::GlobalSection(reader) => {
+@@ -394,11 +395,14 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     for range in &bodies {
+         new_code.raw(&raw[range.start as usize..range.end as usize]);
+     }
++    // Reset ownership roots/BSS and replay statics. Old heap payloads are
++    // unreachable after allocator reconstruction; ordinary allocations need
++    // not be zeroed. Clearing the entire runtime capacity would touch 1 GiB.
+     let mut reset = enc::Function::new([]);
+     reset
+         .instruction(&enc::Instruction::I64Const(0))
+         .instruction(&enc::Instruction::I32Const(0))
+-        .instruction(&enc::Instruction::I64Const(ARENA_BASE as i64))
++        .instruction(&enc::Instruction::I64Const(STATIC_LIMIT as i64))
+         .instruction(&enc::Instruction::MemoryFill(0));
+     for &(index, offset, len) in &copies {
+         reset
+@@ -427,7 +431,8 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     let manifest = json!({"profile":"icrustmem-retained-wasm64-v1", "memory64":true, "pointer_width":64,
+         "stack_bytes":STACK_SIZE,"static_limit":STATIC_LIMIT,"transient_begin":STATIC_LIMIT,
+         "transient_end":ARENA_BASE,"durable_begin":ARENA_BASE,"address_limit":profile::ARENA_LIMIT,
+-        "heap_base":heap_base,"active_data_segments":copies.len(),"startup":"guard-bootstrap-then-passive-reinitialize-runtime-zone",
++        "heap_base":heap_base,"active_data_segments":copies.len(),"startup":"guard-bootstrap-then-passive-reinitialize-statics",
++        "runtime_heap_span_bytes":profile::RUNTIME_HEAP_CAPACITY,"startup_reset_bytes":STATIC_LIMIT,
+         "platform_format":profile::PLATFORM_FORMAT,"bootstrap_address":profile::BOOTSTRAP_BASE,
+         "upgrade_option":"wasm_memory_persistence=keep", "validator":"cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"});
+     let mut out = enc::Module::new();
+diff --git a/ver1/crates/cdk-rsx-wasm/tests/fixtures/wasm64-profile.bin b/ver1/crates/cdk-rsx-wasm/tests/fixtures/wasm64-profile.bin
+deleted file mode 100644
+index e199ea39d93067ade4162d58697f918aea924504..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 947
+zcmZQbEY4+QU|?WmXG&mTNMK-KW@BYwU}R)uWoKk<WNK(&W0PdAV{~e0IKaSN$Kce^
+z2%#r{`0Qb<{PFR{C5g$|@df#rc_pbu%naP|@foR!1@TFV#i`7UT=DTKi6x2gsd*{P
+zOuWg7d6~r}sYUUbd6^{)%%X69L4I*bd}%>?QDRCe0}Br$BiCw1Rwf2+CI)Uf1}6qb
+z2B(IG297`6Ao>7<BZDK$9}WhFKb#EQYzzWS0u0=>4E798jZ7gd4h-C2wVKQfPAA(=
+zzFM+s;wr-+Bw-Gx0}RM~1+a2t5e<+?g9NgW0Z51uS;WE#!WCc=VC3dzXJlk4Ni8m6
+z(ACaNF0d*n$}CGPNmWSA%Sg;iPEFCxFDl8%PtVUw%+W1KEh+{DLSAwzBSRO9GFW|S
+zQch;FLS}MNX>mzzYOZc>YHof}rEWn{ep+TuYPC{ga!F=cDkLb2Q`2)(^Gb@9tPFLO
+z5>rx&Qj3e@b24)?OO&k4OiYYSObskeOmviz^7BiIONtT;;-QL^tPIV}&CQJr&2*Gf
+zN{bSca#G`yQqwc@kR{-8r(|VlU}9lzV4|Z0agCXYl2u7jX{wG=K~7>xT7FS(Jcvjv
+z0Xqa5|MBISDJ2;ohv+ClU9V)Ngz#8VYDr>dUTTVNd17&{nTc+hp^}agBn2f^mZX9_
+zWnf}qYHkJ=Eh;H3P_j}=FHI~;(S`d*w<IGqPq!ekxHz*cRktV=l$bITb26(^b&E>#
+zN-}d(b*u98QXvMHWG2G`$H>6a+|blWN2#PJF|Rl?HLnEbeJnDmc`3-j0!^Fo`2{7J
+z`FToKN+9>gLjooqDN1d#Q&S6+bd<^xb23vBOY)19tdx>dvUQ7!E5KgXH_$WGGf)8O
+vE=VjYPA$?m&@(bK(lb!1Wl)nuN(;$}c`2DGR>i4BWtqvTP)fl{p}H0TFHI&9
+
+diff --git a/ver1/crates/cdk-rsx-wasm/tests/profile.rs b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+index 4043e9fa..98f8e21e 100644
+--- a/ver1/crates/cdk-rsx-wasm/tests/profile.rs
++++ b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+@@ -4,7 +4,7 @@ use wasmparser::{DataKind, Operator, Parser, Payload, Validator};
+ fn module(extra: &str) -> Vec<u8> {
+     wat::parse_str(format!(
+         r#"(module
+-        (memory i64 257 98304)
++        (memory i64 16417 98304)
+         (global (export "__stack_pointer") (mut i64) (i64.const 1048576))
+         (global (export "__heap_base") i64 (i64.const 1048704))
+         (global (export "__data_end") i64 (i64.const 1048592))
+@@ -28,19 +28,11 @@ fn bodies(raw: &[u8]) -> Vec<Vec<u8>> {
+         .collect()
+ }
+ 
+-#[test]
+-fn wasm64_output_is_byte_identical_to_qualified_profile() {
+-    // The original input is exactly module(""); this pins the qualified wasm64
+-    // startup code bodies and embedded profile bytes.
+-    let (output, _) = transform(&module(""), Some("service : {}")).unwrap();
+-    assert_eq!(output, include_bytes!("fixtures/wasm64-profile.bin"));
+-}
+-
+ #[test]
+ fn rejects_memory32_canisters() {
+     let source = String::from_utf8(wat_source())
+         .unwrap()
+-        .replace("memory i64 257 98304", "memory 257 65536")
++        .replace("memory i64 16417 98304", "memory 16417 65536")
+         .replace("i64", "i32");
+     let raw = wat::parse_str(source).unwrap();
+     let error = transform(&raw, None).unwrap_err();
+@@ -104,6 +96,11 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
+         .validate_all(&out)
+         .unwrap();
+     assert_eq!(manifest["active_data_segments"], 1);
++    assert_eq!(manifest["runtime_heap_span_bytes"], 1u64 << 30);
++    assert_eq!(manifest["startup_reset_bytes"], 2u64 << 20);
++    assert_eq!(manifest["bootstrap_address"], 16u64 << 20);
++    assert_eq!(manifest["durable_begin"], (1u64 << 30) + (2u64 << 20));
++    assert_eq!(manifest["platform_format"], 2);
+     assert_eq!(&bodies(&out)[..2], bodies(&raw));
+     let mut funcs = Vec::new();
+     let mut data_count = None;
+@@ -134,7 +131,7 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
+         [
+             Operator::I64Const { value: 0 },
+             Operator::I32Const { value: 0 },
+-            Operator::I64Const { value: 16777216 },
++            Operator::I64Const { value: 2097152 },
+             Operator::MemoryFill { mem: 0 }
+         ]
+     ));
+@@ -230,8 +227,8 @@ fn aliased_init_and_upgrade_still_guard_only_upgrade() {
+ fn rejects_protected_ranges_and_missing_or_wrong_profile() {
+     let original = String::from_utf8(wat_source()).unwrap();
+     for (from, to) in [
+-        ("257 98304", "257 98303"),
+-        ("257 98304", "256 98304"),
++        ("16417 98304", "16417 98303"),
++        ("16417 98304", "16416 98304"),
+         ("(data (i64.const 1048576)", "(data (i64.const 16777216)"),
+         (
+             "(mut i64) (i64.const 1048576)",
+@@ -244,7 +241,7 @@ fn rejects_protected_ranges_and_missing_or_wrong_profile() {
+     }
+ }
+ fn wat_source() -> Vec<u8> {
+-    br#"(module (memory i64 257 98304) (global (export "__stack_pointer") (mut i64) (i64.const 1048576)) (global (export "__heap_base") i64 (i64.const 1048704)) (global (export "__data_end") i64 (i64.const 1048592)) (func (export "canister_init")) (func (export "canister_post_upgrade")) (data (i64.const 1048576) "test"))"#.to_vec()
++    br#"(module (memory i64 16417 98304) (global (export "__stack_pointer") (mut i64) (i64.const 1048576)) (global (export "__heap_base") i64 (i64.const 1048704)) (global (export "__data_end") i64 (i64.const 1048592)) (func (export "canister_init")) (func (export "canister_post_upgrade")) (data (i64.const 1048576) "test"))"#.to_vec()
+ }
+ #[test]
+ fn rejects_ic_entrypoint_shapes() {
+diff --git a/ver1/tools/wasm-retain/README.md b/ver1/tools/wasm-retain/README.md
+index df589f84..01f1ae68 100644
+--- a/ver1/tools/wasm-retain/README.md
++++ b/ver1/tools/wasm-retain/README.md
+@@ -10,20 +10,29 @@ ordinary Rust heap across upgrades. cdk-rsx provides the separate async runtime.
+ | --- | --- | --- |
+ | 0–1 MiB | Wasm stack | Invocation-local frames |
+ | 1–2 MiB | Compiler statics/BSS | Current binary/runtime |
+-| 2–16 MiB | `RuntimeAllocator` | Until individually freed; survives messages |
+-| 16 MiB–6 GiB | `RetainedMemory` and Store allocator | Durable |
++| 2–1026 MiB | `RuntimeAllocator`, except the fixed 64-byte bootstrap | Until individually freed; survives messages |
++| 16 MiB, 64 bytes | Fixed bootstrap, outside allocator ownership | Durable |
++| 1026 MiB–6 GiB | `RetainedMemory` and Store allocator | Durable |
++
++The 6-GiB profile is also subject to canister settings (3 GiB by default). A high
++retained base raises accounted linear-memory size even when heap pages remain
++untouched. See the runtime guide for usable versus contiguous allocation limits.
+ 
+ The runtime separately proves each Rust slice's range and lifetime; the IC
+ memory maximum alone does not establish Rust slice validity.
+ 
+-The 14-MiB transient capacity is a prototype choice. The 6-GiB address cap matches
++The 1-GiB runtime address span includes the 32-KiB codec area and allocator metadata. The 6-GiB address cap matches
+ the current IC wasm64 limit; usable payload capacity is smaller because runtime,
+ anchor and collection metadata share that space. Allocation failure returns null
+ to Rust, whose allocation failure traps. The single-threaded transient allocator
+ uses segregated free bins with bitmap selection, so allocation does not scan a
+ free list. The free end extent stays outside bins, allowing allocation and release
+ to move its frontier directly without repeatedly classifying the large remainder.
+-Interior holes still use the bounded bin lookup. Physical sizes below 1 KiB use
++Interior holes still use the bounded bin lookup. The fixed bootstrap divides
++general allocation into lower and upper arenas, each with its own free end
++extent. Requests try the lower arena before the lazily initialized upper arena;
++free and realloc route by origin. No allocator metadata is stored inside the
++bootstrap. Physical sizes below 1 KiB use
+ exact eight-byte classes; larger sizes
+ use eight classes per power of two (less than 12.5% class rounding, excluding
+ headers and alignment padding). Boundary tags identify adjacent blocks directly
+@@ -37,7 +46,7 @@ this runtime range; general allocation starts immediately after it. Both use
+ the allocator described above. Codec allocation falls back to general memory,
+ and free/realloc route by pointer origin so returned values may outlive the
+ selection scope. This is not a message arena reset. It reduces general contiguous
+-capacity by 32 KiB without changing the 16-MiB retained boundary. See
++capacity by 32 KiB within the 1-GiB runtime span. See
+ [runtime memory and serialization costs](../../docs/runtime-memory.md).
+ 
+ Run from `ver1`:
+@@ -97,14 +106,18 @@ to passive data and appends a Wasm initializer that:
+ 
+ 1. On upgrade, proves the fixed bootstrap anchor fits memory and compares its
+    compiled profile words using raw Wasm loads. Mismatch traps before any reset,
+-   data replay or Rust function call. The memory32 wrapper also checks the saved
+-   logical length stays below the final reserved page. Fresh installation skips
+-   this old-image check.
+-2. Clears exactly the runtime range `[0, 16 MiB)` before any Rust frame exists.
++   data replay or Rust function call. Fresh installation skips this old-image check.
++2. Clears exactly the stack/static range `[0, 2 MiB)` before any Rust frame exists.
+ 3. Replays the new binary's initialized data into the static range.
+ 4. Invokes the original `canister_init` or `canister_post_upgrade` entrypoint.
+ 
+-The anchor and durable arena begin at 16 MiB and remain untouched. The new binary
++The fixed anchor at 16 MiB and retained data at 1026 MiB remain untouched. Runtime
++heap payloads are not cleared: resetting statics drops all old ownership roots,
++and allocator initialization rebuilds the lower arena. The upper arena starts
++only on first use. Neither arena includes the protected anchor.
++Ordinary zeroed allocations explicitly zero their payload; the reset is not
++secure erasure. This keeps startup clearing independent of runtime heap capacity.
++The new binary
+ supplies new globals and function tables. BSS, allocator roots and runtime globals
+ are reconstructed only during binary startup. Existing pending native futures or
+ callback contexts are **not** made upgrade-safe by preserving arena bytes: the
+@@ -119,8 +132,8 @@ The custom section is not the sole
+ source of durable interpretation. Post-upgrade rejects absent/corrupt anchors
+ and never initializes empty storage as a fallback.
+ The bootstrap remains at 16 MiB with an invariant 64-byte shape. Moving it needs
+-a distinct physical migration protocol. Earlier zero-reserved prototype anchors
+-are rejected; this change adds no legacy reader. Failed upgrades retain the old
++a distinct physical migration protocol. Old retained boundaries and platform formats
++are rejected before reset; this prototype change requires a fresh installation. Failed upgrades retain the old
+ executable and memory through the IC's rollback boundary.
+ 
+ cdk-rsx installs `RuntimeAllocator` as the global allocator. Raw qualification

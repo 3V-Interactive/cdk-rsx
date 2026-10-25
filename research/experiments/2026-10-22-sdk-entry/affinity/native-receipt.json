@@ -1,0 +1,400 @@
+{
+  "utc": "2026-10-22T14:00:04.360324+00:00",
+  "status": "PASS",
+  "base": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "source_inputs": 1259,
+  "source_before_after_identical": true,
+  "source_before_sha256": "fc1177fe9edc015e4ef97cc074aea81b25c49b2370814bd1cddb75b81819d2c4",
+  "source_after_sha256": "fc1177fe9edc015e4ef97cc074aea81b25c49b2370814bd1cddb75b81819d2c4",
+  "commands": [
+    {
+      "label": "root-slot",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-executor",
+        "--lib",
+        "--offline",
+        "--locked",
+        "root_control::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5628241619560868,
+      "log_sha256": "c3449fa0bf1a5345974ed69c88784ad15987fd7111b6ad8f4106ab7c228f3084",
+      "test_results": [
+        [
+          "ok",
+          "4",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "sdk",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-platform",
+        "-p",
+        "cdk-rsx-engine-nyxus",
+        "-p",
+        "cdk-rsx-memory-abi",
+        "-p",
+        "cdk-rsx-store",
+        "-p",
+        "cdk-rsx-collections",
+        "-p",
+        "cdk-rsx",
+        "-p",
+        "cdk-rsx-executor",
+        "-p",
+        "cdk-rsx-timers",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--skip",
+        "root_control::tests"
+      ],
+      "exit_code": 0,
+      "seconds": 21.068914610077627,
+      "log_sha256": "5a1ede6bbddb83c7229fbbca729fb53cdbfa17e32d2a9cb26ab650a647bd29d1",
+      "test_results": [
+        [
+          "ok",
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "24",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "12",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "8",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "6",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "14",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "10",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "40",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "16",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "14",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "6",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "13",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "5",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "profile",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-platform",
+        "-p",
+        "cdk-rsx-page-profile",
+        "--features",
+        "cdk-rsx-platform/page-profile",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 2.217784282984212,
+      "log_sha256": "4a809a8c77ff24888f57084d4029b0ee32d3f3db2c40a29d3a61fb76c8f288e3",
+      "test_results": [
+        [
+          "ok",
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "41",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "6",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "fixture",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "bench/allocator-affinity/Cargo.toml",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "seconds": 7.023601180058904,
+      "log_sha256": "958bfd82c0ce50aedbfc26c168facef42a2a116cc51a34cf3616ace1e5ca1ad9",
+      "test_results": [
+        [
+          "ok",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "ok",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "label": "wasm-env",
+      "command": [
+        "python3",
+        "ver1/tools/test-wasm-env.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30622852104716003,
+      "log_sha256": "91966424b0f0f81026554b0fbe08c364c0ed80f6726f963f14b612ee46826e2a",
+      "test_results": []
+    },
+    {
+      "label": "package-boundaries",
+      "command": [
+        "python3",
+        "ver1/tools/check-rsx.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1624204369727522,
+      "log_sha256": "8a7228713343fe122afb42cd3074a78ff56dc4bef47096875a2399b0b909e275",
+      "test_results": []
+    },
+    {
+      "label": "fixture-host-imports",
+      "command": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "await Promise.all([import('./bench/minima/measurement.mjs'),import('./bench/minima/run.mjs'),import('./ver1/tools/wire-client.mjs'),import('./rrt/bench/chat-rsx/scripts/verify-build.mjs')]); console.log('PASS')"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15887930302415043,
+      "log_sha256": "c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431",
+      "test_results": []
+    }
+  ],
+  "full_offline_locked_metadata": {
+    "sdk": "b9613271631d5643e76cc2d161a916875528d654d2cf3c5c746f6187bd1c89bc",
+    "fixture": "281f7a1cfd18c43359c956d12880e0ff97f167c3db967c5b2c0c64b69c84362d",
+    "rrt": "972392f860d5724e6006e80e1608e7a1c635869c4ff5d5f01c0ec2a508275cb3",
+    "rrts": "d3482003736530521d74162178c925e48d98fb02d8c390af9175507193c9bc24"
+  },
+  "incremental": "0",
+  "jobs": "12",
+  "target": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native",
+  "compiler_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+  "scope": "Current winning-only source; fixed Nyxus<3,2>/Global<2,1>. Root4 caught-panic tests execute in a separate fresh process before the remaining suite.",
+  "physical_abi": "Actual allocator roots compiled by cdk-rsx-memory-abi tests, including nested3x77 and2x8 head tables and explicit Slab/PageHeader roots.",
+  "free_bytes_before": 19758641152,
+  "free_bytes_after": 19530813440
+}

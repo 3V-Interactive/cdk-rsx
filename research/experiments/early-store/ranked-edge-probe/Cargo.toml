@@ -1,0 +1,7 @@
+[package]
+name="ranked-edge-cost"
+version="0.1.0"
+edition="2024"
+[workspace]
+[dependencies]
+cdk-rsx-store={path="../../crates/cdk-rsx-store"}

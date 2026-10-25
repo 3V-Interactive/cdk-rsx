@@ -1,0 +1,340 @@
+//! Ordered navigation over the existing forward-linked B+ tree layout.
+use super::*;
+
+struct Ancestor {
+    children: Vec<NodeId>,
+    index: usize,
+}
+
+/// A bounded reverse traversal with one transient ancestor stack.
+///
+/// Moving to the previous leaf walks the saved branch path rather than seeking
+/// from the root for every entry. Entry steps prefetch at most 4 KiB of the same
+/// leaf's payload; key-only steps do not read payloads. Mutation invalidates the
+/// cursor. A structural read error requires creating a fresh cursor.
+pub struct MapReverseCursor<K, V> {
+    map: Map<K, V>,
+    revision: u64,
+    ancestors: Vec<Ancestor>,
+    entries: VecDeque<CursorEntry<K>>,
+    slab: Option<BlockId>,
+    window: Vec<u8>,
+    window_offset: u32,
+    failure: Option<Error>,
+}
+
+enum KeyLookup<K> {
+    Found(Option<(K, Payload)>),
+    Child(NodeId),
+}
+
+impl<K: Codec + Ord, V: Codec> Map<K, V> {
+    /// Return the stored key and value in one tree search.
+    ///
+    /// The returned key is the map's representative, which can differ from the
+    /// requested key when their ordering compares equal.
+    pub fn get_key_value<S: StoreRead + ?Sized>(
+        &self,
+        store: &S,
+        key: &K,
+    ) -> Result<Option<(K, V)>> {
+        let Some(root) = self.meta(store)?.root else {
+            return Ok(None);
+        };
+        let mut block = NodeId::root(root);
+        let layout = Layout::of::<K, V>();
+        for _ in 0..MAX_HEIGHT {
+            let step = self.with_node_bytes(store, block, |bytes| match bytes[4] {
+                0 => Ok(KeyLookup::Found(
+                    Self::lookup_leaf(bytes, key, layout)?
+                        .map(|(encoded, payload)| -> Result<(K, Payload)> {
+                            Ok((K::decode(encoded)?, payload))
+                        })
+                        .transpose()?,
+                )),
+                1 => Ok(KeyLookup::Child(
+                    Self::route_branch(bytes, BranchPosition::Key(key), layout)?.1,
+                )),
+                _ => Err(Error::Corrupt("map node kind")),
+            })?;
+            match step {
+                KeyLookup::Child(child) => block = child,
+                KeyLookup::Found(entry) => {
+                    return entry
+                        .map(|(key, payload)| Ok((key, self.read_value(store, &payload)?)))
+                        .transpose();
+                }
+            }
+        }
+        Err(Error::Corrupt("map height"))
+    }
+
+    /// Start descending traversal at the greatest key allowed by `upper`.
+    pub fn reverse_cursor<S: StoreRead + ?Sized>(
+        &self,
+        store: &S,
+        upper: Bound<&K>,
+    ) -> Result<MapReverseCursor<K, V>> {
+        let meta = self.meta(store)?;
+        let mut cursor = MapReverseCursor {
+            map: *self,
+            revision: meta.revision,
+            ancestors: Vec::new(),
+            entries: VecDeque::new(),
+            slab: None,
+            window: Vec::new(),
+            window_offset: 0,
+            failure: None,
+        };
+        if let Some(block) = meta.root {
+            cursor.descend(store, NodeId::root(block), upper)?;
+            while cursor.entries.back().is_some_and(|entry| match upper {
+                Bound::Included(key) => &entry.key > key,
+                Bound::Excluded(key) => &entry.key >= key,
+                Bound::Unbounded => false,
+            }) {
+                cursor.entries.pop_back();
+            }
+        }
+        Ok(cursor)
+    }
+
+    /// Read a bounded descending page, without fetching values below `lower`.
+    pub fn reverse_range<S: StoreRead + ?Sized>(
+        &self,
+        store: &S,
+        lower: Bound<&K>,
+        upper: Bound<&K>,
+        limit: usize,
+    ) -> Result<Vec<(K, V)>> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let mut cursor = self.reverse_cursor(store, upper)?;
+        let mut out = Vec::with_capacity(limit.min(32));
+        while out.len() < limit {
+            let Some(entry) = cursor.next_bounded_admitted(store, lower)? else {
+                break;
+            };
+            out.push(entry);
+        }
+        Ok(out)
+    }
+
+    /// Read descending keys without requesting value or reference-ledger bytes.
+    pub fn reverse_keys<S: StoreRead + ?Sized>(
+        &self,
+        store: &S,
+        lower: Bound<&K>,
+        upper: Bound<&K>,
+        limit: usize,
+    ) -> Result<Vec<K>> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let mut cursor = self.reverse_cursor(store, upper)?;
+        let mut out = Vec::with_capacity(limit.min(32));
+        while out.len() < limit {
+            let Some(key) = cursor.next_key_admitted(store)? else {
+                break;
+            };
+            if below_lower(&key, lower) {
+                break;
+            }
+            out.push(key);
+        }
+        Ok(out)
+    }
+}
+
+fn below_lower<K: Ord>(key: &K, lower: Bound<&K>) -> bool {
+    match lower {
+        Bound::Included(start) => key < start,
+        Bound::Excluded(start) => key <= start,
+        Bound::Unbounded => false,
+    }
+}
+
+impl<K: Codec + Ord, V: Codec> MapReverseCursor<K, V> {
+    fn check_revision<S: StoreRead + ?Sized>(&self, store: &S) -> Result<()> {
+        if self.map.meta(store)?.revision != self.revision {
+            return Err(Error::StaleCursor);
+        }
+        Ok(())
+    }
+
+    fn descend<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+        mut block: NodeId,
+        upper: Bound<&K>,
+    ) -> Result<()> {
+        let layout = Layout::of::<K, V>();
+        loop {
+            if self.ancestors.len() >= MAX_HEIGHT {
+                return Err(Error::Corrupt("map height"));
+            }
+            let child = self.map.with_node_bytes(store, block, |bytes| {
+                if bytes[4] == 0 {
+                    let (slab, _) =
+                        Map::<K, V>::decode_cursor_leaf(bytes, layout, &mut self.entries)?;
+                    self.slab = slab;
+                    self.window.clear();
+                    Ok(None)
+                } else {
+                    let position = match upper {
+                        Bound::Included(key) | Bound::Excluded(key) => BranchPosition::Key(key),
+                        Bound::Unbounded => BranchPosition::Last,
+                    };
+                    let (index, child) = Map::<K, V>::route_branch(bytes, position, layout)?;
+                    let children = Branch::decode::<K>(bytes, layout)?.children()?;
+                    self.ancestors.push(Ancestor { children, index });
+                    Ok(Some(child))
+                }
+            })?;
+            match child {
+                Some(child) => block = child,
+                None => return Ok(()),
+            }
+        }
+    }
+
+    fn prepare_leaf<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<()> {
+        if let Some(error) = &self.failure {
+            return Err(error.clone());
+        }
+        while self.entries.is_empty() {
+            let Some(ancestor) = self.ancestors.last_mut() else {
+                return Ok(());
+            };
+            if ancestor.index == 0 {
+                self.ancestors.pop();
+                continue;
+            }
+            ancestor.index -= 1;
+            let child = ancestor.children[ancestor.index];
+            if let Err(error) = self.descend(store, child, Bound::Unbounded) {
+                // The saved path has advanced. Do not expose partially decoded
+                // keys or silently skip a failed subtree if the caller retries.
+                self.entries.clear();
+                self.window.clear();
+                self.slab = None;
+                self.failure = Some(error.clone());
+                return Err(error);
+            }
+        }
+        Ok(())
+    }
+
+    fn take_entry<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+        prefetch: bool,
+    ) -> Result<Option<(K, V)>> {
+        let Some(entry) = self.entries.back() else {
+            return Ok(None);
+        };
+        let value = if entry.len == 0 {
+            Profile::<K, V>::decode_value(&[])?
+        } else {
+            let block = self
+                .slab
+                .ok_or(Error::Corrupt("missing map payload slab"))?;
+            if !prefetch {
+                self.map.read_payload_with(
+                    store,
+                    block,
+                    u64::from(entry.offset),
+                    entry.len as usize,
+                    Profile::<K, V>::decode_value,
+                )?
+            } else {
+                let end = entry.offset as usize + entry.len as usize;
+                if entry.offset < self.window_offset
+                    || end > self.window_offset as usize + self.window.len()
+                {
+                    let mut start = entry.offset;
+                    let mut window_end = end;
+                    for previous in self.entries.iter().rev().skip(1) {
+                        let previous_end = previous.offset as usize + previous.len as usize;
+                        let next_start = start.min(previous.offset);
+                        let next_end = window_end.max(previous_end);
+                        if next_end - next_start as usize > CURSOR_WINDOW_BYTES {
+                            break;
+                        }
+                        start = next_start;
+                        window_end = next_end;
+                    }
+                    self.map.read_payload_into(
+                        store,
+                        block,
+                        u64::from(start),
+                        window_end - start as usize,
+                        &mut self.window,
+                    )?;
+                    self.window_offset = start;
+                }
+                let offset = (entry.offset - self.window_offset) as usize;
+                Profile::<K, V>::decode_value(&self.window[offset..offset + entry.len as usize])?
+            }
+        };
+        let entry = self.entries.pop_back().unwrap();
+        Ok(Some((entry.key, value)))
+    }
+
+    /// Return the next descending entry, rejecting a mutation since creation.
+    pub fn next<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<(K, V)>> {
+        self.check_revision(store)?;
+        self.next_admitted(store)
+    }
+
+    /// Return the next descending entry allowed by `lower`, fetching only that
+    /// entry's value. A key below the bound is left unconsumed.
+    pub fn next_bounded<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+        lower: Bound<&K>,
+    ) -> Result<Option<(K, V)>> {
+        self.check_revision(store)?;
+        self.next_bounded_admitted(store, lower)
+    }
+
+    pub(crate) fn next_bounded_admitted<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+        lower: Bound<&K>,
+    ) -> Result<Option<(K, V)>> {
+        self.prepare_leaf(store)?;
+        if self
+            .entries
+            .back()
+            .is_some_and(|entry| below_lower(&entry.key, lower))
+        {
+            return Ok(None);
+        }
+        self.take_entry(store, false)
+    }
+
+    /// Reuse admission only within an uninterrupted immutable read capability.
+    pub(crate) fn next_admitted<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+    ) -> Result<Option<(K, V)>> {
+        self.prepare_leaf(store)?;
+        self.take_entry(store, true)
+    }
+
+    /// Advance without reading the next entry's value or reference ledger.
+    pub fn next_key<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<K>> {
+        self.check_revision(store)?;
+        self.next_key_admitted(store)
+    }
+
+    pub(crate) fn next_key_admitted<S: StoreRead + ?Sized>(
+        &mut self,
+        store: &S,
+    ) -> Result<Option<K>> {
+        self.prepare_leaf(store)?;
+        Ok(self.entries.pop_back().map(|entry| entry.key))
+    }
+}

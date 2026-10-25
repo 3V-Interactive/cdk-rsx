@@ -1,0 +1,15 @@
+{
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-retained.d": "b6cdbec8c068e8c13ebd5e033d219ca689ead4039555d09711a8959e20c5eafe",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-retained.did": "5f85afe5a494adfde58dfcd4cd35b86f7a11631d90c6e0c4a5afa3569f5f03ea",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-retained.inspect.json": "bcdaec263a1d08130a769af19bd443bd8e13b38c4c6b6d177b944f262dd0a5b0",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-retained.memory.json": "ce531b5558f812a39861b9d412ba3933e46be4a3344844954cd9b32f19b077fd",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-retained.wasm": "f9f00cd5a250dd530b22d7ea50d1dbcb11965d7b4a825bedf12eb57d9db065bb",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-stable.d": "b6cdbec8c068e8c13ebd5e033d219ca689ead4039555d09711a8959e20c5eafe",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-stable.did": "5f85afe5a494adfde58dfcd4cd35b86f7a11631d90c6e0c4a5afa3569f5f03ea",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-stable.inspect.json": "114f8a9d9990d6f1b852463547f625c040538440d67f086fa27a0cca8cb50399",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-stable.memory.json": "ce531b5558f812a39861b9d412ba3933e46be4a3344844954cd9b32f19b077fd",
+  "research/artifacts/2026-10-17-round4/access-control/control/wasm/access-stable.wasm": "2c48a26cbb0db8d8959a4bcb2abc36e8ea2d8884cb291f694d2c7e01b10f214d",
+  "research/artifacts/2026-10-17-round4/access-control/control/runner.bin": "7079081b80814bfd1ed180dbb5007b5b9647b09387178dceab55c72011b7e8e6",
+  "research/artifacts/2026-10-17-round4/access-control/control/cdk-rsx-wasm.bin": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "research/artifacts/2026-10-17-round4/access-control/control/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+}

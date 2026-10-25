@@ -1,0 +1,11 @@
+{
+  "baseline": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "measurement": "2026-10-17-041451",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "before": "2c15afcfaed63f80d7b667a63fbec1f4d2b332af0acf00cdf2d2c3e934742bdb",
+      "after": "ba3d03962da2edc4b8a597b5cdde2905162d3f6f35a0301ab08164c12cbfe5be"
+    }
+  },
+  "source_patch_sha256": "0ff3563300564ee3ef73f4ed7d4bc12a810cf065d044e960b77db613afbdeb9a"
+}

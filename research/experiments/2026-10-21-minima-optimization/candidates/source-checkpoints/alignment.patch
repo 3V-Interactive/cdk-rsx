@@ -1,0 +1,50 @@
+commit c316be1f46f9e0d81fd12b63661e751634f53e29
+Author:     Anvil <4953655+furs@users.noreply.github.com>
+AuthorDate: Wed Oct 21 23:01:30 2026 +0000
+Commit:     Anvil <4953655+furs@users.noreply.github.com>
+CommitDate: Wed Oct 21 23:01:30 2026 +0000
+
+    minima: allow compact placement of node workspace
+
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs b/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs
+index ad6445f5..c13ec378 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs
+@@ -1,8 +1,12 @@
+ use crate::NODE_BYTES;
+ 
+-/// One aligned node buffer, borrowed sequentially by any number of collections.
++/// One node buffer, borrowed sequentially by any number of collections.
+ /// Owns no heap backing and never becomes persistent application data.
+-#[repr(C, align(4096))]
++///
++/// Only the stable source address requires node alignment. Keeping this byte
++/// buffer at byte alignment avoids forcing a whole page allocation when callers
++/// put it on the ordinary heap.
++#[repr(transparent)]
+ pub struct NodeBuffer(pub [u8; NODE_BYTES]);
+ impl NodeBuffer {
+     pub const fn new() -> Self {
+@@ -18,7 +22,7 @@ impl Default for NodeBuffer {
+     }
+ }
+ const _: () = assert!(core::mem::size_of::<NodeBuffer>() == NODE_BYTES);
+-const _: () = assert!(core::mem::align_of::<NodeBuffer>() == NODE_BYTES);
++const _: () = assert!(core::mem::align_of::<NodeBuffer>() == core::mem::align_of::<u8>());
+ 
+ /// A thin synchronous loan of the caller's reusable node buffer.
+ /// Views cannot outlive this loan or survive its next mutable overwrite.
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs b/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs
+index cb4c88d5..3379be2b 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs
+@@ -121,7 +121,8 @@ fn nodes_are_private_aligned_and_borrow_one_reusable_workspace() {
+     second.write_at(&mut arena, 19, &[11, 13, 17]).unwrap();
+     let mut buffer = NodeBuffer::new();
+     let pointer = buffer.0.as_ptr() as usize;
+-    assert_eq!(pointer % NODE_BYTES, 0);
++    assert_eq!(core::mem::size_of::<NodeBuffer>(), NODE_BYTES);
++    assert_eq!(core::mem::align_of::<NodeBuffer>(), 1);
+     let mut workspace = Workspace::borrowed(&mut buffer);
+     observed.borrow_mut().accesses.clear();
+     let node = first.read_node(&arena, 16, &mut workspace).unwrap();

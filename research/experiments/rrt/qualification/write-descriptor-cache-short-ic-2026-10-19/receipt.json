@@ -1,0 +1,359 @@
+{
+  "created_utc": "2026-10-19T01:40:08.557787+00:00",
+  "frozen_source": "5388e6d2",
+  "native_evidence": "b4b963e8",
+  "base": "e44b8efd0db109258149be613454cd68f2e127ad",
+  "control": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "selection": "Root selected the next gates; provisional screen alone does not qualify canonical DID, full workloads, lifecycle or overall SDK behavior/performance.",
+  "comparison": {
+    "exact_work": {
+      "rootWorkflows": 1800,
+      "childWorkflows": 120,
+      "totalWorkflows": 1920,
+      "workflowSteps": 59400,
+      "processedEndpointMessages": "18000",
+      "dispatches": 2760,
+      "wireItems": "36000",
+      "ingressSubmitted": 1800,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "configuration": {
+      "canisters": 8,
+      "workloadName": "heavy",
+      "roundMillis": 600,
+      "budget": "500000000",
+      "concurrency": 4096,
+      "batchBytes": 1900000,
+      "callbacks": 40,
+      "rates": [
+        1000
+      ],
+      "arrivalRounds": 3,
+      "maxRounds": 1000,
+      "batchSizes": [
+        1024
+      ],
+      "crossSubnet": false
+    },
+    "all_work_matches": true,
+    "all_tails_zero": true,
+    "all_traps_failures_rejections_zero": true,
+    "control_ordinary": {
+      "rounds": 20,
+      "simulatedMillis": 12000,
+      "physicalCalls": "525",
+      "cyclesCharged": 243800592020,
+      "wallMillis": 12016.712640999998,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 9600,
+        "p95": 10800,
+        "maximum": 10800
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase4-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7008dad6.json",
+      "sha256": "c5738db1c160c278068035ed70b4ad49c3bb62bb8adcf6c869e672a0994d4e03"
+    },
+    "candidate_ordinary": {
+      "rounds": 17,
+      "simulatedMillis": 10200,
+      "physicalCalls": "471",
+      "cyclesCharged": 215850080116,
+      "wallMillis": 10235.836271,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 6600,
+        "p95": 7800,
+        "maximum": 9600
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-descriptor-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-01c17aff.json",
+      "sha256": "84191e3ad6b44a47e3468c1a302f07d63f68c63532d57def46744d888958998a"
+    },
+    "control_observer": {
+      "rounds": 20,
+      "simulatedMillis": 12000,
+      "physicalCalls": "525",
+      "cyclesCharged": 243802151072,
+      "wallMillis": 11976.238274000001,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 9600,
+        "p95": 10800,
+        "maximum": 10800
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/screen-phase4/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11a5c0eb.json",
+      "sha256": "c371f65dc0a71843592cc6ed2b9eafc89a82e4f9f551bf82721c1e92f9d06d7c",
+      "instructions": "109746636650",
+      "returningEntries": "3324"
+    },
+    "candidate_observer": {
+      "rounds": 17,
+      "simulatedMillis": 10200,
+      "physicalCalls": "471",
+      "cyclesCharged": 215851573278,
+      "wallMillis": 10236.164977,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 6600,
+        "p95": 7800,
+        "maximum": 9600
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-descriptor-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ef5c592d.json",
+      "sha256": "414f19ad387247c57eec24c55d3e0ecf9548846517ff7c720f6c07f2e05d4653",
+      "instructions": "96153737275",
+      "returningEntries": "3184"
+    },
+    "instruction_change_percent": -12.38570929362508,
+    "ordinary_cycle_charge_change_percent": -11.464497141872032,
+    "scope": "Whole returning-entry Counter0 instructions include receive,timer,selfcall,workflow/reducer/block,ACK/callback work plus small matched observer overhead. Ordinary IC cycle debits are separate. Host times are not isolated speed measurements."
+  },
+  "source_guards": {
+    "files": 362,
+    "unchanged_after_build_and_runs": true,
+    "original_frozen_interface_paths": 328,
+    "unchanged_original_hashes": 323,
+    "explicit_runtime_exceptions": {
+      "ver1/crates/cdk-rsx-bench/src/counting.rs": {
+        "old_sha256": "70c1dc2bfee162ef6ee1ffc42fad31d2099119cb2be53b6e7d75f2f4bc91065f",
+        "new_sha256": "81d3c31704e4992caf4d5f368e5298d7f42827aee67b07708c2df6acc465257c",
+        "reason": "Unsafe implementation marker and backing-authority safety justifications; no DTO/endpoint/codec changes.",
+        "review": "Root explicitly reviewed and approved this exact path on2026-10-19; fresh canonical DID still required if selected."
+      },
+      "ver1/crates/cdk-rsx-collections/src/map/tests.rs": {
+        "old_sha256": "0d275adabf6027d3dbd5ce42f73cb89f1d8f56f8b14927d74aec80e67010004d",
+        "new_sha256": "c5e50f86875ed06ebf1b160c803c09094e1afbed0800f95b6c93246042e9f8a0",
+        "reason": "Test-only owned Vec backend unsafe marker and safety justification; no service interface changes.",
+        "review": "Root explicitly reviewed and approved this exact path on2026-10-19; fresh canonical DID still required if selected."
+      },
+      "ver1/crates/cdk-rsx-platform/src/wasm.rs": {
+        "old_sha256": "96199b2baad24fbb86f8fdff26898a2163b98c084c659a41f092c635bd796838",
+        "new_sha256": "32b56d7506d36fe951806301e2e22246ac0043d1f87b0dea5ddce175eb5c41ac",
+        "reason": "Unsafe backend implementations and existing exclusive-constructor safety clarification; no endpoint or serializer changes.",
+        "review": "Root explicitly reviewed and approved this exact path on2026-10-19; fresh canonical DID still required if selected."
+      },
+      "ver1/crates/cdk-rsx-store/src/memory.rs": {
+        "old_sha256": "bdc679d9b079021f44411e4029e4111a307f69c04414b2b51671ddc0088b211b",
+        "new_sha256": "e098673ab9270fcc70be08d6a15eaf0c27c4b93dcdb6fbf25a426807d9c4237e",
+        "reason": "Backend Memory trait becomes unsafe with unique/truthful backing authority; owned implementations and sparse unit fixture updated. No Candid DTO/codec changes.",
+        "review": "Root explicitly reviewed and approved this exact path on2026-10-19; fresh canonical DID still required if selected."
+      },
+      "ver1/crates/cdk-rsx-store/src/storage/directory.rs": {
+        "old_sha256": "bac09bd1ab5ffa80677e0d0127721652f398b939cd52091e619123a7e5e94dc5",
+        "new_sha256": "fbecb162946c506548276814fcb30aca5ff5311692a1aeaae45ef79423804cef",
+        "reason": "Test-only owned Vec backend unsafe marker and safety justification; no interface changes.",
+        "review": "Root explicitly reviewed and approved this exact path on2026-10-19; fresh canonical DID still required if selected."
+      }
+    },
+    "all_seven_control_artifacts_verified": true
+  },
+  "artifacts": {
+    "ordinary": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache/reactor_cell.wasm",
+        "bytes": 6150907,
+        "sha256": "01c17aff9a0a41ea9b9fa9072b6eac04681706ce73574744079a68f084f3eac1"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache/reactor_cell.did",
+        "bytes": 14927,
+        "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache/reactor_cell.idl.mjs",
+        "bytes": 22386,
+        "sha256": "0fdf69c69e9427e3a979e006e59d9f44f20701b289f304a45e3876cd0f55618e"
+      }
+    ],
+    "observer": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache-outer/reactor_cell.wasm",
+        "bytes": 6152490,
+        "sha256": "ef5c592d60f1dcec7720f8b7f68127ea3879d1236effd10682d2210468475f7d"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache-outer/reactor_cell.did",
+        "bytes": 14987,
+        "sha256": "fda91c51eba753b707a8a7264f201b6a854acbdecd1c1cc1e27dfbc6b333f30d"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-descriptor-cache-outer/reactor_cell.idl.mjs",
+        "bytes": 22505,
+        "sha256": "2063296d1bc1d1fbb775834076478dfec86a836e5292741e3f1f1e4d64f3909d"
+      }
+    ]
+  },
+  "observer_structure": {
+    "original_bodies_unchanged": true,
+    "data_memory_table_imports_unchanged": true,
+    "instrumenter_sha256": "1fbcdbf4e9867e9e43e43e4774ef584e00475c975bb4c4cd6997963f52d599ba",
+    "harness_and_instrumenter_sources_match_previous_control_review": true
+  },
+  "build": {
+    "wall_seconds": 356.634534781042,
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_files": [],
+    "finished_at": "2026-10-19T01:34:35.710746+00:00",
+    "target": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "jobs": 16,
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "canonical_native_stage_omitted": true,
+    "target_released_to_sdk_agent": true
+  },
+  "limitations": "One short workload; no cycle-to-instruction conversion, no native-host-to-IC projection, no full ranking assumption. Complete-entry Counter0 includes matched small observer overhead. Ordinary cycle debits and simulated latency are separate metrics.",
+  "files": {
+    "audit-screen.py": {
+      "bytes": 3609,
+      "sha256": "f9c6ac417c7969006380ff566d0a906e71c6977ad9cf40b5927be437257c8cae"
+    },
+    "audit.log.gz": {
+      "bytes": 1248,
+      "sha256": "74529d5b8693e0aa6b81eea7678fb366687b79251f1709788cbbd467ae484694"
+    },
+    "build-launch.json.gz": {
+      "bytes": 500,
+      "sha256": "c0219cfb7c51c9b7ae70586b9d10b3453d070ce722209df00d25a1399be8977c"
+    },
+    "build-process.log.gz": {
+      "bytes": 145,
+      "sha256": "6f06cabfb5f47251a445f419b81142e51a9f5f258344c967dcb67a25f19fe496"
+    },
+    "build-wall-receipt.json.gz": {
+      "bytes": 150,
+      "sha256": "0a1535c4c739a9b2bbc7e38c6829ee47feb9cb6ec3c0efdf3cd9a56742554e0a"
+    },
+    "build.log.gz": {
+      "bytes": 9652,
+      "sha256": "172a23f381348c4d4ede4786b341ae5ec643ad29e333c7893c9a419cb6fc293e"
+    },
+    "candidate-observer-launch.json.gz": {
+      "bytes": 277,
+      "sha256": "62edf558fb44a24c2766ecaeb7a9f9b739e47ed488f19b90681bcc85bcb27597"
+    },
+    "candidate-observer-process-receipt.json.gz": {
+      "bytes": 312,
+      "sha256": "1ad6dc764093dc51f0200de3fa5c515eaa01fbb34609844bbef12b1a71dfa72d"
+    },
+    "candidate-observer-run.log.gz": {
+      "bytes": 675,
+      "sha256": "0a7c46f4e28eaf13a56f1c348d2f525ba3581343b194dd29bf1df4fe63bffcdb"
+    },
+    "candidate-ordinary-launch.json.gz": {
+      "bytes": 354,
+      "sha256": "50406f0fbc11a3a65efd2d102dce56005c0f1f89079a2747e587b4df1bed55b0"
+    },
+    "candidate-ordinary-process-receipt.json.gz": {
+      "bytes": 392,
+      "sha256": "1927f398d64d796cbb80f9b700b2524b4f6e91aee332ea78cbb685703b1df490"
+    },
+    "candidate-ordinary-run.log.gz": {
+      "bytes": 354,
+      "sha256": "821232cb9f5fb0a86b2154ca3cfc92a71bb1dfa767f150b9caf231213873a29d"
+    },
+    "candidate-screen-receipt.json.gz": {
+      "bytes": 1533,
+      "sha256": "1650e8987d1294d7f633b26403b3ac6c98109eff4c7ee36e34a9a3217d09b6bf"
+    },
+    "candidate_observer.json.gz": {
+      "bytes": 37472,
+      "sha256": "fffeb0a138e5d07810b27b7f7db717da8a3b32187c9cbf614c3eaa6ceb2f3e10"
+    },
+    "candidate_ordinary.json.gz": {
+      "bytes": 41998,
+      "sha256": "20fd6be5d5009755be169639e0c516f272f545b44d45db8fb92af9bb893432c2"
+    },
+    "comparison.json": {
+      "bytes": 3916,
+      "sha256": "bbdda25b87b30ce0d5fa15153c46c5d57746e013769a48ed825cf0218585b47d"
+    },
+    "control_observer.json.gz": {
+      "bytes": 38232,
+      "sha256": "45d4103055d12e16fe791735b623259f1e4b481cb9bd7aaa18666dd86a473ddb"
+    },
+    "control_ordinary.json.gz": {
+      "bytes": 26149,
+      "sha256": "d3cf11fd10824e3d65f0e7aebf9229f6d521941ff693b74b2fe80256b92100a1"
+    },
+    "frozen-interface.json.gz": {
+      "bytes": 15887,
+      "sha256": "9ec7f22f6b1275c68eaa26355902a969df6d329cab1a4e82b8775d5a5df5e494"
+    },
+    "harness-source-review.json.gz": {
+      "bytes": 1059,
+      "sha256": "76d0b6d46acaa9af2d4a04191691741482cc3f073e9a779c55280ca0560b150d"
+    },
+    "inherited-frozen-interface.json.gz": {
+      "bytes": 15163,
+      "sha256": "b612dd20f5e8abc3dda98b4b323ff2f0333c1c0395cd6e3d789d4bae8f63ca13"
+    },
+    "interface-review.json.gz": {
+      "bytes": 17751,
+      "sha256": "1ecf150b85207748dd6e882f9339dfbe39c0f71c523be07a15dc25c316ee0c77"
+    },
+    "manifest.json.gz": {
+      "bytes": 16963,
+      "sha256": "abd157fabbf0a1fa98afffc2fe5b64a37d932d8ad5fa09266d1aad4cd62b757c"
+    },
+    "observer-check-candid.txt.gz": {
+      "bytes": 136,
+      "sha256": "dcf07ee79bb001bbbdaabe5b85f7b5cec428a7edcaa89df7bd2f6589357fb6b5"
+    },
+    "observer-inspect.json.gz": {
+      "bytes": 69,
+      "sha256": "38ab186679d926b224cda873759bd92a1e4420adab418b6112cdc80b681cbd43"
+    },
+    "observer-instrument.log.gz": {
+      "bytes": 534,
+      "sha256": "2126a5696d45f0810a1f253e872d41139ca2f3bd152ad18f7b2601f1df950227"
+    },
+    "observer-manifest.json.gz": {
+      "bytes": 6825,
+      "sha256": "9a2deecb3013981a6803a4ec71f6d9fdd6cf822b304e8a21cbb16dd97dd142fa"
+    },
+    "observer-observer-receipt.json.gz": {
+      "bytes": 5601,
+      "sha256": "3fee7b74ff16fe316e6d8400e789c0986686e3469b4ffb02b71a9924160da820"
+    },
+    "package-screen.py": {
+      "bytes": 5434,
+      "sha256": "56b91f59056c25949d5b9ab99d343dfd622bae0ec1c79ad413d802130b0479b6"
+    },
+    "package.log.gz": {
+      "bytes": 267,
+      "sha256": "940f65bf564a826ef568462dd731a6ed31c0c906ae11fe1d6fdbedd6de8887aa"
+    },
+    "reviewed-source-diff.patch.gz": {
+      "bytes": 14954,
+      "sha256": "882e336408d977017f2a45ad01aba2ed33557152b839e0e6fbc7f9f79935c3f5"
+    },
+    "rrt-fourcans-canister.SCREEN_SHA256SUMS": {
+      "bytes": 587,
+      "sha256": "ba120f7f0a6d3635a9b0790c03b9395f5dbfed1b67e430ae95b6473868aafea7"
+    },
+    "rrt-fourcans-canister.build.json.gz": {
+      "bytes": 15886,
+      "sha256": "cf8fb027c3b929bc0549387aa20ae0347a9011e50698f3c78dab3ae22c5e0a01"
+    },
+    "run-build.py": {
+      "bytes": 1563,
+      "sha256": "3aed8422808b9a421423dd05715062018cfff0dde247ed9c60e487d922347340"
+    },
+    "run-screen.py": {
+      "bytes": 1604,
+      "sha256": "109072bcaf9f7f2d68f8165ce9a079d9d4b2f82238332dbe062b3dbf5fce5cc1"
+    },
+    "screen-process.log.gz": {
+      "bytes": 469,
+      "sha256": "dcaddeb6a1303318fc645955c76f88c7b19cecbeda2d55964759f38c173d7482"
+    }
+  }
+}

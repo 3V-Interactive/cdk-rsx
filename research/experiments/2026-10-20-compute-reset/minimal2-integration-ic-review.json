@@ -1,0 +1,88 @@
+{
+  "status": "PASS for the stated source, lifecycle, callback and workload gates",
+  "fullapp": {
+    "source_commit": "eb8ca68356794f2436f3d21c7ba1a1b766cb0d7c",
+    "wasm_sha256": "84f8084ca98c27a56ed4b295f68ffd8309546f9ec74ddc2be67a2ff4d838f208",
+    "result": "rrt/tmp/perf-round12/minimal-upgrades/fourcans-ic-run1/result.json",
+    "result_sha256": "3b13cdd9ea4c5c73de6c8d2807188277f03353f486d39c94f1b54dee209a25f6",
+    "runner_sha256": "7638f77b713f2c03d833d89e5b1c159dbd9cfa9fe8b2b397a624928390ef87b9",
+    "build_records_checked": 664,
+    "source_pins_checked_against_frozen_commit": 650,
+    "checks": 5,
+    "scope": "Four populated canisters; drained same-artifact KEEP preserves durable metrics/history/replay/counts and sampled block bytes; fresh work after reopen; pending scheduled work refuses KEEP atomically and continues before drained KEEP.",
+    "catalog_source_review": "Root and Flows source byte-identical to reviewed afe67614, including the closed 22-root catalog and explicit service inventory."
+  },
+  "callbacks": {
+    "source_commit": "1b56b72657e81644183f1004b619eabbbd4fbd6e",
+    "wasm_sha256": "668f69dd2beba250e1a23bf4a202d7d0da0ef8fe4b6104cde3cbb51c0ed98638",
+    "manifest_sha256": "1c0826329a94a799160c626df2b5adffaab3f02e944fc71e9ca525c5594b2c1b",
+    "build_records_checked": 670,
+    "source_pins_checked_against_frozen_commit": 659,
+    "source_unchanged_during_build": true,
+    "features": [],
+    "library_source_changes_from_fixture_base_2295d359": 0,
+    "result": "rrt/tmp/perf-round12/callback-safety/actual-ic2/actual-ic.json",
+    "result_sha256": "86972ee5e22daebd5492f1162e32b06102949db663c6f590b75b2188dcbc233f",
+    "runner_sha256": "41e197eb6696cca07f1021063cea6c71eba81229b054020fb2914374a739a799",
+    "trap_logs": "rrt/tmp/perf-round12/callback-safety/actual-ic2/callback-trap-logs.json",
+    "trap_logs_sha256": "0283616fbc13342b7931149b3fd627e39021e5a6a67fcbfdb6c9896790560edd",
+    "collector_sha256": "979f905a67ed3d5fcd501329c7dcde7e153b82dc4326ed43375d1dbdc0b253ae",
+    "checks": 11,
+    "failed_keep_checks": 4,
+    "actual_awaited_callback_trap_counts": {
+      "intentional real Reactor finalization callback trap": 1,
+      "intentional real native mapper callback trap": 1,
+      "intentional real handler callback trap": 2
+    },
+    "coverage": [
+      "real rejected exchange retries the exact packet/sequence/origin and dispatches once",
+      "real Reactor callback trap rolls back mutation; cleanup opens a fresh frame and returns permits once",
+      "pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch",
+      "live native callback KEEP rejects and preserves exact original Calling/request/deadline",
+      "native mapper callback trap rolls back sentinel; cleanup reports uncertainty and releases logical/physical slots once",
+      "capacity-one native slot is reusable while original uncertain request remains unchanged and unretried",
+      "explicit original-operation reconciliation permits drained KEEP and preserved state",
+      "real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once",
+      "early handler sink ends logical work; callback trap retains result and releases only physical lifetime",
+      "normal handler return without sink reports Unknown and releases physical slot without trap cleanup",
+      "drained KEEP after callback recovery rebinds services and accepts a fresh real native operation"
+    ],
+    "independent_review": "Source pins match frozen Git blobs; outputs and pinned server verified. Read-only fetch_canister_logs collector preserves the original runner and artifact. All injected trap backtraces pass through the production SDK callback/executor. Original native mapper receipt alone also admitted ordinary rejection; actual-ic2 exact mapper trap log closes that ambiguity.",
+    "cleanup_evidence": "Exchange and handler recovery counters run under SDK trap recovery in fresh Image frames; sentinel writes roll back. Native recovery uses exact mapper trap log, uncertainty/request identity, returned logical/physical counts, no new original call, and capacity-one reuse; there is no injected native cleanup counter."
+  },
+  "heavy16": {
+    "audit": "rrt/tmp/perf-round12/minimal-upgrades/heavy16-audit.json",
+    "audit_sha256": "3d67a65bc667caf9056808d185949e2bb09da33a568bf9ab8531c8687103c9ff",
+    "independent_replay": "Existing scheduler-audit.mjs output is byte-identical to the root audit; duplicate output removed.",
+    "replay_command": "node research/experiments/2026-10-20-compute-reset/scheduler-audit.mjs research/experiments/2026-10-19-page-locality/runs/rrt-minimal-typed-root-500m-complete rrt/tmp/perf-round12/minimal-upgrades/fourcans-build1",
+    "instructions": 147932620076,
+    "included_heap_tracking_instructions": 89178880000,
+    "complete_rounds": 51,
+    "grown_wasm_memory_bytes": 410320896,
+    "matched_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "change_from_original_percent": -61.72369096447991,
+    "change_from_frozen_motoko_percent": 2.2044236755166757,
+    "target_complete": false
+  },
+  "limits": [
+    "Focused injected callback paths, not general failure-recovery proof. No deliberately trapped cleanup callback, out-of-cycles case or arbitrary user destructor qualification.",
+    "Fullapp gate reuses the same Wasm. Changed-business Wasm admission, explicit V1-to-V2 conversion and late conversion rollback are separately qualified by the earlier nested upgrade fixture.",
+    "Fullapp sampled block-byte checks and all-seven-graph native tests have distinct scopes; complete Heavy16 separately checks all frozen graph work and 1,024 canonical blocks.",
+    "Heap tracking is included in total metered instructions, charged at 80,000 per accessed or dirtied 64 KiB region per entry; the residual is not pure CPU. Trace excludes aborted DTS and scheduler-only accounting.",
+    "One run per ordinary artifact. Grown Wasm capacity is not live payload or host resident RAM. Preserve frozen Motoko control; newer independent Motoko variants remain separate context."
+  ]
+}

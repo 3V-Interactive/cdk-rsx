@@ -1,0 +1,254 @@
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable.rs b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+index a0580a2f9e4431320f8830b0bf2862ff9d8ec4c4..3f7ecbba43fb2b7f344a49c8e836eb93f924e946 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+@@ -317,6 +317,46 @@ fn aliased_cell_snapshots_share_one_checked_borrow_state() {
+     .unwrap();
+ }
+ 
++#[test]
++fn independent_empty_cells_have_distinct_initialized_borrow_and_reuse_identities() {
++    let mut arena = fresh();
++    using(&mut arena, || {
++        let first = Cell::new(());
++        let second = Cell::new(());
++        let first_block: Block = decode(&encode(&first))?;
++        let second_block: Block = decode(&encode(&second))?;
++        assert!(!first_block.is_null() && !second_block.is_null());
++        assert_ne!(first_block, second_block);
++        let first_read = first.try_read()?;
++        {
++            let second_edit = second.try_edit()?;
++            assert_eq!((*first_read, *second_edit), ((), ()));
++            assert!(first.try_edit().is_err());
++            assert!(second.try_read().is_err());
++        }
++        let stale: Cell<()> = decode(&encode(&second))?;
++        cdk_rsx_stable::with_storage(|storage| storage.write(second_block, 0, &[0xa5]))?;
++        stable::retire(second);
++        let reused = Cell::new(());
++        let block: Block = decode(&encode(&reused))?;
++        assert_eq!(block.offset(), second_block.offset());
++        assert_ne!(block.generation(), second_block.generation());
++        cdk_rsx_stable::with_storage_read(|storage| {
++            assert_eq!(storage.len(block)?, 1);
++            let mut byte = [0xff];
++            storage.read(block, 0, &mut byte)?;
++            assert_eq!(byte, [0]);
++            Ok(())
++        })?;
++        assert!(stale.try_read().is_err());
++        assert_eq!(reused.into_inner(), ());
++        assert_eq!(*first_read, ());
++        drop(first_read);
++        assert_eq!(first.into_inner(), ());
++        Ok(())
++    }).unwrap();
++}
++
+ #[test]
+ fn split_reuses_decoded_children_and_range_seeks_without_prefix_reads() {
+     let reads = std::rc::Rc::new(std::cell::Cell::new(0));
+diff --git a/ver1/crates/cdk-rsx-store/src/stable.rs b/ver1/crates/cdk-rsx-store/src/stable.rs
+index ed0aa9236583904410b98c2a4851b3979124c615..64dba38f35b9ef152dfb4f2d3d74acdb30a3e17f 100644
+--- a/ver1/crates/cdk-rsx-store/src/stable.rs
++++ b/ver1/crates/cdk-rsx-store/src/stable.rs
+@@ -130,8 +130,10 @@ impl<T: StableValue> Record<T> {
+     pub fn new(value: T) -> Result<Self> {
+         let block = cdk_rsx_stable::with_encoded(&value, |bytes| {
+             with_storage(|storage| {
+-                let block = storage.allocate(T::SIZE as u64)?;
+-                storage.write(block, 0, bytes)?;
++                // Empty codecs still need an independent allocation identity
++                // for frame borrowing, conversion and retirement.
++                let block = storage.allocate(T::SIZE.max(1) as u64)?;
++                storage.write(block, 0, if T::SIZE == 0 { &[0] } else { bytes })?;
+                 Ok(block)
+             })
+         }).map_err(failure)?;
+diff --git a/ver1/crates/cdk-rsx-store/tests/stable.rs b/ver1/crates/cdk-rsx-store/tests/stable.rs
+index 9803510354f2123324fb32ed284620dc02d3e271..349e121d96324480cb60ba753614c8ecda7b77ac 100644
+--- a/ver1/crates/cdk-rsx-store/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-store/tests/stable.rs
+@@ -11,6 +11,7 @@ struct Counts {
+     writes: Cell<usize>,
+     read_bytes: Cell<usize>,
+     write_bytes: Cell<usize>,
++    blocks: RefCell<Vec<(Block, u64)>>,
+ }
+ struct Metered {
+     arena: Arena<cdk_rsx_platform::memory::VecMemory>,
+@@ -20,6 +21,7 @@ impl Storage for Metered {
+     fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> {
+         let block = self.arena.allocate(len)?;
+         self.counts.allocated.set(self.counts.allocated.get() + 1);
++        self.counts.blocks.borrow_mut().push((block, len));
+         Ok(block)
+     }
+     fn deallocate(&mut self, block: Block) -> cdk_rsx_stable::Result<()> {
+@@ -106,6 +108,165 @@ memory!(Leaf2, stable::Record<(u64, u64, Bytes)>, (), 4);
+ unsafe impl stable::ModuleMemory for Leaf1 { type StableData = (u64, Bytes); }
+ unsafe impl stable::ModuleMemory for Leaf2 { type StableData = (u64, u64, Bytes); }
+ 
++struct EmptyRoot;
++struct Empty;
++const EMPTY_ROOT: MemoryKey<EmptyRoot> = unsafe { MemoryKey::new() };
++const EMPTY: MemoryKey<Empty> = unsafe { MemoryKey::new() };
++module_children! { struct EmptyKids {
++    first: ChildSlot<Empty>,
++    second: ChildSlot<Empty>,
++} }
++memory!(EmptyRoot, (), EmptyKids, 6);
++memory!(Empty, stable::Record<()>, (), 7);
++unsafe impl stable::ModuleMemory for Empty { type StableData = (); }
++fn install_empty(store: &Store) -> Actor<EmptyRoot> {
++    store.install(&EMPTY_ROOT, |scope| {
++        let root = scope.create(&EMPTY_ROOT, ())?;
++        let kids = root.reference().children(scope, &EMPTY_ROOT)?;
++        kids.first.attach(scope, stable::create(scope, &EMPTY, ())?)?;
++        kids.second.attach(scope, stable::create(scope, &EMPTY, ())?)?;
++        drop(kids);
++        Ok(root)
++    }).unwrap()
++}
++
++#[test]
++fn empty_records_borrow_independently_and_keep_module_exclusion() {
++    let (store, _) = store();
++    let actor = install_empty(&store);
++    for _ in 0..2 {
++        actor.with(|scope, root| {
++            let kids = root.children(scope, &EMPTY_ROOT)?;
++            let first = kids.first.reference(scope)?.unwrap();
++            let second = kids.second.reference(scope)?.unwrap();
++            {
++                let first_read = stable::read(first, scope, &EMPTY)?;
++                let second_edit = stable::write(second, scope, &EMPTY)?;
++                assert_eq!((*first_read, *second_edit), ((), ()));
++                assert!(matches!(stable::write(first, scope, &EMPTY), Err(Error::Borrowed)));
++                assert!(matches!(stable::read(second, scope, &EMPTY), Err(Error::Borrowed)));
++            }
++            let first_edit = stable::write(first, scope, &EMPTY)?;
++            let second_edit = stable::write(second, scope, &EMPTY)?;
++            assert_eq!((*first_edit, *second_edit), ((), ()));
++            Ok(())
++        }).unwrap();
++    }
++}
++
++#[test]
++fn empty_record_retirement_and_value_conversion_do_not_borrow_other_modules() {
++    for convert in [false, true] {
++        let (store, counts) = store();
++        let actor = install_empty(&store);
++        let initial = counts.blocks.borrow().clone();
++        assert_eq!(initial.len(), 2);
++        assert!(initial.iter().all(|(block, len)| !block.is_null() && *len == 1));
++        assert_ne!(initial[0].0, initial[1].0);
++        actor.with(|scope, root| {
++            let kids = root.children(scope, &EMPTY_ROOT)?;
++            let first = kids.first.reference(scope)?.unwrap();
++            let second = kids.second.reference(scope)?.unwrap();
++            drop(stable::read(first, scope, &EMPTY)?);
++            let second_read = stable::read(second, scope, &EMPTY)?;
++            // This unused byte must be initialized again when the allocation
++            // is reused, rather than exposing the previous owner's padding.
++            with_storage(|storage| storage.write(initial[0].0, 0, &[0xa5])).unwrap();
++            let replacement = stable::Record::new(())?;
++            let old = core::mem::replace(&mut *first.write(scope, &EMPTY)?, replacement);
++            if convert {
++                assert_eq!(old.into_value()?, ());
++            } else {
++                drop(old);
++            }
++            assert_eq!(*second_read, ());
++            with_storage(|storage| {
++                assert!(storage.read(initial[0].0, 0, &mut []).is_err());
++                Ok(())
++            }).unwrap();
++            let reused = stable::Record::new(())?;
++            let (block, len) = *counts.blocks.borrow().last().unwrap();
++            assert_eq!(len, 1);
++            assert_eq!(block.offset(), initial[0].0.offset());
++            assert_ne!(block.generation(), initial[0].0.generation());
++            with_storage(|storage| {
++                let mut byte = [0xff];
++                storage.read(block, 0, &mut byte)?;
++                assert_eq!(byte, [0]);
++                Ok(())
++            }).unwrap();
++            drop(reused);
++            let first_edit = stable::write(first, scope, &EMPTY)?;
++            assert_eq!((*first_edit, *second_read), ((), ()));
++            Ok(())
++        }).unwrap();
++        drop(actor);
++        let reopened = store.open(&EMPTY_ROOT).unwrap();
++        reopened.read(|scope, root| {
++            let kids = root.children(scope, &EMPTY_ROOT)?;
++            let first = stable::read(kids.first.reference(scope)?.unwrap(), scope, &EMPTY)?;
++            let second = stable::read(kids.second.reference(scope)?.unwrap(), scope, &EMPTY)?;
++            assert_eq!((*first, *second), ((), ()));
++            Ok(())
++        }).unwrap();
++        drop(reopened);
++        drop(store);
++        assert_eq!(counts.allocated.get(), 4);
++        assert_eq!(counts.freed.get(), 4);
++    }
++}
++
++struct EmptyTargetRoot;
++struct EmptyTarget;
++const EMPTY_TARGET_ROOT: MemoryKey<EmptyTargetRoot> = unsafe { MemoryKey::new() };
++const EMPTY_TARGET: MemoryKey<EmptyTarget> = unsafe { MemoryKey::new() };
++module_children! { struct EmptyTargetKids {
++    first: ChildSlot<EmptyTarget>,
++    second: ChildSlot<Empty>,
++} }
++memory!(EmptyTargetRoot, (), EmptyTargetKids, 8);
++memory!(EmptyTarget, stable::Record<()>, (), 9);
++unsafe impl stable::ModuleMemory for EmptyTarget { type StableData = (); }
++
++#[test]
++fn empty_module_conversion_preserves_the_other_owner_and_allocation_generation() {
++    let (store, counts) = store();
++    let actor = install_empty(&store);
++    let initial = counts.blocks.borrow().clone();
++    let old = actor.read(|scope, root| {
++        Ok(root.children(scope, &EMPTY_ROOT)?.first.reference(scope)?.unwrap())
++    }).unwrap();
++    let actor = actor.upgrade(&EMPTY_ROOT, &EMPTY_TARGET_ROOT, |_, ()| Ok(()), |up, old, new| {
++        let first = old.first.take(up.scope())?.unwrap();
++        drop(stable::write(first.reference(), up.scope(), &EMPTY)?);
++        let second = old.second.take(up.scope())?.unwrap();
++        drop(stable::read(second.reference(), up.scope(), &EMPTY)?);
++        let target = up.convert(first, &EMPTY, &EMPTY_TARGET,
++            |_, record| stable::Record::new(record.into_value()?),
++            |_, (), ()| Ok(()))?;
++        new.first.attach(up.scope(), target)?;
++        new.second.attach(up.scope(), second)?;
++        Ok(())
++    }).unwrap();
++    let (converted, len) = *counts.blocks.borrow().last().unwrap();
++    assert_eq!(len, 1);
++    assert_eq!(converted.offset(), initial[0].0.offset());
++    assert_ne!(converted.generation(), initial[0].0.generation());
++    assert_ne!(converted, initial[1].0);
++    actor.with(|scope, root| {
++        assert!(matches!(stable::read(old, scope, &EMPTY), Err(Error::Stale)));
++        let kids = root.children(scope, &EMPTY_TARGET_ROOT)?;
++        let first = stable::write(kids.first.reference(scope)?.unwrap(), scope, &EMPTY_TARGET)?;
++        let second = stable::write(kids.second.reference(scope)?.unwrap(), scope, &EMPTY)?;
++        assert_eq!((*first, *second), ((), ()));
++        Ok(())
++    }).unwrap();
++    drop(actor);
++    drop(store);
++    assert_eq!(counts.allocated.get(), 3);
++    assert_eq!(counts.freed.get(), 3);
++}
++
+ fn install(store: &Store) -> Actor<Root1> {
+     store.install(&ROOT1, |scope| {
+         let root = scope.create(&ROOT1, ())?;

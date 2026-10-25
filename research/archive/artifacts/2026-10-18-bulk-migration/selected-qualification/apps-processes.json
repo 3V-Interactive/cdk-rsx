@@ -1,0 +1,64 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/selected-qualification/apps.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792285269.5493615,
+  "elapsed_seconds": 571.2817904949188,
+  "runner_pid": 3605118,
+  "signalled_owned_descendants": [
+    3640954
+  ],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3637739,
+      "status": 0
+    },
+    {
+      "pid": 3637461,
+      "status": 0
+    },
+    {
+      "pid": 3637509,
+      "status": 0
+    },
+    {
+      "pid": 3637641,
+      "status": 0
+    },
+    {
+      "pid": 3637691,
+      "status": 0
+    },
+    {
+      "pid": 3637771,
+      "status": 0
+    },
+    {
+      "pid": 3637300,
+      "status": 0
+    },
+    {
+      "pid": 3641044,
+      "status": 0
+    },
+    {
+      "pid": 3641091,
+      "status": 0
+    },
+    {
+      "pid": 3641108,
+      "status": 0
+    },
+    {
+      "pid": 3641157,
+      "status": 0
+    },
+    {
+      "pid": 3640954,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

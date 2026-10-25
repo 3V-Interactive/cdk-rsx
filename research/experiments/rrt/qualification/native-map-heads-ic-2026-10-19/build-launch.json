@@ -1,0 +1,25 @@
+{
+  "command": [
+    "python3",
+    "ver1/tools/build-app.py",
+    "--manifest-path",
+    "ver1/canisters/native-map-screen/Cargo.toml",
+    "--package",
+    "native-map-screen-canister",
+    "--name",
+    "native-map-screen-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-ic-clear-build"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/native-map-ic",
+  "started_at": "2026-10-19T01:26:33.940666+00:00",
+  "environment": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_TERM_VERBOSE": "true"
+  }
+}

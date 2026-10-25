@@ -1,0 +1,641 @@
+{
+  "reviewedUtc": "2026-10-19T19:22:39.882780+00:00",
+  "sourceRoles": {
+    "pinned": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "latest-pocketic": "e9e42a6dd74acb9049017863e944cd5799be5b2b",
+    "deployed": "4a0dbb9251df6da0b65ab7a4d35e9a9871f58510",
+    "current": "ee8086a9773725fd1058832a9400297cf0990112"
+  },
+  "sources": [
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "bytes": 51256,
+      "sha256": "fd9ef8b528bcb304effb73ac125bd8151fa4ec5fcb4c8878e4cc5a731dc23813"
+    },
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "bytes": 1878,
+      "sha256": "47659fb3a981a3bd0c6d1730ee6623a768bf3e159b053e522fc115511dc829ff"
+    },
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "bytes": 7338,
+      "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+    },
+    {
+      "role": "latest-pocketic",
+      "commit": "e9e42a6dd74acb9049017863e944cd5799be5b2b",
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/e9e42a6dd74acb9049017863e944cd5799be5b2b/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "bytes": 51256,
+      "sha256": "fd9ef8b528bcb304effb73ac125bd8151fa4ec5fcb4c8878e4cc5a731dc23813"
+    },
+    {
+      "role": "latest-pocketic",
+      "commit": "e9e42a6dd74acb9049017863e944cd5799be5b2b",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/e9e42a6dd74acb9049017863e944cd5799be5b2b/rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "bytes": 2030,
+      "sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390"
+    },
+    {
+      "role": "latest-pocketic",
+      "commit": "e9e42a6dd74acb9049017863e944cd5799be5b2b",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/e9e42a6dd74acb9049017863e944cd5799be5b2b/rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "bytes": 7338,
+      "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+    },
+    {
+      "role": "deployed",
+      "commit": "4a0dbb9251df6da0b65ab7a4d35e9a9871f58510",
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/4a0dbb9251df6da0b65ab7a4d35e9a9871f58510/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "bytes": 51256,
+      "sha256": "fd9ef8b528bcb304effb73ac125bd8151fa4ec5fcb4c8878e4cc5a731dc23813"
+    },
+    {
+      "role": "deployed",
+      "commit": "4a0dbb9251df6da0b65ab7a4d35e9a9871f58510",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/4a0dbb9251df6da0b65ab7a4d35e9a9871f58510/rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "bytes": 2030,
+      "sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390"
+    },
+    {
+      "role": "deployed",
+      "commit": "4a0dbb9251df6da0b65ab7a4d35e9a9871f58510",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/4a0dbb9251df6da0b65ab7a4d35e9a9871f58510/rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "bytes": 7338,
+      "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+    },
+    {
+      "role": "current",
+      "commit": "ee8086a9773725fd1058832a9400297cf0990112",
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/ee8086a9773725fd1058832a9400297cf0990112/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "bytes": 51756,
+      "sha256": "6149127a75ba8c5cec756ad80cf2a02f5dd8b5877f67860cfa3449349961575b"
+    },
+    {
+      "role": "current",
+      "commit": "ee8086a9773725fd1058832a9400297cf0990112",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/ee8086a9773725fd1058832a9400297cf0990112/rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "bytes": 2030,
+      "sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390"
+    },
+    {
+      "role": "current",
+      "commit": "ee8086a9773725fd1058832a9400297cf0990112",
+      "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/ee8086a9773725fd1058832a9400297cf0990112/rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "bytes": 7338,
+      "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+    },
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/embedders/src/wasm_utils/instrumentation.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasm_utils/instrumentation.rs",
+      "bytes": 64230,
+      "sha256": "75cec6d586c81326bfcbfd12ed9b2c3d43b56a8f89b3ee4defd6462436016091"
+    },
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/replicated_state/src/page_map.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/replicated_state/src/page_map.rs",
+      "bytes": 39679,
+      "sha256": "7ca2d59c0465e843c96d38acc7d19fb5911b7d58aac9912718300272934af6d3"
+    },
+    {
+      "role": "pinned",
+      "commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "path": "rs/utils/src/deterministic_operations.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/utils/src/deterministic_operations.rs",
+      "bytes": 931,
+      "sha256": "e855d28eec1ccb35d36b2ebcec4373657f8fffd25c7fb15c9c84f36a1543469f"
+    },
+    {
+      "role": "current",
+      "commit": "ee8086a9773725fd1058832a9400297cf0990112",
+      "path": "rs/interfaces/src/execution_environment/heap.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/ee8086a9773725fd1058832a9400297cf0990112/rs/interfaces/src/execution_environment/heap.rs",
+      "bytes": 6130,
+      "sha256": "b9d648bf72d05d8c05783f6b1e744c11b8bb9f093892542ec57665fec703ff2e"
+    },
+    {
+      "role": "deployed",
+      "commit": "4a0dbb9251df6da0b65ab7a4d35e9a9871f58510",
+      "path": "rs/embedders/src/wasmtime_embedder/linker.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/4a0dbb9251df6da0b65ab7a4d35e9a9871f58510/rs/embedders/src/wasmtime_embedder/linker.rs",
+      "bytes": 68396,
+      "sha256": "4c7236d0fbfbc687b398f8005599be29bce478e34460c16fb756ca7f8f2f609f"
+    }
+  ],
+  "checks": {
+    "pinnedLatestPocketIcDeployedReplacementsIdentical": true,
+    "allFourNativeOverheadFilesIdentical": true,
+    "masterReplacementsDiffer": true,
+    "all22CalibrationResultObjectsEqual": true
+  },
+  "calibrationInputs": [
+    {
+      "path": "research/page-profiling/calibration/pic16-results.json",
+      "bytes": 22216,
+      "sha256": "7fb78d2dbf58a2258999207c75194327b3bb6e887d438f759742af5326c9d380"
+    },
+    {
+      "path": "research/page-profiling/calibration/pic161-results.json",
+      "bytes": 22285,
+      "sha256": "88d02b7bb646e1dc30aa4d33be5d5108bcf9638b1efc9ca0f869e24851af0fbe"
+    },
+    {
+      "path": "research/page-profiling/calibration/probe.wat",
+      "bytes": 16928,
+      "sha256": "784a0ad2e72b70a68a265d6e4c6614b099983714ec902669d02ab1c0a2774291"
+    },
+    {
+      "path": "research/page-profiling/calibration/comparison.json",
+      "bytes": 4077,
+      "sha256": "0c61cf2ffab4ff3821b1ea9e681d4b2ca3e67dd5679217a6e136e5abafb3beb0"
+    }
+  ],
+  "stableCalibrationRows": [
+    {
+      "case": "stable_read_first_repeat_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "255",
+        "255",
+        "255",
+        "80255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "0",
+        "-80000"
+      ]
+    },
+    {
+      "case": "stable_read_first_repeat_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "255",
+        "255",
+        "255",
+        "80255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "0",
+        "-80000"
+      ]
+    },
+    {
+      "case": "stable_write_4K_64K",
+      "entry": 0,
+      "work": [
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160260",
+        "260",
+        "260",
+        "260",
+        "160260",
+        "260"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "stable_write_4K_64K",
+      "entry": 1,
+      "work": [
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "4096",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "65536",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160260",
+        "260",
+        "260",
+        "260",
+        "160260",
+        "260"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "stable_read_then_write",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "80260",
+        "260",
+        "255",
+        "255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_read_then_write",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "5",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "80255",
+        "80260",
+        "260",
+        "255",
+        "255"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-80000",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_mixed_read_64K_boundary",
+      "entry": 0,
+      "work": [
+        [
+          "4",
+          "65532",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "160262",
+        "262",
+        "255",
+        "262",
+        "262"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-160007",
+        "7",
+        "0"
+      ]
+    },
+    {
+      "case": "stable_mixed_read_64K_boundary",
+      "entry": 1,
+      "work": [
+        [
+          "4",
+          "65532",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "65532",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "1",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ],
+        [
+          "4",
+          "0",
+          "8",
+          "65536"
+        ]
+      ],
+      "warmHeapAddress": 65536,
+      "checksum": "1800",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "255",
+        "160262",
+        "262",
+        "255",
+        "262",
+        "262"
+      ],
+      "pairedFirstMinusRepeat": [
+        "-160007",
+        "7",
+        "0"
+      ]
+    }
+  ]
+}

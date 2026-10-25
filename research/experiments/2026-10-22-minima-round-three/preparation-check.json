@@ -1,0 +1,24 @@
+{
+  "status": "PASS_SCOPED_LEDGER_IDENTITY_LINKS",
+  "scope": "Copied-member hashes, source-only references, whitespace and documentation links; not native/build/canister/metric qualification.",
+  "copiedMembers": 32,
+  "copiedBytes": 313514,
+  "markdownLinks": 43,
+  "expectedPlannedReportLink": [
+    {
+      "source": "README.md",
+      "target": "../../benchmarks/minima/optimization-2026-10-22-round3.md"
+    }
+  ],
+  "patchWhitespace": "Literal blank context lines retained byte-exact under existing research/**/*.patch gitattributes; other lines checked for trailing whitespace.",
+  "selectedDeltaFromReviewedCombined": [
+    "docs/kernel.md",
+    "docs/minima.md",
+    "ver1/crates/cdk-rsx-collections-minima/README.md",
+    "ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+    "ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs",
+    "ver1/crates/cdk-rsx-engine-minima/README.md"
+  ],
+  "nativeOrCanisterExecutionPerformed": false,
+  "actualMainPassClaim": false
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "attempt": "minima-screen-01",
+    "error": "Error: Build inputs or outputs changed; run npm run build:\n/srv/shared/code/icrustmem/ver1/canisters/candid-probe/README.md\n    at verifyBuild (file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/rrt/bench/chat-rsx/scripts/verify-build.mjs:29:32)\n    at async file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/focused-minima.mjs:42:18",
+    "validCompletedRows": 0,
+    "source": "/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/minima-screen-01",
+    "shutdown": {
+      "time": "2026-10-22T18:01:02.530Z",
+      "serverPid": 4174490,
+      "temporaryDirectory": "/srv/shared/code/icrustmem/playground/forum-lab-20261022/measurement/.pic-xHfSRR",
+      "temporaryDirectoryRemoved": true,
+      "exitCode": 0,
+      "signal": null
+    },
+    "scope": "Pre-install preflight only"
+  },
+  {
+    "attempt": "minima-screen-02",
+    "error": "AssertionError [ERR_ASSERTION]: bench/minima/Cargo.lock\n    at verifyArtifact (file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/focused-minima.mjs:25:155)\n    at async file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/focused-minima.mjs:56:18",
+    "validCompletedRows": 0,
+    "source": "/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/minima-screen-02",
+    "shutdown": {
+      "time": "2026-10-22T18:02:43.585Z",
+      "serverPid": 4175713,
+      "temporaryDirectory": "/srv/shared/code/icrustmem/playground/forum-lab-20261022/measurement/.pic-IgUjGq",
+      "temporaryDirectoryRemoved": true,
+      "exitCode": 0,
+      "signal": null
+    },
+    "scope": "Pre-install preflight only"
+  },
+  {
+    "attempt": "minima-screen-03",
+    "error": "AssertionError [ERR_ASSERTION]: POST /instances/0/read/query: HTTP 409: {\"state_label\":\"nAcAAAAAAAAAAAAAAAAAAA==\",\"op_id\":\"canister_query_call(None,2vxsx-fae,xp3jw-ot777-77777-aaaaa-cai,snapshot,Digest(684888C0EBB17F374298B65EE2807526C066094C701BCC7EBBE1C1095F494FC1),Digest(E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855))\"}\n\n409 !== 202\n\n    at PicHttp.raw (file:///srv/shared/code/icrustmem/playground/apps-latest-20261022/measurement/pic-http.mjs:25:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async PicHttp.post (file:///srv/shared/code/icrustmem/playground/apps-latest-20261022/measurement/pic-http.mjs:49:46)\n    at async PocketIcClient.queryCall (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client.js:123:21)\n    at async PocketIc.queryCall (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic.js:551:21)\n    at async actor.<computed> [as snapshot] (file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/worktree/ver1/tools/wire-client.mjs:114:80)\n    at async file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/focused-minima.mjs:85:88\n    at async Promise.all (index 1)\n    at async file:///srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/focused-minima.mjs:85:19",
+    "validCompletedRows": 8,
+    "source": "/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/minima-screen-03",
+    "shutdown": {
+      "time": "2026-10-22T18:04:27.949Z",
+      "serverPid": 4176065,
+      "temporaryDirectory": "/srv/shared/code/icrustmem/playground/forum-lab-20261022/measurement/.pic-HfjnXo",
+      "temporaryDirectoryRemoved": true,
+      "exitCode": 0,
+      "signal": null
+    },
+    "scope": "All eight control timing rows completed; only later parallel snapshot host call failed."
+  }
+]

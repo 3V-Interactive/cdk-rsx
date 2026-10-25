@@ -1,0 +1,34 @@
+--- before/access-canister/Cargo.lock
++++ after/access-canister/Cargo.lock
+@@ -142,6 +142,15 @@
+ ]
+ 
+ [[package]]
++name = "cdk-rsx-access-probe"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx",
++ "cdk-rsx-collections",
++ "cdk-rsx-store",
++]
++
++[[package]]
+ name = "cdk-rsx-collections"
+ version = "0.1.0"
+ dependencies = [
+@@ -170,15 +179,6 @@
+ name = "cdk-rsx-platform"
+ version = "0.1.0"
+ dependencies = [
+- "cdk-rsx-store",
+-]
+-
+-[[package]]
+-name = "cdk-rsx-access-probe"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx",
+- "cdk-rsx-collections",
+  "cdk-rsx-store",
+ ]
+ 

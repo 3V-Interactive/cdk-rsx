@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "9d11ebf648e8be5c561c91000ee257e24504c317e93d4fd942c60575ca096d47",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "8ed0bd3294979d9438e7211444246e73f2aef6b4ce4e9eeee3f7cf790bb292d7"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --lib --test hash_inline --test hash_map --test hash_clear --test scoped_hash --test new_collection_upgrades"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792236651821,
+  "exit_code": 0,
+  "finished_unix_ms": 1792236673549,
+  "log_sha256": "8868c8899b5bc03fb95d0463bb830f5b6efb89b1faac1d462d5c144389d0265e",
+  "passing_executions": 55
+}

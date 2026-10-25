@@ -1,0 +1,34 @@
+# Benchmark tools and reference controls
+
+For current measurement rules and selected recorded results, use
+[benchmark documentation](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/benchmarks.md) and the
+[research catalog](../research/benchmarks/README.md).
+
+These fixtures and tools belong to Newstack. SDK source and the canonical
+builder remain in [cdk-rsx](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/README.md); generic
+[PocketIC helpers](../tests/pocketic/README.md) belong to the factory. Run the commands in these guides from the Newstack
+repository root with `source tools/env.sh`.
+
+| Source | Purpose |
+| --- | --- |
+| [ForumX](https://github.com/Neutrinomic/forumx) | Standalone forum application with its own populated workloads, lifecycle tests and endpoint measurements |
+| [Minima](minima/README.md), [paper additions](minima-papers/README.md), [writes](minima-writes/README.md) | Fixed-width collections, sketches and complete mutation/build workloads |
+| [Minima graphs](minima-graph/README.md), [Nyxus graphs](nyxus-graph/README.md) | Exact graph work, lifecycle checks and bounded measurement scopes |
+| [Allocator affinity](allocator-affinity/README.md) | Explicit allocation-priority workload and profiles |
+| [tools](tools/) | Offline collection-report publishers and archive audits |
+| [four-way](four-way/README.md) | Historical comparison renderers, Wasm observer and upstream controls |
+| [app-scenarios](app-scenarios/README.md) | Historical endpoint renderers and reference protocol/control |
+| [retained-native](retained-native/README.md) | Offline rendering of earlier native-collection measurements |
+| [memory-scale](memory-scale/README.md) | Independent raw Wasm memory diagnostic |
+| [reference](reference/) | Imported Motoko reference sources, harnesses and measured samples |
+
+The previous encoded Store benchmark executables are removed. Current complete
+workload runners live in [rrt/tools](../rrt/tools/); current collection operation
+matrices still need fresh qualification. Historical measurements and build
+captures are in the [archive](../research/archive/benchmarks/README.md), with
+attempts explained in [experiments](../research/experiments/README.md).
+
+The obsolete encoded collection-API inventory and shard tooling is preserved in
+[its source archive](../research/archive/tools/2026-10-25-encoded-collection-api/README.md).
+It depends on removed scoped bindings and fixture runners. The ordinary offline
+report publishers and reference controls listed above remain maintained here.

@@ -1,0 +1,576 @@
+//! One coalesced controller, serial fresh-message continuations and parallel peer I/O.
+//! Host callbacks operate directly on the canister-local heap services.
+use crate::transport::TransportKind as Kind;
+use crate::{
+    Acknowledgement, Exchange, Priority, Runtime,
+    scheduler::{Driver, Readiness, Step, WakePlan},
+};
+use cdk_rsx_common::Result;
+use cdk_rsx_store::{ReadScope, Scope, Store};
+use cdk_rsx_timers::TimerId;
+use std::{
+    cell::{Cell, RefCell},
+    rc::{Rc, Weak},
+    time::Duration,
+};
+
+/// Evidence about physical delivery, separate from a usable transport ACK.
+///
+/// `SYS_UNKNOWN` and abandonment retain possible late request/callee work even
+/// though the IC delivers at most one response callback to the caller.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhysicalDisposition {
+    NotDispatched,
+    ReplyReceived,
+    DefiniteReject,
+    UnknownOrAbandoned,
+}
+impl PhysicalDisposition {
+    /// Whether this event proves the current delivery reservation may retire.
+    /// This does not acknowledge a frame or establish its business outcome.
+    pub const fn retires_delivery_debt(self) -> bool {
+        matches!(
+            self,
+            Self::NotDispatched | Self::ReplyReceived | Self::DefiniteReject
+        )
+    }
+
+    /// Classify the raw call result before decoding can erase its provenance.
+    pub fn from_call_failure(error: &cdk_rsx::call::CallFailed) -> Self {
+        use cdk_rsx::call::CallFailed;
+        match error {
+            CallFailed::ResponseLimitExceeded(_) => Self::ReplyReceived,
+            CallFailed::InsufficientLiquidCycleBalance(_) | CallFailed::CallPerformFailed(_) => {
+                Self::NotDispatched
+            }
+            CallFailed::CallRejected(rejection) => {
+                rejected_disposition(rejection.raw_reject_code(), rejection.is_cleanup())
+            }
+        }
+    }
+}
+fn rejected_disposition(code: u32, cleanup: bool) -> PhysicalDisposition {
+    if !cleanup && matches!(code, 1..=5) {
+        PhysicalDisposition::DefiniteReject
+    } else {
+        PhysicalDisposition::UnknownOrAbandoned
+    }
+}
+fn decode_reply(bytes: &[u8]) -> (Option<Acknowledgement>, PhysicalDisposition) {
+    let ack = cdk_rsx::wire::decode_response::<Acknowledgement>(
+        crate::wire::RECEIVE_METHOD_ID,
+        bytes,
+        crate::wire::ACK_LIMITS,
+    )
+    .ok();
+    (ack, PhysicalDisposition::ReplyReceived)
+}
+
+/// Host integration over one borrowed actor frame. No callback retains it.
+pub trait Host: 'static {
+    fn receive(
+        &self,
+        scope: &Scope<'_>,
+        sender: cdk_rsx::Principal,
+        batch: crate::wire::BatchRef<'_>,
+        now: u64,
+    ) -> Result<Acknowledgement>;
+    fn process(&self, scope: &Scope<'_>, priority: Priority, now: u64) -> Result<bool>;
+    fn fanout(&self, scope: &Scope<'_>, now: u64) -> Result<bool>;
+    fn prepare(&self, scope: &Scope<'_>, priority: Priority, now: u64) -> Result<Option<Exchange>>;
+    fn finish(
+        &self,
+        scope: &Scope<'_>,
+        exchange: &mut Exchange,
+        ack: Option<Acknowledgement>,
+        disposition: PhysicalDisposition,
+        now: u64,
+    ) -> Result<()>;
+}
+thread_local! {static CONTROLLER:RefCell<Option<Rc<Controller>>>=const{RefCell::new(None)};}
+struct Controller {
+    store: Store,
+    host: Rc<dyn Host>,
+    runtime: Rc<Runtime>,
+    immediate: RefCell<Option<TimerId>>,
+    deadline: RefCell<Option<(u64, TimerId)>>,
+    pumping: Cell<bool>,
+    continuing: Cell<bool>,
+}
+fn checked<T>(r: Result<T>) -> T {
+    r.unwrap_or_else(|e| cdk_rsx::trap(format!("Reactor failure: {e:?}")))
+}
+// The only frame-opening boundaries are controller entry and callback completion.
+// Driver/Host calls below reuse the supplied capability and never open a frame.
+fn write_frame<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<R>) -> Result<R> {
+    store.with(|scope| Ok(f(scope)))?
+}
+fn read_frame<R>(store: &Store, f: impl for<'s> FnOnce(&ReadScope<'s>) -> Result<R>) -> Result<R> {
+    store.read(|scope| Ok(f(scope)))?
+}
+pub fn start(store: Store, host: Rc<dyn Host>, runtime: Rc<Runtime>) {
+    let c = Rc::new(Controller {
+        store,
+        host,
+        runtime,
+        immediate: RefCell::new(None),
+        deadline: RefCell::new(None),
+        pumping: Cell::new(false),
+        continuing: Cell::new(false),
+    });
+    CONTROLLER.with_borrow_mut(|slot| {
+        assert!(slot.is_none(), "Reactor controller already installed");
+        *slot = Some(c.clone());
+    });
+    let weak = Rc::downgrade(&c);
+    c.runtime.scheduler.set_wake(Rc::new(move || {
+        if let Some(c) = weak.upgrade() {
+            c.request_wake();
+        }
+    }));
+    for kind in [Kind::Receive, Kind::Send, Kind::Publish] {
+        let lease = c.runtime.scheduler.register(
+            Rc::new(TransportDriver {
+                controller: Rc::downgrade(&c),
+                kind,
+            }),
+            matches!(kind, Kind::Send),
+        );
+        c.runtime.add_lease(kind, lease);
+    }
+    c.arm(checked(read_frame(&c.store, |scope| {
+        Ok(c.runtime.scheduler.refresh(scope, cdk_rsx::api::time()))
+    })));
+}
+pub fn receive(sender: cdk_rsx::Principal, batch: crate::wire::BatchRef<'_>) -> Acknowledgement {
+    let c = controller();
+    checked(write_frame(&c.store, |scope| {
+        c.host.receive(scope, sender, batch, cdk_rsx::api::time())
+    }))
+}
+pub fn receive_wire(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
+    let batch = cdk_rsx::wire::decode_request(
+        crate::wire::RECEIVE_METHOD_ID,
+        bytes,
+        crate::wire::PAYLOAD_LIMITS,
+    )
+    .unwrap_or_else(|_| cdk_rsx::trap("Invalid Reactor Wire batch"));
+    let ack = receive(sender, batch);
+    cdk_rsx::wire::encode_response(
+        crate::wire::RECEIVE_METHOD_ID,
+        &ack,
+        crate::wire::ACK_LIMITS,
+    )
+    .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire acknowledgement encoding failed"))
+}
+pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
+    cdk_rsx::wire::decode_request::<()>(
+        crate::wire::TURN_METHOD_ID,
+        bytes,
+        crate::wire::TURN_LIMITS,
+    )
+    .unwrap_or_else(|_| cdk_rsx::trap("Invalid Reactor Wire continuation"));
+    cdk_rsx::wire::encode_response(
+        crate::wire::TURN_METHOD_ID,
+        &turn(),
+        crate::wire::TURN_LIMITS,
+    )
+    .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire continuation encoding failed"))
+}
+/// Only the installed controller's guarded self-call endpoint invokes this.
+pub fn turn() -> bool {
+    controller().run_turn()
+}
+/// Actual controller state, including scheduled timer and in-flight continuation.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ControllerStats {
+    pub immediate_armed: bool,
+    pub deadline_armed: bool,
+    pub pumping: bool,
+    pub continuing: bool,
+}
+pub fn stats() -> ControllerStats {
+    CONTROLLER.with_borrow(|slot| {
+        slot.as_ref()
+            .map_or_else(ControllerStats::default, |c| ControllerStats {
+                immediate_armed: c.immediate.borrow().is_some(),
+                deadline_armed: c.deadline.borrow().is_some(),
+                pumping: c.pumping.get(),
+                continuing: c.continuing.get(),
+            })
+    })
+}
+/// Detach the old controller and its scheduled futures before service Drop.
+pub fn shutdown() -> Result<()> {
+    let state = stats();
+    if state.pumping || state.continuing {
+        return Err(cdk_rsx_common::Error::InvalidInput(
+            "Reactor controller is physically active",
+        ));
+    }
+    CONTROLLER.with_borrow(|saved| -> Result<()> {
+        if let Some(controller) = saved {
+            read_frame(&controller.store, |scope| {
+                controller.runtime.view(scope).assert_drained()
+            })?;
+        }
+        Ok(())
+    })?;
+    let controller = CONTROLLER.with_borrow_mut(Option::take);
+    if let Some(controller) = controller {
+        controller.runtime.scheduler.clear_wake();
+        let immediate = controller.immediate.borrow_mut().take();
+        let deadline = controller.deadline.borrow_mut().take();
+        if let Some(id) = immediate {
+            cdk_rsx_timers::clear_timer(id);
+        }
+        if let Some((_, id)) = deadline {
+            cdk_rsx_timers::clear_timer(id);
+        }
+        controller.runtime.shutdown()?;
+    }
+    Ok(())
+}
+/// Allocation-free inspection for the root's explicit transient inventory.
+pub fn is_shutdown() -> bool {
+    CONTROLLER.with_borrow(Option::is_none)
+}
+fn controller() -> Rc<Controller> {
+    CONTROLLER.with_borrow(|v| v.as_ref().expect("Reactor runtime not restored").clone())
+}
+impl Controller {
+    fn request_wake(self: &Rc<Self>) {
+        if self.pumping.get() || self.continuing.get() || self.immediate.borrow().is_some() {
+            return;
+        }
+        let c = self.clone();
+        let id = cdk_rsx_timers::set_timer(Duration::ZERO, async move {
+            c.immediate.borrow_mut().take();
+            c.pump().await;
+        });
+        *self.immediate.borrow_mut() = Some(id);
+    }
+    fn arm(self: &Rc<Self>, plan: WakePlan) {
+        if plan.immediate && !self.continuing.get() {
+            self.request_wake();
+        } else if let Some(id) = self.immediate.borrow_mut().take() {
+            cdk_rsx_timers::clear_timer(id);
+        }
+        if self.deadline.borrow().as_ref().map(|v| v.0) == plan.deadline {
+            return;
+        }
+        if let Some((_, id)) = self.deadline.borrow_mut().take() {
+            cdk_rsx_timers::clear_timer(id);
+        }
+        if let Some(at) = plan.deadline {
+            let c = self.clone();
+            let id = cdk_rsx_timers::set_timer(
+                Duration::from_nanos(at.saturating_sub(cdk_rsx::api::time())),
+                async move {
+                    c.deadline.borrow_mut().take();
+                    if !c.continuing.get() {
+                        c.pump().await;
+                    }
+                },
+            );
+            *self.deadline.borrow_mut() = Some((at, id));
+        }
+    }
+    fn run_turn(self: &Rc<Self>) -> bool {
+        if self.pumping.replace(true) {
+            return false;
+        }
+        let plan = checked(crate::profile::measure(
+            crate::profile::Phase::ControllerTurn,
+            || {
+                write_frame(&self.store, |scope| {
+                    self.runtime.scheduler.run(scope, cdk_rsx::api::time, || {
+                        cdk_rsx::api::performance_counter(0)
+                    })
+                })
+            },
+        ));
+        self.pumping.set(false);
+        self.arm(plan);
+        plan.immediate
+    }
+    async fn pump(self: Rc<Self>) {
+        if self.continuing.replace(true) {
+            return;
+        }
+        let mut reset = ControllerReset {
+            controller: self.clone(),
+            active: true,
+        };
+        let mut full = self.run_turn();
+        while full {
+            let bytes = cdk_rsx::wire::encode_request(
+                crate::wire::TURN_METHOD_ID,
+                &(),
+                crate::wire::TURN_LIMITS,
+            )
+            .expect("Reactor Wire continuation request");
+            let call = cdk_rsx::call::Call::bounded_wait(self.runtime.canister, "reactor_turn")
+                .with_raw_args(&bytes);
+            full = match call.await {
+                Ok(response) => cdk_rsx::wire::decode_response::<bool>(
+                    crate::wire::TURN_METHOD_ID,
+                    &response.into_bytes(),
+                    crate::wire::TURN_LIMITS,
+                )
+                .unwrap_or(false),
+                Err(_) => false,
+            };
+        }
+        reset.finish();
+    }
+}
+struct ControllerReset {
+    controller: Rc<Controller>,
+    active: bool,
+}
+impl ControllerReset {
+    fn finish(&mut self) {
+        if !self.active {
+            return;
+        }
+        self.active = false;
+        self.controller.continuing.set(false);
+        self.controller.pumping.set(false);
+        self.controller
+            .arm(checked(read_frame(&self.controller.store, |scope| {
+                Ok(self
+                    .controller
+                    .runtime
+                    .scheduler
+                    .refresh(scope, cdk_rsx::api::time()))
+            })));
+    }
+}
+impl Drop for ControllerReset {
+    fn drop(&mut self) {
+        self.finish();
+    }
+}
+struct TransportDriver {
+    controller: Weak<Controller>,
+    kind: Kind,
+}
+impl Driver for TransportDriver {
+    fn owner(&self) -> bool {
+        self.controller.strong_count() > 0
+    }
+    fn readiness(&self, scope: &ReadScope<'_>, now: u64) -> Readiness {
+        let Some(c) = self.controller.upgrade() else {
+            return Readiness::default();
+        };
+        checked(c.runtime.view(scope).readiness(self.kind, now))
+    }
+    fn step(&self, scope: &Scope<'_>, p: Priority, now: u64) -> Result<Step> {
+        let Some(c) = self.controller.upgrade() else {
+            return Ok(Step::done(Readiness::default()));
+        };
+        let mut launched = false;
+        match self.kind {
+            Kind::Receive => {
+                c.host.process(scope, p, now)?;
+            }
+            Kind::Publish => {
+                c.host.fanout(scope, now)?;
+            }
+            Kind::Send => {
+                if let Some(exchange) = c.host.prepare(scope, p, now)? {
+                    launched = true;
+                    let host = c.host.clone();
+                    let store = c.store.clone();
+                    cdk_rsx::futures::spawn_migratory(async move {
+                        let mut guard = ExchangeGuard {
+                            store,
+                            host,
+                            exchange: Some(exchange),
+                        };
+                        let exchange = guard.exchange.as_ref().unwrap();
+                        let packet =
+                            crate::profile::measure(crate::profile::Phase::WireEncode, || {
+                                cdk_rsx::wire::encode_request(
+                                    crate::wire::RECEIVE_METHOD_ID,
+                                    &exchange.batch,
+                                    crate::wire::PAYLOAD_LIMITS,
+                                )
+                                .expect("bounded Reactor Wire batch")
+                            });
+                        let call = cdk_rsx::call::Call::bounded_wait(
+                            exchange.destination,
+                            "reactor_receive",
+                        )
+                        .change_timeout(exchange.timeout_millis.div_ceil(1000))
+                        .with_raw_args(&packet);
+                        let (ack, disposition) = match call.await {
+                            Ok(response) => {
+                                crate::profile::measure(crate::profile::Phase::WireDecode, || {
+                                    decode_reply(&response.into_bytes())
+                                })
+                            }
+                            Err(error) => (None, PhysicalDisposition::from_call_failure(&error)),
+                        };
+                        guard.finish(ack, disposition);
+                    });
+                }
+            }
+        }
+        Ok(Step {
+            readiness: self.readiness(&scope.read_only(), now),
+            launched,
+        })
+    }
+}
+struct ExchangeGuard {
+    store: Store,
+    host: Rc<dyn Host>,
+    exchange: Option<Exchange>,
+}
+impl ExchangeGuard {
+    fn finish(&mut self, ack: Option<Acknowledgement>, disposition: PhysicalDisposition) {
+        if let Some(exchange) = self.exchange.as_mut() {
+            checked(write_frame(&self.store, |scope| {
+                self.host
+                    .finish(scope, exchange, ack, disposition, cdk_rsx::api::time())
+            }));
+            self.exchange.take();
+        }
+    }
+}
+impl Drop for ExchangeGuard {
+    fn drop(&mut self) {
+        self.finish(None, PhysicalDisposition::UnknownOrAbandoned);
+    }
+}
+
+#[cfg(test)]
+mod physical_completion_tests {
+    use super::*;
+    use cdk_rsx::call::{
+        CallFailed, CallPerformFailed, CallRejected, InsufficientLiquidCycleBalance,
+        ResponseLimitExceeded,
+    };
+
+    #[test]
+    fn known_rejects_finish_delivery_without_becoming_business_acks() {
+        for code in 1..=5 {
+            let error =
+                CallFailed::CallRejected(CallRejected::with_rejection(code, "peer reject".into()));
+            assert_eq!(
+                PhysicalDisposition::from_call_failure(&error),
+                PhysicalDisposition::DefiniteReject
+            );
+        }
+    }
+
+    #[test]
+    fn unknown_rejects_keep_the_delivery_tail_reservation() {
+        for code in [0, 6, 7, u32::MAX] {
+            let error =
+                CallFailed::CallRejected(CallRejected::with_rejection(code, "unclassified".into()));
+            assert_eq!(
+                PhysicalDisposition::from_call_failure(&error),
+                PhysicalDisposition::UnknownOrAbandoned
+            );
+        }
+    }
+
+    #[test]
+    fn cleanup_origin_never_turns_a_placeholder_code_into_a_terminal_reject() {
+        for code in [0, 1, 2, 3, 4, 5, 6, 7, u32::MAX] {
+            assert_eq!(
+                rejected_disposition(code, true),
+                PhysicalDisposition::UnknownOrAbandoned
+            );
+        }
+    }
+
+    #[test]
+    fn failures_before_dispatch_can_retire_the_reserved_delivery() {
+        for error in [
+            CallFailed::InsufficientLiquidCycleBalance(InsufficientLiquidCycleBalance {
+                available: 1,
+                required: 2,
+            }),
+            CallFailed::CallPerformFailed(CallPerformFailed),
+        ] {
+            assert_eq!(
+                PhysicalDisposition::from_call_failure(&error),
+                PhysicalDisposition::NotDispatched
+            );
+        }
+    }
+
+    #[test]
+    fn local_response_size_rejection_still_means_a_reply_was_received() {
+        let error = CallFailed::ResponseLimitExceeded(ResponseLimitExceeded {
+            actual: 1024,
+            limit: 512,
+        });
+        assert_eq!(
+            PhysicalDisposition::from_call_failure(&error),
+            PhysicalDisposition::ReplyReceived
+        );
+    }
+
+    #[test]
+    fn valid_ack_variants_preserve_transport_meaning_independently_of_delivery() {
+        for ack in [
+            Acknowledgement::Accepted(vec![crate::wire::Prefix {
+                priority: Priority::Interactive,
+                accepted: 17,
+            }]),
+            Acknowledgement::Rejected(crate::wire::Rejection::Unauthorized),
+        ] {
+            let bytes = cdk_rsx::wire::encode_response(
+                crate::wire::RECEIVE_METHOD_ID,
+                &ack,
+                crate::wire::ACK_LIMITS,
+            )
+            .unwrap();
+            assert_eq!(
+                decode_reply(&bytes),
+                (Some(ack), PhysicalDisposition::ReplyReceived)
+            );
+        }
+    }
+
+    #[test]
+    fn malformed_and_wrong_method_replies_retire_delivery_without_an_ack() {
+        let ack = Acknowledgement::Accepted(Vec::new());
+        let wrong_method = cdk_rsx::wire::encode_response(
+            crate::wire::TURN_METHOD_ID,
+            &ack,
+            crate::wire::ACK_LIMITS,
+        )
+        .unwrap();
+        let mut trailing = cdk_rsx::wire::encode_response(
+            crate::wire::RECEIVE_METHOD_ID,
+            &ack,
+            crate::wire::ACK_LIMITS,
+        )
+        .unwrap();
+        trailing.push(0);
+        for bytes in [Vec::new(), vec![0], wrong_method, trailing] {
+            assert_eq!(
+                decode_reply(&bytes),
+                (None, PhysicalDisposition::ReplyReceived)
+            );
+        }
+    }
+
+    #[test]
+    fn delivery_retirement_requires_positive_classification() {
+        for disposition in [
+            PhysicalDisposition::NotDispatched,
+            PhysicalDisposition::ReplyReceived,
+            PhysicalDisposition::DefiniteReject,
+        ] {
+            assert!(disposition.retires_delivery_debt());
+        }
+        assert!(!PhysicalDisposition::UnknownOrAbandoned.retires_delivery_debt());
+    }
+}

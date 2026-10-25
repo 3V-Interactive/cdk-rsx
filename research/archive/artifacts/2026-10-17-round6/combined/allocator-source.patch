@@ -1,0 +1,247 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -300,7 +300,35 @@
+         Ok(payload)
+     }
+     pub(super) fn release_private(&mut self, resource: ResourceId, payload: u64) -> Result<()> {
++        self.release_private_batch(resource, &[payload])
++    }
++    pub(super) fn release_private_batch(
++        &mut self,
++        resource: ResourceId,
++        payloads: &[u64],
++    ) -> Result<()> {
++        if payloads.is_empty() {
++            return Ok(());
++        }
+         let storage = self.descriptor_field(resource, false, |d| d.storage)?;
++        let mut bytes = 0u64;
++        for &payload in payloads {
++            let stride = self.release_private_slot_admitted(resource, payload, storage)?;
++            bytes = bytes.checked_add(stride).ok_or(Error::Overflow)?;
++        }
++        // No caller observes the intermediate totals. Slot liveness and slab
++        // transitions are immediate; a reclaimed empty slab accounts for zero
++        // live slots. Publish aggregate counters and invalidate cursors before
++        // returning, including when the final slot retained a warm empty slab.
++        self.sub_counters(H_PRIVATE_SLOTS, payloads.len() as u64, bytes)?;
++        self.pool_revision(resource)
++    }
++    fn release_private_slot_admitted(
++        &mut self,
++        resource: ResourceId,
++        payload: u64,
++        storage: Storage,
++    ) -> Result<u64> {
+         if Storage::of_address(payload) != storage {
+             return Err(Error::WrongOwner);
+         }
+@@ -331,7 +359,6 @@
+         if slab.free == 0 {
+             self.add_available(slab.control, address)?;
+         }
+-        self.sub_counters(H_PRIVATE_SLOTS, 1, slab.stride)?;
+         if free == mask(slab.capacity) {
+             let empty_at = slab.control.offset + BLOCK_HEADER + C_EMPTY;
+             if self.store.u64(empty_at)? == 0 {
+@@ -356,7 +383,7 @@
+                 )?;
+             }
+         }
+-        self.pool_revision(resource)
++        Ok(slab.stride)
+     }
+     pub(super) fn account_pool_backing_free(&mut self, id: BlockId, block: &Block) -> Result<()> {
+         if block.flags == POOL_SLAB {
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -489,6 +489,16 @@
+     /// or return, and no borrowed payload may remain. Slot addresses can be
+     /// reused immediately and must never escape as application handles.
+     unsafe fn free_private_slot(&mut self, resource: ResourceId, address: u64) -> Result<()>;
++    /// Release a caller-bounded batch of internal slots. Each slot loses
++    /// liveness immediately; shared counters and cursor revision publish before
++    /// return. Empty batches do nothing. Adapters must forward this method to
++    /// preserve batching performance.
++    ///
++    /// # Safety
++    /// Every address must satisfy [`Self::free_private_slot`]'s live-slot and
++    /// link-removal invariant. Release each slot's owned references before this
++    /// call. Addresses must be distinct; no borrowed payload may remain.
++    unsafe fn free_private_slots(&mut self, resource: ResourceId, addresses: &[u64]) -> Result<()>;
+     /// Replace non-reference bytes in one admitted fixed object. Trusted typed
+     /// callers remain responsible for reference accounting and field validity.
+     fn write_object_bytes(
+@@ -3135,6 +3145,11 @@
+     }
+     unsafe fn free_private_slot(&mut self, resource: ResourceId, address: u64) -> Result<()> {
+         mutation(self, |store| store.release_private(resource, address))
++    }
++    unsafe fn free_private_slots(&mut self, resource: ResourceId, addresses: &[u64]) -> Result<()> {
++        mutation(self, |store| {
++            store.release_private_batch(resource, addresses)
++        })
+     }
+     unsafe fn write_private_blocks(
+         &mut self,
+--- a/ver1/crates/cdk-rsx-store/src/module/migration.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/migration.rs
+@@ -248,6 +248,10 @@
+         // SAFETY: ownership restrictions and the caller's link invariant survive forwarding.
+         unsafe { self.inner.free_private_slot(resource, offset) }
+     }
++    unsafe fn free_private_slots(&mut self, resource: ResourceId, addresses: &[u64]) -> Result<()> {
++        // SAFETY: the caller's live-slot and reference proofs survive forwarding.
++        unsafe { self.inner.free_private_slots(resource, addresses) }
++    }
+     unsafe fn write_private_blocks(
+         &mut self,
+         resource: ResourceId,
+@@ -524,6 +528,11 @@
+         self.require_birth(resource)?;
+         // SAFETY: ownership restrictions and the caller's link invariant survive forwarding.
+         unsafe { self.inner.free_private_slot(resource, offset) }
++    }
++    unsafe fn free_private_slots(&mut self, resource: ResourceId, addresses: &[u64]) -> Result<()> {
++        self.require_birth(resource)?;
++        // SAFETY: the caller's live-slot and reference proofs survive forwarding.
++        unsafe { self.inner.free_private_slots(resource, addresses) }
+     }
+     unsafe fn write_private_blocks(
+         &mut self,
+--- a/ver1/crates/cdk-rsx-bench/src/bin/locality.rs
++++ b/ver1/crates/cdk-rsx-bench/src/bin/locality.rs
+@@ -523,6 +523,22 @@
+             self.inner.free_private_slot(resource, address)?;
+         }
+         self.catalog.private_slots.remove(&address);
++        Ok(())
++    }
++    unsafe fn free_private_slots(&mut self, resource: ResourceId, addresses: &[u64]) -> Result<()> {
++        for address in addresses {
++            let allocation = self
++                .catalog
++                .private_slots
++                .get(address)
++                .expect("private free omitted slot registration");
++            assert_eq!(allocation.resource, resource);
++        }
++        // SAFETY: forward the caller's unchanged live-slot and reference proofs.
++        unsafe { self.inner.free_private_slots(resource, addresses)? };
++        for address in addresses {
++            self.catalog.private_slots.remove(address);
++        }
+         Ok(())
+     }
+     fn write_object_bytes(
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -21,6 +21,44 @@
+ const ENTRY_HEADER: usize = 32;
+ const MAX_KEY: usize = 512;
+ const MAX_VALUE: usize = 4096;
++
++// Clearing retains only these bounded addresses while traversing the directory.
++// References are released first; no callback or private-slot allocation occurs
++// before flush. This buffer owns no persistent state and never crosses a call.
++struct SlotReleases {
++    addresses: [u64; 64],
++    len: usize,
++}
++impl SlotReleases {
++    fn new() -> Self {
++        Self {
++            addresses: [0; 64],
++            len: 0,
++        }
++    }
++    fn push<S: StoreWrite + ?Sized>(
++        &mut self,
++        store: &mut S,
++        resource: ResourceId,
++        address: u64,
++    ) -> Result<()> {
++        self.addresses[self.len] = address;
++        self.len += 1;
++        if self.len == self.addresses.len() {
++            self.flush(store, resource)?;
++        }
++        Ok(())
++    }
++    fn flush<S: StoreWrite + ?Sized>(&mut self, store: &mut S, resource: ResourceId) -> Result<()> {
++        if self.len != 0 {
++            // SAFETY: traversal queues each live slot once, after releasing its
++            // reference ledger. Ancestors remove obsolete links before return.
++            unsafe { store.free_private_slots(resource, &self.addresses[..self.len])? };
++            self.len = 0;
++        }
++        Ok(())
++    }
++}
+ 
+ /// An owning, unordered map. A handle is a resource identity, never a pointer.
+ pub struct HashMap<K, V> {
+@@ -1098,6 +1136,7 @@
+         link: Link,
+         depth: usize,
+         remaining: &mut usize,
++        releases: &mut SlotReleases,
+     ) -> Result<bool> {
+         let empty = match self.read_node(store, link)? {
+             Node::Leaf(mut groups) => {
+@@ -1107,7 +1146,14 @@
+                     };
+                     let entry = group.head;
+                     let header = self.read_header(store, entry)?;
+-                    self.release_entry(store, entry, header)?;
++                    for id in self.entry_refs(store, entry, header)? {
++                        store.release(self.id, id)?;
++                    }
++                    if entry.incarnation == 0 {
++                        releases.push(store, self.id, entry.address)?;
++                    } else {
++                        store.free(self.id, entry.block())?;
++                    }
+                     group.head = header.next;
+                     if group.head.is_none() {
+                         groups.pop();
+@@ -1131,7 +1177,13 @@
+                         break;
+                     }
+                     if *child != 0
+-                        && self.clear_node(store, Link::Child(*child), depth + 1, remaining)?
++                        && self.clear_node(
++                            store,
++                            Link::Child(*child),
++                            depth + 1,
++                            remaining,
++                            releases,
++                        )?
+                     {
+                         *child = 0;
+                         changed = true;
+@@ -1150,9 +1202,8 @@
+         if empty {
+             match link {
+                 Link::Root(block) => store.free(self.id, block)?,
+-                // SAFETY: this admitted, live child is fully drained. No
+-                // borrowed bytes survive; the caller removes its parent link.
+-                Link::Child(address) => unsafe { store.free_private_slot(self.id, address)? },
++                // This live child is drained; its caller removes the parent link.
++                Link::Child(address) => releases.push(store, self.id, address)?,
+             }
+         }
+         Ok(empty)
+@@ -1171,9 +1222,11 @@
+                 return Ok(0);
+             };
+             let mut remaining = budget;
+-            if self.clear_node(store, Link::Root(root), 0, &mut remaining)? {
++            let mut releases = SlotReleases::new();
++            if self.clear_node(store, Link::Root(root), 0, &mut remaining, &mut releases)? {
+                 meta.root = None;
+             }
++            releases.flush(store, self.id)?;
+             let removed = (budget - remaining) as u64;
+             meta.len -= removed;
+             store.set_meta(self.id, meta)?;

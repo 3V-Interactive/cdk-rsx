@@ -1,0 +1,10 @@
+{
+  "status": "PASS_STORED_MEMBER_HASHES",
+  "archive": "minima-writes-2026-10-22.tar.xz",
+  "bytes": 24082156,
+  "sha256": "742efd151ac26e43c58576dd31965dd15ec9526fe22803004b2f313b967cb1bf",
+  "members": 11359,
+  "derivedTraces": 2547,
+  "executionRecords": 69511,
+  "scope": "Fresh write baseline156, selected Main-v3 156+426, intermediate Main-v2 156+426, initial C426/failed131, prior retry144 and initial failed native/build/capture history. Only top-level trace modules omitted. All other parsed trace values preserved. Large raw/debug/source wrappers and server binaries remain at pinned ignored paths. Old426 controls are referenced by exact hashes without repackaging. This verifies stored bytes, not full raw-auditor/source/environment reconstruction."
+}

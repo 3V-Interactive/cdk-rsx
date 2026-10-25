@@ -1,0 +1,695 @@
+[
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "1",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "1",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "1",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "16",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "16",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "16",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_full",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "query_fields",
+      "128",
+      "2048"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_modify",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_full",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "scalar_fields",
+      "128",
+      "512"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_full",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/tmp/native-projection/fields.bin",
+      "owning_fields",
+      "128",
+      "128"
+    ],
+    "status": 0,
+    "binary_sha256": "06ce35b18ba5db81655a05444a24ffa276287267eb870312b4d2e40ff60c9dce"
+  }
+]

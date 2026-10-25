@@ -1,0 +1,23 @@
+{
+  "base_commit": "3c6aacb62e2199a9c9277ce7dd85db4db698b943",
+  "initial_composition_sha256": "c31478186c9d6bea464cf94e54f4b363ee09e084d2d41a6f279651a69a9b283f",
+  "status": "Reviewed final production and host-only oracle delta; benchmark/publication source frozen",
+  "inputs": {
+    "research/experiments/2026-10-17-new-collections/bench/unordered-clear-host-followup.patch": "eb9fb96eaf2bd9197a6591c3da0a409e9ed84a0c9dab42c342c73eb301af4036",
+    "research/experiments/2026-10-17-new-collections/bench/tooling-receipt.json": "60a0efaa57115e078468fe7213c9d83b35296e89bbe2d24c269bf65c3aa03465",
+    "research/artifacts/2026-10-17-new-collections/bench-source-final.json": "88044576ab35a627d503aa6aaa6501d5b32b761117c77067d11dd151ae30ea80",
+    "research/artifacts/2026-10-17-new-collections/reporting-policy.json": "fe1a23ab487d6f261a44fdce1eea4007d28d4cad81c5dcb6b32f627e913ee56e"
+  },
+  "benchmark_changed_inputs": [
+    "runner/src/api_cases/hash_map.rs",
+    "runner/src/api_cases/hash_set.rs",
+    "runner/src/api_cases/new_common.rs"
+  ],
+  "unchanged_application_source": "61b5904437c2bd90cb467f6289d6e52a31bf70f23fff9e5da2cd88c6f572dde0",
+  "counts": {
+    "benchmark_inputs": 411,
+    "samples": 8820,
+    "families": 13
+  },
+  "note": "The three host-only changes strengthen untimed unordered-clear survivor verification. No canister, Store, collection, protocol or timed operation changed. Expanded suite is an absolute-only baseline."
+}

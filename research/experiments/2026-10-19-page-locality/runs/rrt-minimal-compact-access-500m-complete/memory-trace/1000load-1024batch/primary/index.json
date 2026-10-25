@@ -1,0 +1,1085 @@
+{
+  "phase": "primary",
+  "rawArchived": false,
+  "replicated": {
+    "executions": 24887,
+    "instructions": 141874990862,
+    "pageAccessInstructions": 88767120000,
+    "access64": 572101,
+    "dirty64": 537488,
+    "errors": 0
+  },
+  "discarded": {
+    "executions": 801,
+    "instructions": 579310643,
+    "pageAccessInstructions": 520400000,
+    "access64": 6505,
+    "dirty64": 0,
+    "errors": 0
+  },
+  "byApi": {
+    "update": {
+      "executions": 21195,
+      "instructions": 113464868963,
+      "pageAccessInstructions": 61333440000,
+      "access64": 396765,
+      "dirty64": 369903,
+      "errors": 0,
+      "measured": true
+    },
+    "non replicated query": {
+      "executions": 801,
+      "instructions": 579310643,
+      "pageAccessInstructions": 520400000,
+      "access64": 6505,
+      "dirty64": 0,
+      "errors": 0,
+      "measured": false
+    },
+    "global timer": {
+      "executions": 497,
+      "instructions": 400080874,
+      "pageAccessInstructions": 388000000,
+      "access64": 2425,
+      "dirty64": 2425,
+      "errors": 0,
+      "measured": true
+    },
+    "reply callback": {
+      "executions": 3195,
+      "instructions": 28010041025,
+      "pageAccessInstructions": 27045680000,
+      "access64": 172911,
+      "dirty64": 165160,
+      "errors": 0,
+      "measured": true
+    }
+  },
+  "files": [
+    {
+      "cell": 0,
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "path": null,
+      "rawBytes": 811508,
+      "rawSha256": "cd3259f68459ac2e3b820121810aed62f8559b9fc6f4817e518859823f17b477",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1550,
+        "instructions": 8790200967,
+        "pageAccessInstructions": 5460640000,
+        "access64": 35203,
+        "dirty64": 33055,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 37124758,
+        "pageAccessInstructions": 33440000,
+        "access64": 418,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1322,
+          "instructions": 7159338682,
+          "pageAccessInstructions": 3890880000,
+          "access64": 25130,
+          "dirty64": 23506,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 37124758,
+          "pageAccessInstructions": 33440000,
+          "access64": 418,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 25864426,
+          "pageAccessInstructions": 25120000,
+          "access64": 157,
+          "dirty64": 157,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 197,
+          "instructions": 1604997859,
+          "pageAccessInstructions": 1544640000,
+          "access64": 9916,
+          "dirty64": 9392,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 3,
+      "lastSequence": 25648
+    },
+    {
+      "cell": 1,
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "path": null,
+      "rawBytes": 820480,
+      "rawSha256": "44d134c83c4ee789c2dd55a895b350c1408d86844248b5b4af7d43b874368a02",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1550,
+        "instructions": 8849378906,
+        "pageAccessInstructions": 5523840000,
+        "access64": 35616,
+        "dirty64": 33432,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 35588028,
+        "pageAccessInstructions": 31840000,
+        "access64": 398,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1321,
+          "instructions": 7128953982,
+          "pageAccessInstructions": 3864320000,
+          "access64": 25009,
+          "dirty64": 23295,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 35588028,
+          "pageAccessInstructions": 31840000,
+          "access64": 398,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 26051776,
+          "pageAccessInstructions": 25280000,
+          "access64": 158,
+          "dirty64": 158,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 197,
+          "instructions": 1694373148,
+          "pageAccessInstructions": 1634240000,
+          "access64": 10449,
+          "dirty64": 9979,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 1,
+      "lastSequence": 25686
+    },
+    {
+      "cell": 2,
+      "canisterId": "xbze6-vd777-77777-aaaba-cai",
+      "path": null,
+      "rawBytes": 822659,
+      "rawSha256": "ffdcb304a18655ae01ca09e0a530e2c07656bca7c09183ac92369e0a7f4f2027",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1565,
+        "instructions": 8909686043,
+        "pageAccessInstructions": 5589920000,
+        "access64": 36040,
+        "dirty64": 33834,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 34709978,
+        "pageAccessInstructions": 30960000,
+        "access64": 387,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1329,
+          "instructions": 7104157802,
+          "pageAccessInstructions": 3845440000,
+          "access64": 24891,
+          "dirty64": 23177,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 34709978,
+          "pageAccessInstructions": 30960000,
+          "access64": 387,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 26372128,
+          "pageAccessInstructions": 25600000,
+          "access64": 160,
+          "dirty64": 160,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 204,
+          "instructions": 1779156113,
+          "pageAccessInstructions": 1718880000,
+          "access64": 10989,
+          "dirty64": 10497,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 2,
+      "lastSequence": 25683
+    },
+    {
+      "cell": 3,
+      "canisterId": "xgyck-y3777-77777-aaabq-cai",
+      "path": null,
+      "rawBytes": 842090,
+      "rawSha256": "05a0c1a766e8df3a01c04147d351c5e26695ca9f4b8094d07de7a42ea205bc3d",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1565,
+        "instructions": 9082676160,
+        "pageAccessInstructions": 5767600000,
+        "access64": 37137,
+        "dirty64": 34958,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 38869358,
+        "pageAccessInstructions": 35120000,
+        "access64": 439,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1329,
+          "instructions": 7220816875,
+          "pageAccessInstructions": 3966800000,
+          "access64": 25655,
+          "dirty64": 23930,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 38869358,
+          "pageAccessInstructions": 35120000,
+          "access64": 439,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 26543754,
+          "pageAccessInstructions": 25760000,
+          "access64": 161,
+          "dirty64": 161,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 204,
+          "instructions": 1835315531,
+          "pageAccessInstructions": 1775040000,
+          "access64": 11321,
+          "dirty64": 10867,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 0,
+      "lastSequence": 25687
+    },
+    {
+      "cell": 4,
+      "canisterId": "xt7th-zt777-77777-aaaca-cai",
+      "path": null,
+      "rawBytes": 827248,
+      "rawSha256": "a39690a84feab27e83ca3221cf8b8de766cd90c21ce0c3963982cf67659cbf70",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1550,
+        "instructions": 8877449380,
+        "pageAccessInstructions": 5577520000,
+        "access64": 35940,
+        "dirty64": 33779,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 37754632,
+        "pageAccessInstructions": 34080000,
+        "access64": 426,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1322,
+          "instructions": 7091672479,
+          "pageAccessInstructions": 3852640000,
+          "access64": 24933,
+          "dirty64": 23225,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 37754632,
+          "pageAccessInstructions": 34080000,
+          "access64": 426,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 25236384,
+          "pageAccessInstructions": 24480000,
+          "access64": 153,
+          "dirty64": 153,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 197,
+          "instructions": 1760540517,
+          "pageAccessInstructions": 1700400000,
+          "access64": 10854,
+          "dirty64": 10401,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 182,
+      "lastSequence": 25652
+    },
+    {
+      "cell": 5,
+      "canisterId": "xu6vt-ul777-77777-aaacq-cai",
+      "path": null,
+      "rawBytes": 825759,
+      "rawSha256": "23bb6f4bdacf07a1041981ca174ebe95f8963cc1cd4b5bdded16d0ba7211543c",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1549,
+        "instructions": 8936789506,
+        "pageAccessInstructions": 5647040000,
+        "access64": 36376,
+        "dirty64": 34212,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 49,
+        "instructions": 36323020,
+        "pageAccessInstructions": 32720000,
+        "access64": 409,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1322,
+          "instructions": 7090688789,
+          "pageAccessInstructions": 3861840000,
+          "access64": 24955,
+          "dirty64": 23318,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 49,
+          "instructions": 36323020,
+          "pageAccessInstructions": 32720000,
+          "access64": 409,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 23929506,
+          "pageAccessInstructions": 23200000,
+          "access64": 145,
+          "dirty64": 145,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 197,
+          "instructions": 1822171211,
+          "pageAccessInstructions": 1762000000,
+          "access64": 11276,
+          "dirty64": 10749,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 181,
+      "lastSequence": 25594
+    },
+    {
+      "cell": 6,
+      "canisterId": "x556p-cd777-77777-aaada-cai",
+      "path": null,
+      "rawBytes": 812084,
+      "rawSha256": "69f4d7d87951c528c30b4d3f5673d27c55e4f1d8bdc2058d88dba4eae126eebe",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1560,
+        "instructions": 8750894384,
+        "pageAccessInstructions": 5478560000,
+        "access64": 35361,
+        "dirty64": 33121,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 34316566,
+        "pageAccessInstructions": 30640000,
+        "access64": 383,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1327,
+          "instructions": 6938250926,
+          "pageAccessInstructions": 3726880000,
+          "access64": 24135,
+          "dirty64": 22451,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 34316566,
+          "pageAccessInstructions": 30640000,
+          "access64": 383,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 24756826,
+          "pageAccessInstructions": 24000000,
+          "access64": 150,
+          "dirty64": 150,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 202,
+          "instructions": 1787886632,
+          "pageAccessInstructions": 1727680000,
+          "access64": 11076,
+          "dirty64": 10520,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 178,
+      "lastSequence": 25653
+    },
+    {
+      "cell": 7,
+      "canisterId": "x24y3-p3777-77777-aaadq-cai",
+      "path": null,
+      "rawBytes": 840233,
+      "rawSha256": "54df3f8d1af0828967d2c8041010a453a3862ea004211f6d2c45e60ac91c2358",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1569,
+        "instructions": 9036006641,
+        "pageAccessInstructions": 5761600000,
+        "access64": 37142,
+        "dirty64": 34878,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 38308932,
+        "pageAccessInstructions": 34560000,
+        "access64": 432,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1331,
+          "instructions": 7149879559,
+          "pageAccessInstructions": 3936560000,
+          "access64": 25462,
+          "dirty64": 23745,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 38308932,
+          "pageAccessInstructions": 34560000,
+          "access64": 432,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 25411892,
+          "pageAccessInstructions": 24640000,
+          "access64": 154,
+          "dirty64": 154,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 206,
+          "instructions": 1860715190,
+          "pageAccessInstructions": 1800400000,
+          "access64": 11526,
+          "dirty64": 10979,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 188,
+      "lastSequence": 25682
+    },
+    {
+      "cell": 8,
+      "canisterId": "wxs4v-at777-77777-aaaea-cai",
+      "path": null,
+      "rawBytes": 834499,
+      "rawSha256": "e8d994703b675a23fd1cb67ace4aa24b9780fc48754765c88d5b0787ff06c517",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1571,
+        "instructions": 8866572555,
+        "pageAccessInstructions": 5589600000,
+        "access64": 36040,
+        "dirty64": 33830,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 36067198,
+        "pageAccessInstructions": 32320000,
+        "access64": 404,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1332,
+          "instructions": 7082813799,
+          "pageAccessInstructions": 3866960000,
+          "access64": 25036,
+          "dirty64": 23301,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 36067198,
+          "pageAccessInstructions": 32320000,
+          "access64": 404,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 25103754,
+          "pageAccessInstructions": 24320000,
+          "access64": 152,
+          "dirty64": 152,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 207,
+          "instructions": 1758655002,
+          "pageAccessInstructions": 1698320000,
+          "access64": 10852,
+          "dirty64": 10377,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 345,
+      "lastSequence": 25684
+    },
+    {
+      "cell": 9,
+      "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+      "path": null,
+      "rawBytes": 821724,
+      "rawSha256": "70f447e6eea5e9048de7c2677a59bb2f80da1f48d5177e0b5f4ef14a4a189741",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1568,
+        "instructions": 8797738702,
+        "pageAccessInstructions": 5519520000,
+        "access64": 35568,
+        "dirty64": 33426,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 34234855,
+        "pageAccessInstructions": 30560000,
+        "access64": 382,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1331,
+          "instructions": 6978128208,
+          "pageAccessInstructions": 3761040000,
+          "access64": 24347,
+          "dirty64": 22666,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 34234855,
+          "pageAccessInstructions": 30560000,
+          "access64": 382,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 24276398,
+          "pageAccessInstructions": 23520000,
+          "access64": 147,
+          "dirty64": 147,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 206,
+          "instructions": 1795334096,
+          "pageAccessInstructions": 1734960000,
+          "access64": 11074,
+          "dirty64": 10613,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 358,
+      "lastSequence": 25657
+    },
+    {
+      "cell": 10,
+      "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+      "path": null,
+      "rawBytes": 811476,
+      "rawSha256": "201035460a3f7af2a552ee1cbfe67efe52124add1a52fe8d84bdec042637a8de",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1559,
+        "instructions": 8766370950,
+        "pageAccessInstructions": 5448160000,
+        "access64": 35104,
+        "dirty64": 32998,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 33993699,
+        "pageAccessInstructions": 30320000,
+        "access64": 379,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1326,
+          "instructions": 6957450182,
+          "pageAccessInstructions": 3700400000,
+          "access64": 23952,
+          "dirty64": 22303,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 33993699,
+          "pageAccessInstructions": 30320000,
+          "access64": 379,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 23636176,
+          "pageAccessInstructions": 22880000,
+          "access64": 143,
+          "dirty64": 143,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 202,
+          "instructions": 1785284592,
+          "pageAccessInstructions": 1724880000,
+          "access64": 11009,
+          "dirty64": 10552,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 367,
+      "lastSequence": 25658
+    },
+    {
+      "cell": 11,
+      "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+      "path": null,
+      "rawBytes": 805594,
+      "rawSha256": "50c4ce3e63ce3f0db8623850438d7ccad8526f2dbd51e4e4c7e15f65e50bb13a",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1545,
+        "instructions": 8789586578,
+        "pageAccessInstructions": 5429280000,
+        "access64": 34983,
+        "dirty64": 32883,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 48,
+        "instructions": 32487024,
+        "pageAccessInstructions": 28960000,
+        "access64": 362,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1320,
+          "instructions": 6967575038,
+          "pageAccessInstructions": 3668400000,
+          "access64": 23741,
+          "dirty64": 22114,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 48,
+          "instructions": 32487024,
+          "pageAccessInstructions": 28960000,
+          "access64": 362,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 29,
+          "instructions": 23752968,
+          "pageAccessInstructions": 23040000,
+          "access64": 144,
+          "dirty64": 144,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 196,
+          "instructions": 1798258572,
+          "pageAccessInstructions": 1737840000,
+          "access64": 11098,
+          "dirty64": 10625,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 377,
+      "lastSequence": 25504
+    },
+    {
+      "cell": 12,
+      "canisterId": "wlwge-xt777-77777-aaaga-cai",
+      "path": null,
+      "rawBytes": 803860,
+      "rawSha256": "a76afc8975be975be200c0f0621ba797d2d5b8bdf5902852f87d0f130095d6b7",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1545,
+        "instructions": 8724941469,
+        "pageAccessInstructions": 5325440000,
+        "access64": 34305,
+        "dirty64": 32263,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 49,
+        "instructions": 36007389,
+        "pageAccessInstructions": 32400000,
+        "access64": 405,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1321,
+          "instructions": 7034116849,
+          "pageAccessInstructions": 3695440000,
+          "access64": 23889,
+          "dirty64": 22304,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 49,
+          "instructions": 36007389,
+          "pageAccessInstructions": 32400000,
+          "access64": 405,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 24088682,
+          "pageAccessInstructions": 23360000,
+          "access64": 146,
+          "dirty64": 146,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 194,
+          "instructions": 1666735938,
+          "pageAccessInstructions": 1606640000,
+          "access64": 10270,
+          "dirty64": 9813,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 468,
+      "lastSequence": 25597
+    },
+    {
+      "cell": 13,
+      "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+      "path": null,
+      "rawBytes": 813041,
+      "rawSha256": "c58fccb41cd782b2ed14b0d608cfba3ad2e65b58d26cf60e7aa6af431672aaa3",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1547,
+        "instructions": 8899198097,
+        "pageAccessInstructions": 5528240000,
+        "access64": 35624,
+        "dirty64": 33479,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 49,
+        "instructions": 35928320,
+        "pageAccessInstructions": 32320000,
+        "access64": 404,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1321,
+          "instructions": 7099114438,
+          "pageAccessInstructions": 3789200000,
+          "access64": 24508,
+          "dirty64": 22857,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 49,
+          "instructions": 35928320,
+          "pageAccessInstructions": 32320000,
+          "access64": 404,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 25060986,
+          "pageAccessInstructions": 24320000,
+          "access64": 152,
+          "dirty64": 152,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 196,
+          "instructions": 1775022673,
+          "pageAccessInstructions": 1714720000,
+          "access64": 10964,
+          "dirty64": 10470,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 482,
+      "lastSequence": 25600
+    },
+    {
+      "cell": 14,
+      "canisterId": "wfulm-md777-77777-aaaha-cai",
+      "path": null,
+      "rawBytes": 833211,
+      "rawSha256": "d1b0083020e69f6cf32efce0eb49edbbec497a31014906b103e17789031620c0",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1554,
+        "instructions": 9069175878,
+        "pageAccessInstructions": 5723760000,
+        "access64": 36861,
+        "dirty64": 34686,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 50,
+        "instructions": 38883493,
+        "pageAccessInstructions": 35200000,
+        "access64": 440,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1324,
+          "instructions": 7321726062,
+          "pageAccessInstructions": 4037440000,
+          "access64": 26078,
+          "dirty64": 24390,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 50,
+          "instructions": 38883493,
+          "pageAccessInstructions": 35200000,
+          "access64": 440,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 26516590,
+          "pageAccessInstructions": 25760000,
+          "access64": 161,
+          "dirty64": 161,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 199,
+          "instructions": 1720933226,
+          "pageAccessInstructions": 1660560000,
+          "access64": 10622,
+          "dirty64": 10135,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 475,
+      "lastSequence": 25654
+    },
+    {
+      "cell": 15,
+      "canisterId": "wcvny-b3777-77777-aaahq-cai",
+      "path": null,
+      "rawBytes": 811445,
+      "rawSha256": "14b9b5eac64cdb1b02b46048766b562b3860668e7200e5e9fc071cedb03f6565",
+      "gzipSha256": null,
+      "replicated": {
+        "executions": 1540,
+        "instructions": 8728324646,
+        "pageAccessInstructions": 5396400000,
+        "access64": 34801,
+        "dirty64": 32654,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 51,
+        "instructions": 38713393,
+        "pageAccessInstructions": 34960000,
+        "access64": 437,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1317,
+          "instructions": 7140185293,
+          "pageAccessInstructions": 3869200000,
+          "access64": 25044,
+          "dirty64": 23321,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 51,
+          "instructions": 38713393,
+          "pageAccessInstructions": 34960000,
+          "access64": 437,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 32,
+          "instructions": 23478628,
+          "pageAccessInstructions": 22720000,
+          "access64": 142,
+          "dirty64": 142,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 191,
+          "instructions": 1564660725,
+          "pageAccessInstructions": 1504480000,
+          "access64": 9615,
+          "dirty64": 9191,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 502,
+      "lastSequence": 25685
+    }
+  ],
+  "scope": "Native host heap tracking of complete finished entries; aborted DTS attempts are not emitted. Replicated totals exclude all query/inspect APIs; query/error rows remain in exact raw JSON. Page access is a component of complete instructions, not an additional fee."
+}

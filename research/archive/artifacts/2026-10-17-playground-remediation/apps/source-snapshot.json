@@ -1,0 +1,9 @@
+{
+  "archive": "source-snapshot.tar.gz",
+  "sha256": "e7823d2f6d3c09dbea5f939ae2e1ea186e442510412653b353a69166640086c1",
+  "files": 347,
+  "bytes": 696763,
+  "source_manifest_sha256": "a95d0f3a6d6c647c5a082da05fe7d2918ecd464655d5146727a8cb945ca494fc",
+  "captured_at": "2026-10-17T15:32:50.504110+00:00",
+  "every_archived_file_verified_against_before_manifest": true
+}

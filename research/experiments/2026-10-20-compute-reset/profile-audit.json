@@ -1,0 +1,300 @@
+{
+  "status": "PASS",
+  "result_sha256": "454d6b7bca12aec059e7cc4edfb1e626682d8df9f4efdbc6404e4a67b70ef141",
+  "artifact_sha256": "a98c4bd6757980a682cef7dd90dd82e00b4860d242ebf5396896745c0f838739",
+  "recorded_original_run_guard_inputs": 46,
+  "checked_embedded_harness_sources": 21,
+  "checked_archived_build_inputs": 694,
+  "checked_trace_rows": 44367,
+  "live_sources_verified": false,
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "totals": {
+    "primary": {
+      "replicated": {
+        "executions": 24951,
+        "instructions": 390638664519,
+        "pageAccessInstructions": 70117360000,
+        "access64": 480318,
+        "dirty64": 396149,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 963,
+        "instructions": 1251812755,
+        "pageAccessInstructions": 1072880000,
+        "access64": 13411,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "completed": {
+      "replicated": {
+        "executions": 24960,
+        "instructions": 390646834101,
+        "pageAccessInstructions": 70124480000,
+        "access64": 480364,
+        "dirty64": 396192,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19407,
+        "instructions": 21700988277,
+        "pageAccessInstructions": 17839120000,
+        "access64": 222989,
+        "dirty64": 0,
+        "errors": 0
+      }
+    }
+  },
+  "primary_profile_operations": {
+    "Receive": {
+      "entry": {
+        "count": 2382,
+        "instructions": 6766528
+      },
+      "body": {
+        "count": 2382,
+        "instructions": 15719678325
+      },
+      "exit": {
+        "count": 2382,
+        "instructions": 7004913
+      }
+    },
+    "Process": {
+      "entry": {
+        "count": 360000,
+        "instructions": 436916727
+      },
+      "body": {
+        "count": 360000,
+        "instructions": 35030308961
+      },
+      "exit": {
+        "count": 360000,
+        "instructions": 786852792
+      }
+    },
+    "Fanout": {
+      "entry": {
+        "count": 1200,
+        "instructions": 2145850
+      },
+      "body": {
+        "count": 1200,
+        "instructions": 241533001
+      },
+      "exit": {
+        "count": 1200,
+        "instructions": 11209974
+      }
+    },
+    "Prepare": {
+      "entry": {
+        "count": 2382,
+        "instructions": 3094868
+      },
+      "body": {
+        "count": 2382,
+        "instructions": 4380642852
+      },
+      "exit": {
+        "count": 2382,
+        "instructions": 4519276
+      }
+    },
+    "Finish": {
+      "entry": {
+        "count": 2382,
+        "instructions": 31371841
+      },
+      "body": {
+        "count": 2382,
+        "instructions": 3692226748
+      },
+      "exit": {
+        "count": 2382,
+        "instructions": 13211459
+      }
+    },
+    "WorkflowStep": {
+      "entry": {
+        "count": 970800,
+        "instructions": 1296373943
+      },
+      "body": {
+        "count": 970800,
+        "instructions": 208327019639
+      },
+      "exit": {
+        "count": 970800,
+        "instructions": 4415028224
+      }
+    },
+    "WorkflowCompletion": {
+      "entry": {
+        "count": 178800,
+        "instructions": 221623600
+      },
+      "body": {
+        "count": 178800,
+        "instructions": 53534394815
+      },
+      "exit": {
+        "count": 178800,
+        "instructions": 446276632
+      }
+    },
+    "WorkflowNativeReply": {
+      "entry": {
+        "count": 0,
+        "instructions": 0
+      },
+      "body": {
+        "count": 0,
+        "instructions": 0
+      },
+      "exit": {
+        "count": 0,
+        "instructions": 0
+      }
+    },
+    "WorkflowReadiness": {
+      "entry": {
+        "count": 245879,
+        "instructions": 889300382
+      },
+      "body": {
+        "count": 245879,
+        "instructions": 10091643509
+      },
+      "exit": {
+        "count": 245879,
+        "instructions": 580053361
+      }
+    }
+  },
+  "primary_profile_phases": {
+    "Router": {
+      "count": 180000,
+      "instructions": 5244886621
+    },
+    "PrefixStorage": {
+      "count": 360000,
+      "instructions": 13791100852
+    },
+    "FrameRead": {
+      "count": 360000,
+      "instructions": 852520074
+    },
+    "AcknowledgementRemoval": {
+      "count": 2382,
+      "instructions": 1921156038
+    },
+    "WorkflowCommand": {
+      "count": 970800,
+      "instructions": 161915054210
+    },
+    "SchedulerReconcile": {
+      "count": 54652,
+      "instructions": 5050351928
+    },
+    "ControllerTurn": {
+      "count": 723,
+      "instructions": 338577860560
+    },
+    "WireEncode": {
+      "count": 4764,
+      "instructions": 2177447194
+    },
+    "WireDecode": {
+      "count": 4764,
+      "instructions": 3313801801
+    }
+  },
+  "primary_operations_entry_exit": 9151750370,
+  "primary_operations_bodies": 331017447850,
+  "primary_native_outside_operation_spans": 50469466299,
+  "completed_functions": {
+    "canister_update reactor_turn": {
+      "executions": 642,
+      "instructions": 315345434401,
+      "pageAccessInstructions": 28804720000,
+      "access64": 189634,
+      "dirty64": 170425,
+      "errors": 0
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "executions": 238,
+      "instructions": 25314943401,
+      "pageAccessInstructions": 1565600000,
+      "access64": 10362,
+      "dirty64": 9208,
+      "errors": 0
+    },
+    "canister_update reactor_receive": {
+      "executions": 2382,
+      "instructions": 21227950097,
+      "pageAccessInstructions": 11926080000,
+      "access64": 78701,
+      "dirty64": 70375,
+      "errors": 0
+    },
+    "canister_update start": {
+      "executions": 18000,
+      "instructions": 20887655504,
+      "pageAccessInstructions": 20504160000,
+      "access64": 147752,
+      "dirty64": 108550,
+      "errors": 0
+    },
+    "callback (table index 983)": {
+      "executions": 3024,
+      "instructions": 7412320152,
+      "pageAccessInstructions": 6870400000,
+      "access64": 50959,
+      "dirty64": 34921,
+      "errors": 0
+    },
+    "canister_global_timer": {
+      "executions": 436,
+      "instructions": 288391381,
+      "pageAccessInstructions": 284080000,
+      "access64": 1841,
+      "dirty64": 1710,
+      "errors": 0
+    },
+    "callback (table index 1002)": {
+      "executions": 238,
+      "instructions": 170139165,
+      "pageAccessInstructions": 169440000,
+      "access64": 1115,
+      "dirty64": 1003,
+      "errors": 0
+    }
+  },
+  "primary_rounds": 63,
+  "tail_rounds": 2,
+  "observed_complete_instruction_change_percent": 1.0765505141165477,
+  "caveats": [
+    "Spans are primary only, inclusive of incurred page charges and observer cost.",
+    "Nested phases overlap operations; operation sums require the reviewed disjoint call graph.",
+    "One diagnostic run, changed scheduling; no pure CPU or causal subsystem attribution.",
+    "Historical replay validates archived artifact/server hash records and original unchanged-source receipts; optional --verify-live rechecks original files.",
+    "Source/server hash guard checked; server/source binary correspondence not reproduced."
+  ]
+}

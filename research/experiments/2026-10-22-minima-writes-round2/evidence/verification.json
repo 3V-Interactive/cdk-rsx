@@ -1,0 +1,86 @@
+{
+  "status": "PASS_STORED_MEMBER_HASHES",
+  "archive": "minima-writes-round2-2026-10-22.tar.xz",
+  "bytes": 13081148,
+  "sha256": "5d4e12c73d5c95d3953eab74ddbd68a12806d8d92a57f18f5504f788a86c48dc",
+  "members": 7249,
+  "derivedTraces": 1617,
+  "executionRecords": 43746,
+  "selectedCommit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "baselineCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "cohorts": [
+    {
+      "path": "candidate",
+      "role": "screen-only candidate",
+      "commit": "14c503b244b062eb16d2497cd852af9b393aa663",
+      "variants": [
+        "writes"
+      ],
+      "lanes": [
+        "writes",
+        "slot"
+      ]
+    },
+    {
+      "path": "final-main",
+      "role": "frozen intermediate5f53; HLL singleton later rejected",
+      "commit": "5f53f02f101d74ec966917430b11f71dc2406dad",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    },
+    {
+      "path": "final-main-v2",
+      "role": "selected corrected Main",
+      "commit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    }
+  ],
+  "priorPacket": {
+    "path": "research/experiments/2026-10-22-minima-writes/evidence/minima-writes-2026-10-22.tar.xz",
+    "bytes": 24082156,
+    "sha256": "742efd151ac26e43c58576dd31965dd15ec9526fe22803004b2f313b967cb1bf"
+  },
+  "scope": "Fresh selected Main6ad75439 seven artifacts and590 cases (default156+Slot8+existing426), intermediate5f53 seven-artifact experiment, candidate14c503 single-artifact write/Slot screen, fresh V3 Slot8 baseline, raw results/execution data/session receipts, native and independent reviews, exact source capsules and actual local tools. HLL singleton candidate was rejected after the broader426 audit and is preserved only as intermediate evidence. V3 baseline/common dependencies are referenced by prior packet SHA742efd151ac26e43c58576dd31965dd15ec9526fe22803004b2f313b967cb1bf; no duplicate old raw corpus or compiler/server environment.",
+  "verification": "Every stored member streamed and SHA256 checked; no extraction to disk or payload execution. Inputs stable by size/mtime around reads and through packing. Exclusions explicit in omissions.json.",
+  "membersManifest": {
+    "bytes": 1561005,
+    "sha256": "629a9bdbc0873d7f9f82342c1ddeb2247b350fc10a5abb452afbeeb8ab840c57"
+  },
+  "omissionsManifest": {
+    "bytes": 720625,
+    "sha256": "0492965601412cc56a40cb9aed0ed2087d3fd38f67d14bd23a751c241147d81a"
+  }
+}

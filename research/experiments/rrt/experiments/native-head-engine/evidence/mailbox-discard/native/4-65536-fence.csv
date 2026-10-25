@@ -1,0 +1,2 @@
+mode,bytes,rounds,completed,work_ns,live_resources,retired_resources,allocated_bytes,physical_bytes
+fence,65536,16,256,1435149,26,1,215808,3425280

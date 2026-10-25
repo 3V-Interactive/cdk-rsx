@@ -1,0 +1,80 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.190
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-collections)
+error[E0277]: expected `FnOnce(&mut cdk_rsx_store::storage::Write<'_, VecMemory>)` signature, found `fn(&mut Write<'_, VecMemory>) -> _ {_::new::<Write<'_, _>>}`
+    --> crates/cdk-rsx-collections/src/map/sorted_build.rs:292:38
+     |
+ 292 |         let map = store.write(OWNER, Map::<u64, u64>::new)?;
+     |                         -----        ^^^^^^^^^^^^^^^^^^^^ the trait `for<'a, 'b> FnOnce(&'a mut cdk_rsx_store::storage::Write<'b, VecMemory>)` is not implemented for `fn(&mut Write<'_, VecMemory>) -> _ {_::new::<Write<'_, _>>}`
+     |                         |
+     |                         required by a bound introduced by this call
+     |
+     = note: the trait bound `fn(&mut Write<'_, VecMemory>) -> _ {_::new::<Write<'_, _>>}: FnOnce(_)` is not satisfied
+note: required by a bound in `Store::<M>::write`
+    --> crates/cdk-rsx-store/src/storage.rs:1364:17
+     |
+1137 | impl<M: Memory> Store<M> {
+...
+1361 |     pub fn write<R>(
+...
+1364 |         f: impl FnOnce(&mut Write<'_, M>) -> Result<R>,
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Store::<M>::write`
+     = note: the full name for the type has been written to '/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/target/codec-contracts/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/66612040f6d99d55/out/cdk_rsx_collections-66612040f6d99d55.long-type-610254765392157303.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+help: consider borrowing here
+     |
+ 292 |         let map = store.write(OWNER, &Map::<u64, u64>::new)?;
+     |                                      +
+ 292 |         let map = store.write(OWNER, &mut Map::<u64, u64>::new)?;
+     |                                      ++++
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/src/map/sorted_build.rs:294:56
+    |
+294 |         let revision = store.read(OWNER, |read| Ok(map.meta(read)?.revision))?;
+    |                                                        ^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+    = note: `#[warn(method_call_on_diverging_infer_var)]` (part of `#[warn(future_incompatible)]`) on by default
+
+error[E0599]: no method named `meta` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/src/map/sorted_build.rs:294:56
+    |
+294 |         let revision = store.read(OWNER, |read| Ok(map.meta(read)?.revision))?;
+    |                                                        ^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/src/map/sorted_build.rs:296:40
+    |
+296 |             SortedBuilder::resume(map, write, 100_000)?.finish(write)
+    |                                   ---  ^^^^^ unreachable expression
+    |                                   |
+    |                                   any code following this expression is unreachable
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0599]: no method named `meta` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/src/map/sorted_build.rs:300:28
+    |
+300 |             let meta = map.meta(read)?;
+    |                            ^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/src/map/sorted_build.rs:300:33
+    |
+300 |             let meta = map.meta(read)?;
+    |                        ---      ^^^^ unreachable expression
+    |                        |
+    |                        any code following this expression is unreachable
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
+warning: `cdk-rsx-collections` (lib test) generated 3 warnings
+error: could not compile `cdk-rsx-collections` (lib test) due to 3 previous errors; 4 warnings emitted

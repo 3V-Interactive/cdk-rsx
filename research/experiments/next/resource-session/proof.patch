@@ -1,0 +1,328 @@
+--- baseline/ver1/crates/cdk-rsx-store/src/storage.rs
++++ proof/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -168,6 +168,10 @@
+ }
+ 
+ pub trait StoreWrite: StoreRead {
++    /// Experimental: explicit nested operation publication boundary.
++    fn enter_operation(&mut self) {}
++    fn leave_operation(&mut self) -> Result<()> { Ok(()) }
++
+     /// Default placement used only when constructing a new resource.
+     fn current_storage(&self) -> Storage;
+     /// Enter a placement scope, returning the previous scope. Existing resources never move.
+@@ -597,10 +601,10 @@
+         id: ResourceId,
+         select: impl FnOnce(&Descriptor) -> T,
+     ) -> Result<T> {
+-        self.store.check_identity(id)?;
+         if let Some(d) = self.cache.borrow().descriptors.get(&id) {
+             return Ok(select(d));
+         }
++        self.store.check_identity(id)?;
+         let d = self.store.descriptor(id, self.owner, false)?;
+         let result = select(&d);
+         let mut cache = self.cache.borrow_mut();
+@@ -633,6 +637,9 @@
+     block_reads: RefCell<InlineCache<(ResourceId, BlockId), (u64, u64)>>,
+     scratch: RefCell<Vec<u8>>,
+     pending_disposals: BTreeSet<ResourceId>,
++    checked_resource: std::cell::Cell<Option<ResourceId>>,
++    operation_depth: usize,
++    pending_revision: Option<(ResourceId, u64)>,
+     storage: Storage,
+ }
+ 
+@@ -853,12 +860,19 @@
+             block_reads: RefCell::new(InlineCache::default()),
+             scratch: RefCell::new(Vec::new()),
+             pending_disposals: BTreeSet::new(),
++            checked_resource: std::cell::Cell::new(None),
++            operation_depth: 0,
++            pending_revision: None,
+             storage: Storage::Retained,
+         };
+         let value = match f(&mut write) {
+             Ok(value) => value,
+             Err(error) => write.abort(error),
+         };
++        if write.operation_depth != 0 {
++            write.abort(Error::Corrupt("unbalanced operation scope"));
++        }
++        if let Err(error) = write.flush_revision() { write.abort(error); }
+         if let Err(error) = write.finalize_disposals() {
+             write.abort(error);
+         }
+@@ -1309,16 +1323,29 @@
+         allow_retired: bool,
+         select: impl FnOnce(&Descriptor) -> T,
+     ) -> Result<T> {
+-        self.store.check_identity(id)?;
+         {
+             let cache = self.descriptors.borrow();
+             if let Some(d) = cache.get(&id.slot) {
+-                self.validate_descriptor(id, d, allow_retired)?;
++                // A checked active resource stays active until a lifecycle
++                // descriptor save invalidates this exact proof. Payload/meta
++                // writes and allocation-head links cannot change that fact.
++                if self.checked_resource.get() != Some(id) {
++                    self.store.check_identity(id)?;
++                    self.validate_descriptor(id, d, allow_retired)?;
++                    if d.state == ACTIVE { self.checked_resource.set(Some(id)); }
++                }
+                 return Ok(select(d));
+             }
+         }
+-        let d = self.store.descriptor_slot(id.slot)?;
++        self.store.check_identity(id)?;
++        let mut d = self.store.descriptor_slot(id.slot)?;
+         self.validate_descriptor(id, &d, allow_retired)?;
++        if d.state == ACTIVE { self.checked_resource.set(Some(id)); }
++        // Pending revisions remain authoritative when the ordinary bounded
++        // descriptor cache evicts this resource during a large operation.
++        if let Some((pending, revision)) = self.pending_revision {
++            if pending == id { d.meta.revision = revision; }
++        }
+         let value = select(&d);
+         let mut cache = self.descriptors.borrow_mut();
+         if cache.len() >= 64 {
+@@ -1390,7 +1417,17 @@
+         let metadata = self.ensure_owner_metadata(owner)?;
+         self.u64(metadata + OWNER_RETIRED, head.map_or(NONE, |id| id.slot))
+     }
++    fn flush_revision(&mut self) -> Result<()> {
++        if let Some((id, revision)) = self.pending_revision.take() {
++            self.u64(self.store.desc_offset(id.slot)? + 96, revision)?;
++        }
++        Ok(())
++    }
+     fn save_descriptor(&mut self, id: ResourceId, d: &Descriptor) -> Result<()> {
++        self.flush_revision()?;
++        if self.checked_resource.get().is_some_and(|checked| checked.slot == id.slot) {
++            self.checked_resource.set(None);
++        }
+         // Lifecycle/graph updates may touch arbitrary descriptor fields. Encode
+         // once instead of discovering byte differences at runtime. Hot paths
+         // publish their statically known metadata ranges directly.
+@@ -1403,6 +1440,7 @@
+         Ok(())
+     }
+     fn save_allocation_head(&mut self, resource: ResourceId, d: &Descriptor) -> Result<()> {
++        self.flush_revision()?;
+         // Linking changes exactly the revision and allocation-list head.
+         // No byte-image diff, unrelated graph fields or cache-node replacement.
+         let mut bytes = [0; 24];
+@@ -1944,9 +1982,18 @@
+         for write in writes {
+             self.write(write.block.offset + BLOCK_HEADER + write.offset, write.data)?;
+         }
++        if self.pending_revision.is_some_and(|(id, _)| id != resource) {
++            self.flush_revision()?;
++        }
+         if first == 56 {
+-            // Includes explicitly supplied metadata whose fields are unchanged.
+-            self.u64(self.store.desc_offset(resource.slot)? + 96, next_revision)?;
++            // Only persistence is delayed, not the revision observed by cursors.
++            // Outermost mutation returns after explicit publication; lifecycle
++            // operations below flush before reading persisted descriptors.
++            if self.operation_depth > 0 {
++                self.pending_revision = Some((resource, next_revision));
++            } else {
++                self.u64(self.store.desc_offset(resource.slot)? + 96, next_revision)?;
++            }
+             self.descriptors
+                 .get_mut()
+                 .get_mut(&resource.slot)
+@@ -1954,6 +2001,7 @@
+                 .meta
+                 .revision = next_revision;
+         } else {
++            self.pending_revision = None;
+             let next = meta
+                 .as_mut()
+                 .ok_or(Error::Corrupt("missing replacement metadata"))?;
+@@ -2184,13 +2232,24 @@
+     store: &mut S,
+     f: impl FnOnce(&mut S) -> Result<R>,
+ ) -> Result<R> {
++    store.enter_operation();
+     match f(store) {
+-        Ok(value) => Ok(value),
++        Ok(value) => match store.leave_operation() {
++            Ok(()) => Ok(value),
++            Err(error) => store.abort(error),
++        },
+         Err(error) => store.abort(error),
+     }
+ }
+ 
+ impl<M: Memory> StoreWrite for Write<'_, M> {
++    fn enter_operation(&mut self) { self.operation_depth += 1; }
++    fn leave_operation(&mut self) -> Result<()> {
++        self.operation_depth = self.operation_depth.checked_sub(1)
++            .ok_or(Error::Corrupt("unbalanced operation scope"))?;
++        if self.operation_depth == 0 { self.flush_revision()?; }
++        Ok(())
++    }
+     fn current_storage(&self) -> Storage {
+         self.storage
+     }
+@@ -2209,16 +2268,16 @@
+         mutation(self, |s| s.counter(H_SERIAL))
+     }
+     fn create(&mut self, kind: u32, schema: u64) -> Result<ResourceId> {
+-        mutation(self, |s| s.create_resource(kind, schema, None))
++        mutation(self, |s| { s.flush_revision()?; s.create_resource(kind, schema, None) })
+     }
+     fn create_ranked(&mut self, kind: u32, schema: u64, depth: u32) -> Result<ResourceId> {
+-        mutation(self, |s| s.create_resource(kind, schema, Some(depth)))
++        mutation(self, |s| { s.flush_revision()?; s.create_resource(kind, schema, Some(depth)) })
+     }
+     fn set_meta(&mut self, id: ResourceId, meta: ResourceMeta) -> Result<()> {
+         mutation(self, |s| s.update_meta(id, meta))
+     }
+     fn alloc(&mut self, resource: ResourceId, len: u64) -> Result<BlockId> {
+-        mutation(self, |s| s.allocate(resource, len))
++        mutation(self, |s| { s.flush_revision()?; s.allocate(resource, len) })
+     }
+     fn alloc_initialized(
+         &mut self,
+@@ -2227,6 +2286,7 @@
+         data: &[u8],
+     ) -> Result<BlockId> {
+         mutation(self, |store| {
++            store.flush_revision()?;
+             store.allocate_initialized(resource, len, data)
+         })
+     }
+@@ -2239,7 +2299,7 @@
+         mutation(self, |store| store.publish_blocks(resource, writes, meta))
+     }
+     fn new_group(&mut self, resource: ResourceId, role: AllocationRole) -> Result<AllocationGroup> {
+-        mutation(self, |s| s.create_group(resource, role))
++        mutation(self, |s| { s.flush_revision()?; s.create_group(resource, role) })
+     }
+     fn alloc_in(
+         &mut self,
+@@ -2247,7 +2307,7 @@
+         group: AllocationGroup,
+         len: u64,
+     ) -> Result<BlockId> {
+-        mutation(self, |s| s.allocate_in(resource, group, len))
++        mutation(self, |s| { s.flush_revision()?; s.allocate_in(resource, group, len) })
+     }
+     fn trim_group(
+         &mut self,
+@@ -2256,6 +2316,7 @@
+         budget: usize,
+     ) -> Result<usize> {
+         mutation(self, |s| {
++            s.flush_revision()?;
+             s.trim_allocation_group(resource, group, budget, false)
+         })
+     }
+@@ -2269,22 +2330,22 @@
+         mutation(self, |s| s.block_write(resource, block, offset, data))
+     }
+     fn free(&mut self, resource: ResourceId, block: BlockId) -> Result<()> {
+-        mutation(self, |s| s.free_member(resource, block, false))
++        mutation(self, |s| { s.flush_revision()?; s.free_member(resource, block, false) })
+     }
+     fn retire(&mut self, resource: ResourceId) -> Result<()> {
+-        mutation(self, |s| s.retire_resource(resource))
++        mutation(self, |s| { s.flush_revision()?; s.retire_resource(resource) })
+     }
+     fn dispose(&mut self, resource: ResourceId) -> Result<()> {
+-        mutation(self, |s| s.request_disposal(resource))
++        mutation(self, |s| { s.flush_revision()?; s.request_disposal(resource) })
+     }
+     fn reclaim_step(&mut self, budget: usize) -> Result<usize> {
+-        mutation(self, |s| s.reclaim(budget))
++        mutation(self, |s| { s.flush_revision()?; s.reclaim(budget) })
+     }
+     fn retain(&mut self, from: ResourceId, to: ResourceId) -> Result<()> {
+-        mutation(self, |s| s.retain_resource(from, to))
++        mutation(self, |s| { s.flush_revision()?; s.retain_resource(from, to) })
+     }
+     fn release(&mut self, from: ResourceId, to: ResourceId) -> Result<()> {
+-        mutation(self, |s| s.remove_edge(from, to, false, false))
++        mutation(self, |s| { s.flush_revision()?; s.remove_edge(from, to, false, false) })
+     }
+ }
+ 
+@@ -2292,6 +2353,55 @@
+ mod hybrid_allocator_tests {
+     use super::*;
+     use crate::{HybridMemory, VecMemory};
++
++    #[test]
++    fn checked_resource_proof_is_invalidated_by_lifecycle_save() -> Result<()> {
++        let mut store = Store::format(VecMemory::new())?;
++        store.write(OwnerId(72), |write| {
++            let target = write.create(1, 1)?;
++            let _ = write.meta(target)?;
++            assert_eq!(write.checked_resource.get(), Some(target));
++            let mut wrong = target;
++            wrong.serial += 1;
++            assert_eq!(write.meta(wrong), Err(Error::StaleHandle));
++            let mut descriptor = write.descriptor(target, false)?;
++            descriptor.state = RETIRED;
++            write.save_descriptor(target, &descriptor)?;
++            assert_eq!(write.checked_resource.get(), None);
++            assert_eq!(write.meta(target), Err(Error::Retired));
++            descriptor.state = ACTIVE;
++            write.save_descriptor(target, &descriptor)?;
++            assert!(write.meta(target).is_ok());
++            Ok(())
++        })
++    }
++
++    #[test]
++    fn pending_revision_survives_descriptor_cache_eviction() -> Result<()> {
++        let mut store = Store::format(VecMemory::new())?;
++        store.write(OwnerId(72), |write| {
++            let target = write.create(1, 1)?;
++            let block = write.alloc_initialized(target, 8, b"original")?;
++            let mut others = Vec::new();
++            for _ in 0..80 { others.push(write.create(1, 1)?); }
++            let before = write.meta(target)?.revision;
++            mutation(write, |write| {
++                write.write_block(target, block, 0, b"changed!")?;
++                assert_eq!(write.meta(target)?.revision, before + 1);
++                for id in &others { let _ = write.meta(*id)?; }
++                // Force eviction even when the cache's permanent first slot
++                // happens to be target. This tests the overlay, not heuristics.
++                write.descriptors.borrow_mut().remove(&target.slot);
++                assert!(!write.descriptors.borrow().contains_key(&target.slot));
++                assert_eq!(write.meta(target)?.revision, before + 1);
++                write.write_block(target, block, 0, b"changed2")?;
++                assert_eq!(write.meta(target)?.revision, before + 2);
++                Ok(())
++            })?;
++            assert_eq!(write.store.descriptor_slot(target.slot)?.meta.revision, before + 2);
++            Ok(())
++        })
++    }
+ 
+     #[test]
+     fn inline_cache_promotes_and_replaces_without_losing_entries() {
+--- baseline/ver1/crates/cdk-rsx-store/src/module/migration.rs
++++ proof/ver1/crates/cdk-rsx-store/src/module/migration.rs
+@@ -202,6 +202,8 @@
+     }
+ }
+ impl<W: StoreWrite> StoreWrite for MigrationWrite<'_, W> {
++    fn enter_operation(&mut self) { self.inner.enter_operation() }
++    fn leave_operation(&mut self) -> Result<()> { self.inner.leave_operation() }
+     fn fresh_token(&mut self) -> Result<u64> {
+         self.inner.fresh_token()
+     }
+@@ -411,6 +413,8 @@
+ }
+ 
+ impl StoreWrite for BirthWrite<'_> {
++    fn enter_operation(&mut self) { self.inner.enter_operation() }
++    fn leave_operation(&mut self) -> Result<()> { self.inner.leave_operation() }
+     fn fresh_token(&mut self) -> Result<u64> {
+         self.inner.fresh_token()
+     }

@@ -1,0 +1,58 @@
+{
+  "status": "complete",
+  "source_baseline": "2b283f18e62592d5e129e148a18f24773d625216",
+  "bench_directory": "bench/results/2026-10-18-155250",
+  "cases": 184,
+  "updates": 184,
+  "original_observed_identity_checks": 184,
+  "placements": [
+    "retained",
+    "stable"
+  ],
+  "sizes": [
+    100
+  ],
+  "trials": 1,
+  "all_verified": true,
+  "rsx_target": "wasm64",
+  "source_count": 581,
+  "comparison": {
+    "retained": {
+      "cases": 92,
+      "whole_equal": 92,
+      "body_equal": 92,
+      "inner_equal": 92,
+      "memory_equal": 92,
+      "whole_total_delta": 0,
+      "body_total_delta": 0,
+      "max_whole_percent_change": 0.0,
+      "min_whole_percent_change": 0.0,
+      "noop_equal": 92,
+      "cycles_equal": 92
+    },
+    "stable": {
+      "cases": 92,
+      "whole_equal": 92,
+      "body_equal": 92,
+      "inner_equal": 92,
+      "memory_equal": 92,
+      "whole_total_delta": 0,
+      "body_total_delta": 0,
+      "max_whole_percent_change": 0.0,
+      "min_whole_percent_change": 0.0,
+      "noop_equal": 92,
+      "cycles_equal": 92
+    }
+  },
+  "app_target": "wasm64-unknown-unknown",
+  "app_artifacts": 10,
+  "apps_source_count": 383,
+  "artifact_links": "Generated Wasm binaries are excluded; actual hashes and observer body-preservation proof are retained in raw receipts.",
+  "independent_review": "passed",
+  "original_wasm_bytes_removed": {
+    "retained": 3132,
+    "stable": 3260
+  },
+  "mutable_bench_artifacts_restored": true,
+  "owned_processes_remaining": 0
+}

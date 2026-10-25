@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/nodes.rs": "accfa314579285dec4fbddd9b6ec572e9cc47c6358a3c923f3660a02f8372368"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test nodes --test nodes_cursor --test map_mutation"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792236500432,
+  "exit_code": 0,
+  "finished_unix_ms": 1792236509193,
+  "log_sha256": "431bb09c7958d9251028f9f32bed36c565aa2afcfb6cf991506602ea949fc9ae",
+  "passing_executions": 20
+}

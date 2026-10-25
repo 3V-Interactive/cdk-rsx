@@ -1,0 +1,47 @@
+warning: unused workspace dependency `cdk-rsx-wire`
+  --> Cargo.toml:12:1
+   |
+12 | cdk-rsx-wire = { path = "../ver1/crates/cdk-rsx-wire" }
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-wire`
+warning: workspace (manifest) generated 1 warning
+    Checking cdk-rsx-dcid v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup/rrt/crates/cdk-rsx-dcid)
+    Checking rrt-rechain-ledger-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup/rrt/examples/rechain-ledger)
+    Checking rrt-rechain-multichain-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup/rrt/examples/rechain-multichain)
+    Checking rrt-rechain-basic-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup/rrt/examples/rechain-basic)
+warning: function `route` is never used
+  --> examples/rechain-ledger/src/lib.rs:50:4
+   |
+50 | fn route<A: MutAccess>(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `consume` is never used
+  --> examples/rechain-ledger/src/lib.rs:58:4
+   |
+58 | fn consume<A: MutAccess>(
+   |    ^^^^^^^
+
+warning: `rrt-rechain-ledger-canister` (lib) generated 2 warnings
+warning: function `route` is never used
+  --> examples/rechain-basic/src/lib.rs:18:4
+   |
+18 | fn route<A: MutAccess>(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rrt-rechain-basic-canister` (lib) generated 1 warning
+warning: function `route` is never used
+  --> examples/rechain-multichain/src/lib.rs:29:4
+   |
+29 | fn route<A: MutAccess>(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rrt-rechain-multichain-canister` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 3.17s

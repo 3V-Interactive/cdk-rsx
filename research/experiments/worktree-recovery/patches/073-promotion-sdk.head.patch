@@ -1,0 +1,283 @@
+diff --git a/ver1/Cargo.lock b/ver1/Cargo.lock
+index c01bfc20aa04b135756cb10142b4b16541e743b4..96dab3df0010dd9f4a8e8fbd5b60ac0e225538d5 100644
+--- a/ver1/Cargo.lock
++++ b/ver1/Cargo.lock
+@@ -41,10 +41,9 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx",
+  "cdk-rsx-collections",
+- "cdk-rsx-platform",
++ "cdk-rsx-memory",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-store",
+- "cdk-rsx-timers",
+- "serde",
+ ]
+ 
+ [[package]]
+@@ -171,7 +170,6 @@ dependencies = [
+  "cdk-rsx-macros",
+  "cdk-rsx-page-profile",
+  "cdk-rsx-platform",
+- "cdk-rsx-store",
+  "cdk-rsx-sys",
+  "cdk-rsx-timers",
+  "cdk-rsx-wire",
+@@ -233,21 +231,17 @@ dependencies = [
+ name = "cdk-rsx-collections"
+ version = "0.1.0"
+ dependencies = [
+- "cdk-rsx-store",
+- "cdk-rsx-store-derive",
++ "cdk-rsx-memory",
++ "ic_principal",
++ "serde",
++ "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+ name = "cdk-rsx-const-sha256"
+ version = "0.1.0"
+ 
+-[[package]]
+-name = "cdk-rsx-example-collections"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx-store",
+-]
+-
+ [[package]]
+ name = "cdk-rsx-executor"
+ version = "0.1.0"
+@@ -302,38 +296,67 @@ dependencies = [
+ ]
+ 
+ [[package]]
+-name = "cdk-rsx-page-profile"
++name = "cdk-rsx-memory"
+ version = "0.1.0"
++dependencies = [
++ "cdk-rsx-memory-derive",
++ "cdk-rsx-platform",
++ "ic_principal",
++ "sha2",
++]
+ 
+ [[package]]
+-name = "cdk-rsx-platform"
++name = "cdk-rsx-memory-abi"
+ version = "0.1.0"
+ dependencies = [
+- "cdk-rsx-page-profile",
++ "cdk-rsx-collections",
++ "cdk-rsx-const-sha256",
++ "cdk-rsx-memory",
++ "cdk-rsx-memory-abi-derive",
+  "cdk-rsx-store",
++ "sha2",
+ ]
+ 
+ [[package]]
+-name = "cdk-rsx-store"
++name = "cdk-rsx-memory-abi-derive"
+ version = "0.1.0"
+ dependencies = [
+- "cdk-rsx-const-sha256",
+- "cdk-rsx-page-profile",
+- "cdk-rsx-store-derive",
+- "getrandom 0.4.3",
+- "ic_principal",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++ "unicode-ident",
+ ]
+ 
+ [[package]]
+-name = "cdk-rsx-store-derive"
++name = "cdk-rsx-memory-derive"
+ version = "0.1.0"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+- "sha2",
+  "syn 2.0.119",
+ ]
+ 
++[[package]]
++name = "cdk-rsx-page-profile"
++version = "0.1.0"
++
++[[package]]
++name = "cdk-rsx-platform"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-page-profile",
++]
++
++[[package]]
++name = "cdk-rsx-store"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-executor",
++ "cdk-rsx-memory",
++ "cdk-rsx-platform",
++ "sha2",
++]
++
+ [[package]]
+ name = "cdk-rsx-sys"
+ version = "0.1.0"
+@@ -580,17 +603,6 @@ dependencies = [
+  "wasi",
+ ]
+ 
+-[[package]]
+-name = "getrandom"
+-version = "0.4.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+-dependencies = [
+- "cfg-if",
+- "libc",
+- "r-efi",
+-]
+-
+ [[package]]
+ name = "half"
+ version = "1.8.3"
+@@ -735,24 +747,6 @@ version = "2.8.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+ 
+-[[package]]
+-name = "memory-demo"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx-collections",
+- "cdk-rsx-platform",
+- "cdk-rsx-store",
+-]
+-
+-[[package]]
+-name = "native-map-screen-canister"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx",
+- "cdk-rsx-collections",
+- "cdk-rsx-store",
+-]
+-
+ [[package]]
+ name = "num-bigint"
+ version = "0.4.8"
+@@ -860,6 +854,8 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx",
+  "cdk-rsx-collections",
++ "cdk-rsx-memory",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-store",
+ ]
+ 
+@@ -872,12 +868,6 @@ dependencies = [
+  "proc-macro2",
+ ]
+ 
+-[[package]]
+-name = "r-efi"
+-version = "6.0.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+-
+ [[package]]
+ name = "rand"
+ version = "0.8.8"
+@@ -905,7 +895,7 @@ version = "0.6.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+ dependencies = [
+- "getrandom 0.2.17",
++ "getrandom",
+ ]
+ 
+ [[package]]
+@@ -1006,8 +996,9 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx",
+  "cdk-rsx-collections",
++ "cdk-rsx-memory",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-store",
+- "serde",
+ ]
+ 
+ [[package]]
+@@ -1224,26 +1215,6 @@ dependencies = [
+  "windows-link",
+ ]
+ 
+-[[package]]
+-name = "workflow-canister"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx",
+- "cdk-rsx-collections",
+- "cdk-rsx-store",
+- "serde",
+-]
+-
+-[[package]]
+-name = "world-canister"
+-version = "0.1.0"
+-dependencies = [
+- "cdk-rsx",
+- "cdk-rsx-collections",
+- "cdk-rsx-store",
+- "serde",
+-]
+-
+ [[package]]
+ name = "zerocopy"
+ version = "0.8.63"
+diff --git a/ver1/Cargo.toml b/ver1/Cargo.toml
+index a3d93b6eef8e9537705461022fbd0023c4c730ce..d71c9bd38f12d22cfa61f658dc9acc590a1f52ba 100644
+--- a/ver1/Cargo.toml
++++ b/ver1/Cargo.toml
+@@ -1,33 +1,6 @@
+ [workspace]
+-members = [
+-    "crates/cdk-rsx-wasm",
+-    "crates/cdk-rsx-candid",
+-    "crates/cdk-rsx-candid-derive",
+-    "crates/cdk-rsx-management-types",
+-    "crates/cdk-rsx-store",
+-    "crates/cdk-rsx-const-sha256",
+-    "crates/cdk-rsx-collections",
+-    "crates/cdk-rsx-store-derive",
+-    "crates/cdk-rsx-platform",
+-    "crates/cdk-rsx",
+-    "crates/cdk-rsx-wire",
+-    "crates/cdk-rsx-page-profile",
+-    "crates/cdk-rsx-ic-wire",
+-    "crates/cdk-rsx-macros",
+-    "crates/cdk-rsx-executor",
+-    "crates/cdk-rsx-sys",
+-    "crates/cdk-rsx-timers",
+-    "crates/cdk-rsx-management",
+-    "crates/cdk-rsx-bench",
+-    "examples/custom-collections",
+-    "canisters/memory-demo",
+-    "canisters/async-probe",
+-    "canisters/quickstart",
+-    "canisters/shop",
+-    "canisters/workflow",
+-    "canisters/world",
+-    "canisters/native-map-screen",
+-]
++members = ["crates/*", "canisters/quickstart", "canisters/shop", "canisters/async-probe"]
++
+ resolver = "3"
+ 
+ [workspace.package]

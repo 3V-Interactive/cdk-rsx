@@ -1,0 +1,19 @@
+[package]
+name = "partial-join-lifecycle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+resolver = "3"
+[lib]
+name = "partial_join_lifecycle"
+crate-type = ["cdylib", "rlib"]
+[features]
+replacement-binary = []
+[dependencies]
+cdk-rsx = { path = "../../../../crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../crates/cdk-rsx-store", features = ["derive"] }
+cdk-rsx-reactor = { path = "../../../../../rrt/crates/cdk-rsx-reactor" }
+cdk-rsx-takt = { path = "../../../../../rrt/crates/cdk-rsx-takt" }
+candid = { package = "cdk-rsx-candid", path = "../../../../crates/cdk-rsx-candid", version = "=0.10.38" }
+serde = { version = "1", features = ["derive"] }

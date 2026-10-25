@@ -1,0 +1,29 @@
+[package]
+name = "cdk-rsx-takt-state-contract"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+cdk-rsx-engine-nyxus = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
+cdk-rsx-collections = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-store = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-common = { path = "../../../cdk-rsx-common" }
+cdk-rsx-reactor = { path = "../../../cdk-rsx-reactor" }
+serde = { version = "1", features = ["derive", "rc"] }
+cdk-rsx = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx" }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

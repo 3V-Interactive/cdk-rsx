@@ -1,0 +1,97 @@
+{
+  "scope": "Exact fresh Motoko heavy smoke with an outer returning-entry observer. Original function bodies, business signatures, private metadata visibility and constructor arguments are preserved. Only the counter query, wrapper functions/globals and callback table references change. Canonical block, certificate, exact work, empty queues and zero-trap checks pass. Initial malformed metadata diagnostics are excluded.",
+  "artifactSha256": "1c0c4f9b4a4d2d9fbbbf7af989966828f1041812ec23d22dccedb2cd3c37c715",
+  "originalArtifactSha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+  "counts": {
+    "totalWorkflows": 64,
+    "workflowSteps": 1980,
+    "processedEndpointMessages": "600",
+    "dispatches": 92,
+    "physicalCalls": "72",
+    "rounds": 13,
+    "traps": 0
+  },
+  "instructions": "1596903263",
+  "returningEntries": "612",
+  "entryTotals": [
+    {
+      "label": "canister_update reactor_receive",
+      "instructions": "219984745",
+      "count": "72",
+      "mean": 3055343.6805555555
+    },
+    {
+      "label": "canister_update start",
+      "instructions": "220712773",
+      "count": "60",
+      "mean": 3678546.216666667
+    },
+    {
+      "label": "canister_global_timer",
+      "instructions": "46135796",
+      "count": "48",
+      "mean": 961162.4166666666
+    },
+    {
+      "label": "canister_update __motoko_async_helper",
+      "instructions": "607855295",
+      "count": "180",
+      "mean": 3376973.861111111
+    },
+    {
+      "label": "motoko_reply_0",
+      "instructions": "196144980",
+      "count": "180",
+      "mean": 1089694.3333333333
+    },
+    {
+      "label": "motoko_reply_6",
+      "instructions": "306069674",
+      "count": "72",
+      "mean": 4250967.694444444
+    }
+  ],
+  "overhead": {
+    "sameRounds": true,
+    "sameBatches": true,
+    "cyclesPercent": 0.004351604666918973,
+    "ordinaryInstructionsUnavailable": true
+  },
+  "callbackClosure": {
+    "peerBatches": 72,
+    "typedAcknowledgementCallbacks": 72,
+    "asyncHelperUpdates": 180,
+    "unitCallbacks": 180,
+    "cleanupRejectAndUpgradeCallbacks": 0
+  },
+  "staticCoverage": {
+    "callsites": 112,
+    "selectedTableSlots": 15,
+    "unknownOrUnwrappedSites": 0,
+    "selectedDirectCalls": 0,
+    "selectedRefFuncCodeUses": 0
+  },
+  "validation": "Wasm validation and byte-identical original-body checks pass. didc checks the full constructor DID; private metadata and full constructor interfaces reduce exactly to their originals after removing the one query. SDK Candid checking rejects private metadata on original Motoko by policy, so it is not claimed as a Motoko qualification gate.",
+  "files": {
+    "motoko-outer-small.json.gz": {
+      "bytes": 42005,
+      "sha256": "f4beeadc7f142f65e7b7be1a2dea696ba019935cf50aedf4eb21b72ddf180d49"
+    },
+    "motoko-observer-receipt.json": {
+      "bytes": 157834,
+      "sha256": "209217c42ab083a2626c88f403b2436d0d9b8e6e0458c133c59f56d2d6ba97cb"
+    },
+    "motoko-callback-coverage.json": {
+      "bytes": 25760,
+      "sha256": "b9240a17c9ea4e3ec0bc28307bb8b18c65de238497060dae6ff8223be00f09c2"
+    },
+    "motoko-original-sdk-check-candid.txt": {
+      "bytes": 48,
+      "sha256": "78ae041ad8a50cd25a51ca2b608c31f69379d3b78f548088cd0962e3ab2de23e"
+    },
+    "motoko-observer-source.json.gz": {
+      "bytes": 10650,
+      "sha256": "0a0e60ad43bb2a2134043cc159cbbc7463a6251c2ae903b547441721b4535f40"
+    }
+  }
+}

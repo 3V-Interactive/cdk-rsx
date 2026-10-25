@@ -1,0 +1,78 @@
+{
+  "large_heap": {
+    "allocation_survived_await": true,
+    "before_keep": [
+      125829120,
+      125829120,
+      148897872,
+      1,
+      1
+    ],
+    "bounded_fill_updates": 30,
+    "canister": "dllsh-pd777-77776-qaaaa-cai",
+    "changed_binary_keep": true,
+    "fixed_bootstrap_survives_large_allocations_and_frees": true,
+    "full_byte_verification": true,
+    "physical_populated_bytes": 1077215232,
+    "populated": [
+      104857600,
+      104857600,
+      16777296,
+      0,
+      0
+    ],
+    "post_keep_empty": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "post_keep_zeroed_address": 16777296,
+    "query_and_trap_rollback": true,
+    "reallocated": [
+      16777296,
+      148897872,
+      125829120
+    ],
+    "scratch_reused_address": 148897872,
+    "sparse900mib": [
+      16777296,
+      943718400,
+      43934
+    ],
+    "zeroed_dirty_overlap_bytes": 104857600,
+    "zeroed_reused_dirty_bytes": true
+  },
+  "new_profile_high_address": {
+    "absolute_and_backend_relative_4gib_boundary_markers": true,
+    "keep_then_fresh_root_write_and_allocator_churn": true,
+    "marker_absolute_address": 5370871931,
+    "physical_capacity_bytes": 5370937344,
+    "trap_rollback": true,
+    "wasm_sha256": "54888cdce15d041269f095ca85eac8ffcc1efffafc573338f2fee5b74abe6907"
+  },
+  "runner_source_sha256": "ea528dacb5308c494b9d420ad1748cc8973ebd8e23aa966e33ed631e5b1b139c",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "small_old_ic_minimum_rejection": {
+    "continued_root_write_and_heap_allocation": true,
+    "new_sha256": "8aa447692b5a642baf595a027417e1eb6f82db3a67de845c447ef86fdf3722d7",
+    "old_hash_root_live_heap_and_capacity_preserved": true,
+    "old_sha256": "f8b1be415acb61953da90b8ce01e8f9b6fe838abb44badc1b602221a0df63aeb",
+    "reject": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister dmkut-c3777-77776-qaaaq-cai: Canister Wasm memory is incompatible with its Wasm module: the Wasm memory (18153472 bytes) is smaller than the minimum Wasm memory (1075904512 bytes) declared by the canister module.\", error_code: CanisterContractViolation, certified: true }",
+    "rejection_layer": "IC saved-memory minimum check before module startup"
+  },
+  "source_manifest_sha256": "54c8027891eda82d3c7b3faa41194235f47f62194edce4c24dd8d9b6a05d2d6c",
+  "sparse_old_bootstrap_rejection": {
+    "continued_root_write_and_allocator_churn": true,
+    "high_marker_address": 4311810235,
+    "new_sha256": "8aa447692b5a642baf595a027417e1eb6f82db3a67de845c447ef86fdf3722d7",
+    "old_hash_root_live_heap_high_marker_and_capacity_preserved": true,
+    "old_sha256": "f22825794d01f69e23c789878c8472c83d910e38d1c9eca5a42eac4050eb06cc",
+    "reject": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xbze6-vd777-77777-aaaba-cai: Canister trapped: unreachable.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped\", error_code: CanisterTrapped, certified: true }",
+    "rejection_layer": "transformed fixed-bootstrap guard, before reset or Rust adoption",
+    "saved_capacity_bytes": 4311875584
+  },
+  "v1_sha256": "11a95bea5e1524f030e721dfa702524075a7a3a5b3a4fbe34c267f5287068d88",
+  "v2_sha256": "8aa447692b5a642baf595a027417e1eb6f82db3a67de845c447ef86fdf3722d7"
+}

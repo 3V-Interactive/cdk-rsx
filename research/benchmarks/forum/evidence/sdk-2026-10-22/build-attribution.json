@@ -1,0 +1,11 @@
+{
+  "status": "PASS_EXACT_SDK_SOURCE_ATTRIBUTION",
+  "sdkCommit": "c5c905dc2b3b7da6b9888336bd084d38c244cad3",
+  "applicationParentGitHead": "904f811d1ee35693267eb85229d629210eb165ab",
+  "canonicalManifestSha256": "44eb286bf198d6b58cb019e91f90d52a523dd620e5ab71b7597f7615015d3493",
+  "canonicalSourceFiles": 452,
+  "exactFrozenSdkInputs": 426,
+  "mutableMainSdkInputs": 0,
+  "sourceFreezeSha256": "5d53b23c5a0cf1f94c6697bde2eaaea05e93aacbc6b94e88e9c80f4972fd8016",
+  "explanation": "Canonical manifest.commit identifies the enclosing application repository HEAD. Actual SDK dependency and tool inputs are the isolated frozen c5 snapshot; all captured SDK source hashes match the explicit handoff. Raw canonical receipts are unchanged."
+}

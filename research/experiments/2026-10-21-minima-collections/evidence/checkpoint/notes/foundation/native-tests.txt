@@ -1,0 +1,51 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-engine-minima v0.1.0 (/srv/shared/code/icrustmem/playground/minima-collections-20261021/worktrees/foundation/ver1/crates/cdk-rsx-engine-minima)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/foundation/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-engine-minima/d5c7270e03942996/out/cdk_rsx_engine_minima-d5c7270e03942996)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/foundation.rs (/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/foundation/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-engine-minima/31bc439970e7cec0/out/foundation-31bc439970e7cec0)
+
+running 7 tests
+test exact_fixed_contracts_have_no_native_padding_or_lengths ... ok
+test a_provider_error_after_changing_bytes_aborts_the_execution ... ok
+test physical_provider_and_hylix_image_cannot_have_two_live_bindings ... ok
+test narrow_spans_fetch_only_the_requested_bytes ... ok
+test drop_returns_only_owned_whole_blocks_and_reuse_is_zeroed ... ok
+test nodes_are_private_aligned_and_borrow_one_reusable_workspace ... ok
+test shared_hylix_virtual_pages_survive_interleaving_growth_and_restore ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_engine_minima
+
+running 1 test
+test crates/cdk-rsx-engine-minima/src/fixed.rs - fixed::fixed_record (line 122) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.23s; merged doctests compilation took 0.22s

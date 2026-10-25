@@ -1,0 +1,34 @@
+{
+  "status": "failed",
+  "started_unix_ms": 1792216860273,
+  "ordinary_phase_built_sha256": "befa99c8e8a9d3d704bf43d446cd934f50206a35d93fb4bab9e835f7c9ca5666",
+  "steps": [
+    {
+      "label": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "started_unix_ms": 1792216860273,
+      "exit_code": 0,
+      "finished_unix_ms": 1792216861941,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "native-all",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--workspace",
+        "--all-features"
+      ],
+      "started_unix_ms": 1792216861941,
+      "exit_code": 101,
+      "finished_unix_ms": 1792216985771,
+      "log_sha256": "70d9e5089e2eb880692b6b64e84f7959e8012dfe51815d69ac5dd2cb1e9cdb06"
+    }
+  ]
+}

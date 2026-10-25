@@ -1,0 +1,147 @@
+{
+  "format": "minima-all-baseline-evidence-v1",
+  "status": "PASS",
+  "frozenAt": "2026-10-22T01:29:20.699715+00:00",
+  "scope": "Original9ede compiled fixtures/source; only exact host two-field reply recorder. Full unmodified core159/sketch150 gates. No extra IC run or limits change.",
+  "baseCommit": "9ede538d1ec831317fc3f634323901a522ecbf8d",
+  "counts": {
+    "primaryRows": 309,
+    "profiles": 26,
+    "lifecycleStages": 9,
+    "savedPrimaryReplies": 9856,
+    "savedProfileReplies": 52,
+    "completeCommittedExecutions": 9940,
+    "traceCount": 361
+  },
+  "targetLeaseReleased": true,
+  "bothRunnerProcessesExit0": true,
+  "bothOwnedServersShutdownExit0": true,
+  "all26ObserverInstructionDeltasZero": true,
+  "records": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/target-lease-released.json",
+      "bytes": 298,
+      "sha256": "5ef9a5e221142f0933cc729a261129e4f3579c0927baeb7512ca44196672a721"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/build-lease-start.json",
+      "bytes": 845,
+      "sha256": "6f0987e3fd57c57408d07fe957ad2d5a436e03063bc7f86591665f5796a63188"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/build-baseline.sh",
+      "bytes": 4702,
+      "sha256": "fb3c47785a52bc8e458ded2932b854f9c7e961b0fa559ee2c4905c631db7af01"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/metadata-preflight.json",
+      "bytes": 168,
+      "sha256": "231eb2a7174d735ccca5cc6de805b38959066d7fd5155b1b867528870827a546"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/artifact-preflight.json",
+      "bytes": 9505,
+      "sha256": "c152f028d50ec1bf180660206cbc3982cc7a1ee4cb878fdc6d195b47d00d9600"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/build-pipeline-exit.json",
+      "bytes": 281,
+      "sha256": "873579b7b86197b2c3cf81decaab34d07cb9ff4d6349c4a1696ee1447acc21b1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-host-self-test.json",
+      "bytes": 522,
+      "sha256": "1508e889091d385c9ea556dd11f512f974cbf508e9c5a286bc9059419629bee8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-host-self-test.json",
+      "bytes": 754,
+      "sha256": "9d110e87f99ebd852d53dbd68007fcb8533d38f249f589ff6a6103b6561555ed"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/original-source-receipt.json",
+      "bytes": 2118,
+      "sha256": "4b26db741c6bbf8be3106a3fc42956dd38120623c4e474aceb943ff57bdf13f9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-audit.json",
+      "bytes": 336923,
+      "sha256": "4a502b3fa2d04d201f80773f5612821eb417ce327ecc64891190c56bd08b501b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-audit.json",
+      "bytes": 334527,
+      "sha256": "1b2bb7de7a364a1247a152a0d33b637aa0183bf66e5f364079feebe5c3e070b4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run/operator-receipt.json",
+      "bytes": 4200,
+      "sha256": "bcbabe3eabbad1b1b0f6af0769af6d59a4de3c0ec2c967530f647e1b13ae8b1a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run/operator-receipt.json",
+      "bytes": 4172,
+      "sha256": "64aa3350df59f1b02130995686de5e21f68af7fb0ef03548a1e69149708a0161"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run/results.json",
+      "bytes": 1415501,
+      "sha256": "25f3f10a180d91f403ebd3872d521a8ea2dd27cba799911be0b660f7e2ef0971"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run/results.json",
+      "bytes": 1349959,
+      "sha256": "edd379bf9d52e3f7e739397d1af00b6bb27923fcab28f8b4f84db086a53aeb5f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run/host-receipt.json",
+      "bytes": 4491,
+      "sha256": "fdc6d20fc20a10d1ef91e6b7c357ada092c02b145e23b7a5495de1f7fdf85dcb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run/host-receipt.json",
+      "bytes": 8055,
+      "sha256": "0498e98e53e85c2c5c24345a89fd8ee30197d6ecc78b35bd21d0609d10a8bb16"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run/session/receipt.json",
+      "bytes": 1689,
+      "sha256": "f389684a44c81c68a1e7c03458820bd941331cc3d56372f489d0bc66bf7077a8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run/session/receipt.json",
+      "bytes": 1693,
+      "sha256": "09536bcee90bfa342e076db8682a87e831094c3a0b780a1a5ea6db45fa754508"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run/session/shutdown.json",
+      "bytes": 260,
+      "sha256": "d0d710ef5b0da14a4b96e5910021e6bf9566d079c21c35a94efea74c16fc6d0b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run/session/shutdown.json",
+      "bytes": 260,
+      "sha256": "d47638714dc96968715f2381bdf0281c0169f33434806330890e25415b79b71e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core/minima-bench-canister.manifest.json",
+      "bytes": 2300234,
+      "sha256": "f9946e465268d677974f8e0a72224a48a6b62e219805cc8282757bad56a114b8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-reject/minima-bench-canister.manifest.json",
+      "bytes": 2300454,
+      "sha256": "46b3ba99d04ff6ad170702112a67c43cb46c03c7d1afea12e8f227cd194b8579"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core/minima-bench-canister.SHA256SUMS",
+      "bytes": 1834,
+      "sha256": "be987b13de3d450bb320f6fff15d55cf9b194891c4176290153b529c758b894e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-reject/minima-bench-canister.SHA256SUMS",
+      "bytes": 1834,
+      "sha256": "dd478213bf988770bea19c207f7d37f0b4e6d46f8e74b4dd87a9a2f066b099db"
+    }
+  ]
+}

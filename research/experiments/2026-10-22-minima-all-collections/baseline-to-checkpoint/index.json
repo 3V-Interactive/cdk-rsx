@@ -1,0 +1,82 @@
+{
+  "format": "minima-all-baseline-to-checkpoint-index-v1",
+  "status": "PASS",
+  "frozenAt": "2026-10-22T01:29:20.699715+00:00",
+  "scope": "Original9ede core/sketch fixtures versus frozen accepted dd Minima-only cohort, plus the separately labelled frozen matched paper trial. All26 collection families; exact saved functions only. Prior full-paper and trial preparations remain separate.",
+  "summary": {
+    "families": 26,
+    "familiesWithMatchedRows": 26,
+    "rows": 342,
+    "matchedRows": 342,
+    "instructions": {
+      "lower": 340,
+      "equal": 2,
+      "higher": 0
+    },
+    "heapPageFees": {
+      "lower": 130,
+      "equal": 212,
+      "higher": 0
+    },
+    "savedRepliesCompared": 10880
+  },
+  "canonicalBaselineIndex": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/index.json",
+    "bytes": 6706,
+    "sha256": "a3ed3f6a8c0ac5002918441704216b268e5a6507166b9c17becea3dbc2ddbd50"
+  },
+  "publishedFiles": [
+    {
+      "file": "comparison.json",
+      "bytes": 3769601,
+      "sha256": "d8af26300d47f495bf06b50b101af423237550152860e879dbdecdef8fbc435e"
+    },
+    {
+      "file": "functions.csv",
+      "bytes": 119535,
+      "sha256": "e8415d0c6ab2036345356f05a0bce00746465d733a936fb03d0ff9ed8ba9ed67"
+    },
+    {
+      "file": "coverage.md",
+      "bytes": 3639,
+      "sha256": "9932af050b81e43078b992dca301c87e79a746a83e54823520f639f269948cc6"
+    },
+    {
+      "file": "matching-proof.json",
+      "bytes": 673761,
+      "sha256": "91de7d89cce9b4bddeac00c5aebcb4b8e1ae08e93ce47bd2a0f1d42ad1c7953d"
+    },
+    {
+      "file": "validation.json",
+      "bytes": 732,
+      "sha256": "b8b355ee9bf9893042e723c7d9cf6db2d3fe6c4ccb42fdc291c5b2236215b8a0"
+    }
+  ],
+  "tooling": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/compare-matched.py",
+      "bytes": 23817,
+      "sha256": "116cb50aa30147a848ec5b25654c195313a639a0f71b74c584d92fa3d4977476"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/check-comparison.py",
+      "bytes": 4861,
+      "sha256": "af98f8332c725b21ff4e91d10f9f4db0ec7f79864f7fcbbea20057daccc478d5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/original9ede-to-dd.json",
+      "bytes": 2157,
+      "sha256": "68f8a780a57abea37af670bec62d9de5edd940493096c624f23cea0ede7a79ac"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/tools/audit/adaptation-receipt.json",
+      "bytes": 6055,
+      "sha256": "9bfb67f70cb26b19df104c5272861980447c1069ca050132c44ae4d4a8e60e76"
+    }
+  ],
+  "reproduce": "python3 /srv/shared/code/icrustmem/playground/minima-all-20261022/tools/compare-matched.py --config /srv/shared/code/icrustmem/playground/minima-all-20261022/tools/original9ede-to-dd.json --out /path/to/fresh-report-directory",
+  "validate": "python3 /srv/shared/code/icrustmem/playground/minima-all-20261022/tools/check-comparison.py /srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/baseline-to-checkpoint",
+  "priorFrozenEvidenceChanged": false,
+  "newWasmOrICRunsBeyondAuthorizedBaselinePair": 0,
+  "rootStudyReadmeAndIndexTouched": false
+}

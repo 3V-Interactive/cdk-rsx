@@ -1,0 +1,87 @@
+{
+  "schema": "round8-radix-native-diagnostic-execution-v1",
+  "label": "candidate",
+  "status": "complete",
+  "baseline_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "baseline_execution": {
+    "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/baseline/execution.json",
+    "sha256": "8467413e62c63da0f18f5b751b14e0bb73eb806d19be803d16fdda6f54877bfb"
+  },
+  "candidate": {
+    "path": "research/artifacts/2026-10-17-round8/radix/candidate.json",
+    "sha256": "1a0750b57c112f857973b656d446b95986862bd1117b9f1eed9d01f1d092d27b",
+    "patches": {
+      "research/experiments/2026-10-17-round8/radix/candidate.patch": "70fee65b3ad5e7a76b3131ea88f085c847fec5efe98636bae12fb82f43dfb8f8"
+    },
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/radix.rs": "1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da",
+      "ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "e114a30d9852bc4c8e41391c1550803dab2b0df023d4cea374d924662678576e"
+    }
+  },
+  "source_pins_before": {
+    "research/experiments/2026-10-17-round8/radix/diagnostic/radix_mutation_diagnostic.rs": "97df5124a26d433370a5233196772f7a060950ff3ab9c7a4266500c0e51b5df4",
+    "ver1/crates/cdk-rsx-bench/src/counting.rs": "1fcf787eb23cd8d2e9e595192e5100e15f759a8ac2a4c0f5a0c69af40250c1ad",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da",
+    "ver1/Cargo.lock": "85534dfe140ee83859f077a3ab5b7f3873dcdf836328d354e4e0339357b88690",
+    "ver1/crates/cdk-rsx-collections/Cargo.toml": "ef894e0710b58bdeb79ac3a58e0468700adfb7ea81359ae464f88304ee1bbd42",
+    "ver1/tools/env.sh": "c71d2d675155a102ab8c7ccf45668d0895984603b712d5997d5582f8d746113c",
+    "ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "e114a30d9852bc4c8e41391c1550803dab2b0df023d4cea374d924662678576e"
+  },
+  "compiler": {
+    "path": "research/artifacts/2026-10-17-round8/baseline-range/compiler.json",
+    "sha256": "c9ef0563df270ab502b7b65b8cefabc14edb2b125291b5066abe6d7939e74bf2",
+    "executable_hashes_rechecked": true
+  },
+  "command": [
+    "bash",
+    "-c",
+    "set -e\nsource tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked --offline -p cdk-rsx-collections --test radix_mutation_diagnostic mutation_diagnostic -- --nocapture"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/ver1",
+  "profile": "Cargo default native test profile; identical profile required for candidate",
+  "started_unix_ns": 1792245228155030069,
+  "before": {
+    "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/source-before.sha256",
+    "sha256": "3792eb5e0e3c7319ca6549459930a5e9deca1d71d4f3ae74c522b211505403fa",
+    "inputs": 334
+  },
+  "temporary_test": "ver1/crates/cdk-rsx-collections/tests/radix_mutation_diagnostic.rs",
+  "scope": "Native successful backing request counters including allocator/ownership work. Both physical backings use VecMemory; read counters combine copied and lent requests. No IC, scratch-copy, ordered-range or instruction attribution.",
+  "installed_manifest": {
+    "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/source-installed.sha256",
+    "sha256": "180279f5eb7343710e5d445af68bb35286cd1a30750aa193f991c011f565087b",
+    "inputs": 335
+  },
+  "pid": 2678878,
+  "exit_code": 0,
+  "log_sha256": "e6e2b16c76196b37fed532e1ebc428c1aae7ed727c98a273b39f1f07f2a68178",
+  "after_run_manifest": {
+    "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/source-after-run.sha256",
+    "sha256": "180279f5eb7343710e5d445af68bb35286cd1a30750aa193f991c011f565087b",
+    "inputs": 335
+  },
+  "installed_source_guard_equal": true,
+  "binary": {
+    "path": "ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/d189b1d333925f29/out/radix_mutation_diagnostic-d189b1d333925f29",
+    "sha256": "a57bc2ade8cfccbdc0537142f76ed0e641b2ab4baa58c4e9e494b4cb57e242a4"
+  },
+  "temporary_test_removed": true,
+  "restored_manifest": {
+    "path": "research/artifacts/2026-10-17-round8/radix-diagnostic/candidate/source-restored.sha256",
+    "sha256": "3792eb5e0e3c7319ca6549459930a5e9deca1d71d4f3ae74c522b211505403fa",
+    "inputs": 334
+  },
+  "restored_source_guard_equal": true,
+  "source_pins_after": {
+    "research/experiments/2026-10-17-round8/radix/diagnostic/radix_mutation_diagnostic.rs": "97df5124a26d433370a5233196772f7a060950ff3ab9c7a4266500c0e51b5df4",
+    "ver1/crates/cdk-rsx-bench/src/counting.rs": "1fcf787eb23cd8d2e9e595192e5100e15f759a8ac2a4c0f5a0c69af40250c1ad",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da",
+    "ver1/Cargo.lock": "85534dfe140ee83859f077a3ab5b7f3873dcdf836328d354e4e0339357b88690",
+    "ver1/crates/cdk-rsx-collections/Cargo.toml": "ef894e0710b58bdeb79ac3a58e0468700adfb7ea81359ae464f88304ee1bbd42",
+    "ver1/tools/env.sh": "c71d2d675155a102ab8c7ccf45668d0895984603b712d5997d5582f8d746113c",
+    "ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "e114a30d9852bc4c8e41391c1550803dab2b0df023d4cea374d924662678576e"
+  },
+  "source_pins_equal": true,
+  "finished_unix_ns": 1792245232231236045,
+  "elapsed_seconds": 4.076205976
+}

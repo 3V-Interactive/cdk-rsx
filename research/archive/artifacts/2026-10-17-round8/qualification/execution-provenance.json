@@ -1,0 +1,462 @@
+{
+  "baseline_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "qualification_source": {
+    "path": "research/artifacts/2026-10-17-round8/qualification/source.json",
+    "sha256": "39856fd5597f5923ce1750b2614f5fcecb69dc2eeffa9653d014806a54d705f5",
+    "bytes": 41727
+  },
+  "source_files": 348,
+  "source_archive_and_live_hashes_match_after_execution": true,
+  "source_build_guards": {
+    "apps": {
+      "source_inputs": 337,
+      "before": {
+        "path": "ver1/target/ic-apps/source-before-build.sha256",
+        "sha256": "a39db92f958e85e6273cb63175144fdc22d694ca49b44af23fd7eae2312dc142",
+        "bytes": 36523
+      },
+      "after": {
+        "path": "ver1/target/ic-apps/source-after-build.sha256",
+        "sha256": "a39db92f958e85e6273cb63175144fdc22d694ca49b44af23fd7eae2312dc142",
+        "bytes": 36523
+      }
+    },
+    "ic": {
+      "source_inputs": 337,
+      "before": {
+        "path": "ver1/target/ic/source-before-build.sha256",
+        "sha256": "a39db92f958e85e6273cb63175144fdc22d694ca49b44af23fd7eae2312dc142",
+        "bytes": 36523
+      },
+      "after": {
+        "path": "ver1/target/ic/source-after-build.sha256",
+        "sha256": "a39db92f958e85e6273cb63175144fdc22d694ca49b44af23fd7eae2312dc142",
+        "bytes": 36523
+      }
+    }
+  },
+  "executables": {
+    "apps": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-runner.bin",
+      "sha256": "33fa437ecb186bab586988cbee26c28969851c2491bbf0c50db927dbcf944d80",
+      "bytes": 17564720
+    },
+    "ic": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-runner.bin",
+      "sha256": "8e49daa33adeea939f59f8527416683abf101b384a0b6f494e3b757cc4070281",
+      "bytes": 13908760
+    }
+  },
+  "pocket_ic": {
+    "path": "ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "bytes": 124304016
+  },
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "installed_wasm_count": 13,
+  "artifacts": {
+    "ver1/target/ic-apps/quickstart-v1.wasm": {
+      "path": "ver1/target/ic-apps/quickstart-v1.wasm",
+      "sha256": "290d248a7b54ebe9a817fa32b8876300d59f0e0ecffb02e8d550db99b9ebc911",
+      "bytes": 827474
+    },
+    "ver1/target/ic-apps/quickstart-v1.did": {
+      "path": "ver1/target/ic-apps/quickstart-v1.did",
+      "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+      "bytes": 189
+    },
+    "ver1/target/ic-apps/quickstart-v1.memory.json": {
+      "path": "ver1/target/ic-apps/quickstart-v1.memory.json",
+      "sha256": "02251f648587ae6d709fd9d7ce2c08403289bbcec472139d7ee5397c388ab722",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/quickstart-v1.inspect.json": {
+      "path": "ver1/target/ic-apps/quickstart-v1.inspect.json",
+      "sha256": "ca608fa1e70901abced4e415901f30d16546ec270d01b17f6e68ecb2c708110d",
+      "bytes": 58
+    },
+    "ver1/target/ic-apps/quickstart-v2.wasm": {
+      "path": "ver1/target/ic-apps/quickstart-v2.wasm",
+      "sha256": "881124333bef2cc585393ef94b652902160327398c12e3965a5cfdac19799aca",
+      "bytes": 827474
+    },
+    "ver1/target/ic-apps/quickstart-v2.did": {
+      "path": "ver1/target/ic-apps/quickstart-v2.did",
+      "sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+      "bytes": 189
+    },
+    "ver1/target/ic-apps/quickstart-v2.memory.json": {
+      "path": "ver1/target/ic-apps/quickstart-v2.memory.json",
+      "sha256": "02251f648587ae6d709fd9d7ce2c08403289bbcec472139d7ee5397c388ab722",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/quickstart-v2.inspect.json": {
+      "path": "ver1/target/ic-apps/quickstart-v2.inspect.json",
+      "sha256": "ca608fa1e70901abced4e415901f30d16546ec270d01b17f6e68ecb2c708110d",
+      "bytes": 58
+    },
+    "ver1/target/ic-apps/shop-v1.wasm": {
+      "path": "ver1/target/ic-apps/shop-v1.wasm",
+      "sha256": "0d51a0cb71a80085ab75873ac09a1d58ddde7d6922619c5339357f898c897920",
+      "bytes": 1130642
+    },
+    "ver1/target/ic-apps/shop-v1.did": {
+      "path": "ver1/target/ic-apps/shop-v1.did",
+      "sha256": "e9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495",
+      "bytes": 1102
+    },
+    "ver1/target/ic-apps/shop-v1.memory.json": {
+      "path": "ver1/target/ic-apps/shop-v1.memory.json",
+      "sha256": "e25702c5330cbbf8327a9513b3c127160e0b6b4dbd05ab0bee2f6da83348162a",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/shop-v1.inspect.json": {
+      "path": "ver1/target/ic-apps/shop-v1.inspect.json",
+      "sha256": "beefc37d3909c68803545cf96e009630078743816eb961ab740eb5cfceff3731",
+      "bytes": 59
+    },
+    "ver1/target/ic-apps/shop-v2.wasm": {
+      "path": "ver1/target/ic-apps/shop-v2.wasm",
+      "sha256": "dcc245310c4e85c45b798ab9f3c6178aff26b0d06533c0d61353875c5f2e1c33",
+      "bytes": 1556360
+    },
+    "ver1/target/ic-apps/shop-v2.did": {
+      "path": "ver1/target/ic-apps/shop-v2.did",
+      "sha256": "e9189f73ed00fd1a73657c6543e28afd6a5d2182ad6a6f22e51c968eefcf9495",
+      "bytes": 1102
+    },
+    "ver1/target/ic-apps/shop-v2.memory.json": {
+      "path": "ver1/target/ic-apps/shop-v2.memory.json",
+      "sha256": "c821e6215762b6eff5832cd48419d6b438b586b35329bb5a8fbd934256ad46cc",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/shop-v2.inspect.json": {
+      "path": "ver1/target/ic-apps/shop-v2.inspect.json",
+      "sha256": "756bfa98e25fe32f618eb3d0b5374904e68f175d7e5d39c76b618c051cf3a78d",
+      "bytes": 60
+    },
+    "ver1/target/ic-apps/workflow-v1.wasm": {
+      "path": "ver1/target/ic-apps/workflow-v1.wasm",
+      "sha256": "b68e7c2c0ebe6f59a670bdb072dd35f67d2e624c0b68906b0534380244161ee5",
+      "bytes": 975667
+    },
+    "ver1/target/ic-apps/workflow-v1.did": {
+      "path": "ver1/target/ic-apps/workflow-v1.did",
+      "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+      "bytes": 425
+    },
+    "ver1/target/ic-apps/workflow-v1.memory.json": {
+      "path": "ver1/target/ic-apps/workflow-v1.memory.json",
+      "sha256": "3b82fd385e9dd0198ec2f2ef12a89e2f85fc85f4663d25cf8af92b09c237f69d",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/workflow-v1.inspect.json": {
+      "path": "ver1/target/ic-apps/workflow-v1.inspect.json",
+      "sha256": "90f4214722d46adde690d647a7ee8387f56e51bd739bfde3fb6d3d8a65352439",
+      "bytes": 58
+    },
+    "ver1/target/ic-apps/workflow-v2.wasm": {
+      "path": "ver1/target/ic-apps/workflow-v2.wasm",
+      "sha256": "fc9860e27be48912111f781ff7f19b6732ec07face7f0fae92c344065941fe2e",
+      "bytes": 975667
+    },
+    "ver1/target/ic-apps/workflow-v2.did": {
+      "path": "ver1/target/ic-apps/workflow-v2.did",
+      "sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+      "bytes": 425
+    },
+    "ver1/target/ic-apps/workflow-v2.memory.json": {
+      "path": "ver1/target/ic-apps/workflow-v2.memory.json",
+      "sha256": "3b82fd385e9dd0198ec2f2ef12a89e2f85fc85f4663d25cf8af92b09c237f69d",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/workflow-v2.inspect.json": {
+      "path": "ver1/target/ic-apps/workflow-v2.inspect.json",
+      "sha256": "90f4214722d46adde690d647a7ee8387f56e51bd739bfde3fb6d3d8a65352439",
+      "bytes": 58
+    },
+    "ver1/target/ic-apps/world-v1.wasm": {
+      "path": "ver1/target/ic-apps/world-v1.wasm",
+      "sha256": "bc3d786f150e1b3e8fa139c3edce630d2525da02984fab0a76a38937fd14139f",
+      "bytes": 1037721
+    },
+    "ver1/target/ic-apps/world-v1.did": {
+      "path": "ver1/target/ic-apps/world-v1.did",
+      "sha256": "80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5",
+      "bytes": 535
+    },
+    "ver1/target/ic-apps/world-v1.memory.json": {
+      "path": "ver1/target/ic-apps/world-v1.memory.json",
+      "sha256": "531e57c02d8f9855c1f5c5bad3bf3713719c11b543930cc8b092be33dc728c0f",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/world-v1.inspect.json": {
+      "path": "ver1/target/ic-apps/world-v1.inspect.json",
+      "sha256": "edb9c0bf04c88f15dfbd360c6e8ac3b92cb9a56f02f9201ed0441a704c22623b",
+      "bytes": 59
+    },
+    "ver1/target/ic-apps/world-v2.wasm": {
+      "path": "ver1/target/ic-apps/world-v2.wasm",
+      "sha256": "433d696da6014108b39e2f747b07e68004ca1c0e1e799d52b763661bb9133700",
+      "bytes": 1037721
+    },
+    "ver1/target/ic-apps/world-v2.did": {
+      "path": "ver1/target/ic-apps/world-v2.did",
+      "sha256": "80604112c1e0ddf0b845a743adeecbfbea7b80d786f16967230eb4b1399ce3d5",
+      "bytes": 535
+    },
+    "ver1/target/ic-apps/world-v2.memory.json": {
+      "path": "ver1/target/ic-apps/world-v2.memory.json",
+      "sha256": "531e57c02d8f9855c1f5c5bad3bf3713719c11b543930cc8b092be33dc728c0f",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/world-v2.inspect.json": {
+      "path": "ver1/target/ic-apps/world-v2.inspect.json",
+      "sha256": "edb9c0bf04c88f15dfbd360c6e8ac3b92cb9a56f02f9201ed0441a704c22623b",
+      "bytes": 59
+    },
+    "ver1/target/ic-apps/async-probe-v1.wasm": {
+      "path": "ver1/target/ic-apps/async-probe-v1.wasm",
+      "sha256": "b62978111939d31a4ef8edb6a59e3da569b8338ad7d9dcdbdbcf17178750f4e9",
+      "bytes": 1067384
+    },
+    "ver1/target/ic-apps/async-probe-v1.did": {
+      "path": "ver1/target/ic-apps/async-probe-v1.did",
+      "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+      "bytes": 785
+    },
+    "ver1/target/ic-apps/async-probe-v1.memory.json": {
+      "path": "ver1/target/ic-apps/async-probe-v1.memory.json",
+      "sha256": "a4db19358c12880464d44437852e43ec856ef406e1a89ea052363810a536e3a2",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/async-probe-v1.inspect.json": {
+      "path": "ver1/target/ic-apps/async-probe-v1.inspect.json",
+      "sha256": "cce78dbb5a266d3ef1b5947ee419fb34078cfbe475d08bad040db3c6d7540d72",
+      "bytes": 59
+    },
+    "ver1/target/ic-apps/async-probe-v2.wasm": {
+      "path": "ver1/target/ic-apps/async-probe-v2.wasm",
+      "sha256": "7ca06a69060f2bb776cf192c3d840b346df5d14f6cb694f2ef943f697898f494",
+      "bytes": 1067384
+    },
+    "ver1/target/ic-apps/async-probe-v2.did": {
+      "path": "ver1/target/ic-apps/async-probe-v2.did",
+      "sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+      "bytes": 785
+    },
+    "ver1/target/ic-apps/async-probe-v2.memory.json": {
+      "path": "ver1/target/ic-apps/async-probe-v2.memory.json",
+      "sha256": "a4db19358c12880464d44437852e43ec856ef406e1a89ea052363810a536e3a2",
+      "bytes": 474
+    },
+    "ver1/target/ic-apps/async-probe-v2.inspect.json": {
+      "path": "ver1/target/ic-apps/async-probe-v2.inspect.json",
+      "sha256": "cce78dbb5a266d3ef1b5947ee419fb34078cfbe475d08bad040db3c6d7540d72",
+      "bytes": 59
+    },
+    "ver1/target/ic-apps/toolchain.txt": {
+      "path": "ver1/target/ic-apps/toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "ver1/target/ic/memory-demo-v1.wasm": {
+      "path": "ver1/target/ic/memory-demo-v1.wasm",
+      "sha256": "e0ec114b4cf4d89fd18ae4b3aa4f59ece5a55a802f3157190e6ffcc45f45879f",
+      "bytes": 1510597
+    },
+    "ver1/target/ic/memory-demo-v1.memory.json": {
+      "path": "ver1/target/ic/memory-demo-v1.memory.json",
+      "sha256": "efb989fd89d690bf061e68a8932a0730894f22bd394e0b1b71d4ff21275be9d8",
+      "bytes": 474
+    },
+    "ver1/target/ic/memory-demo-v1.inspect.json": {
+      "path": "ver1/target/ic/memory-demo-v1.inspect.json",
+      "sha256": "494c04aa5a43bc1d79a2520cbd4f0956f90db78f6e8a06ed83225bbe8d235c9f",
+      "bytes": 60
+    },
+    "ver1/target/ic/memory-demo-v2.wasm": {
+      "path": "ver1/target/ic/memory-demo-v2.wasm",
+      "sha256": "58a106de21fe508377a2e42214ac26bb05596258bf5673464fa83c3568c65eeb",
+      "bytes": 1581227
+    },
+    "ver1/target/ic/memory-demo-v2.memory.json": {
+      "path": "ver1/target/ic/memory-demo-v2.memory.json",
+      "sha256": "84fe88cedd3d33faca3ae7f7a7547787c6ee2054e9a4487dadcd9447894498c2",
+      "bytes": 474
+    },
+    "ver1/target/ic/memory-demo-v2.inspect.json": {
+      "path": "ver1/target/ic/memory-demo-v2.inspect.json",
+      "sha256": "a3b0da19cfd6ba44a42941eb530273806a009b1dd4fe54204f2272abf3d2025b",
+      "bytes": 60
+    },
+    "ver1/target/ic/memory-demo-stable-placement.wasm": {
+      "path": "ver1/target/ic/memory-demo-stable-placement.wasm",
+      "sha256": "ae75066140c661d6ecf9db00f62a6a061222786963b7ca3358a693880a1650f1",
+      "bytes": 1510606
+    },
+    "ver1/target/ic/memory-demo-stable-placement.memory.json": {
+      "path": "ver1/target/ic/memory-demo-stable-placement.memory.json",
+      "sha256": "efb989fd89d690bf061e68a8932a0730894f22bd394e0b1b71d4ff21275be9d8",
+      "bytes": 474
+    },
+    "ver1/target/ic/memory-demo-stable-placement.inspect.json": {
+      "path": "ver1/target/ic/memory-demo-stable-placement.inspect.json",
+      "sha256": "da4dff0433ae5fa9d86b041b0e3c194d05a6a183e429a851219e1defcdfa0b94",
+      "bytes": 60
+    },
+    "ver1/target/ic/toolchain.txt": {
+      "path": "ver1/target/ic/toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    }
+  },
+  "evidence": {
+    "apps-artifacts.tar.gz": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-artifacts.tar.gz",
+      "sha256": "8f3ef7370c87a681349312c6632ac521486ef19c64a1fdbab3dc637acd93e649",
+      "bytes": 3102464
+    },
+    "apps-build.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-build.log",
+      "sha256": "4bc59b0ee0258b3e4307ea59a788b1e3943b6b3d5e4b0f01ff742d141559f2b8",
+      "bytes": 8862
+    },
+    "apps-report.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-report.json",
+      "sha256": "0c0de5d3b085db139739417e48a86012562b54bd0be4a885dd48c2c473258605",
+      "bytes": 17621
+    },
+    "apps-run.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-run.log",
+      "sha256": "929077ded8f20135814c7be12b287c7a7b7d7274afc9e3cb1d5ea90297fee5dd",
+      "bytes": 738
+    },
+    "apps-runner-build.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-runner-build.log",
+      "sha256": "792a91e46a93e9a88459d01f43f5b5cb98ed0b0320eb930ea75aad9c17698038",
+      "bytes": 672
+    },
+    "apps-runner.bin": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/apps-runner.bin",
+      "sha256": "33fa437ecb186bab586988cbee26c28969851c2491bbf0c50db927dbcf944d80",
+      "bytes": 17564720
+    },
+    "build-execution.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/build-execution.json",
+      "sha256": "bbea27685efb418aec339e263d0b6e4d4f2039b10ade56f78d90174e8e086c51",
+      "bytes": 4550
+    },
+    "collections-no-derive.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/collections-no-derive.log",
+      "sha256": "957ae3d14e0b1769304624a678f98de79ce10125f51ba60cc569c3a0aa59d759",
+      "bytes": 42181
+    },
+    "execution.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/execution.json",
+      "sha256": "d597123db16cc0e615d44a06c6fde4734c91cc45af81636a6d491b96c6162e18",
+      "bytes": 20783
+    },
+    "format.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "freeze.py": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/freeze.py",
+      "sha256": "629453f41218b9f40a700ef97e97031b936dee64044e669d6bb32259d17e564c",
+      "bytes": 1902
+    },
+    "ic-artifacts.tar.gz": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-artifacts.tar.gz",
+      "sha256": "28699f4bc54a52c996daa9fa1b647d26876beca9e6f7a918c9220a2c5ac175a6",
+      "bytes": 1154436
+    },
+    "ic-build.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-build.log",
+      "sha256": "a240de8fada2aac1ef527950eea14d0b2ecbf2d8f73e3e5ab8f4f8bc6831621c",
+      "bytes": 1021
+    },
+    "ic-report.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-report.json",
+      "sha256": "f9f81fdd04d843c7114a4c0fdebc951cbfa1ac7e6a6843eec1ba1296659456f8",
+      "bytes": 61195
+    },
+    "ic-run.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-run.log",
+      "sha256": "eaffe06c5757d97ab9d27cf07033a8b8d1db0ef9b216b99691bd8de050161bb1",
+      "bytes": 4313
+    },
+    "ic-runner-build.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-runner-build.log",
+      "sha256": "a70da5408e7a6da7efe97b23011504833b16a7875bda14543f2504b5b8c7d97a",
+      "bytes": 62
+    },
+    "ic-runner.bin": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/ic-runner.bin",
+      "sha256": "8e49daa33adeea939f59f8527416683abf101b384a0b6f494e3b757cc4070281",
+      "bytes": 13908760
+    },
+    "native-all.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/native-all.log",
+      "sha256": "270df65752c11186b96a872f5eec24543f6a7d10c71afe8dc65402acb39ddc09",
+      "bytes": 99581
+    },
+    "native-summary.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/native-summary.json",
+      "sha256": "ce91fa408ff2600f351911acb11b3c7fb7e02e2d0e2f6730b2546656ee654af0",
+      "bytes": 747
+    },
+    "provenance.py": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/provenance.py",
+      "sha256": "5f6e44cb36983d40fa4113d67876d7226396698e77059e891c8aa0bdc39170f7",
+      "bytes": 4227
+    },
+    "shop-v1.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/shop-v1.log",
+      "sha256": "06ad6db118373d0eb2606722a405f914447c445118ccf3e4785a3200adb2ff97",
+      "bytes": 1127
+    },
+    "source-build.sha256": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/source-build.sha256",
+      "sha256": "a39db92f958e85e6273cb63175144fdc22d694ca49b44af23fd7eae2312dc142",
+      "bytes": 36523
+    },
+    "source-policy.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/source-policy.log",
+      "sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432",
+      "bytes": 151
+    },
+    "source.json": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/source.json",
+      "sha256": "39856fd5597f5923ce1750b2614f5fcecb69dc2eeffa9653d014806a54d705f5",
+      "bytes": 41727
+    },
+    "source.tar.gz": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/source.tar.gz",
+      "sha256": "90c4670e7e1131c501134e568c38d9b0dd9dc808e10856e71e5322a45a3655a4",
+      "bytes": 718298
+    },
+    "static-contracts.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/static-contracts.log",
+      "sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866",
+      "bytes": 8808
+    },
+    "store-no-derive.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/store-no-derive.log",
+      "sha256": "b87064518bd0f62fee809f7e96c7165e06c54e352901b46cd268b0ee164a93a6",
+      "bytes": 19509
+    },
+    "wasm-contracts.log": {
+      "path": "research/artifacts/2026-10-17-round8/qualification/wasm-contracts.log",
+      "sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5",
+      "bytes": 245
+    }
+  },
+  "environment": {
+    "CARGO_INCREMENTAL": "0",
+    "build_target_directory": "ver1/target",
+    "compiler": "nightly-2026-10-15"
+  },
+  "scope": "Round8 current selected composition; existing13 app/IC Wasms requalified against the exact selected source. The separate new-collection lifecycle/conversion qualification and dedicated clear/pooled/inline-value boundary probe have their own artifact and execution receipts. The separate full operation benchmark matrix has its own source freeze, artifacts, executions and reports."
+}

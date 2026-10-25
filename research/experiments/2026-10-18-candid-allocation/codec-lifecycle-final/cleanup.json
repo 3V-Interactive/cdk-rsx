@@ -1,0 +1,6 @@
+{
+  "checked_at_utc": "2026-10-18T16:45:01.240437+00:00",
+  "owned_server_port_directory": "/srv/shared/code/icrustmem/tmp/p-codec",
+  "matching_live_server_processes": [],
+  "status": "owned PocketIC server has exited; unrelated API servers untouched"
+}

@@ -1,0 +1,316 @@
+{
+  "status": "PASS_FINAL_SOURCE_AND_ACTUAL_MAIN_ARTIFACT_QUALIFIED",
+  "time": "2026-10-24T20:08:52.701073+00:00",
+  "qualified_runtime_revision": "67ff7992f6df427aad7dd74466d0f122766fe7e4",
+  "artifacts": {
+    "baseline": {
+      "revision": "45d65cf59029da758f81ae0c5be5f003e1fac1fa",
+      "wasm_sha256": "3a905f2a6dcc786c70818089a2da655ede1120364df83ea737478e97b8f6ccc3",
+      "complete_replicated_instructions": 91441531990,
+      "complete_observer_instructions": 8706780754,
+      "replicated_executions": 25091,
+      "observer_executions": 19181,
+      "complete_rounds": 49,
+      "complete_simulated_millis": 29400,
+      "workflow_latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "physical_calls": 2434,
+      "capacity_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/baseline-heavy16/heavy16-audit.json",
+        "bytes": 4099,
+        "sha256": "5714962b635cc13a98b310d2bb3cf043732cd1180066e81442aec3e91fd5d752"
+      }
+    },
+    "candidate": {
+      "revision": "e92bd87b56134cb425e1210cff67c46d3a251302",
+      "wasm_sha256": "07af5609505b4e4b6494b02b904fb8df0a98386c181334aee0afa43e103a17bf",
+      "complete_replicated_instructions": 91447650290,
+      "complete_observer_instructions": 8706794194,
+      "replicated_executions": 25091,
+      "observer_executions": 19181,
+      "complete_rounds": 49,
+      "complete_simulated_millis": 29400,
+      "workflow_latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "physical_calls": 2434,
+      "capacity_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/candidate-heavy16/heavy16-audit.json",
+        "bytes": 4099,
+        "sha256": "7ec25d1aee59ee3e405c6c2454d5627eba64318dd976f42c1822fea8e8220ea0"
+      }
+    },
+    "main": {
+      "revision": "67ff7992f6df427aad7dd74466d0f122766fe7e4",
+      "wasm_sha256": "b8f7d3992a611f052a323ca0a8ccc4b2be2874e343c4fe2489594f8dc9a968ef",
+      "complete_replicated_instructions": 91447650290,
+      "complete_observer_instructions": 8706794194,
+      "replicated_executions": 25091,
+      "observer_executions": 19181,
+      "complete_rounds": 49,
+      "complete_simulated_millis": 29400,
+      "workflow_latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "physical_calls": 2434,
+      "capacity_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/main-heavy16/heavy16-audit.json",
+        "bytes": 4099,
+        "sha256": "27275fb712819597f52fc376ee57420a12df124ee9d8af74a788e64d39aa4455"
+      }
+    }
+  },
+  "main_vs_baseline": {
+    "complete_replicated_instructions": {
+      "before": 91441531990,
+      "after": 91447650290,
+      "delta": 6118300,
+      "percent": 0.006690942142872913
+    },
+    "complete_observer_instructions": {
+      "before": 8706780754,
+      "after": 8706794194,
+      "delta": 13440,
+      "percent": 0.00015436244897859552
+    },
+    "latency_millis": {
+      "latencyMillis": {
+        "p50": {
+          "before": 4800,
+          "after": 4800,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "before": 11400,
+          "after": 11400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "before": 18600,
+          "after": 18600,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "rootLatencyMillis": {
+        "p50": {
+          "before": 4800,
+          "after": 4800,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "before": 12600,
+          "after": 12600,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "before": 19200,
+          "after": 19200,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "queueDelayMillis": {
+        "p50": {
+          "before": 600,
+          "after": 600,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "before": 600,
+          "after": 600,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "before": 1200,
+          "after": 1200,
+          "delta": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    "capacity_after_drain_bytes": {
+      "wasm_memory_size": {
+        "before": 269484032,
+        "after": 269484032,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "stable_memory_size": {
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null
+      }
+    },
+    "physical_calls": {
+      "before": 2434,
+      "after": 2434,
+      "delta": 0,
+      "percent": 0.0
+    },
+    "complete_simulated_millis": {
+      "before": 29400,
+      "after": 29400,
+      "delta": 0,
+      "percent": 0.0
+    },
+    "strict_instruction_nonregression": false,
+    "within_agreed_0_5_percent_tolerance": true
+  },
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "callback": {
+    "checks": 15,
+    "actual_trap_counts": {
+      "intentional real Reactor finalization callback trap": 1,
+      "intentional real native mapper callback trap": 1,
+      "intentional real handler callback trap": 2
+    },
+    "artifact": "e063548943db9e6329dafc0610335f430789aadc7c91aad752537402d7d3d8b7",
+    "source_commit": "67ff7992f6df427aad7dd74466d0f122766fe7e4"
+  },
+  "timers": {
+    "checks": 5,
+    "trap_count": 1,
+    "terminal_rejection_count": 1,
+    "artifact": "e063548943db9e6329dafc0610335f430789aadc7c91aad752537402d7d3d8b7"
+  },
+  "memory32": {
+    "checks": 7,
+    "artifact": "1c9a0b10f7a228ead54c08459717a13e5b61cba2fc94fb7f55fac6ff98d9d8de",
+    "capacity_rejections": {
+      "runtime_capacity": true,
+      "runtime_address": "0",
+      "retained_capacity": true,
+      "memory_grow": true,
+      "retained_outside_limit": true,
+      "runtime_outside_limit": true
+    },
+    "pages_at_cap": 65535,
+    "address_limit": 4294901760,
+    "initial_payload_bytes": 384
+  },
+  "inputs": {
+    "main_comparison": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/main-heavy16-comparison.json",
+      "bytes": 27148,
+      "sha256": "5e8235d432de0fb9284fefc592146412928d49ca93b8ba3423581e4b27f0edc6"
+    },
+    "matched_path_comparison": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/heavy16-comparison.json",
+      "bytes": 26934,
+      "sha256": "fa9a1baedb85e2a235a9a6f2db74d2c5a64d7731dd9395073e179ff19a459650"
+    },
+    "main_build_class": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/main-build-class.json",
+      "bytes": 1325,
+      "sha256": "aa71a0ef9a50c84d731111a5b83df8540249b13acdbe8c525ca125970ef3a5cb"
+    },
+    "main_artifact_identity": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/main-artifact-identity.json",
+      "bytes": 532,
+      "sha256": "e491f36711f7c9c36602d117fa9985491b944c847a2b603b66ff4563b4f822cd"
+    },
+    "final_source_binding": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/final-closure-proof.json",
+      "bytes": 10821,
+      "sha256": "0fc7facfa1c9e320b46f77e364518d85199de630b90212fbcd6b47acba10b9a8"
+    },
+    "resource_closure": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/resource-closure.json",
+      "bytes": 3182,
+      "sha256": "f8d560144c696073ab920e6ef30f209559c0487bc7375ffa7d002f360f3909df"
+    },
+    "prior_completed_gates": {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/qualification-gates.json",
+      "bytes": 7000,
+      "sha256": "f5edd783f592c50d20b4fcfd7f3ac0df0b4d2806e5da1f3323839028a428c19b"
+    }
+  },
+  "probe_receipts": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/probe-work/callback-logs-local-final/actual-ic.json",
+      "bytes": 16032,
+      "sha256": "a8fc3b42def402fe27affee1c6f9cec332e3655e3ca91edec8f39a47f59be152"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/probe-work/callback-logs-local-final/callback-trap-logs.json",
+      "bytes": 4746,
+      "sha256": "abe95591254df2ba8c14251ee3873a26d5059a7954b4c99c1ad84473c5b70f01"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/probe-work/timer-logs-local-final/actual-ic.json",
+      "bytes": 3494,
+      "sha256": "0b967f809757bd1363e925c6fc6d3eab6e9085ef85e120b0ead396fd1c158a0d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/probe-work/timer-logs-local-final/timer-trap-logs.json",
+      "bytes": 2283,
+      "sha256": "4ab41afeca8308ceab3b837a985be3393a2945ae65f39a1e9d2e2f0c4fd035a6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence/probe-work/memory-limit-fixed-results/result.json",
+      "bytes": 15299,
+      "sha256": "5fb447618aef2ef53a51f04e477188d5ffd7ce3ff3690403a30fc6dc41d00be3"
+    }
+  ],
+  "scope_limits": [
+    "Heavy16 counts finished replicated Wasm entries plus normal maintenance. Aborted DTS attempts and scheduler-only accounting are outside this trace contract; observer entries are separate.",
+    "The memory32 gate is sparse address-cap/ownership qualification, not a dense 4 GiB payload or RSS test.",
+    "Actual callback scope excludes SYS_UNKNOWN timeout timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting.",
+    "Simulated IC latency is distinct from host wall time and mainnet throughput."
+  ],
+  "preserved_failures": [
+    "memory32-process-receipt.json: original probe used optimizable std::alloc nullness check; strict corrected direct RuntimeAllocator request passed with zero returned address; no SDK fix.",
+    "callback-logs-attempt1-owned-server.json: experiment controller read an empty port file; startup polling corrected; later external and normal local proof pass."
+  ],
+  "remaining_required_work": []
+}

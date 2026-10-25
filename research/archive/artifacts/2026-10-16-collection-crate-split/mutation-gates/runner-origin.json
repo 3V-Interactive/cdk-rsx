@@ -1,0 +1,7 @@
+{
+  "path": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/mutation-gates/runner.bin",
+  "sha256": "305aa2ca768fd2dde85a19255cada50bfa010eae59d5025fb65132e567d07275",
+  "source": "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/mutation-gates/fixture/runner",
+  "source_sha256": "5cac66895fb00717bd51c08099b0698b76632fd7292f902cd55e6fc21a91b6ae",
+  "reuse": "Exact accepted expanded 512-step runner. Runtime config compares the accepted baseline and freshly built collection-crate split, both placements."
+}

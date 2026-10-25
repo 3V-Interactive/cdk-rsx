@@ -1,0 +1,16 @@
+{
+  "source_merge": "20439e50",
+  "canonical_source": "eb8ca683",
+  "canonical_inputs": 650,
+  "differences_from_canonical": [
+    "research/experiments/2026-10-20-minimal-runtime/README.md",
+    "research/experiments/2026-10-20-minimal-runtime/RESULTS.md"
+  ],
+  "command": "cargo test --manifest-path research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml --locked --offline --workspace -j 16",
+  "groups": 39,
+  "passed": 214,
+  "failed": 0,
+  "ignored": 0,
+  "log_sha256": "f6e89bb9991d13b37dfbaaab466608c98915bb4afb87f98e881f428560ead34f",
+  "scope": "Merged prototype workspace, before independent callback fixture addition. No compiler or source change relative to the qualified canister beyond two descriptive Markdown files."
+}

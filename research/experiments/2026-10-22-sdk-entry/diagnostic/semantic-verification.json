@@ -1,0 +1,81 @@
+{
+  "status": "PASS_PORTABLE_SEMANTICS_AND_SOURCE_REPLAY",
+  "createdUtc": "2026-10-22T14:19:43.375657+00:00",
+  "artifacts": [
+    {
+      "label": "5c",
+      "installedSha256": "5a4a90910dddef3e0f3f236a5b59b3e9b11e7fb07016f66a1e3dc25ceeb16691",
+      "outputsExact": 17,
+      "originRawInstalledHashesMatch": true
+    },
+    {
+      "label": "c865",
+      "installedSha256": "b0f00d4c429ef6eed6b882e34080e7f2967ae241c7c606d70c1d602078de364a",
+      "outputsExact": 17,
+      "originRawInstalledHashesMatch": true
+    }
+  ],
+  "captures": [
+    {
+      "cohort": "root-hot",
+      "case": "fixed-vec-get",
+      "instructions": "574698",
+      "pageEvents": 7,
+      "allFaultsMapped": true,
+      "traceGzipAndRawExact": true,
+      "dictionaryPresent": true,
+      "originMapTruncated": true,
+      "stackDetailsTruncated": true
+    },
+    {
+      "cohort": "root-hot",
+      "case": "sorted-map-get",
+      "instructions": "668611",
+      "pageEvents": 8,
+      "allFaultsMapped": true,
+      "traceGzipAndRawExact": true,
+      "dictionaryPresent": true,
+      "originMapTruncated": true,
+      "stackDetailsTruncated": true
+    },
+    {
+      "cohort": "census",
+      "case": "fixed-vec-get",
+      "instructions": "414722",
+      "pageEvents": 5,
+      "allFaultsMapped": true,
+      "traceGzipAndRawExact": true,
+      "dictionaryPresent": true,
+      "originMapTruncated": true,
+      "stackDetailsTruncated": true
+    },
+    {
+      "cohort": "census",
+      "case": "sorted-map-get",
+      "instructions": "508635",
+      "pageEvents": 6,
+      "allFaultsMapped": true,
+      "traceGzipAndRawExact": true,
+      "dictionaryPresent": true,
+      "originMapTruncated": true,
+      "stackDetailsTruncated": true
+    }
+  ],
+  "sourceReplay": [
+    {
+      "from": "7516",
+      "to": "5c",
+      "patchSha256": "2e71a367822e31b17b04a7bb6ae7df79459a2626a434cfa61c9bca23e969c496",
+      "matchedFiles": 1737,
+      "allTargetScopedFilesExact": true
+    },
+    {
+      "from": "5c",
+      "to": "c865",
+      "patchSha256": "b1463679cc8921588685a27c343b36bd486beea99a217f51955478d7043e198e",
+      "matchedFiles": 1737,
+      "allTargetScopedFilesExact": true
+    }
+  ],
+  "viewerHttpStatus": 200
+}

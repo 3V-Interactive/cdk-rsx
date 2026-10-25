@@ -1,0 +1,935 @@
+{
+  "scope": "Saved capacities/accounting bytes, not live heap, peak scratch or RSS; raw status decoding belongs to full audit.",
+  "lanes": {
+    "core": {
+      "before": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/core-run/inspection/after-lifecycle.json",
+          "sha256": "63313b65d66e724619925bfc88475c01094e041a213342cf2f9dd7a258fde8b6",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "1182",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49520340"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/core-run/inspection/populated.json",
+          "sha256": "7c494df8a3c8c0c911b5473a4c9cc129703601e21dd89470c4369274c7ee1e11",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49519572"
+        }
+      ],
+      "after": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core-run/inspection/after-lifecycle.json",
+          "sha256": "414d35c6ae9a7b44f1ea63f27d50fc3eb8620216a786752145e0809ab2a76851",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "1182",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49520648"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core-run/inspection/populated.json",
+          "sha256": "a38a915b497a31441315e01ffa11293b913b9196ae1eedd0fd73bfad6cbef301",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49519880"
+        }
+      ]
+    },
+    "sketches": {
+      "before": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/sketches-run/inspection/sketches-after-lifecycle.json",
+          "sha256": "e90dae9be38d54cbf3b353887c3df5466d723126051f5fb49b4fc910976554af",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "990",
+            "stable_memory_size": "4653056",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21732884"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/sketches-run/inspection/sketches-populated.json",
+          "sha256": "790439552a3dc61bcd4f77caccfa14c1dc301dfdb6c7eb3ec8723a5a620f7d14",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4456448",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21535700"
+        }
+      ],
+      "after": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/sketches-run/inspection/sketches-after-lifecycle.json",
+          "sha256": "fcb04f85d97efa7a51698d169757e113c30e44c561d5a15e5a7c14881549b5d3",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "990",
+            "stable_memory_size": "4653056",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21733192"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/sketches-run/inspection/sketches-populated.json",
+          "sha256": "7202bccd38f2b583164e4cbe907f956516cbab858d7030b0febd14f9dfc083a3",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4456448",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21536008"
+        }
+      ]
+    },
+    "papers": {
+      "before": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/papers-run/inspection/empty.json",
+          "sha256": "5500530d0f9912fe76be62749a23167558077c959aa7961c74fc094985e157ba",
+          "memoryMetrics": {
+            "wasm_binary_size": "686018",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "65536",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "17619744"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/papers-run/inspection/final.json",
+          "sha256": "90817a4ca2710be8e088a7b153ea9e527549f0c5266fb9a51d30ef5fa5e90f36",
+          "memoryMetrics": {
+            "wasm_binary_size": "686018",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "1758",
+            "stable_memory_size": "1900544",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "19456096"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/papers-run/inspection/populated.json",
+          "sha256": "bff6a44050a30ac8cd03c1d7cb8ae786edb323e36f7c2a261244a6b52977f364",
+          "memoryMetrics": {
+            "wasm_binary_size": "686018",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "1703936",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "19258336"
+        }
+      ],
+      "after": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-run/inspection/empty.json",
+          "sha256": "31bbc1674754cc59bd818e276a25317278837aa658e84dfd8fdd1808386c7933",
+          "memoryMetrics": {
+            "wasm_binary_size": "685603",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "65536",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "17619329"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-run/inspection/final.json",
+          "sha256": "aa41f4ecd8864d8ca8b21537412dfee9e74ab8bec1cab5898c801007565af8ef",
+          "memoryMetrics": {
+            "wasm_binary_size": "685603",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "1758",
+            "stable_memory_size": "1900544",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "19455681"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-run/inspection/populated.json",
+          "sha256": "becda2f9b7c7e814a472d9ad74589cf908c57f1a892d5b624208cac38d7d5e9b",
+          "memoryMetrics": {
+            "wasm_binary_size": "685603",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "1703936",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "12608"
+          },
+          "memorySize": "19257921"
+        }
+      ]
+    },
+    "operations": {
+      "before": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/operations-run/inspection/operations-finished.json",
+          "sha256": "f52de94669ce06a1fb59b6c265ea3b67a0844561391b3e1486a5ebc620f16f46",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4456448",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21535700"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/operations-run/inspection/operations-populated.json",
+          "sha256": "bb41766e2fdb2ea6c595a6b479074edd7a74925ed1e0e17b477634e247418379",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4259840",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21339092"
+        }
+      ],
+      "after": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/operations-run/inspection/operations-finished.json",
+          "sha256": "dd8495335709c4b7c4ee8710ff0f99aca64376ffde1464544a6714c5f94af1a3",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4456448",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21536008"
+        },
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/operations-run/inspection/operations-populated.json",
+          "sha256": "095f56df1f8a77b7813d1a5ea9dd4b0a438ab10abe2984baa7b0c452a66f632b",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "4259840",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "21339400"
+        }
+      ]
+    },
+    "batches": {
+      "before": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/batches-run/inspection/batches-populated.json",
+          "sha256": "e0548d1cd89e2280c6bad4d850f218fddf11541fb57cece354a509fddd102684",
+          "memoryMetrics": {
+            "wasm_binary_size": "205908",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49519572"
+        }
+      ],
+      "after": [
+        {
+          "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/batches-run/inspection/batches-populated.json",
+          "sha256": "8a7fe544e6f72b6f4af1bd1d5f390ec17c9563b7685b6a61191fabc63ef4c12e",
+          "memoryMetrics": {
+            "wasm_binary_size": "206216",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "32440320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "17762"
+          },
+          "memorySize": "49519880"
+        }
+      ]
+    },
+    "writes": {
+      "before": {
+        "initial": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999996112795804",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "844235",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "131072",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17835825",
+            "cycles": "99999996111287804",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "0",
+              "num_instructions_total": "0",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 71,
+                "1": 130,
+                "2": 242,
+                "3": 77,
+                "4": 15,
+                "5": 149,
+                "6": 101,
+                "7": 86,
+                "8": 78,
+                "9": 242,
+                "10": 55,
+                "11": 36,
+                "12": 27,
+                "13": 37,
+                "14": 236,
+                "15": 3,
+                "16": 171,
+                "17": 255,
+                "18": 42,
+                "19": 70,
+                "20": 189,
+                "21": 5,
+                "22": 39,
+                "23": 146,
+                "24": 246,
+                "25": 168,
+                "26": 24,
+                "27": 211,
+                "28": 123,
+                "29": 43,
+                "30": 96,
+                "31": 221
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAy8MzgGAAngOAgAgAgICECIAByCYBAQQCgJqeAQEBAPzrg673rtGxAbHOwAgAAQAAAAAAAAD864Ou967RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAA8aSi9QQBIEeC8k0PlWVWTvI3JBsl7AOr/ypGvQUnkvaoGNN7K2DdAA==",
+          "rawStatusSha256": "dc57fa6ccb1e98d3a9146005c36afe6cc0ae3e6880d9064410da2d801c7f5d09",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        },
+        "final": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999279084666803",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "844235",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "2490368",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "20195697",
+            "cycles": "99999279083158803",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "923",
+              "num_instructions_total": "65099190",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 71,
+                "1": 130,
+                "2": 242,
+                "3": 77,
+                "4": 15,
+                "5": 149,
+                "6": 101,
+                "7": 86,
+                "8": 78,
+                "9": 242,
+                "10": 55,
+                "11": 36,
+                "12": 27,
+                "13": 37,
+                "14": 236,
+                "15": 3,
+                "16": 171,
+                "17": 255,
+                "18": 42,
+                "19": 70,
+                "20": 189,
+                "21": 5,
+                "22": 39,
+                "23": 146,
+                "24": 246,
+                "25": 168,
+                "26": 24,
+                "27": 211,
+                "28": 123,
+                "29": 43,
+                "30": 96,
+                "31": 221
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAy8MzgGAA3geAgJgBAICAhAiAAcgmAQEEAoCangEBAQCT+q+ciJrRsQHx0tAJAEMUAAAAAAAAk/qvnIia0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAmwe2q4UfAACsjYKSBQEgR4LyTQ+VZVZO8jckGyXsA6v/Kka9BSeS9qgY03srYN0A",
+          "rawStatusSha256": "5f78e9de74334681f33b55b9480dca99151c6bbae85a3aefdfec3842297e16f2",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        }
+      },
+      "after": {
+        "initial": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999996116558420",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "843902",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "131072",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17835492",
+            "cycles": "99999996115050420",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "0",
+              "num_instructions_total": "0",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 98,
+                "1": 70,
+                "2": 153,
+                "3": 126,
+                "4": 128,
+                "5": 124,
+                "6": 47,
+                "7": 52,
+                "8": 134,
+                "9": 193,
+                "10": 11,
+                "11": 228,
+                "12": 219,
+                "13": 237,
+                "14": 166,
+                "15": 15,
+                "16": 87,
+                "17": 252,
+                "18": 106,
+                "19": 28,
+                "20": 148,
+                "21": 114,
+                "22": 125,
+                "23": 24,
+                "24": 108,
+                "25": 135,
+                "26": 229,
+                "27": 137,
+                "28": 196,
+                "29": 68,
+                "30": 29,
+                "31": 248
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA/sAzgGAAngOAgAgAgICECIAByCYBAQQCgJqeAQEBALS/6a/3rtGxAeTLwAgAAQAAAAAAAAC0v+mv967RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAAtuKh9QQBIGJGmX6AfC80hsEL5Nvtpg9X/GoclHJ9GGyH5YnERB34AA==",
+          "rawStatusSha256": "1e58f15a427bb7faa42f118bf2de76c4820c495347ce02c5d639dda7d6346791",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        },
+        "final": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999497493245831",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "843902",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "2490368",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "20195364",
+            "cycles": "99999497491737831",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "923",
+              "num_instructions_total": "65099203",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 98,
+                "1": 70,
+                "2": 153,
+                "3": 126,
+                "4": 128,
+                "5": 124,
+                "6": 47,
+                "7": 52,
+                "8": 134,
+                "9": 193,
+                "10": 11,
+                "11": 228,
+                "12": 219,
+                "13": 237,
+                "14": 166,
+                "15": 15,
+                "16": 87,
+                "17": 252,
+                "18": 106,
+                "19": 28,
+                "20": 148,
+                "21": 114,
+                "22": 125,
+                "23": 24,
+                "24": 108,
+                "25": 135,
+                "26": 229,
+                "27": 137,
+                "28": 196,
+                "29": 68,
+                "30": 29,
+                "31": 248
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA/sAzgGAA3geAgJgBAICAhAiAAcgmAQEEAoCangEBAQDn2dnttaDRsQGk0NAJAEMUAAAAAAAA59nZ7bWg0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAmwfDq4UfAADwyoGSBQEgYkaZfoB8LzSGwQvk2+2mD1f8ahyUcn0YbIflicREHfgA",
+          "rawStatusSha256": "a6ebe4c568e94e3cdf316eafc5e12f43356a3cc209a6a1a973cfeda4c8187502",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        }
+      }
+    },
+    "slot": {
+      "before": {
+        "initial": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999996112795804",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "844235",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "131072",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17835825",
+            "cycles": "99999996111287804",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "0",
+              "num_instructions_total": "0",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 71,
+                "1": 130,
+                "2": 242,
+                "3": 77,
+                "4": 15,
+                "5": 149,
+                "6": 101,
+                "7": 86,
+                "8": 78,
+                "9": 242,
+                "10": 55,
+                "11": 36,
+                "12": 27,
+                "13": 37,
+                "14": 236,
+                "15": 3,
+                "16": 171,
+                "17": 255,
+                "18": 42,
+                "19": 70,
+                "20": 189,
+                "21": 5,
+                "22": 39,
+                "23": 146,
+                "24": 246,
+                "25": 168,
+                "26": 24,
+                "27": 211,
+                "28": 123,
+                "29": 43,
+                "30": 96,
+                "31": 221
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAy8MzgGAAngOAgAgAgICECIAByCYBAQQCgJqeAQEBAPzrg673rtGxAbHOwAgAAQAAAAAAAAD864Ou967RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAA8aSi9QQBIEeC8k0PlWVWTvI3JBsl7AOr/ypGvQUnkvaoGNN7K2DdAA==",
+          "rawStatusSha256": "dc57fa6ccb1e98d3a9146005c36afe6cc0ae3e6880d9064410da2d801c7f5d09",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        },
+        "final": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999983718997061",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "844235",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "196608",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17901937",
+            "cycles": "99999983717489061",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "52",
+              "num_instructions_total": "4117698",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 71,
+                "1": 130,
+                "2": 242,
+                "3": 77,
+                "4": 15,
+                "5": 149,
+                "6": 101,
+                "7": 86,
+                "8": 78,
+                "9": 242,
+                "10": 55,
+                "11": 36,
+                "12": 27,
+                "13": 37,
+                "14": 236,
+                "15": 3,
+                "16": 171,
+                "17": 255,
+                "18": 42,
+                "19": 70,
+                "20": 189,
+                "21": 5,
+                "22": 39,
+                "23": 146,
+                "24": 246,
+                "25": 168,
+                "26": 24,
+                "27": 211,
+                "28": 123,
+                "29": 43,
+                "30": 96,
+                "31": 221
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAy8MzgGAA3geAgAwAgICECIAByCYBAQQCgJqeAQEBAKWzmpjJrtGxAfHSxAgALwEAAAAAAACls5qYya7RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAA0wqn7AQAAurCJ9gQBIEeC8k0PlWVWTvI3JBsl7AOr/ypGvQUnkvaoGNN7K2DdAA==",
+          "rawStatusSha256": "cda60b32a0fbae4ca47ad864b5cb0f8a37440f9329bc273073ef13f46eb523fb",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        }
+      },
+      "after": {
+        "initial": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999996116558420",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "843902",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "414",
+              "stable_memory_size": "131072",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17835492",
+            "cycles": "99999996115050420",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "0",
+              "num_instructions_total": "0",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 98,
+                "1": 70,
+                "2": 153,
+                "3": 126,
+                "4": 128,
+                "5": 124,
+                "6": 47,
+                "7": 52,
+                "8": 134,
+                "9": 193,
+                "10": 11,
+                "11": 228,
+                "12": 219,
+                "13": 237,
+                "14": 166,
+                "15": 15,
+                "16": 87,
+                "17": 252,
+                "18": 106,
+                "19": 28,
+                "20": 148,
+                "21": 114,
+                "22": 125,
+                "23": 24,
+                "24": 108,
+                "25": 135,
+                "26": 229,
+                "27": 137,
+                "28": 196,
+                "29": 68,
+                "30": 29,
+                "31": 248
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA/sAzgGAAngOAgAgAgICECIAByCYBAQQCgJqeAQEBALS/6a/3rtGxAeTLwAgAAQAAAAAAAAC0v+mv967RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAAAAAAAtuKh9QQBIGJGmX6AfC80hsEL5Nvtpg9X/GoclHJ9GGyH5YnERB34AA==",
+          "rawStatusSha256": "1e58f15a427bb7faa42f118bf2de76c4820c495347ce02c5d639dda7d6346791",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        },
+        "final": {
+          "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+          "cyclesBeforeStatus": "99999983728611021",
+          "status": {
+            "memory_metrics": {
+              "wasm_binary_size": "843902",
+              "log_memory_store_size": "12288",
+              "wasm_chunk_store_size": "0",
+              "canister_history_size": "990",
+              "stable_memory_size": "196608",
+              "snapshots_size": "0",
+              "wasm_memory_size": "16842752",
+              "global_memory_size": "128",
+              "custom_sections_size": "4936"
+            },
+            "memory_size": "17901604",
+            "cycles": "99999983727103021",
+            "settings": {
+              "freezing_threshold": "2592000",
+              "wasm_memory_limit": "3221225472",
+              "memory_allocation": "0",
+              "compute_allocation": "0"
+            },
+            "query_stats": {
+              "response_payload_bytes_total": "52",
+              "num_instructions_total": "4117698",
+              "num_calls_total": "0",
+              "request_payload_bytes_total": "0"
+            },
+            "module_hash": [
+              {
+                "0": 98,
+                "1": 70,
+                "2": 153,
+                "3": 126,
+                "4": 128,
+                "5": 124,
+                "6": 47,
+                "7": 52,
+                "8": 134,
+                "9": 193,
+                "10": 11,
+                "11": 228,
+                "12": 219,
+                "13": 237,
+                "14": 166,
+                "15": 15,
+                "16": 87,
+                "17": 252,
+                "18": 106,
+                "19": 28,
+                "20": 148,
+                "21": 114,
+                "22": 125,
+                "23": 24,
+                "24": 108,
+                "25": 135,
+                "26": 229,
+                "27": 137,
+                "28": 196,
+                "29": 68,
+                "30": 29,
+                "31": 248
+              }
+            ],
+            "reserved_cycles": "0"
+          },
+          "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA/sAzgGAA3geAgAwAgICECIAByCYBAQQCgJqeAQEBAK2Y5ZzJrtGxAaTQxAgALwEAAAAAAACtmOWcya7RsQEBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAAA0wqn7AQAA/u2I9gQBIGJGmX6AfC80hsEL5Nvtpg9X/GoclHJ9GGyH5YnERB34AA==",
+          "rawStatusSha256": "98ee80c8fe6a139ff8db43c492cce1bfc8a89134c371614434daeeee0d7800be",
+          "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+        }
+      }
+    }
+  }
+}

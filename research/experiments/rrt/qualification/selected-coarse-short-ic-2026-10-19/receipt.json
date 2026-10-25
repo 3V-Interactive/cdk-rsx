@@ -1,0 +1,559 @@
+{
+  "status": "PASS",
+  "scope": "Diagnostic coarse synchronous attribution on exact selected main8b239b71, short1920 only. Not a runtime optimization or full performance run.",
+  "base_revision": "8b239b71",
+  "diagnostic_revision": "ca3a0d3f",
+  "source_files": 566,
+  "source_unchanged_build_and_run": true,
+  "source_snapshot_sha256": "c8365c8a40fe06b35102ed78697748e4e762eb1b559364d67c96b7999106f0a6",
+  "qualified_profiler_sha256": "4a335cdad57d44d81712e819241daf88a006ac82e00927e8843da8b92a5093f9",
+  "profiler_byte_identical": true,
+  "phase_count": 58,
+  "source_hook_selectors": 37,
+  "hook_definition": "Existing28 hooks plus NativeMap get/range/put/replace/remove and IndirectMap get/range/assign/remove. These nest in the existing Map read/write category; counts are spans not operations. Exclusive accounting subtracts children including same-category nesting.",
+  "exact_work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "20280",
+    "requestItems": "17880",
+    "resultItems": "17880",
+    "scheduleItems": "120",
+    "eventItems": "120",
+    "wireFramesOffered": "36000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "control": {
+    "rounds": 18,
+    "simulatedMillis": 10800,
+    "physicalCalls": "470",
+    "cyclesCharged": 188140598151,
+    "wallMillis": 10140.103349,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 5400,
+      "p95": 7800,
+      "maximum": 9600
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+    "sha256": "8d261f5d39cc2ba56816ba44eefd5764811c5342943db3a21044c9cbfaa7707d",
+    "wasm_sha256": "4d445a4931cdc724d5792d1ab273c185a0fe207de444407799dfeb7bc0adbe7b",
+    "instructions": "82209534985",
+    "returningEntries": "3214"
+  },
+  "control_source_equivalence": "gitdiff d117..8b changes only cfg(test) descriptor-cache fixture, docs and research; no selectedproductioncode changes.",
+  "whole_instructions": 94439689223,
+  "returning_entries": 3236,
+  "control_instructions": 82209534985,
+  "overhead_percent": 14.876807465498398,
+  "control_rounds": 18,
+  "diagnostic_rounds": 20,
+  "control_batches": "470",
+  "diagnostic_batches": "488",
+  "control_latency": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 1920,
+    "totalExecutions": 1920,
+    "p50": 5400,
+    "p95": 7800,
+    "maximum": 9600
+  },
+  "diagnostic_latency": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 1920,
+    "totalExecutions": 1920,
+    "p50": 7800,
+    "p95": 9600,
+    "maximum": 10800
+  },
+  "build_wall_seconds": 150.19663069804665,
+  "execution_wall_millis": 11898.440569999999,
+  "process_wall_millis": 16699.02014901163,
+  "exclusive_instructions": 67863263326,
+  "unattributed_instructions": 26576425897,
+  "unattributed_percent": 28.141161958130983,
+  "categories": [
+    {
+      "name": "native_map_write_session",
+      "count": "626536",
+      "inclusive": "38439601008",
+      "exclusive": "10999066244",
+      "units": "0",
+      "rawProbe": "native_map_write_session",
+      "percentOfComplete": 11.64665654291593
+    },
+    {
+      "name": "native_map_read_session",
+      "count": "1179484",
+      "inclusive": "14535752834",
+      "exclusive": "9330605225",
+      "units": "0",
+      "rawProbe": "native_map_read_session",
+      "percentOfComplete": 9.879961806066182
+    },
+    {
+      "name": "ownership_release",
+      "count": "84120",
+      "inclusive": "7400360042",
+      "exclusive": "7243289574",
+      "units": "0",
+      "rawProbe": "ownership_release",
+      "percentOfComplete": 7.669751598712332
+    },
+    {
+      "name": "metadata_read",
+      "count": "8501322",
+      "inclusive": "7107689444",
+      "exclusive": "6304579054",
+      "units": "0",
+      "rawProbe": "metadata_read",
+      "percentOfComplete": 6.67577276658866
+    },
+    {
+      "name": "ownership_retain",
+      "count": "91680",
+      "inclusive": "8245104990",
+      "exclusive": "5441302835",
+      "units": "0",
+      "rawProbe": "ownership_retain",
+      "percentOfComplete": 5.761669568979073
+    },
+    {
+      "name": "allocation",
+      "count": "304259",
+      "inclusive": "5735167525",
+      "exclusive": "5362120048",
+      "units": "0",
+      "rawProbe": "allocation",
+      "percentOfComplete": 5.67782474944242
+    },
+    {
+      "name": "reclamation",
+      "count": "153245",
+      "inclusive": "3526560455",
+      "exclusive": "3420174428",
+      "units": "0",
+      "rawProbe": "reclamation",
+      "percentOfComplete": 3.6215435016139854
+    },
+    {
+      "name": "module_projection",
+      "count": "1616754",
+      "inclusive": "3755912039",
+      "exclusive": "3400734287",
+      "units": "0",
+      "rawProbe": "module_projection",
+      "percentOfComplete": 3.6009587864799744
+    },
+    {
+      "name": "resource_create",
+      "count": "72600",
+      "inclusive": "2907173531",
+      "exclusive": "2860332365",
+      "units": "0",
+      "rawProbe": "resource_create",
+      "percentOfComplete": 3.0287397052376046
+    },
+    {
+      "name": "native_cell_get",
+      "count": "575012",
+      "inclusive": "3143693703",
+      "exclusive": "2654893066",
+      "units": "0",
+      "rawProbe": "native_cell_get",
+      "percentOfComplete": 2.811204788837258
+    },
+    {
+      "name": "native_queue_write_session",
+      "count": "230490",
+      "inclusive": "7888549546",
+      "exclusive": "2461804252",
+      "units": "0",
+      "rawProbe": "native_queue_write_session",
+      "percentOfComplete": 2.6067475150060617
+    },
+    {
+      "name": "native_queue_read_session",
+      "count": "390353",
+      "inclusive": "3023605364",
+      "exclusive": "2339572699",
+      "units": "0",
+      "rawProbe": "native_queue_read_session",
+      "percentOfComplete": 2.477319354022415
+    },
+    {
+      "name": "module_get",
+      "count": "319601",
+      "inclusive": "2085800397",
+      "exclusive": "1952005774",
+      "units": "0",
+      "rawProbe": "module_get",
+      "percentOfComplete": 2.0669337119383546
+    },
+    {
+      "name": "disposal_finalize",
+      "count": "153245",
+      "inclusive": "1764496124",
+      "exclusive": "1692731122",
+      "units": "0",
+      "rawProbe": "disposal_finalize",
+      "percentOfComplete": 1.7923937868992366
+    },
+    {
+      "name": "reference_collect",
+      "count": "1199138",
+      "inclusive": "732055037",
+      "exclusive": "610168509",
+      "units": "0",
+      "rawProbe": "reference_collect",
+      "percentOfComplete": 0.6460933046478075
+    },
+    {
+      "name": "native_cell_set",
+      "count": "138976",
+      "inclusive": "595403488",
+      "exclusive": "527337903",
+      "units": "0",
+      "rawProbe": "native_cell_set",
+      "percentOfComplete": 0.5583858940437632
+    },
+    {
+      "name": "metadata_write",
+      "count": "76173",
+      "inclusive": "518571121",
+      "exclusive": "453563395",
+      "units": "0",
+      "rawProbe": "metadata_write",
+      "percentOfComplete": 0.4802677759019334
+    },
+    {
+      "name": "reference_apply",
+      "count": "501144",
+      "inclusive": "15951168532",
+      "exclusive": "305703500",
+      "units": "0",
+      "rawProbe": "reference_apply",
+      "percentOfComplete": 0.32370235704412764
+    },
+    {
+      "name": "native_vector_write_session",
+      "count": "17280",
+      "inclusive": "452539742",
+      "exclusive": "280768564",
+      "units": "0",
+      "rawProbe": "native_vector_write_session",
+      "percentOfComplete": 0.2972993307263247
+    },
+    {
+      "name": "native_cell_new",
+      "count": "17880",
+      "inclusive": "1215420743",
+      "exclusive": "222510482",
+      "units": "0",
+      "rawProbe": "native_cell_new",
+      "percentOfComplete": 0.23561119676557493
+    }
+  ],
+  "snapshots": [
+    {
+      "moment": "before",
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "xi2pc-dl777-77777-aaaaq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "xbze6-vd777-77777-aaaba-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "xgyck-y3777-77777-aaabq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "xt7th-zt777-77777-aaaca-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "xu6vt-ul777-77777-aaacq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "x556p-cd777-77777-aaada-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "before",
+      "canister": "x24y3-p3777-77777-aaadq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xi2pc-dl777-77777-aaaaq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xbze6-vd777-77777-aaaba-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xgyck-y3777-77777-aaabq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xt7th-zt777-77777-aaaca-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "xu6vt-ul777-77777-aaacq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "x556p-cd777-77777-aaada-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    },
+    {
+      "moment": "after",
+      "canister": "x24y3-p3777-77777-aaadq-cai",
+      "depth": 0,
+      "overflows": "0",
+      "mask": "288230376151711743"
+    }
+  ],
+  "canonical_markers": {
+    "rrt-fourcans-canister.wasm": "0dd96cd216b77c2d614fb4ed2f2b42a7e7c173fc43c25a30de01903faf180ad1",
+    "rrt-fourcans-canister.did": "5a9643cebcbfddd3d08ca1276553e2e3eaa36aa2ff8796c730d0eda4e25328a6",
+    "rrt-fourcans-canister.memory.json": "daeadc9b8fb2e1367900ea5d397ee853fd0f881c13364035a1b853b6b5ce0162",
+    "rrt-fourcans-canister.inspect.json": "ba2fd198d8a7f8a1fabf4f3d7238fddd95e95f93bf527c985fb8b19d4dc238b2",
+    "rrt-fourcans-canister.toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "rrt-fourcans-canister.build.json": "c05d7a4c6f91d7b5a543050de36530e28a6465b870a3da2c37d5f009c1be0fba"
+  },
+  "canonical_wasm_sha256": "0dd96cd216b77c2d614fb4ed2f2b42a7e7c173fc43c25a30de01903faf180ad1",
+  "observer_wasm_sha256": "ad2aa00d7b30fe338d7ae73367244a34889cd13864cc18e70bc8a4b11a706779",
+  "archive": {
+    "path": "evidence.tar.gz",
+    "sha256": "d1f84e9d96f496a614b7e665d9678efb41bb636b174a877f4ad4a2398c01bfff",
+    "bytes": 4119427,
+    "members": {
+      "build/build.log.gz": {
+        "sha256": "117ad16cca40659357d8d4392e7d70a7a5d0921b9afec05d8e9736aa5dcfc330",
+        "bytes": 1511
+      },
+      "build/diagnostic-did-subtyping.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "build/frozen-inputs.json": {
+        "sha256": "48a941d926e09c0772baaea789150137170197875a3ffa61153b3859eaa4ebad",
+        "bytes": 70730
+      },
+      "build/package-receipt.json": {
+        "sha256": "f83916cd346475a2ba2c20f1cd0f05f8a9c32466081dcd2ad64eab4c11ced79d",
+        "bytes": 598
+      },
+      "build/process-receipt.json": {
+        "sha256": "8e4068847382620caa236e48407ce278d3c957afdf688333fa9cc82cebee8d65",
+        "bytes": 2041
+      },
+      "build/source-before.json.gz": {
+        "sha256": "c8365c8a40fe06b35102ed78697748e4e762eb1b559364d67c96b7999106f0a6",
+        "bytes": 1187189
+      },
+      "build/source-build-receipt.json": {
+        "sha256": "89679c8fd6d666c1b6ab542bc16fbc8215b936da98e0a06932cc111a538a48fd",
+        "bytes": 515
+      },
+      "build/source.json": {
+        "sha256": "7c49b36c4645fa2dea0b017287c0003ddde126f3799af155ec2d1de2ac548a92",
+        "bytes": 32443
+      },
+      "build/stages/events.jsonl": {
+        "sha256": "e6ead487784ea569272e9f43ac261f1431f5f6c8f69b9faed25dad8e25c0bec0",
+        "bytes": 2152
+      },
+      "build/stages/native-cargo.json": {
+        "sha256": "dd7960da253884d7734de8b90d5b85cce008cb195a158569d1b6752114904efb",
+        "bytes": 489067
+      },
+      "build/stages/native-success.did": {
+        "sha256": "5a9643cebcbfddd3d08ca1276553e2e3eaa36aa2ff8796c730d0eda4e25328a6",
+        "bytes": 16032
+      },
+      "build/stages/wasm-cargo.json": {
+        "sha256": "c6a829c831002e5ed111cd93b6469105aad0d1a7d9cd2bce8b096c0e6166209a",
+        "bytes": 631722
+      },
+      "canonical/rrt-fourcans-canister.SHA256SUMS": {
+        "sha256": "6411d09b6a5965f5215004139c25d0804d7c09fe168feb66ec770098f5e64417",
+        "bytes": 587
+      },
+      "canonical/rrt-fourcans-canister.build.json": {
+        "sha256": "c05d7a4c6f91d7b5a543050de36530e28a6465b870a3da2c37d5f009c1be0fba",
+        "bytes": 2619
+      },
+      "canonical/rrt-fourcans-canister.did": {
+        "sha256": "5a9643cebcbfddd3d08ca1276553e2e3eaa36aa2ff8796c730d0eda4e25328a6",
+        "bytes": 16032
+      },
+      "canonical/rrt-fourcans-canister.inspect.json": {
+        "sha256": "ba2fd198d8a7f8a1fabf4f3d7238fddd95e95f93bf527c985fb8b19d4dc238b2",
+        "bytes": 61
+      },
+      "canonical/rrt-fourcans-canister.memory.json": {
+        "sha256": "daeadc9b8fb2e1367900ea5d397ee853fd0f881c13364035a1b853b6b5ce0162",
+        "bytes": 626
+      },
+      "canonical/rrt-fourcans-canister.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "canonical/rrt-fourcans-canister.wasm": {
+        "sha256": "0dd96cd216b77c2d614fb4ed2f2b42a7e7c173fc43c25a30de01903faf180ad1",
+        "bytes": 6224649
+      },
+      "control-reference.json": {
+        "sha256": "7fbe022ce3b32a34ad2a9c053fc6158dc1336961dafb7db65d7a063e90b60554",
+        "bytes": 757
+      },
+      "method/build-canonical.py": {
+        "sha256": "6c3dd2af8653f0fad664f18c6a3ec1630891ef4cd7543c918f606698f1375f6c",
+        "bytes": 3523
+      },
+      "method/diagnostic-source.patch": {
+        "sha256": "968693c923b0cac1c2f3e332bf1a4d60e453593e6172c9aa1c278a0906822b5e",
+        "bytes": 38990
+      },
+      "method/package.py": {
+        "sha256": "e161eadd4e42d880982f1a11f975280e1973e5680e6fe1818cbbc1093873bffd",
+        "bytes": 5508
+      },
+      "method/profile-refresh-feasibility.json": {
+        "sha256": "6049fa23fcd10b32f8d4ddecbb5ac8e0e841348423652b02e6ce84b8eca3b870",
+        "bytes": 5004
+      },
+      "method/selected-coarse-lock-delta.json": {
+        "sha256": "32fe91599d14ce5650512d08863e3bbe95c1620a8e9c79bda2ecd09246a7e3ba",
+        "bytes": 1964
+      },
+      "method/selected-coarse-patch-receipt.json": {
+        "sha256": "754cd1e9b5dfaa8170e97d4274d193c7cac1eb9a968259b0389b9cbb2f235ea6",
+        "bytes": 12201
+      },
+      "method/selected-coarse-prepare.py": {
+        "sha256": "a3e2de1a018ec188464c0ee1cf267c7db4f2d1051bf2655e38cca1af893681cf",
+        "bytes": 8116
+      },
+      "observer/check-candid.txt": {
+        "sha256": "d3de6e166e926feee817739cd5b846adafa3b788599a5efb42f5641e8bbae6c8",
+        "bytes": 132
+      },
+      "observer/inspect.json": {
+        "sha256": "75e9fe9b5f55ddb49dfa8f806337acf1e5a261fbc0f852bffac358aed22bf214",
+        "bytes": 61
+      },
+      "observer/instrument.log": {
+        "sha256": "3ecd9716637b8309ab8512dcf81267dc61f816cc634d59144aefaa196deee5a8",
+        "bytes": 2429
+      },
+      "observer/manifest.json": {
+        "sha256": "0e01c762333d2d6cdfd08a3d7383ce38618a2e1c55fa2b9a9f654754c26ed63c",
+        "bytes": 30227
+      },
+      "observer/observer-receipt.json": {
+        "sha256": "b071981802b34d0426ff8cb8d9337b7f80c371ae2fa183dfad51f262c3eae826",
+        "bytes": 25517
+      },
+      "observer/reactor_cell.did": {
+        "sha256": "aae714d68e37094a1a39665b7b94999b908d7065b0bab73c1b27ad9b1a44881e",
+        "bytes": 16092
+      },
+      "observer/reactor_cell.idl.mjs": {
+        "sha256": "a1bd596ec68519ef83d1c21b7f570bca7ea85344193c40036b2ce57e48f7d8eb",
+        "bytes": 24172
+      },
+      "observer/reactor_cell.wasm": {
+        "sha256": "ad2aa00d7b30fe338d7ae73367244a34889cd13864cc18e70bc8a4b11a706779",
+        "bytes": 6226415
+      },
+      "result.json.gz": {
+        "sha256": "0f956d6d6171e70eda99b34e2b1f3ce973ecb8773f8cf983abaa181a060fce4a",
+        "bytes": 59451
+      },
+      "screen-receipt.json": {
+        "sha256": "4986a882a627db3bd2887cf5de57d05687983912140967079b98eacfcd73fd50",
+        "bytes": 4093
+      },
+      "source-after-run.json": {
+        "sha256": "22df109446eec8defbd717fb00efa855aa8ae55a932d2c00746c11a1bec6b7f1",
+        "bytes": 70593
+      }
+    }
+  },
+  "limitations": [
+    "Shares include probe work and scheduling/placement effects; no fixed probe subtraction.",
+    "NativeMap category boundary widens relative to historical phase4index-only sessions; percentages are not directly comparable.",
+    "Zero unselected categories mean uninstrumented, not free. No physical-byte units in this coarse pass.",
+    "Inclusive values overlap; only disjoint exclusive sum may be aggregated.",
+    "Unattributed work includes outer entry/tracking, gaps and unprobed runtime/business work; it is not all business logic.",
+    "No profiling span crosses await; query suspension begins before argument decode.",
+    "Only short matched diagnostic authorized/executed; no full-heavy diagnostic rerun."
+  ]
+}

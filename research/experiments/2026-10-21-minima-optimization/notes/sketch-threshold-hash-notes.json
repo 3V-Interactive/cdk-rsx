@@ -1,0 +1,28 @@
+{
+  "candidate": "307d9a31",
+  "scope": "Exact numeric-sketch observation optimization; no memory representation or algorithm substitution",
+  "hash": "Xxh64Pair prepares the invariant first 64-bit lane of the exact 16-byte LE identity. Final hash equals ordinary XXH64 for both lanes and the original seed/domain.",
+  "set_skip": "For page minimum r, u > 20*b^(-(r-1)) implies -ln(1-u)/20 > b^(-(r-1)), so candidate rank is below r. One full rank of slack protects floating-point comparison. All possible increases retain original ln_1p, ln, floor and clamp.",
+  "q_skip": "For encoded old e, 1-u > weight*2^(127-e) implies -ln(u) is more than twice the mathematical threshold for an increase. The scale is an exact normal f64 power of two; all possible increases retain original ln/log2/floor/clamp.",
+  "native": {
+    "passed": 223,
+    "ignored": 1,
+    "log": "threshold-hash-native.log",
+    "offline": true,
+    "locked": true,
+    "jobs": 8,
+    "whole_command_lease": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/native.lock"
+  },
+  "limits": "Native behavioral proof only. Root agent owns canonical Wasm builds, IC lifecycle and complete instruction/page measurements.",
+  "tests": [
+    "official XXH64 vectors",
+    "prepared pair vs general XXH64 over configured register ranges and high-bit/wrapping lanes",
+    "Set cutoff across all supported base extremes and rank boundaries",
+    "Q cutoff across all register endpoints, subnormal/min/max and ordinary weights",
+    "full unskipped-reference state comparison after each multi-page observation and reversed duplicate stream"
+  ],
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-collections-minima/src/hash.rs": "68edce58f83cec336bf0370ddfaad69fff2ba18c4c0c9098e4b0fea0847dd0b2",
+    "ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs": "06e6cf36bf1bbf31318d2b7019a36d82bdddde69f08e688b67905f6565941c2a"
+  }
+}

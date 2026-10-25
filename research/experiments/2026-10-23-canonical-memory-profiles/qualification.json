@@ -1,0 +1,144 @@
+{
+  "status": "PASS",
+  "scope": "Functional SDK memory64 startup/owner conversion/admission/KEEP/rollback and both-width Runtime recovery plus cross-profile rejection. No performance, whole-workload capacity, near-limit growth, or 4GiB headroom claim.",
+  "source_base_commit": "e5726ef3",
+  "source_qualification": "Exact427-input canonical source capsules in each manifest; worktree modifications are captured by file hashes, not implied by base commit.",
+  "pocket_ic_sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+  "ram_storage_proof": "server-storage.json",
+  "check_groups": {
+    "root-authoring64": 4,
+    "transient-recovery64": 5,
+    "transient-recovery32": 5,
+    "cross-profile": 3
+  },
+  "total_named_check_groups": 17,
+  "artifacts": [
+    {
+      "width": 32,
+      "variant": "trap-after-save",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts32/trap-after-save.manifest.json",
+      "manifest_sha256": "b90562452739ad42b12c169fe2b7fadfdd14232a84560ee5d5487d224c7addf7",
+      "wasm_sha256": "f2def634ba93bd0d4d43f1ca6ac6ec3e7934fadf5ed2e2b45e4fddf5ed442d2a",
+      "source_files": 427,
+      "target": "wasm32-unknown-unknown",
+      "features": [
+        "trap-after-save",
+        "v2"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 32,
+      "variant": "v1",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts32/v1.manifest.json",
+      "manifest_sha256": "765d1144390ae923e9b0889f6d4936b78a7fcefc56030c63bb321b5a89d60751",
+      "wasm_sha256": "62dfd69071a5db97edaa4722825f97a65a37ea64d4fc08286c6e39f74ce3ab19",
+      "source_files": 427,
+      "target": "wasm32-unknown-unknown",
+      "features": [],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 64,
+      "variant": "bad-policy",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/bad-policy.manifest.json",
+      "manifest_sha256": "d75f8cfadd1c1b860b700ad4c74d0a6194ab0b4d8432fbe3ce29ce1a89932bb1",
+      "wasm_sha256": "f8f8c814f2c6376a7b2ab569007b36cae5203fb174d5aa27edba6e547d618dad",
+      "source_files": 427,
+      "target": "wasm64-unknown-unknown",
+      "features": [
+        "bad-policy"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 64,
+      "variant": "trap-after-save",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/trap-after-save.manifest.json",
+      "manifest_sha256": "a332e5397dae9ccf3823b6a1c9e42c8a5b381e216bfbc6fa1ef9169dbbc93e1b",
+      "wasm_sha256": "e9ec6c202b8348f0ebeb29e79a39c23ebf591e751386b282d4c51527e43f7879",
+      "source_files": 427,
+      "target": "wasm64-unknown-unknown",
+      "features": [
+        "trap-after-save",
+        "v2"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 64,
+      "variant": "undeclared-source",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/undeclared-source.manifest.json",
+      "manifest_sha256": "edef6cfdc39b6773cbb357e20e9a23f4da5d85a3aed9016ebbfc08d5960ef7f7",
+      "wasm_sha256": "0dc2fe84768d58fa3764faa49b3f67bfa5c4489848bfa876b87b5ad8291e614e",
+      "source_files": 427,
+      "target": "wasm64-unknown-unknown",
+      "features": [
+        "undeclared-source",
+        "v2"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 64,
+      "variant": "v1",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v1.manifest.json",
+      "manifest_sha256": "e521d4eb436b13bce100f2606074ee7a207e962aba072640702e08af62efcb86",
+      "wasm_sha256": "e2b2ed66f38dbcda7e13bb52625ac3c80c66cec9bc86c51ef122088314b738e5",
+      "source_files": 427,
+      "target": "wasm64-unknown-unknown",
+      "features": [],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    },
+    {
+      "width": 64,
+      "variant": "v2",
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v2.manifest.json",
+      "manifest_sha256": "bcec8791b3d4bb0c754f35ad50906f191585421c587c55a40e6e1ccb50a478a1",
+      "wasm_sha256": "dfe8bea4f434135fa4448a157903b9e86de471db89284bdecb674334a7c37caa",
+      "source_files": 427,
+      "target": "wasm64-unknown-unknown",
+      "features": [
+        "v2"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "compiler_host": "x86_64-unknown-linux-gnu",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true
+    }
+  ],
+  "runtime_recovery_both_widths": {
+    "committed_pages": 257,
+    "store_pages": 1,
+    "baseline_runtime_pages": 1,
+    "leak_runtime_pages": 25,
+    "recovered_runtime_pages": 1,
+    "forgotten_bytes": 1572864
+  },
+  "cross_profile_rejection": "Both directions returned certified CanisterTrapped/unreachable; old values/page authority remained identical, writable mutation succeeded, and subsequent valid same-profile KEEP succeeded. Raw-guard location is inferred from startup/source and saved format mismatch, not a captured function trace.",
+  "cancelled_attempt": "attempt1-configuration-mismatch.json",
+  "canonical_receipt_root": "/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z",
+  "cargo_target_dir": "/tmp/showtime-sdk32-lifecycle-target",
+  "cargo_home": "/tmp/showtime-xchacha-cargo",
+  "cargo_build_jobs": 12,
+  "node_modules": "Read-only symlink to existing original SDK chat-rsx node_modules; no packages installed.",
+  "owned_instances_after": "All four RAM instance slots report Deleted."
+}

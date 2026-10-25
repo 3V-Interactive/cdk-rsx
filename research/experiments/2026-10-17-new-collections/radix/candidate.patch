@@ -1,0 +1,2456 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/radix.rs b/ver1/crates/cdk-rsx-collections/src/radix.rs
+new file mode 100644
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/radix.rs
+@@ -0,0 +1,1123 @@
++//! A path-compressed byte radix map with adaptive private nodes.
++//!
++//! Keys use unsigned byte lexicographic order. `text.as_bytes()` keeps UTF-8
++//! order; use unsigned `number.to_be_bytes()` when numeric order is wanted. Empty keys,
++//! embedded zero bytes and keys that prefix other keys are ordinary keys.
++use cdk_rsx_store::codec::{combine_schema, reference_depth_next};
++use cdk_rsx_store::storage::{
++    PrivateWrite, mutation, read_entire_block_with, read_private_block_with,
++};
++use cdk_rsx_store::{
++    BlockId, Codec, Error, FixedCodec, ResourceId, ResourceMeta, Result, StoreId, StoreRead,
++    StoreWrite,
++};
++use core::{marker::PhantomData, ops::Bound};
++
++const KIND: u32 = 41;
++const FORMAT: u64 = 0x5241_4449_5800_0001;
++const HEADER: usize = 64;
++const INLINE_PREFIX: usize = 16;
++const MAX_VALUE: usize = 16_384;
++const _: () = {
++    assert!(cdk_rsx_store::storage::PRIVATE_SLOT_ALIGNMENT.is_multiple_of(8));
++    assert!((HEADER + 256 * 8) as u64 <= cdk_rsx_store::storage::MAX_PRIVATE_SLOT);
++};
++
++/// A persistent byte-keyed map. The key bound participates in its schema.
++/// Values may contain ordinary Store handles, which retain their targets.
++///
++/// The key bound also bounds traversal depth and temporary path storage. All
++/// traversals are iterative, including a chain of terminal prefix keys.
++///
++/// Invalid bounds fail compilation even when a handle is encoded directly:
++/// ```compile_fail
++/// use cdk_rsx_collections::RadixMap;
++/// use cdk_rsx_store::{Codec, ResourceId};
++/// let map = RadixMap::<u64, 4097>::from_id(ResourceId::default());
++/// map.encode_fixed(&mut [0; ResourceId::ENCODED_SIZE]).unwrap();
++/// ```
++/// ```compile_fail
++/// use cdk_rsx_collections::RadixMap;
++/// use cdk_rsx_store::{Codec, ResourceId, codec::BoundedBytes};
++/// let map = RadixMap::<BoundedBytes<16385>>::from_id(ResourceId::default());
++/// map.encode_object(&mut [0; ResourceId::ENCODED_SIZE]).unwrap();
++/// ```
++pub struct RadixMap<V, const MAX_KEY: usize = 1024> {
++    id: ResourceId,
++    marker: PhantomData<fn() -> V>,
++}
++impl<V, const N: usize> Copy for RadixMap<V, N> {}
++impl<V, const N: usize> Clone for RadixMap<V, N> {
++    fn clone(&self) -> Self {
++        *self
++    }
++}
++impl<V, const N: usize> core::fmt::Debug for RadixMap<V, N> {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        f.debug_tuple("RadixMap").field(&self.id).finish()
++    }
++}
++impl<V, const N: usize> RadixMap<V, N> {
++    pub const fn from_id(id: ResourceId) -> Self {
++        Self {
++            id,
++            marker: PhantomData,
++        }
++    }
++    pub const fn id(&self) -> ResourceId {
++        self.id
++    }
++}
++impl<V: Codec, const N: usize> Codec for RadixMap<V, N> {
++    const SCHEMA: u64 = combine_schema(
++        combine_schema(FORMAT, N as u64),
++        combine_schema(ResourceId::SCHEMA, V::SCHEMA),
++    );
++    const MAX_SIZE: usize = ResourceId::MAX_SIZE;
++    const FIXED_SIZE: Option<usize> = Some(ResourceId::ENCODED_SIZE);
++    const OBJECT_ALIGN: usize = ResourceId::OBJECT_ALIGN;
++    const REFERENCE_DEPTH: Option<u32> = reference_depth_next(V::REFERENCE_DEPTH);
++    const CONTRACT: cdk_rsx_store::codec::ContractId = cdk_rsx_store::codec::ContractHash::codec(
++        "radix-map",
++        Self::SCHEMA,
++        Self::MAX_SIZE,
++        Self::REFERENCE_DEPTH,
++    )
++    .u64(FORMAT)
++    .u64(N as u64)
++    .child(ResourceId::CONTRACT)
++    .child(V::CONTRACT)
++    .finish();
++    const OBJECT_CONTRACT: cdk_rsx_store::codec::ContractId = cdk_rsx_store::codec::object::hash(
++        "radix-map-handle",
++        Self::OBJECT_SIZE,
++        Self::OBJECT_ALIGN,
++    )
++    .child(Self::CONTRACT)
++    .child(ResourceId::OBJECT_CONTRACT)
++    .finish();
++    const VALIDATE: () = {
++        let () = V::VALIDATE;
++        assert!(N <= 4096, "RadixMap key bound exceeds 4096 bytes");
++        assert!(
++            V::MAX_SIZE <= MAX_VALUE,
++            "RadixMap value bound exceeds 16384 bytes"
++        );
++    };
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        let () = Self::VALIDATE;
++        self.id.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        let () = Self::VALIDATE;
++        Ok(Self::from_id(ResourceId::decode(bytes)?))
++    }
++    fn encode_fixed(&self, out: &mut [u8]) -> Result<()> {
++        let () = Self::VALIDATE;
++        self.id.encode_fixed(out)
++    }
++    fn encode_object(&self, out: &mut [u8]) -> Result<()> {
++        self.encode_fixed(out)
++    }
++    fn decode_object(bytes: &[u8]) -> Result<Self> {
++        Self::decode(bytes)
++    }
++    fn visit_references(&self, visitor: &mut dyn FnMut(ResourceId)) {
++        visitor(self.id);
++    }
++}
++impl<V: Codec, const N: usize> FixedCodec for RadixMap<V, N> {
++    const SIZE: usize = ResourceId::ENCODED_SIZE;
++}
++
++// Pool slots are eight-byte aligned. The low three bits encode their complete
++// initialized layout, so a child needs neither a public allocation header nor a
++// preliminary fixed-header read. Zero is the absent link, never a live slot.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct Link(u64);
++impl Link {
++    fn capacity(self) -> Result<usize> {
++        match self.0 & 7 {
++            0 => Ok(0),
++            1 => Ok(4),
++            2 => Ok(16),
++            3 => Ok(64),
++            4 => Ok(256),
++            _ => Err(Error::Corrupt("radix node shape")),
++        }
++    }
++    fn address(self) -> u64 {
++        self.0 & !7
++    }
++    fn bytes(self) -> Result<usize> {
++        Ok(node_bytes(self.capacity()?))
++    }
++}
++fn capacity(count: usize) -> usize {
++    match count {
++        0 => 0,
++        1..=4 => 4,
++        5..=16 => 16,
++        17..=64 => 64,
++        _ => 256,
++    }
++}
++fn tag(cap: usize) -> u64 {
++    match cap {
++        0 => 0,
++        4 => 1,
++        16 => 2,
++        64 => 3,
++        256 => 4,
++        _ => unreachable!(),
++    }
++}
++fn node_bytes(cap: usize) -> usize {
++    HEADER
++        + if cap == 256 {
++            cap * 8
++        } else {
++            (cap * 9 + 7) & !7
++        }
++}
++fn u16_at(bytes: &[u8], at: usize) -> usize {
++    u16::from_le_bytes(bytes[at..at + 2].try_into().unwrap()) as usize
++}
++fn u32_at(bytes: &[u8], at: usize) -> usize {
++    u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize
++}
++fn u64_at(bytes: &[u8], at: usize) -> u64 {
++    u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
++}
++fn block_at(bytes: &[u8], at: usize) -> Option<BlockId> {
++    let offset = u64_at(bytes, at);
++    (offset != 0).then(|| BlockId {
++        offset,
++        incarnation: u64_at(bytes, at + 8),
++    })
++}
++fn put_block(bytes: &mut [u8], at: usize, block: Option<BlockId>) {
++    if let Some(block) = block {
++        bytes[at..at + 8].copy_from_slice(&block.offset.to_le_bytes());
++        bytes[at + 8..at + 16].copy_from_slice(&block.incarnation.to_le_bytes());
++    }
++}
++
++#[derive(Debug)]
++struct Node {
++    prefix: Vec<u8>,
++    overflow: Option<BlockId>,
++    value: Option<BlockId>,
++    children: Vec<(u8, Link)>,
++}
++impl Node {
++    fn leaf(prefix: &[u8], value: BlockId) -> Self {
++        Self {
++            prefix: prefix.to_vec(),
++            overflow: None,
++            value: Some(value),
++            children: Vec::new(),
++        }
++    }
++}
++struct Route {
++    matched: usize,
++    prefix_len: usize,
++    value: Option<BlockId>,
++    child: Option<Link>,
++}
++
++/// An owned transient traversal. It cannot be decoded from application bytes.
++/// Every public step checks the Store identity, live resource and revision.
++/// Save the last key and open a new cursor after mutation or an await.
++pub struct RadixCursor<V: Codec, const N: usize = 1024> {
++    map: RadixMap<V, N>,
++    store: StoreId,
++    revision: u64,
++    stack: Vec<Frame>,
++    key: Vec<u8>,
++    lower: Bound<Vec<u8>>,
++    upper: Bound<Vec<u8>>,
++    done: bool,
++}
++struct Frame {
++    node: Node,
++    next_child: usize,
++    value_done: bool,
++    parent_len: usize,
++}
++fn copy_bound(bound: Bound<&[u8]>) -> Bound<Vec<u8>> {
++    match bound {
++        Bound::Included(k) => Bound::Included(k.to_vec()),
++        Bound::Excluded(k) => Bound::Excluded(k.to_vec()),
++        Bound::Unbounded => Bound::Unbounded,
++    }
++}
++fn below(key: &[u8], bound: Bound<&[u8]>) -> bool {
++    match bound {
++        Bound::Included(k) => key < k,
++        Bound::Excluded(k) => key <= k,
++        Bound::Unbounded => false,
++    }
++}
++fn above(key: &[u8], bound: Bound<&[u8]>) -> bool {
++    match bound {
++        Bound::Included(k) => key > k,
++        Bound::Excluded(k) => key >= k,
++        Bound::Unbounded => false,
++    }
++}
++fn borrowed(bound: &Bound<Vec<u8>>) -> Bound<&[u8]> {
++    match bound {
++        Bound::Included(k) => Bound::Included(k),
++        Bound::Excluded(k) => Bound::Excluded(k),
++        Bound::Unbounded => Bound::Unbounded,
++    }
++}
++fn prefix_end(prefix: &[u8]) -> Bound<Vec<u8>> {
++    let mut end = prefix.to_vec();
++    while let Some(last) = end.pop() {
++        if last != 255 {
++            end.push(last + 1);
++            return Bound::Excluded(end);
++        }
++    }
++    Bound::Unbounded
++}
++
++impl<V: Codec, const N: usize> RadixMap<V, N> {
++    pub fn new<S: StoreWrite + ?Sized>(store: &mut S) -> Result<Self> {
++        mutation(store, |store| {
++            let () = Self::VALIDATE;
++            let id = match Self::REFERENCE_DEPTH {
++                Some(depth) => store.create_ranked(KIND, Self::SCHEMA, depth)?,
++                None => store.create(KIND, Self::SCHEMA)?,
++            };
++            Ok(Self::from_id(id))
++        })
++    }
++    pub fn open<S: StoreRead + ?Sized>(store: &S, id: ResourceId) -> Result<Self> {
++        let map = Self::from_id(id);
++        map.meta(store)?;
++        Ok(map)
++    }
++    fn meta<S: StoreRead + ?Sized>(&self, store: &S) -> Result<ResourceMeta> {
++        let () = Self::VALIDATE;
++        let meta = store.meta(self.id)?;
++        if meta.kind != KIND {
++            return Err(Error::WrongKind);
++        }
++        if meta.schema != Self::SCHEMA {
++            return Err(Error::SchemaMismatch);
++        }
++        if meta.root.is_some() || (meta.len == 0) != (meta.aux[0] == 0) {
++            return Err(Error::Corrupt("radix descriptor"));
++        }
++        Ok(meta)
++    }
++    fn check_key(key: &[u8]) -> Result<()> {
++        if key.len() > N {
++            Err(Error::InvalidInput("radix key exceeds its declared bound"))
++        } else {
++            Ok(())
++        }
++    }
++    pub fn len<S: StoreRead + ?Sized>(&self, store: &S) -> Result<u64> {
++        Ok(self.meta(store)?.len)
++    }
++    pub fn is_empty<S: StoreRead + ?Sized>(&self, store: &S) -> Result<bool> {
++        Ok(self.len(store)? == 0)
++    }
++    pub fn dispose<S: StoreWrite + ?Sized>(&self, store: &mut S) -> Result<()> {
++        mutation(store, |store| {
++            self.meta(store)?;
++            store.dispose(self.id)
++        })
++    }
++    /// Overlong exact queries are absent; they do not violate the stored-key bound.
++    pub fn contains_key<S: StoreRead + ?Sized>(&self, store: &S, key: &[u8]) -> Result<bool> {
++        Ok(self.find(store, key)?.is_some())
++    }
++    pub fn get<S: StoreRead + ?Sized>(&self, store: &S, key: &[u8]) -> Result<Option<V>> {
++        self.find(store, key)?
++            .map(|value| self.value(store, value))
++            .transpose()
++    }
++    fn with_node<S: StoreRead + ?Sized, T>(
++        &self,
++        store: &S,
++        link: Link,
++        f: impl FnOnce(&[u8], usize) -> Result<T>,
++    ) -> Result<T> {
++        let cap = link.capacity()?;
++        // SAFETY: callers first admit this typed resource. Links originate only
++        // from its metadata or initialized nodes, remain private, and are used
++        // within that read or after cursor revision validation. Their tag gives
++        // the exact initialized slot length allocated by alloc_node.
++        unsafe {
++            read_private_block_with(store, self.id, link.address(), 0, link.bytes()?, |bytes| {
++                if u16_at(bytes, 0) > N || u16_at(bytes, 2) > cap {
++                    return Err(Error::Corrupt("radix node bounds"));
++                }
++                f(bytes, cap)
++            })
++        }
++    }
++    fn read_prefix<S: StoreRead + ?Sized>(&self, store: &S, bytes: &[u8]) -> Result<Vec<u8>> {
++        let len = u16_at(bytes, 0);
++        let inline = len.min(INLINE_PREFIX);
++        let mut prefix = bytes[40..40 + inline].to_vec();
++        if len > INLINE_PREFIX {
++            let block = block_at(bytes, 24).ok_or(Error::Corrupt("radix prefix missing"))?;
++            read_entire_block_with(store, self.id, block, |suffix| {
++                if suffix.len() != len - INLINE_PREFIX {
++                    return Err(Error::Corrupt("radix prefix length"));
++                }
++                prefix.extend_from_slice(suffix);
++                Ok(())
++            })?;
++        }
++        Ok(prefix)
++    }
++    fn route<S: StoreRead + ?Sized>(&self, store: &S, link: Link, rest: &[u8]) -> Result<Route> {
++        self.with_node(store, link, |bytes, cap| {
++            let len = u16_at(bytes, 0);
++            let inline = len.min(INLINE_PREFIX);
++            let mut matched = rest
++                .iter()
++                .zip(&bytes[40..40 + inline])
++                .take_while(|(a, b)| a == b)
++                .count();
++            if matched == inline && len > inline && rest.len() > inline {
++                let block = block_at(bytes, 24).ok_or(Error::Corrupt("radix prefix missing"))?;
++                matched += read_entire_block_with(store, self.id, block, |suffix| {
++                    if suffix.len() != len - inline {
++                        return Err(Error::Corrupt("radix prefix length"));
++                    }
++                    Ok(rest[inline..]
++                        .iter()
++                        .zip(suffix)
++                        .take_while(|(a, b)| a == b)
++                        .count())
++                })?;
++            }
++            let child = if matched == len && rest.len() > len {
++                let byte = rest[len];
++                if cap == 256 {
++                    let raw = u64_at(bytes, HEADER + byte as usize * 8);
++                    (raw != 0).then_some(Link(raw))
++                } else {
++                    let count = u16_at(bytes, 2);
++                    bytes[HEADER..HEADER + count]
++                        .binary_search(&byte)
++                        .ok()
++                        .map(|i| Link(u64_at(bytes, HEADER + cap + i * 8)))
++                }
++            } else {
++                None
++            };
++            Ok(Route {
++                matched,
++                prefix_len: len,
++                value: block_at(bytes, 8),
++                child,
++            })
++        })
++    }
++    fn find<S: StoreRead + ?Sized>(&self, store: &S, key: &[u8]) -> Result<Option<BlockId>> {
++        let meta = self.meta(store)?;
++        if key.len() > N || meta.len == 0 {
++            return Ok(None);
++        }
++        let mut link = Link(meta.aux[0]);
++        let mut position = 0;
++        loop {
++            let node = self.route(store, link, &key[position..])?;
++            if node.matched != node.prefix_len {
++                return Ok(None);
++            }
++            position += node.prefix_len;
++            if position == key.len() {
++                return Ok(node.value);
++            }
++            match node.child {
++                Some(child) => {
++                    position += 1;
++                    link = child;
++                }
++                None => return Ok(None),
++            }
++        }
++    }
++    pub fn longest_prefix<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        key: &[u8],
++    ) -> Result<Option<(Vec<u8>, V)>> {
++        // Queries may exceed MAX_KEY: only stored keys obey the declared bound.
++        let meta = self.meta(store)?;
++        if meta.len == 0 {
++            return Ok(None);
++        }
++        let mut link = Link(meta.aux[0]);
++        let mut position = 0;
++        let mut found = None;
++        loop {
++            let node = self.route(store, link, &key[position..])?;
++            if node.matched != node.prefix_len {
++                break;
++            }
++            position += node.prefix_len;
++            if let Some(value) = node.value {
++                found = Some((position, value));
++            }
++            if position == key.len() {
++                break;
++            }
++            match node.child {
++                Some(child) => {
++                    position += 1;
++                    link = child;
++                }
++                None => break,
++            }
++        }
++        found
++            .map(|(len, value)| Ok((key[..len].to_vec(), self.value(store, value)?)))
++            .transpose()
++    }
++    fn load<S: StoreRead + ?Sized>(&self, store: &S, link: Link) -> Result<Node> {
++        self.with_node(store, link, |bytes, cap| {
++            let count = u16_at(bytes, 2);
++            let mut children = Vec::with_capacity(count);
++            if cap == 256 {
++                for byte in 0..256 {
++                    let raw = u64_at(bytes, HEADER + byte * 8);
++                    if raw != 0 {
++                        children.push((byte as u8, Link(raw)));
++                    }
++                }
++                if children.len() != count {
++                    return Err(Error::Corrupt("radix dense count"));
++                }
++            } else {
++                for i in 0..count {
++                    children.push((bytes[HEADER + i], Link(u64_at(bytes, HEADER + cap + i * 8))));
++                }
++            }
++            Ok(Node {
++                prefix: self.read_prefix(store, bytes)?,
++                overflow: block_at(bytes, 24),
++                value: block_at(bytes, 8),
++                children,
++            })
++        })
++    }
++    fn encode_node(node: &Node, cap: usize) -> Vec<u8> {
++        let mut bytes = vec![0; node_bytes(cap)];
++        bytes[..2].copy_from_slice(&(node.prefix.len() as u16).to_le_bytes());
++        bytes[2..4].copy_from_slice(&(node.children.len() as u16).to_le_bytes());
++        put_block(&mut bytes, 8, node.value);
++        put_block(&mut bytes, 24, node.overflow);
++        let n = node.prefix.len().min(INLINE_PREFIX);
++        bytes[40..40 + n].copy_from_slice(&node.prefix[..n]);
++        for (i, (key, link)) in node.children.iter().enumerate() {
++            let at = if cap == 256 {
++                HEADER + *key as usize * 8
++            } else {
++                bytes[HEADER + i] = *key;
++                HEADER + cap + i * 8
++            };
++            bytes[at..at + 8].copy_from_slice(&link.0.to_le_bytes());
++        }
++        bytes
++    }
++    fn alloc_node<S: StoreWrite + ?Sized>(&self, store: &mut S, node: &mut Node) -> Result<Link> {
++        if node.prefix.len() > INLINE_PREFIX && node.overflow.is_none() {
++            node.overflow = Some(store.alloc_initialized(
++                self.id,
++                (node.prefix.len() - INLINE_PREFIX) as u64,
++                &node.prefix[INLINE_PREFIX..],
++            )?);
++        }
++        let cap = capacity(node.children.len());
++        let bytes = Self::encode_node(node, cap);
++        let address = store.alloc_private(self.id, bytes.len() as u64, &bytes)?;
++        Ok(Link(address | tag(cap)))
++    }
++    fn free_node<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        link: Link,
++        node: &Node,
++    ) -> Result<()> {
++        if let Some(prefix) = node.overflow {
++            store.free(self.id, prefix)?;
++        } // SAFETY: current private link is removed or replaced before publication.
++        unsafe { store.free_private_slot(self.id, link.address()) }
++    }
++    fn save<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        link: Link,
++        node: &mut Node,
++    ) -> Result<Link> {
++        if node.prefix.len() > INLINE_PREFIX && node.overflow.is_none() {
++            node.overflow = Some(store.alloc_initialized(
++                self.id,
++                (node.prefix.len() - INLINE_PREFIX) as u64,
++                &node.prefix[INLINE_PREFIX..],
++            )?);
++        }
++        let old_cap = link.capacity()?; // Keep spare child capacity on ordinary removal; compression still removes unary nodes.
++        if node.children.len() <= old_cap {
++            let bytes = Self::encode_node(node, old_cap); // SAFETY: caller owns this live slot and no borrowed payload survives.
++            unsafe {
++                store.write_private_blocks(
++                    self.id,
++                    &[PrivateWrite {
++                        address: link.address(),
++                        offset: 0,
++                        data: &bytes,
++                    }],
++                    None,
++                )?;
++            }
++            Ok(link)
++        } else {
++            let next = self.alloc_node(store, node)?; // Prefix/value allocations transfer; only the old structural slot is released.
++            unsafe {
++                store.free_private_slot(self.id, link.address())?;
++            }
++            Ok(next)
++        }
++    }
++    fn set_prefix<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        node: &mut Node,
++        prefix: Vec<u8>,
++    ) -> Result<()> {
++        if let Some(old) = node.overflow.take() {
++            store.free(self.id, old)?;
++        }
++        node.prefix = prefix;
++        Ok(())
++    }
++    fn value<S: StoreRead + ?Sized>(&self, store: &S, block: BlockId) -> Result<V> {
++        read_entire_block_with(store, self.id, block, |bytes| {
++            let (len, count) = value_header::<V>(bytes)?;
++            V::decode(
++                &bytes[8 + count * ResourceId::ENCODED_SIZE
++                    ..8 + count * ResourceId::ENCODED_SIZE + len],
++            )
++        })
++    }
++    fn release_value<S: StoreWrite + ?Sized>(&self, store: &mut S, block: BlockId) -> Result<()> {
++        let references = read_entire_block_with(store, self.id, block, |bytes| {
++            let (_, count) = value_header::<V>(bytes)?;
++            (0..count)
++                .map(|i| {
++                    ResourceId::decode(
++                        &bytes[8 + i * ResourceId::ENCODED_SIZE
++                            ..8 + (i + 1) * ResourceId::ENCODED_SIZE],
++                    )
++                })
++                .collect::<Result<Vec<_>>>()
++        })?;
++        for reference in references {
++            store.release(self.id, reference)?;
++        }
++        store.free(self.id, block)
++    }
++    fn encode_value(value: &V) -> Result<(Vec<u8>, Vec<ResourceId>)> {
++        let mut payload = Vec::new();
++        value.encode(&mut payload)?;
++        if payload.len() > V::MAX_SIZE {
++            return Err(Error::Codec("radix value exceeds codec bound"));
++        }
++        let mut references = Vec::new();
++        value.visit_references(&mut |id| references.push(id));
++        if references.len() > V::MAX_SIZE / ResourceId::ENCODED_SIZE {
++            return Err(Error::Codec(
++                "radix reference identities exceed codec bound",
++            ));
++        }
++        let mut bytes =
++            Vec::with_capacity(8 + references.len() * ResourceId::ENCODED_SIZE + payload.len());
++        bytes.extend_from_slice(&(payload.len() as u32).to_le_bytes());
++        bytes.extend_from_slice(&(references.len() as u32).to_le_bytes());
++        for reference in &references {
++            reference.encode(&mut bytes)?;
++        }
++        bytes.extend_from_slice(&payload);
++        Ok((bytes, references))
++    }
++    pub fn put<S: StoreWrite + ?Sized>(&self, store: &mut S, key: &[u8], value: V) -> Result<()> {
++        self.insert(store, key, value).map(|_| ())
++    }
++    /// Overwrite without decoding the old value; return true for a new key.
++    pub fn insert<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        key: &[u8],
++        value: V,
++    ) -> Result<bool> {
++        Self::check_key(key)?;
++        let (bytes, references) = Self::encode_value(&value)?;
++        mutation(store, |store| {
++            let mut meta = self.meta(store)?;
++            for reference in references {
++                store.retain(self.id, reference)?;
++            }
++            let value = store.alloc_initialized(self.id, bytes.len() as u64, &bytes)?;
++            if meta.len == 0 {
++                let mut node = Node::leaf(key, value);
++                meta.aux[0] = self.alloc_node(store, &mut node)?.0;
++                meta.len = 1;
++                store.set_meta(self.id, meta)?;
++                return Ok(true);
++            }
++            let mut link = Link(meta.aux[0]);
++            let mut position = 0;
++            let mut parent = None;
++            loop {
++                let mut node = self.load(store, link)?;
++                let common = node
++                    .prefix
++                    .iter()
++                    .zip(&key[position..])
++                    .take_while(|(a, b)| a == b)
++                    .count();
++                if common != node.prefix.len() {
++                    let old_edge = node.prefix[common];
++                    let old_prefix = node.prefix[..common].to_vec();
++                    let tail = node.prefix[common + 1..].to_vec();
++                    self.set_prefix(store, &mut node, tail)?;
++                    let child = self.save(store, link, &mut node)?;
++                    let mut branch = Node {
++                        prefix: old_prefix,
++                        overflow: None,
++                        value: None,
++                        children: vec![(old_edge, child)],
++                    };
++                    position += common;
++                    if position == key.len() {
++                        branch.value = Some(value);
++                    } else {
++                        let mut leaf = Node::leaf(&key[position + 1..], value);
++                        let new = self.alloc_node(store, &mut leaf)?;
++                        branch.children.push((key[position], new));
++                        branch.children.sort_unstable_by_key(|(byte, _)| *byte);
++                    }
++                    let replacement = self.alloc_node(store, &mut branch)?;
++                    self.replace_link(store, &mut meta, parent, replacement)?;
++                    meta.len += 1;
++                    store.set_meta(self.id, meta)?;
++                    return Ok(true);
++                }
++                position += common;
++                if position == key.len() {
++                    let inserted = node.value.is_none();
++                    if let Some(old) = node.value.replace(value) {
++                        self.release_value(store, old)?;
++                    }
++                    self.save(store, link, &mut node)?;
++                    if inserted {
++                        meta.len += 1;
++                    }
++                    store.set_meta(self.id, meta)?;
++                    return Ok(inserted);
++                }
++                let edge = key[position];
++                position += 1;
++                match node.children.binary_search_by_key(&edge, |(byte, _)| *byte) {
++                    Ok(i) => {
++                        parent = Some((link, i));
++                        link = node.children[i].1;
++                    }
++                    Err(i) => {
++                        let mut leaf = Node::leaf(&key[position..], value);
++                        let child = self.alloc_node(store, &mut leaf)?;
++                        node.children.insert(i, (edge, child));
++                        let replacement = self.save(store, link, &mut node)?;
++                        self.replace_link(store, &mut meta, parent, replacement)?;
++                        meta.len += 1;
++                        store.set_meta(self.id, meta)?;
++                        return Ok(true);
++                    }
++                }
++            }
++        })
++    }
++    fn replace_link<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        meta: &mut ResourceMeta,
++        parent: Option<(Link, usize)>,
++        replacement: Link,
++    ) -> Result<()> {
++        match parent {
++            None => meta.aux[0] = replacement.0,
++            Some((link, index)) => {
++                let mut node = self.load(store, link)?;
++                node.children[index].1 = replacement;
++                self.save(store, link, &mut node)?;
++            }
++        }
++        Ok(())
++    }
++    pub fn swap<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        key: &[u8],
++        value: V,
++    ) -> Result<Option<V>> {
++        let previous = self.get(store, key)?;
++        self.put(store, key, value)?;
++        Ok(previous)
++    }
++    pub fn edit<S: StoreWrite + ?Sized, T>(
++        &self,
++        store: &mut S,
++        key: &[u8],
++        edit: impl FnOnce(&mut V) -> Result<T>,
++    ) -> Result<T> {
++        let mut value = self.get(store, key)?.ok_or(Error::NotFound)?;
++        let result = edit(&mut value)?;
++        self.put(store, key, value)?;
++        Ok(result)
++    }
++    pub fn take<S: StoreWrite + ?Sized>(&self, store: &mut S, key: &[u8]) -> Result<Option<V>> {
++        let previous = self.get(store, key)?;
++        if previous.is_some() {
++            self.remove(store, key)?;
++        }
++        Ok(previous)
++    }
++    pub fn remove<S: StoreWrite + ?Sized>(&self, store: &mut S, key: &[u8]) -> Result<bool> {
++        mutation(store, |store| {
++            let mut meta = self.meta(store)?;
++            if key.len() > N || meta.len == 0 {
++                return Ok(false);
++            }
++            let mut link = Link(meta.aux[0]);
++            let mut position = 0;
++            let mut parents = Vec::new();
++            let mut node = loop {
++                let node = self.load(store, link)?;
++                if !key[position..].starts_with(&node.prefix) {
++                    return Ok(false);
++                }
++                position += node.prefix.len();
++                if position == key.len() {
++                    break node;
++                }
++                let edge = key[position];
++                position += 1;
++                let Ok(index) = node.children.binary_search_by_key(&edge, |(byte, _)| *byte) else {
++                    return Ok(false);
++                };
++                parents.push((link, index));
++                link = node.children[index].1;
++            };
++            let Some(value) = node.value.take() else {
++                return Ok(false);
++            };
++            self.release_value(store, value)?;
++            meta.len -= 1;
++            loop {
++                let replacement = if node.value.is_none() && node.children.is_empty() {
++                    self.free_node(store, link, &node)?;
++                    None
++                } else if node.value.is_none() && node.children.len() == 1 {
++                    let (edge, child_link) = node.children[0];
++                    let mut child = self.load(store, child_link)?;
++                    let mut prefix = node.prefix.clone();
++                    prefix.push(edge);
++                    prefix.extend_from_slice(&child.prefix);
++                    self.set_prefix(store, &mut child, prefix)?;
++                    let replacement = self.save(store, child_link, &mut child)?;
++                    self.free_node(store, link, &node)?;
++                    Some(replacement)
++                } else {
++                    Some(self.save(store, link, &mut node)?)
++                };
++                match parents.pop() {
++                    None => {
++                        meta.aux[0] = replacement.map_or(0, |link| link.0);
++                        break;
++                    }
++                    Some((parent, index)) => {
++                        let mut parent_node = self.load(store, parent)?;
++                        match replacement {
++                            Some(replacement) => {
++                                parent_node.children[index].1 = replacement;
++                                self.save(store, parent, &mut parent_node)?;
++                                break;
++                            }
++                            None => {
++                                parent_node.children.remove(index);
++                                link = parent;
++                                node = parent_node;
++                            }
++                        }
++                    }
++                }
++            }
++            store.set_meta(self.id, meta)?;
++            Ok(true)
++        })
++    }
++    /// Remove at most `budget` entries. Work is bounded by this count and MAX_KEY;
++    /// callers repeat across messages when clearing a large map.
++    pub fn clear<S: StoreWrite + ?Sized>(&self, store: &mut S, budget: usize) -> Result<usize> {
++        mutation(store, |store| {
++            let mut removed = 0;
++            while removed < budget {
++                let key = {
++                    let mut cursor = self.cursor(store, Bound::Unbounded, Bound::Unbounded)?;
++                    let Some(key) = cursor.next_key(store)? else {
++                        break;
++                    };
++                    key
++                };
++                self.remove(store, &key)?;
++                removed += 1;
++            }
++            Ok(removed)
++        })
++    }
++    pub fn first<S: StoreRead + ?Sized>(&self, store: &S) -> Result<Option<(Vec<u8>, V)>> {
++        self.cursor(store, Bound::Unbounded, Bound::Unbounded)?
++            .next(store)
++    }
++    pub fn last<S: StoreRead + ?Sized>(&self, store: &S) -> Result<Option<(Vec<u8>, V)>> {
++        let meta = self.meta(store)?;
++        if meta.len == 0 {
++            return Ok(None);
++        }
++        let mut link = Link(meta.aux[0]);
++        let mut key = Vec::new();
++        loop {
++            let node = self.load(store, link)?;
++            key.extend_from_slice(&node.prefix);
++            match node.children.last() {
++                Some((edge, child)) => {
++                    key.push(*edge);
++                    link = *child;
++                }
++                None => {
++                    return Ok(Some((
++                        key,
++                        self.value(store, node.value.ok_or(Error::Corrupt("radix empty leaf"))?)?,
++                    )));
++                }
++            }
++        }
++    }
++    pub fn cursor<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        lower: Bound<&[u8]>,
++        upper: Bound<&[u8]>,
++    ) -> Result<RadixCursor<V, N>> {
++        let meta = self.meta(store)?;
++        let mut cursor = RadixCursor {
++            map: *self,
++            store: store.store_id(),
++            revision: meta.revision,
++            stack: Vec::new(),
++            key: Vec::new(),
++            lower: copy_bound(lower),
++            upper: copy_bound(upper),
++            done: false,
++        };
++        if meta.len != 0 {
++            cursor.push(store, Link(meta.aux[0]), 0)?;
++        }
++        Ok(cursor)
++    }
++    pub fn prefix_cursor<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        prefix: &[u8],
++    ) -> Result<RadixCursor<V, N>> {
++        let upper = prefix_end(prefix);
++        self.cursor(store, Bound::Included(prefix), borrowed(&upper))
++    }
++    pub fn range<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        lower: Bound<&[u8]>,
++        upper: Bound<&[u8]>,
++        limit: usize,
++    ) -> Result<Vec<(Vec<u8>, V)>> {
++        let mut cursor = self.cursor(store, lower, upper)?;
++        let mut out = Vec::new();
++        while out.len() < limit {
++            match cursor.next_admitted(store)? {
++                Some(value) => out.push(value),
++                None => break,
++            }
++        }
++        Ok(out)
++    }
++    pub fn page<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        after: Option<&[u8]>,
++        limit: usize,
++    ) -> Result<Vec<(Vec<u8>, V)>> {
++        self.range(
++            store,
++            after.map_or(Bound::Unbounded, Bound::Excluded),
++            Bound::Unbounded,
++            limit,
++        )
++    }
++    pub fn prefix<S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        prefix: &[u8],
++        after: Option<&[u8]>,
++        limit: usize,
++    ) -> Result<Vec<(Vec<u8>, V)>> {
++        let lower = match after {
++            Some(after) if after >= prefix => Bound::Excluded(after),
++            _ => Bound::Included(prefix),
++        };
++        let upper = prefix_end(prefix);
++        self.range(store, lower, borrowed(&upper), limit)
++    }
++}
++fn value_header<V: Codec>(bytes: &[u8]) -> Result<(usize, usize)> {
++    if bytes.len() < 8 {
++        return Err(Error::Corrupt("radix value header"));
++    }
++    let len = u32_at(bytes, 0);
++    let count = u32_at(bytes, 4);
++    if len > V::MAX_SIZE
++        || count > V::MAX_SIZE / ResourceId::ENCODED_SIZE
++        || 8 + count * ResourceId::ENCODED_SIZE + len != bytes.len()
++    {
++        return Err(Error::Corrupt("radix value bounds"));
++    }
++    Ok((len, count))
++}
++impl<V: Codec, const N: usize> RadixCursor<V, N> {
++    fn check<S: StoreRead + ?Sized>(&self, store: &S) -> Result<()> {
++        if self.store != store.store_id() {
++            return Err(Error::WrongStore);
++        }
++        if self.map.meta(store)?.revision != self.revision {
++            return Err(Error::StaleCursor);
++        }
++        Ok(())
++    }
++    fn push<S: StoreRead + ?Sized>(
++        &mut self,
++        store: &S,
++        link: Link,
++        parent_len: usize,
++    ) -> Result<()> {
++        if self.stack.len() > N {
++            return Err(Error::Corrupt("radix depth"));
++        }
++        let node = self.map.load(store, link)?;
++        if self.key.len() + node.prefix.len() > N {
++            return Err(Error::Corrupt("radix key depth"));
++        }
++        self.key.extend_from_slice(&node.prefix);
++        self.stack.push(Frame {
++            node,
++            next_child: 0,
++            value_done: false,
++            parent_len,
++        });
++        Ok(())
++    }
++    fn next_payload<S: StoreRead + ?Sized>(
++        &mut self,
++        store: &S,
++    ) -> Result<Option<(Vec<u8>, BlockId)>> {
++        if self.done {
++            return Ok(None);
++        }
++        loop {
++            let Some(frame) = self.stack.last_mut() else {
++                self.done = true;
++                return Ok(None);
++            };
++            if above(&self.key, borrowed(&self.upper)) {
++                self.done = true;
++                return Ok(None);
++            }
++            if !frame.value_done {
++                frame.value_done = true;
++                if let Some(value) = frame.node.value {
++                    if !below(&self.key, borrowed(&self.lower)) {
++                        return Ok(Some((self.key.clone(), value)));
++                    }
++                }
++            }
++            if frame.next_child < frame.node.children.len() {
++                let (edge, child) = frame.node.children[frame.next_child];
++                frame.next_child += 1;
++                let parent_len = self.key.len();
++                self.key.push(edge);
++                let skip = match borrowed(&self.lower) {
++                    Bound::Included(lower) | Bound::Excluded(lower) => {
++                        self.key.as_slice() < lower && !lower.starts_with(&self.key)
++                    }
++                    Bound::Unbounded => false,
++                };
++                if skip {
++                    self.key.truncate(parent_len);
++                    continue;
++                }
++                self.push(store, child, parent_len)?;
++            } else {
++                let frame = self.stack.pop().unwrap();
++                self.key.truncate(frame.parent_len);
++            }
++        }
++    }
++    pub fn next<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<(Vec<u8>, V)>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self.check(store).and_then(|()| self.next_admitted(store));
++        if result.is_err() {
++            self.done = true;
++        }
++        result
++    }
++    pub fn next_key<S: StoreRead + ?Sized>(&mut self, store: &S) -> Result<Option<Vec<u8>>> {
++        if self.done {
++            return Ok(None);
++        }
++        let result = self.check(store).and_then(|()| {
++            self.next_payload(store)
++                .map(|next| next.map(|(key, _)| key))
++        });
++        if result.is_err() {
++            self.done = true;
++        }
++        result
++    }
++    pub(crate) fn next_admitted<S: StoreRead + ?Sized>(
++        &mut self,
++        store: &S,
++    ) -> Result<Option<(Vec<u8>, V)>> {
++        self.next_payload(store)?
++            .map(|(key, value)| Ok((key, self.map.value(store, value)?)))
++            .transpose()
++    }
++    pub(crate) fn next_key_admitted<S: StoreRead + ?Sized>(
++        &mut self,
++        store: &S,
++    ) -> Result<Option<Vec<u8>>> {
++        Ok(self.next_payload(store)?.map(|(key, _)| key))
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/src/binding/radix.rs b/ver1/crates/cdk-rsx-collections/src/binding/radix.rs
+new file mode 100644
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/binding/radix.rs
+@@ -0,0 +1,191 @@
++use super::*;
++use crate::radix::{RadixCursor, RadixMap};
++use core::ops::Bound;
++
++/// An execution-scoped, fallible byte-ordered stream. Each step releases its
++/// Store borrow. Updating the map invalidates an update-scope stream.
++pub struct RadixIter<V: Codec, A: Access, const N: usize = 1024> {
++    cursor: RadixCursor<V, N>,
++    scope: CollectionAccess<RadixMap<V, N>, A>,
++    done: bool,
++}
++pub struct RadixKeys<V: Codec, A: Access, const N: usize = 1024> {
++    iter: RadixIter<V, A, N>,
++}
++pub struct RadixValues<V: Codec, A: Access, const N: usize = 1024> {
++    iter: RadixIter<V, A, N>,
++}
++impl<V: Codec, A: Access, const N: usize> RadixIter<V, A, N> {
++    pub fn try_next(&mut self) -> Result<Option<(Vec<u8>, V)>> {
++        if self.done {
++            return Ok(None);
++        }
++        let next = if let Some(scope) = self.scope.immutable_scope() {
++            scope.read(|r| self.cursor.next_admitted(r))
++        } else {
++            self.scope.read(|r| self.cursor.next(r))
++        };
++        if !matches!(&next, Ok(Some(_))) {
++            self.done = true;
++        }
++        next
++    }
++    pub fn try_next_key(&mut self) -> Result<Option<Vec<u8>>> {
++        if self.done {
++            return Ok(None);
++        }
++        let next = if let Some(scope) = self.scope.immutable_scope() {
++            scope.read(|r| self.cursor.next_key_admitted(r))
++        } else {
++            self.scope.read(|r| self.cursor.next_key(r))
++        };
++        if !matches!(&next, Ok(Some(_))) {
++            self.done = true;
++        }
++        next
++    }
++    pub fn keys(self) -> RadixKeys<V, A, N> {
++        RadixKeys { iter: self }
++    }
++    pub fn values(self) -> RadixValues<V, A, N> {
++        RadixValues { iter: self }
++    }
++}
++impl<V: Codec, A: Access, const N: usize> Iterator for RadixIter<V, A, N> {
++    type Item = Result<(Vec<u8>, V)>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<V: Codec, A: Access, const N: usize> FusedIterator for RadixIter<V, A, N> {}
++impl<V: Codec, A: Access, const N: usize> RadixKeys<V, A, N> {
++    pub fn try_next(&mut self) -> Result<Option<Vec<u8>>> {
++        self.iter.try_next_key()
++    }
++}
++impl<V: Codec, A: Access, const N: usize> Iterator for RadixKeys<V, A, N> {
++    type Item = Result<Vec<u8>>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<V: Codec, A: Access, const N: usize> FusedIterator for RadixKeys<V, A, N> {}
++impl<V: Codec, A: Access, const N: usize> RadixValues<V, A, N> {
++    pub fn try_next(&mut self) -> Result<Option<V>> {
++        Ok(self.iter.try_next()?.map(|(_, value)| value))
++    }
++}
++impl<V: Codec, A: Access, const N: usize> Iterator for RadixValues<V, A, N> {
++    type Item = Result<V>;
++    fn next(&mut self) -> Option<Self::Item> {
++        self.try_next().transpose()
++    }
++}
++impl<V: Codec, A: Access, const N: usize> FusedIterator for RadixValues<V, A, N> {}
++
++impl<V: Codec, A: Access, const N: usize> Collection<RadixMap<V, N>, A> {
++    pub fn len(&self) -> Result<u64> {
++        self.scope.read(|r| self.scope.handle().len(r))
++    }
++    pub fn is_empty(&self) -> Result<bool> {
++        self.scope.read(|r| self.scope.handle().is_empty(r))
++    }
++    pub fn get(&self, key: &[u8]) -> Result<Option<V>> {
++        self.scope.read(|r| self.scope.handle().get(r, key))
++    }
++    pub fn contains_key(&self, key: &[u8]) -> Result<bool> {
++        self.scope
++            .read(|r| self.scope.handle().contains_key(r, key))
++    }
++    pub fn first(&self) -> Result<Option<(Vec<u8>, V)>> {
++        self.scope.read(|r| self.scope.handle().first(r))
++    }
++    pub fn last(&self) -> Result<Option<(Vec<u8>, V)>> {
++        self.scope.read(|r| self.scope.handle().last(r))
++    }
++    pub fn longest_prefix(&self, key: &[u8]) -> Result<Option<(Vec<u8>, V)>> {
++        self.scope
++            .read(|r| self.scope.handle().longest_prefix(r, key))
++    }
++    pub fn storage(&self) -> Result<cdk_rsx_store::Storage> {
++        self.scope.read(|r| r.storage(self.scope.handle().id()))
++    }
++    pub fn page(&self, after: Option<&[u8]>, limit: usize) -> Result<Vec<(Vec<u8>, V)>> {
++        self.scope
++            .read(|r| self.scope.handle().page(r, after, limit))
++    }
++    pub fn prefix(
++        &self,
++        prefix: &[u8],
++        after: Option<&[u8]>,
++        limit: usize,
++    ) -> Result<Vec<(Vec<u8>, V)>> {
++        self.scope
++            .read(|r| self.scope.handle().prefix(r, prefix, after, limit))
++    }
++    pub fn range(
++        &self,
++        lower: Bound<&[u8]>,
++        upper: Bound<&[u8]>,
++        limit: usize,
++    ) -> Result<Vec<(Vec<u8>, V)>> {
++        self.scope
++            .read(|r| self.scope.handle().range(r, lower, upper, limit))
++    }
++    pub fn iter(&self) -> Result<RadixIter<V, A, N>> {
++        self.range_iter(Bound::Unbounded, Bound::Unbounded)
++    }
++    pub fn range_iter(
++        &self,
++        lower: Bound<&[u8]>,
++        upper: Bound<&[u8]>,
++    ) -> Result<RadixIter<V, A, N>> {
++        Ok(RadixIter {
++            cursor: self
++                .scope
++                .read(|r| self.scope.handle().cursor(r, lower, upper))?,
++            scope: self.scope,
++            done: false,
++        })
++    }
++    pub fn prefix_iter(&self, prefix: &[u8]) -> Result<RadixIter<V, A, N>> {
++        Ok(RadixIter {
++            cursor: self
++                .scope
++                .read(|r| self.scope.handle().prefix_cursor(r, prefix))?,
++            scope: self.scope,
++            done: false,
++        })
++    }
++    pub fn keys(&self) -> Result<RadixKeys<V, A, N>> {
++        Ok(self.iter()?.keys())
++    }
++    pub fn values(&self) -> Result<RadixValues<V, A, N>> {
++        Ok(self.iter()?.values())
++    }
++}
++impl<V: Codec, A: MutAccess, const N: usize> Collection<RadixMap<V, N>, A> {
++    pub fn put(&self, key: &[u8], value: V) -> Result<()> {
++        self.scope.write(|w| self.scope.handle().put(w, key, value))
++    }
++    pub fn insert(&self, key: &[u8], value: V) -> Result<bool> {
++        self.scope
++            .write(|w| self.scope.handle().insert(w, key, value))
++    }
++    pub fn swap(&self, key: &[u8], value: V) -> Result<Option<V>> {
++        self.scope
++            .write(|w| self.scope.handle().swap(w, key, value))
++    }
++    pub fn edit<T>(&self, key: &[u8], edit: impl FnOnce(&mut V) -> Result<T>) -> Result<T> {
++        self.scope.write(|w| self.scope.handle().edit(w, key, edit))
++    }
++    pub fn take(&self, key: &[u8]) -> Result<Option<V>> {
++        self.scope.write(|w| self.scope.handle().take(w, key))
++    }
++    pub fn remove(&self, key: &[u8]) -> Result<bool> {
++        self.scope.write(|w| self.scope.handle().remove(w, key))
++    }
++    pub fn clear(&self, budget: usize) -> Result<usize> {
++        self.scope.write(|w| self.scope.handle().clear(w, budget))
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/tests/radix.rs b/ver1/crates/cdk-rsx-collections/tests/radix.rs
+new file mode 100644
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/radix.rs
+@@ -0,0 +1,829 @@
++//! Byte ordering, compressed paths, mutation, and ownership are checked against
++//! independent fixtures and the standard library's ordered map.
++mod support;
++
++use cdk_rsx_collections::{Cell, RadixMap};
++use cdk_rsx_store::codec::{BoundedBytes, to_bytes};
++use cdk_rsx_store::{
++    Codec, Error, HybridMemory, OwnerId, Storage, Store, StoreRead, StoreWrite, VecMemory,
++};
++use core::ops::Bound::{self, Excluded, Included, Unbounded};
++use std::collections::BTreeMap;
++
++const OWNER: OwnerId = OwnerId(799);
++type Backing = HybridMemory<VecMemory, VecMemory>;
++
++fn store() -> Store<Backing> {
++    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new())).unwrap()
++}
++
++fn entries(model: &BTreeMap<Vec<u8>, u64>) -> Vec<(Vec<u8>, u64)> {
++    model
++        .iter()
++        .map(|(key, &value)| (key.clone(), value))
++        .collect()
++}
++
++fn check(store: &Store<Backing>, map: RadixMap<u64>, model: &BTreeMap<Vec<u8>, u64>) {
++    store
++        .read(OWNER, |read| {
++            assert_eq!(map.len(read)?, model.len() as u64);
++            assert_eq!(map.is_empty(read)?, model.is_empty());
++            assert_eq!(map.page(read, None, usize::MAX)?, entries(model));
++            assert_eq!(
++                map.first(read)?,
++                model.first_key_value().map(|(k, &v)| (k.clone(), v))
++            );
++            assert_eq!(
++                map.last(read)?,
++                model.last_key_value().map(|(k, &v)| (k.clone(), v))
++            );
++            for (key, &value) in model {
++                assert_eq!(map.get(read, key)?, Some(value), "key {key:?}");
++            }
++            Ok(())
++        })
++        .unwrap();
++}
++
++#[test]
++fn empty_keys_nul_and_ff_keep_byte_order_and_exact_prefixes() {
++    let keys: &[&[u8]] = &[
++        b"",
++        b"\0",
++        b"\0\0",
++        b"\0\xff",
++        b"a",
++        b"aa",
++        b"aaa",
++        b"ab",
++        b"aba",
++        b"ab\0",
++        b"ab\xff",
++        b"abc",
++        b"abd",
++        b"b",
++        b"\xff",
++        b"\xff\0",
++        b"\xff\xff",
++    ];
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| tx.with_storage(placement, RadixMap::<u64>::new))
++            .unwrap();
++        check(&store, map, &BTreeMap::new());
++        assert_eq!(
++            store.read(OWNER, |r| map.longest_prefix(r, b"any")),
++            Ok(None)
++        );
++        let mut model = BTreeMap::new();
++        store
++            .write(OWNER, |tx| {
++                // Descendants arrive before their shorter prefixes.
++                for (rank, key) in keys.iter().enumerate().rev() {
++                    assert!(map.insert(tx, key, rank as u64)?);
++                    model.insert(key.to_vec(), rank as u64);
++                }
++                Ok(())
++            })
++            .unwrap();
++        store = Store::open(store.into_memory()).unwrap();
++        check(&store, map, &model);
++        store
++            .read(OWNER, |read| {
++                for query in [
++                    b"".as_slice(),
++                    b"ab",
++                    b"abcZ",
++                    b"abe",
++                    b"a\0",
++                    b"z",
++                    b"\xff\0z",
++                ] {
++                    let expected = model
++                        .iter()
++                        .filter(|(key, _)| query.starts_with(key))
++                        .max_by_key(|(key, _)| key.len())
++                        .map(|(key, &value)| (key.clone(), value));
++                    assert_eq!(
++                        map.longest_prefix(read, query)?,
++                        expected,
++                        "query {query:?}"
++                    );
++                }
++                for prefix in [
++                    b"".as_slice(),
++                    b"a",
++                    b"ab",
++                    b"abc",
++                    b"ac",
++                    b"\xff",
++                    b"\xff\xff",
++                    b"\0",
++                ] {
++                    for after in [
++                        None,
++                        Some(b"".as_slice()),
++                        Some(b"ab".as_slice()),
++                        Some(b"\xff".as_slice()),
++                    ] {
++                        for limit in [0, 1, 3, usize::MAX] {
++                            let expected = model
++                                .iter()
++                                .filter(|(key, _)| {
++                                    key.starts_with(prefix)
++                                        && after.is_none_or(|after| key.as_slice() > after)
++                                })
++                                .take(limit)
++                                .map(|(key, &value)| (key.clone(), value))
++                                .collect::<Vec<_>>();
++                            assert_eq!(map.prefix(read, prefix, after, limit)?, expected);
++                        }
++                    }
++                }
++                Ok(())
++            })
++            .unwrap();
++        store.write(OWNER, |tx| map.remove(tx, b"")).unwrap();
++        assert_eq!(store.read(OWNER, |r| map.longest_prefix(r, b"z")), Ok(None));
++    }
++}
++
++#[test]
++fn all_fanouts_grow_shrink_and_reuse_without_losing_terminal_values() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| tx.with_storage(placement, RadixMap::<u64>::new))
++            .unwrap();
++        let mut model = BTreeMap::new();
++        let prefix = b"a compressed path with its own terminal\0";
++        store.write(OWNER, |tx| map.put(tx, prefix, 900)).unwrap();
++        model.insert(prefix.to_vec(), 900);
++        // A coprime permutation forces every child position to move as compact
++        // fanouts expand, and also makes promotion independent of insertion order.
++        for rank in 0..256u64 {
++            let byte = rank.wrapping_mul(157) as u8;
++            let mut key = prefix.to_vec();
++            key.extend_from_slice(&[byte, 0xff, 0, byte]);
++            store.write(OWNER, |tx| map.put(tx, &key, rank)).unwrap();
++            model.insert(key, rank);
++            if [3, 4, 15, 16, 63, 64, 255].contains(&rank) {
++                store = Store::open(store.into_memory()).unwrap();
++                check(&store, map, &model);
++            }
++        }
++        for rank in (1..256u64).rev() {
++            let byte = rank.wrapping_mul(157) as u8;
++            let mut key = prefix.to_vec();
++            key.extend_from_slice(&[byte, 0xff, 0, byte]);
++            assert_eq!(
++                store.write(OWNER, |tx| map.take(tx, &key)).unwrap(),
++                model.remove(&key)
++            );
++            if [1, 3, 4, 15, 16, 63, 64, 255].contains(&rank) {
++                store = Store::open(store.into_memory()).unwrap();
++                check(&store, map, &model);
++            }
++        }
++        assert_eq!(
++            store.write(OWNER, |tx| map.take(tx, prefix)).unwrap(),
++            Some(900)
++        );
++        model.remove(prefix.as_slice());
++        check(&store, map, &model);
++        let last = model.first_key_value().unwrap().0.clone();
++        assert_eq!(
++            store.write(OWNER, |tx| map.take(tx, &last)).unwrap(),
++            model.remove(&last)
++        );
++        check(&store, map, &model);
++        // Reuse the empty tree after all branch sizes and a unary path collapse.
++        store
++            .write(OWNER, |tx| map.put(tx, b"replacement", 7))
++            .unwrap();
++        model.insert(b"replacement".to_vec(), 7);
++        check(&store, map, &model);
++    }
++}
++
++fn allowed(key: &[u8], lower: Bound<&[u8]>, upper: Bound<&[u8]>) -> bool {
++    let after = match lower {
++        Included(k) => key >= k,
++        Excluded(k) => key > k,
++        Unbounded => true,
++    };
++    let before = match upper {
++        Included(k) => key <= k,
++        Excluded(k) => key < k,
++        Unbounded => true,
++    };
++    after && before
++}
++
++#[test]
++fn pages_and_ranges_obey_limits_and_resume_in_the_middle_of_compressed_paths() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let model: BTreeMap<_, _> = (0..513u64)
++            .map(|rank| (format!("common-prefix/{rank:04}/tail").into_bytes(), rank))
++            .collect();
++        let map = store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let map = RadixMap::<u64>::new(tx)?;
++                    for (key, &value) in model.iter().rev() {
++                        map.put(tx, key, value)?;
++                    }
++                    Ok(map)
++                })
++            })
++            .unwrap();
++        store = Store::open(store.into_memory()).unwrap();
++        let mut seen = Vec::new();
++        let mut after: Option<Vec<u8>> = None;
++        loop {
++            let page = store
++                .read(OWNER, |read| map.page(read, after.as_deref(), 17))
++                .unwrap();
++            if page.is_empty() {
++                break;
++            }
++            after = Some(page.last().unwrap().0.clone());
++            seen.extend(page);
++        }
++        assert_eq!(seen, entries(&model));
++        let bounds: [Bound<&[u8]>; 9] = [
++            Unbounded,
++            Included(b""),
++            Excluded(b"common-prefix/0000/tail"),
++            Included(b"common-prefix/0010/tail"),
++            Excluded(b"common-prefix/0010/tail"),
++            Included(b"common-prefix/01"),
++            Excluded(b"common-prefix/0200"),
++            Included(b"common-prefix/0512/tail"),
++            Included(b"z"),
++        ];
++        store
++            .read(OWNER, |read| {
++                for &lower in &bounds {
++                    for &upper in &bounds {
++                        for limit in [0, 1, 19, usize::MAX] {
++                            let expected = model
++                                .iter()
++                                .filter(|(key, _)| allowed(key, lower, upper))
++                                .take(limit)
++                                .map(|(key, &value)| (key.clone(), value))
++                                .collect::<Vec<_>>();
++                            assert_eq!(map.range(read, lower, upper, limit)?, expected);
++                        }
++                    }
++                }
++                Ok(())
++            })
++            .unwrap();
++    }
++}
++
++fn random_key(seed: u64) -> Vec<u8> {
++    let rank = (seed >> 9) % 700;
++    match seed % 5 {
++        0 => rank.to_be_bytes().to_vec(),
++        1 => format!("shared/long/prefix/{rank:03}").into_bytes(),
++        2 => vec![(rank / 32) as u8, (rank % 32) as u8],
++        3 => vec![0xff; rank as usize % 32],
++        _ => vec![0; rank as usize % 32],
++    }
++}
++
++#[test]
++fn deterministic_mixed_mutations_match_an_independent_model() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| tx.with_storage(placement, RadixMap::<u64>::new))
++            .unwrap();
++        let mut model = BTreeMap::new();
++        let mut seed = 0x03df_b815_7a67_d2c9u64;
++        for turn in 0..2_400u64 {
++            seed ^= seed << 13;
++            seed ^= seed >> 7;
++            seed ^= seed << 17;
++            let key = random_key(seed);
++            store
++                .write(OWNER, |tx| {
++                    match seed % 6 {
++                        0 => {
++                            map.put(tx, &key, turn)?;
++                            model.insert(key.clone(), turn);
++                        }
++                        1 => assert_eq!(
++                            map.insert(tx, &key, turn)?,
++                            model.insert(key.clone(), turn).is_none()
++                        ),
++                        2 => assert_eq!(map.swap(tx, &key, turn)?, model.insert(key.clone(), turn)),
++                        3 => assert_eq!(map.take(tx, &key)?, model.remove(&key)),
++                        4 => assert_eq!(map.remove(tx, &key)?, model.remove(&key).is_some()),
++                        _ => assert_eq!(map.get(tx, &key)?, model.get(&key).copied()),
++                    }
++                    Ok(())
++                })
++                .unwrap();
++            if turn % 113 == 0 {
++                store = Store::open(store.into_memory()).unwrap();
++                check(&store, map, &model);
++            }
++        }
++        check(&store, map, &model);
++    }
++}
++
++#[test]
++fn variable_values_grow_shrink_and_long_paths_split_at_every_edge() {
++    type Bytes = BoundedBytes<8192>;
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, RadixMap::<Bytes>::new)
++            })
++            .unwrap();
++        let mut keys = Vec::new();
++        for length in [0, 1, 7, 8, 15, 16, 63, 64, 255, 256, 511, 1024] {
++            keys.push(vec![b'x'; length]);
++        }
++        for split in [0, 1, 7, 8, 15, 16, 63, 64, 255, 256, 511, 1023] {
++            let mut key = vec![b'x'; 1024];
++            key[split] = b'y';
++            keys.push(key);
++        }
++        store
++            .write(OWNER, |tx| {
++                for (index, key) in keys.iter().enumerate().rev() {
++                    map.put(tx, key, Bytes::new([index as u8])?)?;
++                }
++                Ok(())
++            })
++            .unwrap();
++        for length in [8192, 0, 257, 8191, 1] {
++            store
++                .write(OWNER, |tx| {
++                    for (index, key) in keys.iter().enumerate() {
++                        map.put(tx, key, Bytes::new(vec![index as u8; length])?)?;
++                    }
++                    Ok(())
++                })
++                .unwrap();
++            store = Store::open(store.into_memory()).unwrap();
++            store
++                .read(OWNER, |read| {
++                    assert_eq!(map.len(read)?, keys.len() as u64);
++                    for (index, key) in keys.iter().enumerate() {
++                        assert_eq!(
++                            map.get(read, key)?,
++                            Some(Bytes::new(vec![index as u8; length])?)
++                        );
++                    }
++                    Ok(())
++                })
++                .unwrap();
++        }
++    }
++}
++
++#[test]
++fn handles_enforce_schema_owner_and_key_bound() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, RadixMap::<u64, 8>::new)
++            })
++            .unwrap();
++        store
++            .write(OWNER, |tx| map.put(tx, b"12345678", 7))
++            .unwrap();
++        assert_ne!(RadixMap::<u64, 8>::SCHEMA, RadixMap::<u64, 9>::SCHEMA);
++        assert_ne!(RadixMap::<u64, 8>::SCHEMA, RadixMap::<u32, 8>::SCHEMA);
++        assert_eq!(
++            store.read(OwnerId(800), |r| map.get(r, b"12345678")),
++            Err(Error::WrongOwner)
++        );
++        let wrong_value = RadixMap::<u32, 8>::from_id(map.id());
++        let wrong_bound = RadixMap::<u64, 9>::from_id(map.id());
++        assert_eq!(
++            store.read(OWNER, |r| wrong_value.get(r, b"12345678")),
++            Err(Error::SchemaMismatch)
++        );
++        assert_eq!(
++            store.read(OWNER, |r| wrong_bound.get(r, b"12345678")),
++            Err(Error::SchemaMismatch)
++        );
++        let encoded = to_bytes(&map).unwrap();
++        let restored = RadixMap::<u64, 8>::decode(&encoded).unwrap();
++        assert_eq!(restored.id(), map.id());
++        let before = store.read(OWNER, |r| r.meta(map.id())).unwrap();
++        // Native test-host snapshot models IC trap rollback; production Store
++        // does not need a collection-local undo mechanism.
++        assert!(support::write(&mut store, OWNER, |tx| map.put(tx, b"123456789", 8)).is_err());
++        assert_eq!(store.read(OWNER, |r| map.len(r)), Ok(1));
++        assert_eq!(store.read(OWNER, |r| map.get(r, b"12345678")), Ok(Some(7)));
++        assert_eq!(store.read(OWNER, |r| r.meta(map.id())).unwrap(), before);
++    }
++}
++
++#[test]
++fn value_reference_multiplicity_is_released_by_replace_take_and_clear() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let a = Cell::new(tx, 11u64)?;
++                    let b = Cell::new(tx, 22u64)?;
++                    let map = RadixMap::<(Cell<u64>, Cell<u64>)>::new(tx)?;
++                    map.put(tx, b"first", (a, a))?;
++                    map.put(tx, b"second", (a, b))?;
++                    assert_eq!(
++                        (
++                            tx.inbound_refs(a.resource())?,
++                            tx.inbound_refs(b.resource())?
++                        ),
++                        (3, 1)
++                    );
++                    map.put(tx, b"first", (a, a))?;
++                    assert_eq!(tx.inbound_refs(a.resource())?, 3);
++                    let old = map.swap(tx, b"first", (b, b))?.unwrap();
++                    assert_eq!(
++                        (old.0.resource(), old.1.resource()),
++                        (a.resource(), a.resource())
++                    );
++                    assert_eq!(
++                        (
++                            tx.inbound_refs(a.resource())?,
++                            tx.inbound_refs(b.resource())?
++                        ),
++                        (1, 3)
++                    );
++                    let old = map.take(tx, b"second")?.unwrap();
++                    assert_eq!(
++                        (old.0.resource(), old.1.resource()),
++                        (a.resource(), b.resource())
++                    );
++                    assert_eq!(
++                        (
++                            tx.inbound_refs(a.resource())?,
++                            tx.inbound_refs(b.resource())?
++                        ),
++                        (0, 2)
++                    );
++                    assert_eq!(map.clear(tx, 0)?, 0);
++                    assert_eq!(tx.inbound_refs(b.resource())?, 2);
++                    assert_eq!(map.clear(tx, 1)?, 1);
++                    assert_eq!(
++                        (
++                            tx.inbound_refs(a.resource())?,
++                            tx.inbound_refs(b.resource())?
++                        ),
++                        (0, 0)
++                    );
++                    Ok(())
++                })
++            })
++            .unwrap();
++    }
++}
++
++#[test]
++fn bounded_clear_survives_reopen_and_dispose_reclaims_every_private_block() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| tx.with_storage(placement, RadixMap::<u64>::new))
++            .unwrap();
++        // Store's descriptor and owner directories are reusable global metadata;
++        // the collection is responsible for releasing its own private blocks.
++        let before = store.stats().unwrap();
++        store
++            .write(OWNER, |tx| {
++                for rank in 0..513u64 {
++                    map.put(tx, &rank.to_be_bytes(), rank)?;
++                }
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(store.write(OWNER, |tx| map.clear(tx, 0)).unwrap(), 0);
++        let mut remaining = 513usize;
++        while remaining != 0 {
++            let limit = [1, 3, 17, 64][remaining % 4];
++            assert_eq!(
++                store.write(OWNER, |tx| map.clear(tx, limit)).unwrap(),
++                limit.min(remaining)
++            );
++            remaining -= limit.min(remaining);
++            store = Store::open(store.into_memory()).unwrap();
++            assert_eq!(store.read(OWNER, |r| map.len(r)).unwrap(), remaining as u64);
++            let retained = store
++                .read(OWNER, |r| map.page(r, None, usize::MAX))
++                .unwrap();
++            assert_eq!(retained.len(), remaining);
++            assert!(retained.windows(2).all(|pair| pair[0].0 < pair[1].0));
++            for (key, value) in retained {
++                assert_eq!(key, value.to_be_bytes());
++            }
++        }
++        assert_eq!(store.write(OWNER, |tx| map.clear(tx, 5)).unwrap(), 0);
++        store
++            .write(OWNER, |tx| {
++                for rank in 0..257u64 {
++                    map.put(tx, &rank.to_be_bytes(), rank)?;
++                }
++                map.dispose(tx)
++            })
++            .unwrap();
++        let mut drained = false;
++        for _ in 0..10_000 {
++            let work = store.write(OWNER, |tx| tx.reclaim_step(7)).unwrap();
++            assert!(work <= 7);
++            if work == 0 {
++                drained = true;
++                break;
++            }
++        }
++        assert!(drained, "bounded reclamation did not finish");
++        assert!(store.read(OWNER, |r| map.len(r)).is_err());
++        let after = store.stats().unwrap();
++        assert_eq!(after.allocated_blocks, before.allocated_blocks);
++        assert_eq!(after.allocated_bytes, before.allocated_bytes);
++    }
++}
++
++#[test]
++fn cursor_resumes_after_reopen_and_fuses_after_mutation_or_identity_failure() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let map = store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let map = RadixMap::<u64>::new(tx)?;
++                    for rank in 0..257u64 {
++                        map.put(tx, &rank.to_be_bytes(), rank)?;
++                    }
++                    Ok(map)
++                })
++            })
++            .unwrap();
++        let mut cursor = store
++            .read(OWNER, |r| {
++                map.cursor(
++                    r,
++                    Included(&11u64.to_be_bytes()),
++                    Excluded(&101u64.to_be_bytes()),
++                )
++            })
++            .unwrap();
++        for rank in 11..101u64 {
++            if rank % 17 == 0 {
++                store = Store::open(store.into_memory()).unwrap();
++            }
++            if rank % 2 == 0 {
++                assert_eq!(
++                    store.read(OWNER, |r| cursor.next_key(r)),
++                    Ok(Some(rank.to_be_bytes().to_vec()))
++                );
++            } else {
++                assert_eq!(
++                    store.read(OWNER, |r| cursor.next(r)),
++                    Ok(Some((rank.to_be_bytes().to_vec(), rank)))
++                );
++            }
++        }
++        assert_eq!(store.read(OWNER, |r| cursor.next(r)), Ok(None));
++        assert_eq!(store.read(OWNER, |r| cursor.next_key(r)), Ok(None));
++
++        // Both value-only replacement and topology changes invalidate private
++        // traversal state, even when an already-seen key changed.
++        for mutation in 0..4 {
++            let mut cursor = store
++                .read(OWNER, |r| map.cursor(r, Unbounded, Unbounded))
++                .unwrap();
++            assert!(store.read(OWNER, |r| cursor.next(r)).unwrap().is_some());
++            store
++                .write(OWNER, |tx| {
++                    match mutation {
++                        0 => map.put(tx, &0u64.to_be_bytes(), 999)?,
++                        1 => map.put(tx, b"new topology", 999)?,
++                        2 => {
++                            assert!(map.remove(tx, &3u64.to_be_bytes())?);
++                        }
++                        _ => {
++                            assert_eq!(map.clear(tx, 1)?, 1);
++                        }
++                    }
++                    Ok(())
++                })
++                .unwrap();
++            assert_eq!(
++                store.read(OWNER, |r| cursor.next(r)),
++                Err(Error::StaleCursor)
++            );
++            assert_eq!(store.read(OWNER, |r| cursor.next_key(r)), Ok(None));
++        }
++
++        let other = self::store();
++        let mut cursor = store
++            .read(OWNER, |r| map.cursor(r, Unbounded, Unbounded))
++            .unwrap();
++        assert_eq!(
++            other.read(OWNER, |r| cursor.next(r)),
++            Err(Error::WrongStore)
++        );
++        assert_eq!(store.read(OWNER, |r| cursor.next(r)), Ok(None));
++
++        let mut cursor = store
++            .read(OWNER, |r| map.cursor(r, Unbounded, Unbounded))
++            .unwrap();
++        assert_eq!(
++            store.read(OwnerId(800), |r| cursor.next_key(r)),
++            Err(Error::WrongOwner)
++        );
++        assert_eq!(store.read(OWNER, |r| cursor.next(r)), Ok(None));
++
++        let mut cursor = store
++            .read(OWNER, |r| map.cursor(r, Unbounded, Unbounded))
++            .unwrap();
++        store.write(OWNER, |tx| map.dispose(tx)).unwrap();
++        assert!(store.read(OWNER, |r| cursor.next(r)).is_err());
++        assert_eq!(store.read(OWNER, |r| cursor.next_key(r)), Ok(None));
++    }
++}
++
++#[test]
++fn prefix_cursor_handles_ff_successor_and_empty_prefix() {
++    let mut store = store();
++    let model: BTreeMap<_, _> = [
++        (vec![], 0u64),
++        (vec![254, 255], 1),
++        (vec![255], 2),
++        (vec![255, 0], 3),
++        (vec![255, 255], 4),
++        (vec![255, 255, 0], 5),
++    ]
++    .into_iter()
++    .collect();
++    let map = store
++        .write(OWNER, |tx| {
++            let map = RadixMap::<u64>::new(tx)?;
++            for (key, &value) in &model {
++                map.put(tx, key, value)?;
++            }
++            Ok(map)
++        })
++        .unwrap();
++    for prefix in [
++        b"".as_slice(),
++        &[254, 255],
++        &[255],
++        &[255, 255],
++        &[255, 255, 255],
++    ] {
++        let mut cursor = store.read(OWNER, |r| map.prefix_cursor(r, prefix)).unwrap();
++        let mut found = Vec::new();
++        while let Some(value) = store.read(OWNER, |r| cursor.next(r)).unwrap() {
++            found.push(value);
++        }
++        let expected: Vec<_> = model
++            .iter()
++            .filter(|(key, _)| key.starts_with(prefix))
++            .map(|(key, &value)| (key.clone(), value))
++            .collect();
++        assert_eq!(found, expected);
++    }
++}
++
++#[test]
++fn zero_and_maximum_key_bounds_are_real_supported_contracts() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = store();
++        let (empty, long) = store
++            .write(OWNER, |tx| {
++                tx.with_storage(placement, |tx| {
++                    Ok((
++                        RadixMap::<u64, 0>::new(tx)?,
++                        RadixMap::<u64, 4096>::new(tx)?,
++                    ))
++                })
++            })
++            .unwrap();
++        store.write(OWNER, |tx| empty.put(tx, b"", 31)).unwrap();
++        assert_eq!(store.read(OWNER, |r| empty.get(r, b"")), Ok(Some(31)));
++        assert_eq!(
++            store.read(OWNER, |r| empty
++                .longest_prefix(r, b"arbitrarily longer query")),
++            Ok(Some((vec![], 31)))
++        );
++        assert!(support::write(&mut store, OWNER, |tx| empty.put(tx, b"x", 32)).is_err());
++        let key = vec![0; 4096];
++        let mut sibling = key.clone();
++        sibling[4095] = 255;
++        store
++            .write(OWNER, |tx| {
++                long.put(tx, &key, 4096)?;
++                long.put(tx, &sibling, 5000)?;
++                long.put(tx, &key[..4095], 4095)
++            })
++            .unwrap();
++        store = Store::open(store.into_memory()).unwrap();
++        store
++            .read(OWNER, |r| {
++                assert_eq!(long.get(r, &key)?, Some(4096));
++                assert_eq!(long.get(r, &sibling)?, Some(5000));
++                assert_eq!(long.get(r, &key[..4095])?, Some(4095));
++                let mut query = key.clone();
++                query.push(17);
++                assert_eq!(long.longest_prefix(r, &query)?, Some((key.clone(), 4096)));
++                assert_eq!(long.get(r, &query)?, None);
++                assert!(!long.contains_key(r, &query)?);
++                assert!(long.prefix(r, &query, None, 10)?.is_empty());
++                assert_eq!(
++                    long.range(r, Included(key.as_slice()), Excluded(query.as_slice()), 10)?,
++                    vec![(key.clone(), 4096)]
++                );
++                assert_eq!(
++                    long.page(r, None, usize::MAX)?,
++                    vec![
++                        (key[..4095].to_vec(), 4095),
++                        (key.clone(), 4096),
++                        (sibling.clone(), 5000)
++                    ]
++                );
++                Ok(())
++            })
++            .unwrap();
++        store
++            .write(OWNER, |tx| {
++                let overlong = vec![0; 4097];
++                assert!(!long.remove(tx, &overlong)?);
++                assert_eq!(long.take(tx, &overlong)?, None);
++                Ok(())
++            })
++            .unwrap();
++        assert!(support::write(&mut store, OWNER, |tx| long.put(tx, &vec![0; 4097], 1)).is_err());
++        assert_eq!(store.read(OWNER, |r| long.len(r)), Ok(3));
++    }
++}
++
++#[test]
++fn maximum_depth_prefix_ladder_does_not_use_the_native_call_stack() {
++    const DEPTH: usize = 4096;
++    let mut store = store();
++    let key = vec![0x7f; DEPTH];
++    let map = store
++        .write(OWNER, |tx| {
++            let map = RadixMap::<u64, DEPTH>::new(tx)?;
++            // Insert shorter prefixes from the root end. The final trie has the
++            // same maximum depth without quadratic private-node setup visits.
++            for length in (0..=DEPTH).rev() {
++                map.put(tx, &key[..length], length as u64)?;
++            }
++            Ok(map)
++        })
++        .unwrap();
++    store = Store::open(store.into_memory()).unwrap();
++    assert_eq!(store.read(OWNER, |r| map.len(r)), Ok((DEPTH + 1) as u64));
++    assert_eq!(
++        store.read(OWNER, |r| map.get(r, &key)),
++        Ok(Some(DEPTH as u64))
++    );
++    let mut cursor = store
++        .read(OWNER, |r| map.cursor(r, Unbounded, Unbounded))
++        .unwrap();
++    for length in 0..=DEPTH {
++        assert_eq!(
++            store.read(OWNER, |r| cursor.next_key(r)),
++            Ok(Some(key[..length].to_vec()))
++        );
++    }
++    assert_eq!(store.read(OWNER, |r| cursor.next(r)), Ok(None));
++    // Collapse an internal value and the deepest leaf, then follow the rebuilt path.
++    assert_eq!(
++        store
++            .write(OWNER, |tx| map.take(tx, &key[..DEPTH / 2]))
++            .unwrap(),
++        Some((DEPTH / 2) as u64)
++    );
++    assert_eq!(
++        store.write(OWNER, |tx| map.take(tx, &key)).unwrap(),
++        Some(DEPTH as u64)
++    );
++    store = Store::open(store.into_memory()).unwrap();
++    assert_eq!(
++        store.read(OWNER, |r| map.longest_prefix(r, &key)),
++        Ok(Some((key[..DEPTH - 1].to_vec(), (DEPTH - 1) as u64)))
++    );
++    assert_eq!(
++        store.read(OWNER, |r| map.get(r, &key[..DEPTH / 2])),
++        Ok(None)
++    );
++}
+diff --git a/ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs b/ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs
+new file mode 100644
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs
+@@ -0,0 +1,293 @@
++#![cfg(feature = "derive")]
++
++use cdk_rsx_collections::RadixMap;
++use cdk_rsx_store::binding::Actor;
++use cdk_rsx_store::module::Module;
++use cdk_rsx_store::{
++    Bindings, Codec, Error, HybridMemory, MemoryContract, Persistent, Result, Storage, Store,
++    StoreWrite, VecMemory,
++};
++use core::ops::Bound::{Excluded, Included, Unbounded};
++use std::collections::BTreeMap;
++
++#[derive(Persistent)]
++struct Root {
++    map: RadixMap<u64>,
++    alias: RadixMap<u64>,
++    other: RadixMap<u64>,
++    unreadable: RadixMap<Unreadable>,
++}
++impl MemoryContract for Root {
++    const VERSION: u32 = 1;
++}
++
++#[derive(Bindings)]
++struct Services {
++    map: RadixMap<u64>,
++    alias: RadixMap<u64>,
++    other: RadixMap<u64>,
++    unreadable: RadixMap<Unreadable>,
++}
++
++/// Keys-only streams must never need the value decoder. Values and entries
++/// should report its error once, then fuse like ordinary fallible iterators.
++struct Unreadable(u64);
++impl Codec for Unreadable {
++    const SCHEMA: u64 = 0x5241_4458_5445_5354;
++    const MAX_SIZE: usize = u64::MAX_SIZE;
++    const REFERENCE_DEPTH: Option<u32> = Some(0);
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        self.0.encode(out)
++    }
++    fn decode(_: &[u8]) -> Result<Self> {
++        Err(Error::Codec("intentional value decode failure"))
++    }
++}
++
++type Backing = HybridMemory<VecMemory, VecMemory>;
++
++fn fixture() -> BTreeMap<Vec<u8>, u64> {
++    (0..96u64)
++        .map(|key| {
++            (
++                format!("group/{}/item/{key:03}", key % 4).into_bytes(),
++                key * 10,
++            )
++        })
++        .collect()
++}
++
++fn setup(storage: Storage) -> Result<(Store<Backing>, Actor<Root, Services>)> {
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    let root = Module::create(&mut store, |tx| {
++        tx.with_storage(storage, |tx| {
++            let map = RadixMap::new(tx)?;
++            for (key, value) in fixture() {
++                map.put(tx, &key, value)?;
++            }
++            let unreadable = RadixMap::new(tx)?;
++            unreadable.put(tx, b"first", Unreadable(1))?;
++            unreadable.put(tx, b"second", Unreadable(2))?;
++            Ok(Root {
++                map,
++                alias: map,
++                other: RadixMap::new(tx)?,
++                unreadable,
++            })
++        })
++    })?;
++    let actor = Actor::bind(&store, root, |_, saved| {
++        Ok(Services {
++            map: saved.map,
++            alias: saved.alias,
++            other: saved.other,
++            unreadable: saved.unreadable,
++        })
++    })?;
++    Ok((store, actor))
++}
++
++#[test]
++fn scoped_queries_support_ordered_streams_ranges_prefixes_and_reopen() -> Result<()> {
++    let expected: Vec<_> = fixture().into_iter().collect();
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        for _ in 0..2 {
++            actor.read(&store, |app| {
++                assert_eq!(app.map().storage()?, placement);
++                assert_eq!(app.map().len()?, 96);
++                assert!(!app.map().is_empty()?);
++                assert_eq!(app.map().iter()?.collect::<Result<Vec<_>>>()?, expected);
++                assert_eq!(
++                    app.map().keys()?.collect::<Result<Vec<_>>>()?,
++                    expected
++                        .iter()
++                        .map(|(key, _)| key.clone())
++                        .collect::<Vec<_>>()
++                );
++                assert_eq!(
++                    app.map().values()?.collect::<Result<Vec<_>>>()?,
++                    expected.iter().map(|(_, value)| *value).collect::<Vec<_>>()
++                );
++                assert_eq!(app.map().first()?, expected.first().cloned());
++                assert_eq!(app.map().last()?, expected.last().cloned());
++
++                let lower = b"group/1/item/021".as_slice();
++                let upper = b"group/2/item/034".as_slice();
++                let range: Vec<_> = expected
++                    .iter()
++                    .filter(|(key, _)| key.as_slice() >= lower && key.as_slice() < upper)
++                    .cloned()
++                    .collect();
++                assert_eq!(
++                    app.map()
++                        .range_iter(Included(lower), Excluded(upper))?
++                        .collect::<Result<Vec<_>>>()?,
++                    range
++                );
++                assert_eq!(
++                    app.map().range(Included(lower), Excluded(upper), 7)?,
++                    range[..7]
++                );
++                assert_eq!(
++                    app.map()
++                        .range_iter(Excluded(lower), Included(lower))?
++                        .next(),
++                    None
++                );
++
++                let prefix = b"group/2/".as_slice();
++                let prefixed: Vec<_> = expected
++                    .iter()
++                    .filter(|(key, _)| key.starts_with(prefix))
++                    .cloned()
++                    .collect();
++                assert_eq!(
++                    app.map().prefix_iter(prefix)?.collect::<Result<Vec<_>>>()?,
++                    prefixed
++                );
++                assert_eq!(app.map().prefix(prefix, None, 5)?, prefixed[..5]);
++                assert_eq!(
++                    app.map().prefix(prefix, Some(&prefixed[2].0), 3)?,
++                    prefixed[3..6]
++                );
++                assert_eq!(app.map().prefix_iter(b"missing/")?.next(), None);
++                let query = b"group/2/item/002/suffix";
++                assert_eq!(
++                    app.map().longest_prefix(query)?,
++                    Some((b"group/2/item/002".to_vec(), 20))
++                );
++                assert!(app.map().contains_key(b"group/2/item/002")?);
++                assert_eq!(app.map().get(b"group/2/item/002")?, Some(20));
++                assert_eq!(app.map().page(Some(&expected[7].0), 4)?, expected[8..12]);
++
++                let mut mixed = app.map().iter()?;
++                assert_eq!(mixed.try_next()?, Some(expected[0].clone()));
++                assert_eq!(mixed.try_next_key()?, Some(expected[1].0.clone()));
++                assert_eq!(mixed.try_next()?, Some(expected[2].clone()));
++                assert_eq!(
++                    app.map().iter()?.take(4).collect::<Result<Vec<_>>>()?,
++                    expected[..4]
++                );
++                Ok(())
++            })?;
++            store = Store::open(store.into_memory())?;
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn update_streams_release_store_borrows_and_alias_mutations_invalidate_them() -> Result<()> {
++    let expected: Vec<_> = fixture().into_iter().collect();
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            // Iterator adapter callbacks call a different service while sharing
++            // one write scope. A lingering Store borrow would panic here.
++            let copied = app
++                .map()
++                .iter()?
++                .map(|entry| {
++                    let (key, value) = entry?;
++                    app.other().put(&key, value)?;
++                    Ok((key, value))
++                })
++                .collect::<Result<Vec<_>>>()?;
++            assert_eq!(copied, expected);
++            assert_eq!(app.other().page(None, usize::MAX)?, expected);
++
++            let mut entries = app.map().iter()?;
++            let first = entries.try_next()?.unwrap();
++            app.other().put(b"unrelated", 1)?;
++            assert_eq!(entries.try_next_key()?, Some(expected[1].0.clone()));
++            app.alias().put(&first.0, first.1 + 1)?;
++            assert_eq!(entries.next(), Some(Err(Error::StaleCursor)));
++            assert!(entries.next().is_none());
++            assert_eq!(entries.try_next_key()?, None);
++
++            let mut keys = app.map().keys()?;
++            assert!(keys.try_next()?.is_some());
++            assert!(app.alias().insert(b"new key", 99)?);
++            assert_eq!(keys.next(), Some(Err(Error::StaleCursor)));
++            assert_eq!(keys.try_next()?, None);
++
++            let mut values = app.map().values()?;
++            assert!(values.try_next()?.is_some());
++            assert!(app.alias().remove(b"new key")?);
++            assert_eq!(values.next(), Some(Err(Error::StaleCursor)));
++            assert_eq!(values.try_next()?, None);
++
++            let mut prefix = app.map().prefix_iter(b"group/2/")?;
++            assert!(prefix.try_next()?.is_some());
++            app.alias().edit(b"group/2/item/002", |value| {
++                *value += 1;
++                Ok(())
++            })?;
++            assert_eq!(prefix.next(), Some(Err(Error::StaleCursor)));
++            assert_eq!(prefix.try_next()?, None);
++
++            let mut range = app.map().range_iter(Unbounded, Unbounded)?;
++            assert!(range.try_next()?.is_some());
++            assert_eq!(app.alias().clear(1)?, 1);
++            assert_eq!(range.next(), Some(Err(Error::StaleCursor)));
++            assert_eq!(range.try_next_key()?, None);
++
++            let mut exhausted = app.map().iter()?;
++            while exhausted.try_next()?.is_some() {}
++            app.alias().put(b"after exhaustion", 100)?;
++            assert_eq!(exhausted.try_next()?, None);
++            assert_eq!(exhausted.try_next_key()?, None);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn keys_skip_value_decode_and_value_errors_fuse_in_query_and_update_scopes() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.read(&store, |app| {
++            assert_eq!(
++                app.unreadable().keys()?.collect::<Result<Vec<_>>>()?,
++                vec![b"first".to_vec(), b"second".to_vec()]
++            );
++            let mut entries = app.unreadable().iter()?;
++            assert!(matches!(
++                entries.try_next(),
++                Err(Error::Codec("intentional value decode failure"))
++            ));
++            assert!(entries.next().is_none());
++            assert_eq!(entries.try_next_key()?, None);
++            let mut values = app.unreadable().values()?;
++            assert!(matches!(
++                values.try_next(),
++                Err(Error::Codec("intentional value decode failure"))
++            ));
++            assert!(values.next().is_none());
++            Ok(())
++        })?;
++        actor.update(&mut store, |app| {
++            assert_eq!(
++                app.unreadable().keys()?.collect::<Result<Vec<_>>>()?,
++                vec![b"first".to_vec(), b"second".to_vec()]
++            );
++            let mut entries = app.unreadable().iter()?;
++            assert!(matches!(
++                entries.try_next(),
++                Err(Error::Codec("intentional value decode failure"))
++            ));
++            assert!(entries.next().is_none());
++            assert_eq!(entries.try_next_key()?, None);
++            let mut values = app.unreadable().values()?;
++            assert!(matches!(
++                values.try_next(),
++                Err(Error::Codec("intentional value decode failure"))
++            ));
++            assert!(values.next().is_none());
++            Ok(())
++        })?;
++    }
++    Ok(())
++}

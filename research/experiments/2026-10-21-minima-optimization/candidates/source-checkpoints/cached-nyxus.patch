@@ -1,0 +1,34 @@
+commit 5a3e87dbcd3fdafded547b9602796c049acace74
+Author:     Anvil <4953655+furs@users.noreply.github.com>
+AuthorDate: Wed Oct 21 23:36:34 2026 +0000
+Commit:     Anvil <4953655+furs@users.noreply.github.com>
+CommitDate: Wed Oct 21 23:36:34 2026 +0000
+
+    experiment: allocate actor-owned node scratch with Nyxus
+
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index c32ed34c..c7495c19 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -20,7 +20,7 @@ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope};
+ use core::cell::Cell;
+ use memory::current as Mem;
+ use std::cell::{RefCell, RefMut};
+-type ScratchAllocator = std::alloc::Global;
++type ScratchAllocator = cdk_rsx_engine_nyxus::Nyxus;
+ type ScratchBox = std::boxed::Box<[NodeBuffer; 2], ScratchAllocator>;
+ 
+ /// Fixed transient workspace, owned only by the bound service. Bytes retain no
+diff --git a/bench/minima-papers/src/root/mod.rs b/bench/minima-papers/src/root/mod.rs
+index dddbcfa0..6c771e23 100644
+--- a/bench/minima-papers/src/root/mod.rs
++++ b/bench/minima-papers/src/root/mod.rs
+@@ -41,7 +41,7 @@ impl App {
+             Ok(Lab::bind(
+                 reference,
+                 provider,
+-                ScratchPool::new_in(std::alloc::Global),
++                ScratchPool::new_in(cdk_rsx_engine_nyxus::Nyxus),
+             ))
+         })?;
+         Ok(Self::new(actor, lab))

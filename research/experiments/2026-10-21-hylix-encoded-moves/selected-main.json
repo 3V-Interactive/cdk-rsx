@@ -1,0 +1,747 @@
+{
+  "runtime_commit": "692978872787e3857d7882bb80bfec7591002f61",
+  "status": "PASS",
+  "server_url": "http://127.0.0.1:42653",
+  "engines": {
+    "hylix": {
+      "artifact_sha256": "0069950f986328d9fe10e93c34e6dfbd6a2b73d5faa75a89e8b45d834d089535",
+      "build_seconds": 115.108,
+      "complete_instructions": 461760732091,
+      "control_instructions": 513930901471,
+      "instruction_delta_percent": -10.151203056807013,
+      "complete_rounds": 78,
+      "physical_calls": 2415,
+      "heap_page_instructions": 65346080000,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 27000,
+        "p95": 37200,
+        "maximum": 40800
+      },
+      "memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 292880384
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "life_checks": 5,
+      "life_seconds": 6.543,
+      "build_files_checked": 625,
+      "outer_lifecycle_guarded_files": 679,
+      "source_unchanged": true,
+      "audit": "/srv/shared/code/icrustmem/rrt/tmp/hylix-round1-20261021/selected-main-hylix-heavy16/heavy16-audit.json",
+      "lifecycle": "/srv/shared/code/icrustmem/rrt/tmp/hylix-round1-20261021/selected-main-hylix-lifecycle/result.json",
+      "audit_sha256": "f013766b9d40d4d1b900a728c7d5867ea17ec204a1567988905f29ac8b1eddcd"
+    },
+    "nyxus": {
+      "artifact_sha256": "8292eb70c3f475f53624f481f0193e38755e87b3ff55d87ee20accbedf25b477",
+      "build_seconds": 98.208,
+      "complete_instructions": 105264785076,
+      "control_instructions": 105264785076,
+      "instruction_delta_percent": 0.0,
+      "complete_rounds": 49,
+      "physical_calls": 2434,
+      "heap_page_instructions": 61367040000,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "life_checks": 5,
+      "life_seconds": 5.32,
+      "build_files_checked": 693,
+      "outer_lifecycle_guarded_files": 747,
+      "source_unchanged": true,
+      "audit": "/srv/shared/code/icrustmem/rrt/tmp/hylix-round1-20261021/selected-main-nyxus-heavy16/heavy16-audit.json",
+      "lifecycle": "/srv/shared/code/icrustmem/rrt/tmp/hylix-round1-20261021/selected-main-nyxus-lifecycle/result.json",
+      "audit_sha256": "5be489e1b14a42b18ca4d3f8fc1ae0dafa6d31a05c20d540db85667a033002f6"
+    }
+  },
+  "nyxus_protection": {
+    "status": "MATCH",
+    "audit_vectors": 14,
+    "run_vectors": 67,
+    "trace_groups": 48,
+    "complete_replicated_rows": 25091,
+    "all_replicated_rows_equal_except_sequence": true,
+    "report": "/srv/shared/code/icrustmem/rrt/tmp/hylix-round1-20261021/selected-main-nyxus-protection.json",
+    "sha256": "28cc713ccedd7083d60cf62fd888417cf16706b534f2da32f92fd6a6bd579e15"
+  },
+  "hylix_selected_candidate_equality": {
+    "exact_work": true,
+    "checked_trace_rows": true,
+    "primary": true,
+    "complete": true,
+    "tail": true,
+    "functions": true,
+    "primary_rounds": true,
+    "tail_rounds": true,
+    "complete_rounds": true,
+    "complete_millis": true,
+    "complete_cycles": false,
+    "physical_calls": true,
+    "workflow_latency_millis": true,
+    "memory_after_drain": true
+  },
+  "hylix_selected_candidate_cycle_delta": 807,
+  "finished_utc": "2026-10-21T05:21:59Z",
+  "scope": "Matched finished replicated Heavy16 entries including ordinary maintenance; nonreplicated queries, aborted DTS and scheduler-only accounting excluded. Exported page fees cover heap only. Grown capacities are logical bytes, not live allocation or RSS.",
+  "native": {
+    "commit": "692978872787e3857d7882bb80bfec7591002f61",
+    "success": true,
+    "reused_results": false,
+    "source_files": 605,
+    "source_matches_index": true,
+    "source_unchanged": true,
+    "source_before_sha256": "fd130b9e8389e482c748d9beafac1566273cf44697ed02eb391aec322cede815",
+    "source_after_sha256": "fd130b9e8389e482c748d9beafac1566273cf44697ed02eb391aec322cede815",
+    "native_a_released_utc": "2026-10-21T05:13:37.801145+00:00",
+    "suites": {
+      "sdk-suite": {
+        "passed": 194,
+        "unit_and_integration_passed": 164,
+        "doctests_passed": 30,
+        "doctests_by_package": {
+          "cdk-rsx-collections": 14,
+          "cdk-rsx-engine-hylix": 4,
+          "cdk-rsx-store": 12
+        },
+        "failed": 0,
+        "ignored": 0,
+        "filtered_out": 0,
+        "elapsed_seconds": 19.624861372984014,
+        "compile_summary": [
+          "Finished `test` profile [unoptimized + debuginfo] target(s) in 11.00s"
+        ]
+      },
+      "rrts-suite": {
+        "passed": 139,
+        "unit_and_integration_passed": 134,
+        "doctests_passed": 5,
+        "doctests_by_package": {
+          "cdk-rsx-rrts-reactor": 2,
+          "cdk-rsx-rrts-rechain": 3
+        },
+        "failed": 0,
+        "ignored": 0,
+        "filtered_out": 0,
+        "elapsed_seconds": 27.336502428050153,
+        "compile_summary": [
+          "Finished `test` profile [unoptimized] target(s) in 26.01s"
+        ]
+      }
+    },
+    "sdk_doc_count_correction": "Current candidate README says 27 SDK doctests; the complete passing logs contain 30 (Collections 3+11, Hylix 4, Store 12)."
+  },
+  "populated_map_screens": {
+    "control-probe": {
+      "population_per_map": 100000,
+      "wasm_sha256": "fbaf1ace00c3770d18a12c9892a024b5c5ea26957f16342da2bfe03c34f40de3",
+      "harness_sha256": "c60113470eaec2cd9f696358b8de3f3778af2323af285bd9c01ba8c7ac1e26d8",
+      "server_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "raw_trace_sha256": "5fc6b06cbe16bc9c691e0e573cb91b8a00c32f2c710f1097287514e12df201fc",
+      "gzip_trace_sha256": "8d826cefe41dbf3a078b55f091292f8f7c7a60fe030d67915fb7501bfa839787",
+      "peak_heap_capacity_bytes": 16842752,
+      "stable_bytes": 41025536,
+      "final_lengths": [
+        "100032",
+        "100000",
+        "100000"
+      ],
+      "cases": {
+        "first_lookup": {
+          "calls": 1,
+          "operations": 1,
+          "mean": 1311383,
+          "p50": 1311383,
+          "p95": 1311383,
+          "min": 1311383,
+          "max": 1311383,
+          "mean_heap_page_instructions": 1280000
+        },
+        "same_key_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1368071.625,
+          "p50": 1366830,
+          "p95": 1456063,
+          "min": 1250393,
+          "max": 1456063,
+          "mean_heap_page_instructions": 1200000
+        },
+        "neighbor_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1447778.875,
+          "p50": 1447777,
+          "p95": 1531635,
+          "min": 1366076,
+          "max": 1531635,
+          "mean_heap_page_instructions": 1280000
+        },
+        "distant_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 2707661.25,
+          "p50": 2696402,
+          "p95": 2989939,
+          "min": 2454472,
+          "max": 2989939,
+          "mean_heap_page_instructions": 2280000
+        },
+        "mixed_maps_batch128": {
+          "calls": 16,
+          "operations": 2048,
+          "mean": 5547321.125,
+          "p50": 5503565,
+          "p95": 5817986,
+          "min": 5472651,
+          "max": 5817986,
+          "mean_heap_page_instructions": 3520000
+        },
+        "distant_separate_calls": {
+          "calls": 64,
+          "operations": 64,
+          "mean": 1226328.625,
+          "p50": 1226044,
+          "p95": 1386050,
+          "min": 974224,
+          "max": 1386110,
+          "mean_heap_page_instructions": 1200000
+        },
+        "scan4096": {
+          "calls": 8,
+          "operations": 32768,
+          "mean": 6629519.875,
+          "p50": 6634968,
+          "p95": 6636499,
+          "min": 6601231,
+          "max": 6636499,
+          "mean_heap_page_instructions": 3520000
+        },
+        "transfer_separate_calls": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1602818.375,
+          "p50": 1583980,
+          "p95": 1833508,
+          "min": 1217552,
+          "max": 1982233,
+          "mean_heap_page_instructions": 1212500
+        },
+        "transfer_batch32": {
+          "calls": 8,
+          "operations": 256,
+          "mean": 10309076.25,
+          "p50": 10320254,
+          "p95": 10668858,
+          "min": 9685701,
+          "max": 10668858,
+          "mean_heap_page_instructions": 2970000
+        },
+        "single_insert": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1679547.15625,
+          "p50": 1654864,
+          "p95": 1930796,
+          "min": 1652768,
+          "max": 2087434,
+          "mean_heap_page_instructions": 1287500
+        }
+      },
+      "complete_measured_instructions": 502306937,
+      "evidence": {
+        "path": "rrt/tmp/hylix-round1-20261021/control-probe/results.json",
+        "bytes": 70949,
+        "sha256": "d00bf271eaa4ca6ff7157aefad3030f3df254cc6ac61feb8cf5c2d6d7a89a501"
+      }
+    },
+    "encoded-moves-map-probe": {
+      "population_per_map": 100000,
+      "wasm_sha256": "9e8ff0906eeaac8ef7ed32777dd61e5fd8de73df84df9bf89a1fc1b6f9939215",
+      "harness_sha256": "c60113470eaec2cd9f696358b8de3f3778af2323af285bd9c01ba8c7ac1e26d8",
+      "server_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "raw_trace_sha256": "9cef27d761cbf3ff088325382aa01f6d2413e9a268fbd05ac00f55a160e73e06",
+      "gzip_trace_sha256": "525b6f1ee247b5434289444a71a3f4df1dcb029284c25b5a5c99eda2cfe370a1",
+      "peak_heap_capacity_bytes": 16842752,
+      "stable_bytes": 41025536,
+      "final_lengths": [
+        "100032",
+        "100000",
+        "100000"
+      ],
+      "cases": {
+        "first_lookup": {
+          "calls": 1,
+          "operations": 1,
+          "mean": 1231384,
+          "p50": 1231384,
+          "p95": 1231384,
+          "min": 1231384,
+          "max": 1231384,
+          "mean_heap_page_instructions": 1200000
+        },
+        "same_key_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1348074.625,
+          "p50": 1366833,
+          "p95": 1531826,
+          "min": 1250396,
+          "max": 1531826,
+          "mean_heap_page_instructions": 1180000
+        },
+        "neighbor_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1427781.875,
+          "p50": 1446756,
+          "p95": 1527780,
+          "min": 1366079,
+          "max": 1527780,
+          "mean_heap_page_instructions": 1260000
+        },
+        "distant_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 2687664.25,
+          "p50": 2645933,
+          "p95": 2989942,
+          "min": 2374475,
+          "max": 2989942,
+          "mean_heap_page_instructions": 2260000
+        },
+        "mixed_maps_batch128": {
+          "calls": 16,
+          "operations": 2048,
+          "mean": 5547324.125,
+          "p50": 5503568,
+          "p95": 5817989,
+          "min": 5472654,
+          "max": 5817989,
+          "mean_heap_page_instructions": 3520000
+        },
+        "distant_separate_calls": {
+          "calls": 64,
+          "operations": 64,
+          "mean": 1242581.625,
+          "p50": 1226083,
+          "p95": 1386065,
+          "min": 974227,
+          "max": 1545957,
+          "mean_heap_page_instructions": 1216250
+        },
+        "scan4096": {
+          "calls": 8,
+          "operations": 32768,
+          "mean": 6627496.125,
+          "p50": 6632598,
+          "p95": 6634129,
+          "min": 6598861,
+          "max": 6634129,
+          "mean_heap_page_instructions": 3520000
+        },
+        "transfer_separate_calls": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1612819.375,
+          "p50": 1594073,
+          "p95": 1753509,
+          "min": 1217553,
+          "max": 1902234,
+          "mean_heap_page_instructions": 1222500
+        },
+        "transfer_batch32": {
+          "calls": 8,
+          "operations": 256,
+          "mean": 10309015.25,
+          "p50": 10320193,
+          "p95": 10668797,
+          "min": 9685640,
+          "max": 10668797,
+          "mean_heap_page_instructions": 2970000
+        },
+        "single_insert": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1659838.78125,
+          "p50": 1635399,
+          "p95": 1902752,
+          "min": 1634801,
+          "max": 2058617,
+          "mean_heap_page_instructions": 1287500
+        }
+      },
+      "complete_measured_instructions": 501980008,
+      "evidence": {
+        "path": "rrt/tmp/hylix-round1-20261021/encoded-moves-map-probe/results.json",
+        "bytes": 70949,
+        "sha256": "5b14ae1d2a362f9d942a730d0032a49542e26a76a65904943c9e4b6630598202"
+      }
+    },
+    "control-map-million-probe": {
+      "population_per_map": 1000000,
+      "wasm_sha256": "fbaf1ace00c3770d18a12c9892a024b5c5ea26957f16342da2bfe03c34f40de3",
+      "harness_sha256": "c60113470eaec2cd9f696358b8de3f3778af2323af285bd9c01ba8c7ac1e26d8",
+      "server_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "raw_trace_sha256": "241e7e333fb94dde8a1e330868af24dd5b30c57a9d9bac9d9ef9890a73722cff",
+      "gzip_trace_sha256": "9b8c0f84e43040d00e310ec4752722030bf948dca85e7340467d93e59c45077d",
+      "peak_heap_capacity_bytes": 16842752,
+      "stable_bytes": 409665536,
+      "final_lengths": [
+        "1000032",
+        "1000000",
+        "1000000"
+      ],
+      "cases": {
+        "first_lookup": {
+          "calls": 1,
+          "operations": 1,
+          "mean": 1157220,
+          "p50": 1157220,
+          "p95": 1157220,
+          "min": 1157220,
+          "max": 1157220,
+          "mean_heap_page_instructions": 1120000
+        },
+        "same_key_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1427901.6875,
+          "p50": 1405497,
+          "p95": 1571671,
+          "min": 1322725,
+          "max": 1571671,
+          "mean_heap_page_instructions": 1225000
+        },
+        "neighbor_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1517377.8125,
+          "p50": 1482546,
+          "p95": 1642358,
+          "min": 1477448,
+          "max": 1642358,
+          "mean_heap_page_instructions": 1315000
+        },
+        "distant_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 2935434,
+          "p50": 2886875,
+          "p95": 3112534,
+          "min": 2642698,
+          "max": 3112534,
+          "mean_heap_page_instructions": 2380000
+        },
+        "mixed_maps_batch128": {
+          "calls": 16,
+          "operations": 2048,
+          "mean": 6415011.5625,
+          "p50": 6408745,
+          "p95": 6661193,
+          "min": 6287315,
+          "max": 6661193,
+          "mean_heap_page_instructions": 3520000
+        },
+        "distant_separate_calls": {
+          "calls": 64,
+          "operations": 64,
+          "mean": 1231947.703125,
+          "p50": 1231943,
+          "p95": 1391971,
+          "min": 1067155,
+          "max": 1392052,
+          "mean_heap_page_instructions": 1200000
+        },
+        "scan4096": {
+          "calls": 8,
+          "operations": 32768,
+          "mean": 6644006.25,
+          "p50": 6648427,
+          "p95": 6651866,
+          "min": 6618798,
+          "max": 6651866,
+          "mean_heap_page_instructions": 3520000
+        },
+        "transfer_separate_calls": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1691159.0625,
+          "p50": 1680198,
+          "p95": 1840746,
+          "min": 1398854,
+          "max": 1911521,
+          "mean_heap_page_instructions": 1285000
+        },
+        "transfer_batch32": {
+          "calls": 8,
+          "operations": 256,
+          "mean": 10751442,
+          "p50": 10919712,
+          "p95": 11313254,
+          "min": 9728285,
+          "max": 11313254,
+          "mean_heap_page_instructions": 3120000
+        },
+        "single_insert": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1758870.59375,
+          "p50": 1739064,
+          "p95": 1926565,
+          "min": 1737017,
+          "max": 2014067,
+          "mean_heap_page_instructions": 1367500
+        }
+      },
+      "complete_measured_instructions": 531130739,
+      "evidence": {
+        "path": "rrt/tmp/hylix-round1-20261021/control-map-million-probe/results.json",
+        "bytes": 71075,
+        "sha256": "e9a60961d43914967f8d812dc283ab930fec84aa960c13c6bce43ec21b2733fe"
+      }
+    },
+    "encoded-map-million-probe": {
+      "population_per_map": 1000000,
+      "wasm_sha256": "9e8ff0906eeaac8ef7ed32777dd61e5fd8de73df84df9bf89a1fc1b6f9939215",
+      "harness_sha256": "c60113470eaec2cd9f696358b8de3f3778af2323af285bd9c01ba8c7ac1e26d8",
+      "server_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "raw_trace_sha256": "c93fb3799c5e859de37b92e1fb6a0d9efac6ec5471dd2d4c219bfc3efa99d156",
+      "gzip_trace_sha256": "195e44e20b58c95e3707a2e2cd129ed3e4ea6df4fdd187c60ed5793559ec1abc",
+      "peak_heap_capacity_bytes": 16842752,
+      "stable_bytes": 409665536,
+      "final_lengths": [
+        "1000032",
+        "1000000",
+        "1000000"
+      ],
+      "cases": {
+        "first_lookup": {
+          "calls": 1,
+          "operations": 1,
+          "mean": 1317221,
+          "p50": 1317221,
+          "p95": 1317221,
+          "min": 1317221,
+          "max": 1317221,
+          "mean_heap_page_instructions": 1280000
+        },
+        "same_key_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1587904.6875,
+          "p50": 1565500,
+          "p95": 1731674,
+          "min": 1482728,
+          "max": 1731674,
+          "mean_heap_page_instructions": 1385000
+        },
+        "neighbor_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 1677380.8125,
+          "p50": 1642549,
+          "p95": 1802361,
+          "min": 1637451,
+          "max": 1802361,
+          "mean_heap_page_instructions": 1475000
+        },
+        "distant_batch32": {
+          "calls": 16,
+          "operations": 512,
+          "mean": 2925437,
+          "p50": 2886878,
+          "p95": 3112537,
+          "min": 2642701,
+          "max": 3112537,
+          "mean_heap_page_instructions": 2370000
+        },
+        "mixed_maps_batch128": {
+          "calls": 16,
+          "operations": 2048,
+          "mean": 6415014.5625,
+          "p50": 6408748,
+          "p95": 6661196,
+          "min": 6287318,
+          "max": 6661196,
+          "mean_heap_page_instructions": 3520000
+        },
+        "distant_separate_calls": {
+          "calls": 64,
+          "operations": 64,
+          "mean": 1228200.703125,
+          "p50": 1231937,
+          "p95": 1316544,
+          "min": 1067158,
+          "max": 1471962,
+          "mean_heap_page_instructions": 1196250
+        },
+        "scan4096": {
+          "calls": 8,
+          "operations": 32768,
+          "mean": 6641794,
+          "p50": 6646226,
+          "p95": 6649665,
+          "min": 6616597,
+          "max": 6649665,
+          "mean_heap_page_instructions": 3520000
+        },
+        "transfer_separate_calls": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1691160.0625,
+          "p50": 1680199,
+          "p95": 1840747,
+          "min": 1398855,
+          "max": 1911522,
+          "mean_heap_page_instructions": 1285000
+        },
+        "transfer_batch32": {
+          "calls": 8,
+          "operations": 256,
+          "mean": 10751381,
+          "p50": 10919651,
+          "p95": 11313193,
+          "min": 9728224,
+          "max": 11313193,
+          "mean_heap_page_instructions": 3120000
+        },
+        "single_insert": {
+          "calls": 32,
+          "operations": 32,
+          "mean": 1738374.3125,
+          "p50": 1718905,
+          "p95": 1898257,
+          "min": 1717463,
+          "max": 1985680,
+          "mean_heap_page_instructions": 1367500
+        }
+      },
+      "complete_measured_instructions": 535337089,
+      "evidence": {
+        "path": "rrt/tmp/hylix-round1-20261021/encoded-map-million-probe/results.json",
+        "bytes": 71071,
+        "sha256": "23ee1c0c71790baec4f1f01c57f821da5eb539dd13bce556485ae779fb8c7aff"
+      }
+    }
+  },
+  "evidence": [
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-qualification.json",
+      "bytes": 4400,
+      "sha256": "483da69754e3d06d9f6d53685b5fae1b712f4b6f9611807fa7bcc4cde42861cb"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-nyxus-protection.json",
+      "bytes": 59278,
+      "sha256": "28cc713ccedd7083d60cf62fd888417cf16706b534f2da32f92fd6a6bd579e15"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-native/receipt.json",
+      "bytes": 11682,
+      "sha256": "aebec243b3cf478d830ae2f2c16fa946e00626601147dc92a09535fc8150721b"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/central-sealed-comparison.json",
+      "bytes": 5948,
+      "sha256": "e9b91ca25e9b95ec80eedba7c80bae7aeadede1292bb5376003085849ff567a1"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-hylix-build/manifest.json",
+      "bytes": 136104,
+      "sha256": "4f11eec403119edcf92cf722243c2eef4ea6f58551f15134ab6bbbe922bbb63d"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-hylix-heavy16/heavy16-audit.json",
+      "bytes": 4337,
+      "sha256": "f013766b9d40d4d1b900a728c7d5867ea17ec204a1567988905f29ac8b1eddcd"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-hylix-lifecycle/result.json",
+      "bytes": 7322,
+      "sha256": "bdde0d612cb3c384e63a49b141e9c0ecb8f70ecdb32c1d179ea9ef58f5844985"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-nyxus-build/manifest.json",
+      "bytes": 148365,
+      "sha256": "7782b0fb9ece6f15cc2cc5a469a269d46fd2f3360792df609ba01856447ede32"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-nyxus-heavy16/heavy16-audit.json",
+      "bytes": 4110,
+      "sha256": "5be489e1b14a42b18ca4d3f8fc1ae0dafa6d31a05c20d540db85667a033002f6"
+    },
+    {
+      "path": "rrt/tmp/hylix-round1-20261021/selected-main-nyxus-lifecycle/result.json",
+      "bytes": 7322,
+      "sha256": "b4e6624ba9541e136beb9382743f576285ffe897ff757f65fdd0cb34cd2ad354"
+    }
+  ],
+  "byte_identical_integrated_runtime_to_candidate": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/map.rs",
+      "sha256": "b116a7a063f979c04d528900e681ab753fdf72bc8ea767dfd5a93bd66ebe1f3e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs",
+      "sha256": "123d7e1ff4fcbe108ca44e4bb767bf92fb3b84f51545024f2d06fbdb05abb008"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/arena.rs",
+      "sha256": "fe3040183f5cfd6a7fac6a5b193a6e097c0f85fddbd6125ad1309b334a1b6233"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs",
+      "sha256": "f808f38fc45d62069b559afe3be79874c1a131f560815a5c020fcc13a714d2ab"
+    }
+  ],
+  "independent_actual_main_review": {
+    "status": "PASS",
+    "scope": "Both complete runs, exact source/output archives, all five lifecycle gates each and fresh native stdout; query equality is not claimed.",
+    "raw_rows": 89139,
+    "build_outputs": 36,
+    "source_archive_rows": 1278,
+    "hylix_replicated_rows_exact_except_sequence": 25247,
+    "nyxus_replicated_rows_exact_except_sequence": 25091,
+    "native_checks_from_stdout": 333
+  }
+}

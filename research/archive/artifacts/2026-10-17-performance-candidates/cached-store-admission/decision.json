@@ -1,0 +1,8 @@
+{
+  "decision": "provisional shortlist",
+  "composition": "cached Store plus Actor admission revision proof",
+  "basis": "independently audited screen: 529 improved / 19 regressed vs cached SDK; 534 improved / 14 regressed vs accepted234007; all104 point cases improve",
+  "tradeoff": "19 NodeStore regressions in inner counters, largest body percentage2.166%; keep SDK-only alternative until combined decision",
+  "baseline": "acbb2d7 / 2026-10-16-234007",
+  "previous": "cached-store"
+}

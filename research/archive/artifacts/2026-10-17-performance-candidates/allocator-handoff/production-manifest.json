@@ -1,0 +1,20 @@
+{
+  "baseline": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "files": [
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "baseline_sha256": "4155f43c6118bddc479812f6805f7f78b62151476925de2d36b9c2e6214fdaf0",
+      "candidate_sha256": "680ec7b450c0f594eff960771f1a0a3e7dddef2a4d42136a1d7b806356212d1e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage/placement.rs",
+      "baseline_sha256": "c980c7a6b555ee10e093b1daa42bfee2518a682ed09c9de537e0f471735eadc9",
+      "candidate_sha256": "19ef912219d6928a28b11b126f16e1c1a9fe355611e0e5d4b998e6d5f3d8b7de"
+    }
+  ],
+  "test_fixture": {
+    "path": "research/experiments/2026-10-17-allocator/tests/group_allocation.rs",
+    "destination": "ver1/crates/cdk-rsx-store/tests/group_allocation.rs",
+    "sha256": "f34462f6cad59312b8ad92b3c16ebceb563c9467cac8d9b4e32bc802060b17ae"
+  }
+}

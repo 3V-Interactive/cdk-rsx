@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "ver1/tools/build-app.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/public-wire-heavy16/canonical"
+  ],
+  "cwd": "/srv/shared/code/icrustmem",
+  "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha",
+  "source_snapshot_sha256": "371591f8ccd66e798355547d6e9aae895788431e9e3ef6be86f5bc06f4d2810b",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+}

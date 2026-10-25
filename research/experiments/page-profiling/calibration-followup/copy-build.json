@@ -1,0 +1,28 @@
+{
+  "command": [
+    "wat2wasm",
+    "--enable-memory64",
+    "--enable-annotations",
+    "--debug-names",
+    "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-reserved-02/probe.wat",
+    "-o",
+    "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-reserved-02/probe.wasm"
+  ],
+  "wabt": "1.0.36",
+  "source": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/generate.py",
+    "bytes": 10163,
+    "sha256": "c2dc96cf02639774c403d74b47760d5759ad979327505e51592833f62616c512"
+  },
+  "wat": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-reserved-02/probe.wat",
+    "bytes": 33061,
+    "sha256": "e35586ccf31a07d3513b4d5ad889f286e848d0357d20f70201837cc1c6b1ffdd"
+  },
+  "wasm": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-reserved-02/probe.wasm",
+    "bytes": 10495,
+    "sha256": "c2eb863ba380ba659e6eecf113642a012c3dccbaa6b38ec236d9f640e2d3a6a3"
+  },
+  "scope": "Uninstrumented body Counter0 spans only, not a charge formula or profiler count."
+}

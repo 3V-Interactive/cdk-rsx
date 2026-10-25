@@ -1,0 +1,8 @@
+{
+  "base_revision": "b8e099dcc9deb293cc38ff6d81f216e5cccb9bea",
+  "candidate_revision": "cb5b01e6912d2cddd1fba40c43d8184c641323e3",
+  "sdk_patch_sha256": "9b490132b42d6faf9504063301c29a3fbdc850644726df84d1df01158ae02ae8",
+  "all_frozen_inputs_equal_revision": true,
+  "frozen_input_count": 326,
+  "scope": "SDK patch relative to baseline; benchmark and observer sources unchanged. Candidate research prose is not a compiled input."
+}

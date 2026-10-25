@@ -1,0 +1,11 @@
+{
+  "reason": "Cargo sorted the renamed package record; all package records/dependencies unchanged. No source or helper changes.",
+  "prior_readiness_sha256": "2e696e3f50134b8169dd92c5ebfff8bbeaf243b167609afbd2a610fa97aa16ca",
+  "readiness_sha256": "49cae85868d000de2bd50b9385e84404d33d56a6959e0eb4fe64421630ccdd28",
+  "before_lock_sha256": "41bc3f0b589a9d02ae521e4d74bb5a362374d6798c67ad09a9bbc9557dae8e8d",
+  "after_lock_sha256": "c39477479a732125860cf41e60ba0ad6cec09b66b63e59add64edbfeb2faf659",
+  "package_count": 78,
+  "prior_lock_provenance": "Reconstructed by renaming cdk-rsx-radix-pooling-probe to cdk-rsx-access-probe in the historical Round3 qualification lock; matches prior reviewed hash exactly.",
+  "preserved_failed_output": "research/artifacts/2026-10-17-round4/access-control",
+  "patch_sha256": "197926ae6da7d1bad4e54e870cb8af128bc18bc2af23357ca3248641725513ba"
+}

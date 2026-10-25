@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "scope": "Native teardown/source checks only; actual Wasm and different-binary KEEP are pending",
+  "source_base_commit": "9082d60a",
+  "sdk_dependency_commit": "44afb8c8",
+  "source_pin_sha256": "95163f8b402139243268b32d8f07f9f75a6fc4fe517f947dc1cefe11360093d6",
+  "source_file_count": 539,
+  "source_unchanged": true,
+  "changed_inputs": {
+    "research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock": "c5c97a2ee0633fedbd82968a5a8e04be4983b739875e01bb68c1c0ee553caffa",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/Cargo.toml": "87e3b092fefac07b7135304ff7ed0707b8490ef61358d077765b1b5771c8ed27",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/src/lib.rs": "ea37557a722cb639773739918d4dc65027ae71c5137cc09007a46aecf41bdbf5",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/ic.rs": "f9c1775d337593e51d6a0be44a862d64c8001b0dc82247027263d4bcc2b18678",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/scheduler.rs": "7a582046f28330186435b09d88bc036b1a3162b2e720e46e8e3fa287b66d1af6",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/transport.rs": "22e6c26097d284055874a5155946c108808ebeefb95ada2d731a659ca6c371e9",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-rechain/src/cleanup.rs": "3d7d143104f1c1893c086714355cc6a67ec17fad21721762536886741107e30c",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-rechain/src/ic.rs": "20a9fb3d9fb0963a2bfecea8d54994484f61ca2b6be2716f23a3786a0a381a14",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/coordination.rs": "ea2d889306432ca1dd4202c979189bc5b332010b5bc599d6d848e50ba5eb7d2f",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs": "a5e4d91c1ed1f7081e77af43beafa2657e2203b76665411806330b0ef05d4c58",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/src/transient.rs": "300802a0e3f5294097b5f8639ece2bbf47405139d1ba88ddfa2568bc55d4418a"
+  },
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "--locked",
+        "--offline",
+        "-p",
+        "cdk-rsx-executor",
+        "-p",
+        "cdk-rsx-timers"
+      ],
+      "seconds": 0.592823110986501,
+      "returncode": 0,
+      "passed_by_test_binary": [
+        3,
+        4,
+        2,
+        5
+      ],
+      "passed_total": 14,
+      "log_sha256": "446383283483a6143d55a8c198b216ef91d2614bb560d1d015d3b359a850ff4a",
+      "compressed_log_sha256": "58bf0513f05d6bff4a4680dff7c2e88cd48cae09c9cb8215cd3e4123ea1ccb46"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml",
+        "--locked",
+        "--offline",
+        "-p",
+        "srrt-cdk",
+        "-p",
+        "srrt-reactor",
+        "-p",
+        "srrt-takt",
+        "-p",
+        "srrt-rechain"
+      ],
+      "seconds": 1.1651606180239469,
+      "returncode": 0,
+      "passed_by_test_binary": [
+        7,
+        32,
+        17,
+        4,
+        1,
+        9,
+        3,
+        34,
+        9,
+        1,
+        2,
+        1,
+        0
+      ],
+      "passed_total": 120,
+      "log_sha256": "366f916e3666abeaff87fafc08f8dd91fe08c6b6b1077fb7ae9471e7096dd0bf",
+      "compressed_log_sha256": "1679f8c6b546a5cf1dd992d133a1e000c151beffe1a02b3184077e64eef8ecd2"
+    }
+  ],
+  "source_pins": "source-pins.json.gz",
+  "compressed_source_pins_sha256": "c79a3e9978cf7bad98d2bfc65c24bb75beae89f09204fbf55cb222efe8ddf66b"
+}

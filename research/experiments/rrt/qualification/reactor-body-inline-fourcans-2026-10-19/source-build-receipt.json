@@ -1,0 +1,14 @@
+{
+  "source_snapshot_sha256": "f6cdb8d4328fa83f99a291d1bb00c284e9f6ebc64f25f4e143fa2a8914000ec9",
+  "source_files": 565,
+  "source_unchanged_during_build": true,
+  "wasm_sha256": "41130bb38ed68feb9233d3ccaceb0e3df085c9e763108be414f6865b5d024711",
+  "body_runtime": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "frozen_composite": "bb90e18b",
+  "selected_runtime_base": "8b239b71",
+  "fresh_native_did_equal_87e_control": true
+}

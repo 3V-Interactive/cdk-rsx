@@ -1,0 +1,117 @@
+{
+  "format": "rrt-native-promotion-heavy16-qualification-v1",
+  "status": "PASS",
+  "source_commit": "cacbc0354c59c25b2ede707e8cf46f26a15d9705",
+  "packager_commit": "ceb72ff5f9ef0c363912caed3e865f4d0ab66b99",
+  "wasm_sha256": "c3346bd1f09908392f59d76fb5b38f81473df6252c66237902320a44728ac328",
+  "build_manifest": {
+    "path": "manifest.json",
+    "bytes": 135606,
+    "sha256": "2d7ee8a5a43550c856c7f468b7db4f49050721dbd07c76e0fd365a9f5714a86a"
+  },
+  "source_archive": {
+    "path": "reactor_cell.source-archive.json.gz",
+    "bytes": 1134652,
+    "sha256": "3f327f737863d6c5d2fddfc2d2caf983cbc5c852adfc986489dd79a0aa64b819"
+  },
+  "source_files": 507,
+  "source_unchanged_during_build": true,
+  "ordinary_features": [],
+  "all_build_outputs_verified_before_copy": 18,
+  "heavy": {
+    "source_unchanged": true,
+    "result_sha256": "02c4a472747bdce603ce17c7171e3a53b05c6b3d724d52fa7c19b601b955be5b",
+    "raw_trace_rows": 44272,
+    "complete_instructions": 107757066864,
+    "included_page_instructions": 63962320000,
+    "complete_rounds": 49,
+    "complete_millis": 29400,
+    "latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    }
+  },
+  "fourcans_lifecycle": {
+    "receipt": {
+      "path": "result.json",
+      "bytes": 7322,
+      "sha256": "d5e21de7341d28c2cf790b971b34d5aec9cf9d6ac58a2f7b72687eafcbe9fcc2"
+    },
+    "checks": {
+      "heavy_graphs_and_typed_block_bytes": true,
+      "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+      "fresh_heavy_work_after_keep": true,
+      "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+      "original_wait_continues_then_drained_keep_succeeds": true
+    },
+    "build_files_verified": 528
+  },
+  "auditor": {
+    "at_launch": {
+      "path": "audit-heavy-at-launch.mjs",
+      "bytes": 12916,
+      "sha256": "c3002ab9e9b85c77e1a74febe7f4cdb1b7b2f446e99d2adee26253b9b6900fdb"
+    },
+    "archive_replay": {
+      "path": "audit-heavy.mjs",
+      "bytes": 13653,
+      "sha256": "7d2164a5a58d3353251f223c3411f4cf1769ea770b2b2fd5eff8dea4c674fe22"
+    },
+    "at_launch_in_host_guard": false,
+    "guard_note": "The original launch guarded runner, all runtime harness inputs, build inputs/outputs and packager bytes. Auditor identity was frozen by its source commit and is preserved here; future run-heavy launches additionally guard the auditor file."
+  },
+  "comparison": {
+    "source": "research/experiments/2026-10-20-compute-reset/motoko-external-context.json",
+    "latest_motoko_wasm_prefix": "d2a3e491",
+    "latest_motoko_instructions": 118380625057,
+    "instruction_reduction_percent": 8.974068339210728,
+    "latest_motoko_complete_rounds": 49,
+    "latest_motoko_complete_millis": 29400,
+    "latest_motoko_latency_millis": {
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 19200
+    }
+  },
+  "omitted_executables": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/fourcans-build1/reactor_cell.wasm",
+      "bytes": 3145185,
+      "sha256": "c3346bd1f09908392f59d76fb5b38f81473df6252c66237902320a44728ac328"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/fourcans-build1/reactor_cell.raw.wasm",
+      "bytes": 3037556,
+      "sha256": "deb3fb847bf2c02235187857c07faec7a9c0ead81b5b5b350749d54cd2613bd0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/fourcans-build1/reactor_cell.wasm-tool",
+      "bytes": 4286968,
+      "sha256": "1897dfdfdd25daa4b4030207187087f07ad6ff1a7ef76e9d938e7c47f408a240"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/fourcans-build1/cdk-rsx-wasm",
+      "bytes": 4286968,
+      "sha256": "1897dfdfdd25daa4b4030207187087f07ad6ff1a7ef76e9d938e7c47f408a240"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/fourcans-build1/rrt-fourcans-wire-verify",
+      "bytes": 1615736,
+      "sha256": "bae6c7b4ed9eca3eea8e51cb9cfdd163c75b01929cadf7f2b5afae62acfa5795"
+    }
+  ],
+  "limits": [
+    "Executable binaries are intentionally absent; archive replay validates their recorded hashes, not their bytes.",
+    "Finished replicated instructions include ordinary maintenance and page charges once. Aborted DTS attempts and scheduler-only work are not recorded.",
+    "The external Motoko comparison uses its independently audited matching workload/source campaign; lifecycle qualification is separate.",
+    "Simulated IC elapsed time is not a mainnet throughput prediction; grown capacity is not live or resident memory."
+  ]
+}

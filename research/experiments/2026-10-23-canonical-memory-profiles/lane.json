@@ -1,0 +1,9 @@
+{
+  "source_root": "/srv/shared/code/icrustmem-showtime-sdk",
+  "cargo_target_dir": "/tmp/showtime-sdk32-lifecycle-target",
+  "cargo_home": "/tmp/showtime-xchacha-cargo",
+  "cargo_build_jobs": 12,
+  "pocket_ic": "/srv/shared/code/showtime/.benchmark-tools/pocketic/360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67/pocket-ic",
+  "source_frozen": true,
+  "scope": "Functional SDK memory64 owner conversion/KEEP/rollback, memory32 Runtime recovery, paired profile rejection; no throughput qualification"
+}

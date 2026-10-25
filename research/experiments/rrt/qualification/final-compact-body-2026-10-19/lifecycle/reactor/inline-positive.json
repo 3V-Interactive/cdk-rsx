@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "newly_inline198_post_scope_abort_preserves_empty_publication_and_waiting_mailboxes"
+    },
+    {
+      "name": "partial_inline_publication_and_first_outbox_survive_changed_binary_KEEP_with_exact198B_fanout",
+      "held": [
+        "0",
+        "1",
+        "1",
+        "1",
+        "0"
+      ],
+      "drain_ticks": 3,
+      "after": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "newly_inline_completed_mailboxes_survive_recipient_changed_binary_KEEP"
+    },
+    {
+      "name": "both_inline_bodies_consume_once_and_last_mailboxes_detach"
+    }
+  ],
+  "trap": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional rollback after shared publication fanout'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nrrt_reactor_probe::hold_publication_body\ncanister_update hold_publication\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true",
+  "body_bytes": 198,
+  "operation_bytes": 257,
+  "scope": "Host-only newly-inline boundary lifecycle on existing final623 binaries; partial publication/outbox and completion mailboxes, post-root-finalization abort and two changed-binary KEEP upgrades. Exact returned bytes and consume-once checked; no performance claim.",
+  "artifacts": {
+    "v1": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v1/rrt-reactor-probe.wasm",
+      "sha256": "b4ab2f4a57f9fc7a8c63c5d1da96852572b8af0f3189ee22f1821314cfa11193",
+      "bytes": 2224865
+    },
+    "v2": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-reactor-lifecycle/v2/rrt-reactor-probe.wasm",
+      "sha256": "c5e61d0e441c0d5c92fa08b2b26587a84f530ef2ab5b7a3b9287c98dfc0e9114",
+      "bytes": 2224865
+    }
+  },
+  "runner": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-driver/inline-positive.mjs",
+    "sha256": "e181cf37a3b005b57f6742a5445764c0efc527713c1dafb5815069d7fe80abd6"
+  },
+  "session_helper_sha256": "7585a63a9c3bca77b775d3c8b33a1cb80cdfe02f19a6d0637c83dd281164c6ef",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wall_millis": 1532.918601
+}

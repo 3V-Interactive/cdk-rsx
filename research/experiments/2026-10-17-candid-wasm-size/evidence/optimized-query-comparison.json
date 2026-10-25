@@ -1,0 +1,1823 @@
+{
+  "validation": "Full fixture/runner/SDK source maps and build settings match; actual Wasm, DID and input hashes validated; all query cases, deterministic unique callers, phases, scratch sequences, sample counts and exact-echo observations validated. No source exceptions applied.",
+  "source_validation_scope": "Recorded source maps are compared in full; source receipts are build-time snapshots, not a rehash of mutable checkout files at comparison time.",
+  "pocket_ic": {
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "version": "pocket-ic-server 16.0.0"
+  },
+  "artifacts": {
+    "baseline": {
+      "directory": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-instructions-query-baseline",
+      "wasm": {
+        "raw": {
+          "bytes": 10430986,
+          "sha256": "019c8b48c38a51f348446075f7351f9f3f0d264f7bdb6d058f0ff329cee11a92"
+        },
+        "prepared": {
+          "bytes": 10485468,
+          "sha256": "e016da602e2a4c94022d1e31704cf20988706f441c240c18c3f112cc29d0508c"
+        }
+      },
+      "service_did": {
+        "bytes": 53885,
+        "sha256": "dd6f5eaaceb085d9e4b6e5ada119b342781e9baed4345fd7e109c6cae64ccb4f"
+      },
+      "source_receipt_sha256": "36c8236b44fca9cd7e5944affca5538e5d53d0b687b5e434f728a0bb00f58125",
+      "query_report_sha256": "592d87990154effa361fee5a42dd99514f1e3d772169c96a04dd87b87580dd5f",
+      "query_probes_sha256": "f4f12f8c937dbf95e91fbb55a96d8e0f0eaac54ecf88b52dc6009ef63e7ffe1b",
+      "source_map_sha256": {
+        "source_hashes": "2537de7679bf48278c86e254d0da722d46593f3e432a65a8978361c0c3ec40c4",
+        "sdk_sources_sha256": "3d13cb75a474bd18ab6d9832123958ab3085c9bdcdd40e6edd053783ef4f0937",
+        "candid_sources_sha256": "b3477a4712d842e2fe96776708f3ad5f2159d76472811533b4ba77864092e57f",
+        "candid_derive_sources_sha256": "e6b5092dcca617662a431d42ef70df0bd734d8b1a9fb665e16fe17311de95e13",
+        "dependency_manifests_sha256": "265f6bfc488a21979663f9bc7fd40d2d435337143ab5d666cd2002bb8f4da759"
+      },
+      "candid": {
+        "version": "0.10.38",
+        "source": "experiment-local path patch",
+        "source_path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38",
+        "de_rs_sha256": "32e166efe5e6eb9bf1db0e952b3cb4f0518891dfc2264a164bcf377d4da327d6",
+        "upstream_git": {
+          "git": {
+            "sha1": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af"
+          },
+          "path_in_vcs": "rust/candid"
+        }
+      },
+      "candid_derive": {
+        "version": "0.10.38",
+        "source": "experiment-local path patch",
+        "source_path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid_derive-0.10.38",
+        "upstream_git": {
+          "git": {
+            "sha1": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af"
+          },
+          "path_in_vcs": "rust/candid_derive"
+        }
+      }
+    },
+    "candidate": {
+      "directory": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-instructions-optimized",
+      "wasm": {
+        "raw": {
+          "bytes": 6032044,
+          "sha256": "b0d6391d267e3af1a7d2028fafd3f084700771021417bb91e0fbe8316104f400"
+        },
+        "prepared": {
+          "bytes": 6086526,
+          "sha256": "1386334994a51c6e5f4e0b723029debb6e8dc2540e69c5f2c5d0d4a773632e9e"
+        }
+      },
+      "service_did": {
+        "bytes": 53885,
+        "sha256": "dd6f5eaaceb085d9e4b6e5ada119b342781e9baed4345fd7e109c6cae64ccb4f"
+      },
+      "source_receipt_sha256": "7c8213966f4fbf4cc27f1225c73515bc5fa795dd4105d78b420c8ebb53b416bf",
+      "query_report_sha256": "8ccac46cbf6526f8a150c1ecf288623cfcb3b9c986398420f1eabe8e7d3c55a8",
+      "query_probes_sha256": "f4f12f8c937dbf95e91fbb55a96d8e0f0eaac54ecf88b52dc6009ef63e7ffe1b",
+      "source_map_sha256": {
+        "source_hashes": "2537de7679bf48278c86e254d0da722d46593f3e432a65a8978361c0c3ec40c4",
+        "sdk_sources_sha256": "3d13cb75a474bd18ab6d9832123958ab3085c9bdcdd40e6edd053783ef4f0937",
+        "candid_sources_sha256": "81b873310e273f6b0bbc7ddceb5098f374774741c1462e2688a13ebeb82cee80",
+        "candid_derive_sources_sha256": "2978d48e67cff8358f91409ea2989e06911b061ef15ba945c86c606e4902d27c",
+        "dependency_manifests_sha256": "265f6bfc488a21979663f9bc7fd40d2d435337143ab5d666cd2002bb8f4da759"
+      },
+      "candid": {
+        "version": "0.10.38",
+        "source": "experiment-local path patch",
+        "source_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/vendor/candid",
+        "de_rs_sha256": "cf9df1cd0bd4cff31c4748ac25613cde64c4237c7429755c0321b55f22d4be1d",
+        "upstream_git": {
+          "git": {
+            "sha1": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af"
+          },
+          "path_in_vcs": "rust/candid"
+        }
+      },
+      "candid_derive": {
+        "version": "0.10.38",
+        "source": "experiment-local path patch",
+        "source_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/vendor/candid_derive",
+        "upstream_git": {
+          "git": {
+            "sha1": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af"
+          },
+          "path_in_vcs": "rust/candid_derive"
+        }
+      }
+    }
+  },
+  "codec_source_changes": {
+    "candid_sources_sha256": [
+      "src/binary_parser.rs",
+      "src/de.rs",
+      "src/error.rs",
+      "src/ser.rs",
+      "src/types/internal.rs",
+      "src/types/mod.rs",
+      "src/types/static_type.rs",
+      "src/utils.rs"
+    ],
+    "candid_derive_sources_sha256": [
+      "src/derive.rs"
+    ],
+    "dependency_manifests_sha256": []
+  },
+  "instruction_units": "Raw ic0.performance_counter(0) deltas. Counter overhead is not subtracted. decode_plus_encode is the per-sample sum of the two codec intervals, not full query cost; outer report encoding is excluded.",
+  "query_samples_per_phase": 3,
+  "query_samples_per_revision": 54,
+  "cases": [
+    {
+      "query_method": "codec_query_001",
+      "update_method": "endpoint_001",
+      "case": "small",
+      "request_bytes": 726,
+      "request_sha256": "00672f0bfc9455d2e4c479f945b382e4529e8b308d26c7a4a326fe2eead5e7f0",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1294988,
+              "min": 1294988,
+              "max": 1294988
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1286219,
+              "min": 1286219,
+              "max": 1286219
+            },
+            "median_change": {
+              "baseline": 1294988,
+              "candidate": 1286219,
+              "change": -8769,
+              "change_percent": -0.6771491318838476
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 594846,
+              "min": 594846,
+              "max": 594846
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 428638,
+              "min": 428638,
+              "max": 428638
+            },
+            "median_change": {
+              "baseline": 594846,
+              "candidate": 428638,
+              "change": -166208,
+              "change_percent": -27.94134952575961
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1889834,
+              "min": 1889834,
+              "max": 1889834
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1714857,
+              "min": 1714857,
+              "max": 1714857
+            },
+            "median_change": {
+              "baseline": 1889834,
+              "candidate": 1714857,
+              "change": -174977,
+              "change_percent": -9.258855539692904
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1103510,
+              "min": 1103510,
+              "max": 1103510
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 488755,
+              "min": 488755,
+              "max": 488755
+            },
+            "median_change": {
+              "baseline": 1103510,
+              "candidate": 488755,
+              "change": -614755,
+              "change_percent": -55.70905564969959
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 645525,
+              "min": 645525,
+              "max": 645525
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 34224,
+              "min": 34224,
+              "max": 34224
+            },
+            "median_change": {
+              "baseline": 645525,
+              "candidate": 34224,
+              "change": -611301,
+              "change_percent": -94.69826885093528
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1749035,
+              "min": 1749035,
+              "max": 1749035
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 522979,
+              "min": 522979,
+              "max": 522979
+            },
+            "median_change": {
+              "baseline": 1749035,
+              "candidate": 522979,
+              "change": -1226056,
+              "change_percent": -70.09899744716373
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 1294988,
+          "candidate": 1286219,
+          "change": -8769,
+          "change_percent": -0.6771491318838476
+        },
+        "encode": {
+          "baseline": 594846,
+          "candidate": 428638,
+          "change": -166208,
+          "change_percent": -27.94134952575961
+        },
+        "decode_plus_encode": {
+          "baseline": 1889834,
+          "candidate": 1714857,
+          "change": -174977,
+          "change_percent": -9.258855539692904
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_001",
+      "update_method": "endpoint_001",
+      "case": "repeated_records",
+      "request_bytes": 10770,
+      "request_sha256": "66de3ea8ca8ead05a0c405057a6ffbec23595c8db6b3c85ea3c87af0af09d07b",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7571271,
+              "min": 7571271,
+              "max": 7571271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 6139685,
+              "min": 6139685,
+              "max": 6139685
+            },
+            "median_change": {
+              "baseline": 7571271,
+              "candidate": 6139685,
+              "change": -1431586,
+              "change_percent": -18.908133125864865
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1159486,
+              "min": 1159486,
+              "max": 1159486
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1012156,
+              "min": 1012156,
+              "max": 1012156
+            },
+            "median_change": {
+              "baseline": 1159486,
+              "candidate": 1012156,
+              "change": -147330,
+              "change_percent": -12.706492359545523
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8730757,
+              "min": 8730757,
+              "max": 8730757
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 7151841,
+              "min": 7151841,
+              "max": 7151841
+            },
+            "median_change": {
+              "baseline": 8730757,
+              "candidate": 7151841,
+              "change": -1578916,
+              "change_percent": -18.084525774798223
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7541771,
+              "min": 7541771,
+              "max": 7541771
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5360956,
+              "min": 5360956,
+              "max": 5360956
+            },
+            "median_change": {
+              "baseline": 7541771,
+              "candidate": 5360956,
+              "change": -2180815,
+              "change_percent": -28.916483939912787
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1206271,
+              "min": 1206271,
+              "max": 1206271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 674731,
+              "min": 674731,
+              "max": 674731
+            },
+            "median_change": {
+              "baseline": 1206271,
+              "candidate": 674731,
+              "change": -531540,
+              "change_percent": -44.064725090796344
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8748042,
+              "min": 8748042,
+              "max": 8748042
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 6035687,
+              "min": 6035687,
+              "max": 6035687
+            },
+            "median_change": {
+              "baseline": 8748042,
+              "candidate": 6035687,
+              "change": -2712355,
+              "change_percent": -31.005280953155005
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 7651271,
+          "candidate": 6219685,
+          "change": -1431586,
+          "change_percent": -18.71043386124998
+        },
+        "encode": {
+          "baseline": 1159486,
+          "candidate": 1012156,
+          "change": -147330,
+          "change_percent": -12.706492359545523
+        },
+        "decode_plus_encode": {
+          "baseline": 8810757,
+          "candidate": 7231841,
+          "change": -1578916,
+          "change_percent": -17.920321715829864
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_001",
+      "update_method": "endpoint_001",
+      "case": "large_vector_blob",
+      "request_bytes": 99006,
+      "request_sha256": "3a88187ea55d9cefecf5f836e0aa9013bd765ec691bccca9cd0b9a88afe3421e",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7879946,
+              "min": 7879946,
+              "max": 7879946
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 4415088,
+              "min": 4415088,
+              "max": 4415088
+            },
+            "median_change": {
+              "baseline": 7879946,
+              "candidate": 4415088,
+              "change": -3464858,
+              "change_percent": -43.97058050905425
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1097462,
+              "min": 1097462,
+              "max": 1097462
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 962481,
+              "min": 962481,
+              "max": 962481
+            },
+            "median_change": {
+              "baseline": 1097462,
+              "candidate": 962481,
+              "change": -134981,
+              "change_percent": -12.299378019466733
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8977408,
+              "min": 8977408,
+              "max": 8977408
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5377569,
+              "min": 5377569,
+              "max": 5377569
+            },
+            "median_change": {
+              "baseline": 8977408,
+              "candidate": 5377569,
+              "change": -3599839,
+              "change_percent": -40.09886818110528
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7768386,
+              "min": 7768386,
+              "max": 7768386
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 3618401,
+              "min": 3618401,
+              "max": 3618401
+            },
+            "median_change": {
+              "baseline": 7768386,
+              "candidate": 3618401,
+              "change": -4149985,
+              "change_percent": -53.42145717269971
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1068762,
+              "min": 1068762,
+              "max": 1068762
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 456395,
+              "min": 456395,
+              "max": 456395
+            },
+            "median_change": {
+              "baseline": 1068762,
+              "candidate": 456395,
+              "change": -612367,
+              "change_percent": -57.29685374292873
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8837148,
+              "min": 8837148,
+              "max": 8837148
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 4074796,
+              "min": 4074796,
+              "max": 4074796
+            },
+            "median_change": {
+              "baseline": 8837148,
+              "candidate": 4074796,
+              "change": -4762352,
+              "change_percent": -53.890146459015966
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 8039946,
+          "candidate": 4575088,
+          "change": -3464858,
+          "change_percent": -43.095538203863555
+        },
+        "encode": {
+          "baseline": 1337462,
+          "candidate": 1202481,
+          "change": -134981,
+          "change_percent": -10.092324118367475
+        },
+        "decode_plus_encode": {
+          "baseline": 9377408,
+          "candidate": 5777569,
+          "change": -3599839,
+          "change_percent": -38.38842247239322
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_065",
+      "update_method": "endpoint_065",
+      "case": "small",
+      "request_bytes": 726,
+      "request_sha256": "4e9f11111782f07171f80936efbdf8d6af414eff27e4057bafe30f39d2ea099f",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1294988,
+              "min": 1294988,
+              "max": 1294988
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1286219,
+              "min": 1286219,
+              "max": 1286219
+            },
+            "median_change": {
+              "baseline": 1294988,
+              "candidate": 1286219,
+              "change": -8769,
+              "change_percent": -0.6771491318838476
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 594846,
+              "min": 594846,
+              "max": 594846
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 428638,
+              "min": 428638,
+              "max": 428638
+            },
+            "median_change": {
+              "baseline": 594846,
+              "candidate": 428638,
+              "change": -166208,
+              "change_percent": -27.94134952575961
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1889834,
+              "min": 1889834,
+              "max": 1889834
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1714857,
+              "min": 1714857,
+              "max": 1714857
+            },
+            "median_change": {
+              "baseline": 1889834,
+              "candidate": 1714857,
+              "change": -174977,
+              "change_percent": -9.258855539692904
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1103510,
+              "min": 1103510,
+              "max": 1103510
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 408755,
+              "min": 408755,
+              "max": 408755
+            },
+            "median_change": {
+              "baseline": 1103510,
+              "candidate": 408755,
+              "change": -694755,
+              "change_percent": -62.958650125508605
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 645525,
+              "min": 645525,
+              "max": 645525
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 34224,
+              "min": 34224,
+              "max": 34224
+            },
+            "median_change": {
+              "baseline": 645525,
+              "candidate": 34224,
+              "change": -611301,
+              "change_percent": -94.69826885093528
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1749035,
+              "min": 1749035,
+              "max": 1749035
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 442979,
+              "min": 442979,
+              "max": 442979
+            },
+            "median_change": {
+              "baseline": 1749035,
+              "candidate": 442979,
+              "change": -1306056,
+              "change_percent": -74.67294822573591
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 1294988,
+          "candidate": 1286219,
+          "change": -8769,
+          "change_percent": -0.6771491318838476
+        },
+        "encode": {
+          "baseline": 594846,
+          "candidate": 428638,
+          "change": -166208,
+          "change_percent": -27.94134952575961
+        },
+        "decode_plus_encode": {
+          "baseline": 1889834,
+          "candidate": 1714857,
+          "change": -174977,
+          "change_percent": -9.258855539692904
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_065",
+      "update_method": "endpoint_065",
+      "case": "repeated_records",
+      "request_bytes": 10770,
+      "request_sha256": "7763d97099f4652f27a0c30ca928d8e20917d0f3890e5b6a61af1b2cd500e663",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7571271,
+              "min": 7571271,
+              "max": 7571271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 6139685,
+              "min": 6139685,
+              "max": 6139685
+            },
+            "median_change": {
+              "baseline": 7571271,
+              "candidate": 6139685,
+              "change": -1431586,
+              "change_percent": -18.908133125864865
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1159486,
+              "min": 1159486,
+              "max": 1159486
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1012156,
+              "min": 1012156,
+              "max": 1012156
+            },
+            "median_change": {
+              "baseline": 1159486,
+              "candidate": 1012156,
+              "change": -147330,
+              "change_percent": -12.706492359545523
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8730757,
+              "min": 8730757,
+              "max": 8730757
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 7151841,
+              "min": 7151841,
+              "max": 7151841
+            },
+            "median_change": {
+              "baseline": 8730757,
+              "candidate": 7151841,
+              "change": -1578916,
+              "change_percent": -18.084525774798223
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7541771,
+              "min": 7541771,
+              "max": 7541771
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5280956,
+              "min": 5280956,
+              "max": 5280956
+            },
+            "median_change": {
+              "baseline": 7541771,
+              "candidate": 5280956,
+              "change": -2260815,
+              "change_percent": -29.977242745768866
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1206271,
+              "min": 1206271,
+              "max": 1206271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 674731,
+              "min": 674731,
+              "max": 674731
+            },
+            "median_change": {
+              "baseline": 1206271,
+              "candidate": 674731,
+              "change": -531540,
+              "change_percent": -44.064725090796344
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8748042,
+              "min": 8748042,
+              "max": 8748042
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5955687,
+              "min": 5955687,
+              "max": 5955687
+            },
+            "median_change": {
+              "baseline": 8748042,
+              "candidate": 5955687,
+              "change": -2792355,
+              "change_percent": -31.919771304252997
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 7651271,
+          "candidate": 6219685,
+          "change": -1431586,
+          "change_percent": -18.71043386124998
+        },
+        "encode": {
+          "baseline": 1159486,
+          "candidate": 1012156,
+          "change": -147330,
+          "change_percent": -12.706492359545523
+        },
+        "decode_plus_encode": {
+          "baseline": 8810757,
+          "candidate": 7231841,
+          "change": -1578916,
+          "change_percent": -17.920321715829864
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_065",
+      "update_method": "endpoint_065",
+      "case": "large_vector_blob",
+      "request_bytes": 99006,
+      "request_sha256": "50639471d310fa094b1e33ed04733a10ba2ed88f9d2fe2637bf6f61a2748470a",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7879946,
+              "min": 7879946,
+              "max": 7879946
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 4415088,
+              "min": 4415088,
+              "max": 4415088
+            },
+            "median_change": {
+              "baseline": 7879946,
+              "candidate": 4415088,
+              "change": -3464858,
+              "change_percent": -43.97058050905425
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1097462,
+              "min": 1097462,
+              "max": 1097462
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 962481,
+              "min": 962481,
+              "max": 962481
+            },
+            "median_change": {
+              "baseline": 1097462,
+              "candidate": 962481,
+              "change": -134981,
+              "change_percent": -12.299378019466733
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8977408,
+              "min": 8977408,
+              "max": 8977408
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5377569,
+              "min": 5377569,
+              "max": 5377569
+            },
+            "median_change": {
+              "baseline": 8977408,
+              "candidate": 5377569,
+              "change": -3599839,
+              "change_percent": -40.09886818110528
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7768386,
+              "min": 7768386,
+              "max": 7768386
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 3538401,
+              "min": 3538401,
+              "max": 3538401
+            },
+            "median_change": {
+              "baseline": 7768386,
+              "candidate": 3538401,
+              "change": -4229985,
+              "change_percent": -54.45127211752866
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1068762,
+              "min": 1068762,
+              "max": 1068762
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 456395,
+              "min": 456395,
+              "max": 456395
+            },
+            "median_change": {
+              "baseline": 1068762,
+              "candidate": 456395,
+              "change": -612367,
+              "change_percent": -57.29685374292873
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8837148,
+              "min": 8837148,
+              "max": 8837148
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 3994796,
+              "min": 3994796,
+              "max": 3994796
+            },
+            "median_change": {
+              "baseline": 8837148,
+              "candidate": 3994796,
+              "change": -4842352,
+              "change_percent": -54.795415896621854
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 8039946,
+          "candidate": 4575088,
+          "change": -3464858,
+          "change_percent": -43.095538203863555
+        },
+        "encode": {
+          "baseline": 1337462,
+          "candidate": 1202481,
+          "change": -134981,
+          "change_percent": -10.092324118367475
+        },
+        "decode_plus_encode": {
+          "baseline": 9377408,
+          "candidate": 5777569,
+          "change": -3599839,
+          "change_percent": -38.38842247239322
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_127",
+      "update_method": "endpoint_127",
+      "case": "small",
+      "request_bytes": 726,
+      "request_sha256": "c8d72426504082a4811064e999ef7a29fd2edcae8fd54d5a72c2df0bf08f0f25",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1294988,
+              "min": 1294988,
+              "max": 1294988
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1286219,
+              "min": 1286219,
+              "max": 1286219
+            },
+            "median_change": {
+              "baseline": 1294988,
+              "candidate": 1286219,
+              "change": -8769,
+              "change_percent": -0.6771491318838476
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 594846,
+              "min": 594846,
+              "max": 594846
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 428638,
+              "min": 428638,
+              "max": 428638
+            },
+            "median_change": {
+              "baseline": 594846,
+              "candidate": 428638,
+              "change": -166208,
+              "change_percent": -27.94134952575961
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1889834,
+              "min": 1889834,
+              "max": 1889834
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1714857,
+              "min": 1714857,
+              "max": 1714857
+            },
+            "median_change": {
+              "baseline": 1889834,
+              "candidate": 1714857,
+              "change": -174977,
+              "change_percent": -9.258855539692904
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1103510,
+              "min": 1103510,
+              "max": 1103510
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 408755,
+              "min": 408755,
+              "max": 408755
+            },
+            "median_change": {
+              "baseline": 1103510,
+              "candidate": 408755,
+              "change": -694755,
+              "change_percent": -62.958650125508605
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 645525,
+              "min": 645525,
+              "max": 645525
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 34224,
+              "min": 34224,
+              "max": 34224
+            },
+            "median_change": {
+              "baseline": 645525,
+              "candidate": 34224,
+              "change": -611301,
+              "change_percent": -94.69826885093528
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1749035,
+              "min": 1749035,
+              "max": 1749035
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 442979,
+              "min": 442979,
+              "max": 442979
+            },
+            "median_change": {
+              "baseline": 1749035,
+              "candidate": 442979,
+              "change": -1306056,
+              "change_percent": -74.67294822573591
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 1294988,
+          "candidate": 1286219,
+          "change": -8769,
+          "change_percent": -0.6771491318838476
+        },
+        "encode": {
+          "baseline": 594846,
+          "candidate": 428638,
+          "change": -166208,
+          "change_percent": -27.94134952575961
+        },
+        "decode_plus_encode": {
+          "baseline": 1889834,
+          "candidate": 1714857,
+          "change": -174977,
+          "change_percent": -9.258855539692904
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_127",
+      "update_method": "endpoint_127",
+      "case": "repeated_records",
+      "request_bytes": 10770,
+      "request_sha256": "b087c9b48352c9a694334039d1db9638d1d8e6c71924d15480df9be6faf882ca",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7571271,
+              "min": 7571271,
+              "max": 7571271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 6139685,
+              "min": 6139685,
+              "max": 6139685
+            },
+            "median_change": {
+              "baseline": 7571271,
+              "candidate": 6139685,
+              "change": -1431586,
+              "change_percent": -18.908133125864865
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1159486,
+              "min": 1159486,
+              "max": 1159486
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 1012156,
+              "min": 1012156,
+              "max": 1012156
+            },
+            "median_change": {
+              "baseline": 1159486,
+              "candidate": 1012156,
+              "change": -147330,
+              "change_percent": -12.706492359545523
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8730757,
+              "min": 8730757,
+              "max": 8730757
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 7151841,
+              "min": 7151841,
+              "max": 7151841
+            },
+            "median_change": {
+              "baseline": 8730757,
+              "candidate": 7151841,
+              "change": -1578916,
+              "change_percent": -18.084525774798223
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7541771,
+              "min": 7541771,
+              "max": 7541771
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5280956,
+              "min": 5280956,
+              "max": 5280956
+            },
+            "median_change": {
+              "baseline": 7541771,
+              "candidate": 5280956,
+              "change": -2260815,
+              "change_percent": -29.977242745768866
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1206271,
+              "min": 1206271,
+              "max": 1206271
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 674731,
+              "min": 674731,
+              "max": 674731
+            },
+            "median_change": {
+              "baseline": 1206271,
+              "candidate": 674731,
+              "change": -531540,
+              "change_percent": -44.064725090796344
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8748042,
+              "min": 8748042,
+              "max": 8748042
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5955687,
+              "min": 5955687,
+              "max": 5955687
+            },
+            "median_change": {
+              "baseline": 8748042,
+              "candidate": 5955687,
+              "change": -2792355,
+              "change_percent": -31.919771304252997
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 7651271,
+          "candidate": 6219685,
+          "change": -1431586,
+          "change_percent": -18.71043386124998
+        },
+        "encode": {
+          "baseline": 1159486,
+          "candidate": 1012156,
+          "change": -147330,
+          "change_percent": -12.706492359545523
+        },
+        "decode_plus_encode": {
+          "baseline": 8810757,
+          "candidate": 7231841,
+          "change": -1578916,
+          "change_percent": -17.920321715829864
+        }
+      }
+    },
+    {
+      "query_method": "codec_query_127",
+      "update_method": "endpoint_127",
+      "case": "large_vector_blob",
+      "request_bytes": 99006,
+      "request_sha256": "16e7c14ac657a2436d58d4420230613fc83195b9056ad2737c34b7304712b8df",
+      "phases": {
+        "fresh_committed_state_query": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7879946,
+              "min": 7879946,
+              "max": 7879946
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 4415088,
+              "min": 4415088,
+              "max": 4415088
+            },
+            "median_change": {
+              "baseline": 7879946,
+              "candidate": 4415088,
+              "change": -3464858,
+              "change_percent": -43.97058050905425
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1097462,
+              "min": 1097462,
+              "max": 1097462
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 962481,
+              "min": 962481,
+              "max": 962481
+            },
+            "median_change": {
+              "baseline": 1097462,
+              "candidate": 962481,
+              "change": -134981,
+              "change_percent": -12.299378019466733
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8977408,
+              "min": 8977408,
+              "max": 8977408
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 5377569,
+              "min": 5377569,
+              "max": 5377569
+            },
+            "median_change": {
+              "baseline": 8977408,
+              "candidate": 5377569,
+              "change": -3599839,
+              "change_percent": -40.09886818110528
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        },
+        "query_after_matching_update": {
+          "decode": {
+            "baseline": {
+              "samples": 3,
+              "median": 7768386,
+              "min": 7768386,
+              "max": 7768386
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 3538401,
+              "min": 3538401,
+              "max": 3538401
+            },
+            "median_change": {
+              "baseline": 7768386,
+              "candidate": 3538401,
+              "change": -4229985,
+              "change_percent": -54.45127211752866
+            }
+          },
+          "encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 1068762,
+              "min": 1068762,
+              "max": 1068762
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 456395,
+              "min": 456395,
+              "max": 456395
+            },
+            "median_change": {
+              "baseline": 1068762,
+              "candidate": 456395,
+              "change": -612367,
+              "change_percent": -57.29685374292873
+            }
+          },
+          "decode_plus_encode": {
+            "baseline": {
+              "samples": 3,
+              "median": 8837148,
+              "min": 8837148,
+              "max": 8837148
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 3994796,
+              "min": 3994796,
+              "max": 3994796
+            },
+            "median_change": {
+              "baseline": 8837148,
+              "candidate": 3994796,
+              "change": -4842352,
+              "change_percent": -54.795415896621854
+            }
+          },
+          "counter_controls": {
+            "baseline": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            },
+            "candidate": {
+              "samples": 3,
+              "median": 200,
+              "min": 200,
+              "max": 200
+            }
+          }
+        }
+      },
+      "matching_update": {
+        "decode": {
+          "baseline": 8039946,
+          "candidate": 4575088,
+          "change": -3464858,
+          "change_percent": -43.095538203863555
+        },
+        "encode": {
+          "baseline": 1337462,
+          "candidate": 1202481,
+          "change": -134981,
+          "change_percent": -10.092324118367475
+        },
+        "decode_plus_encode": {
+          "baseline": 9377408,
+          "candidate": 5777569,
+          "change": -3599839,
+          "change_percent": -38.38842247239322
+        }
+      }
+    }
+  ],
+  "residency": {
+    "methods_per_sweep": 64,
+    "sweeps": 3,
+    "observations": [
+      {
+        "completed_sweeps": 0,
+        "committed_updates": 0,
+        "wasm_memory_bytes": {
+          "baseline": 18153472,
+          "candidate": 18153472,
+          "change": 0,
+          "change_percent": 0.0
+        },
+        "baseline_wasm_pages_64k": 277,
+        "candidate_wasm_pages_64k": 277,
+        "baseline_growth_from_install_bytes": 0,
+        "candidate_growth_from_install_bytes": 0
+      },
+      {
+        "completed_sweeps": 1,
+        "committed_updates": 64,
+        "wasm_memory_bytes": {
+          "baseline": 18153472,
+          "candidate": 18153472,
+          "change": 0,
+          "change_percent": 0.0
+        },
+        "baseline_wasm_pages_64k": 277,
+        "candidate_wasm_pages_64k": 277,
+        "baseline_growth_from_install_bytes": 0,
+        "candidate_growth_from_install_bytes": 0
+      },
+      {
+        "completed_sweeps": 2,
+        "committed_updates": 128,
+        "wasm_memory_bytes": {
+          "baseline": 18153472,
+          "candidate": 18153472,
+          "change": 0,
+          "change_percent": 0.0
+        },
+        "baseline_wasm_pages_64k": 277,
+        "candidate_wasm_pages_64k": 277,
+        "baseline_growth_from_install_bytes": 0,
+        "candidate_growth_from_install_bytes": 0
+      },
+      {
+        "completed_sweeps": 3,
+        "committed_updates": 192,
+        "wasm_memory_bytes": {
+          "baseline": 18153472,
+          "candidate": 18153472,
+          "change": 0,
+          "change_percent": 0.0
+        },
+        "baseline_wasm_pages_64k": 277,
+        "candidate_wasm_pages_64k": 277,
+        "baseline_growth_from_install_bytes": 0,
+        "candidate_growth_from_install_bytes": 0
+      }
+    ],
+    "interpretation": "Committed grown Wasm linear-memory extent, including pre-reserved runtime arenas; not live allocations or isolated cache storage. Flat extent does not establish zero retained allocation."
+  }
+}

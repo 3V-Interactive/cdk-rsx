@@ -1,0 +1,9 @@
+{
+  "rsx_origin": "/srv/shared/code/icrustmem/tmp/2026-10-18-four-way-comparison/rsx-artifacts",
+  "upstream_origin": "/srv/shared/code/icrustmem/tmp/2026-10-18-four-way-comparison/upstream",
+  "rsx_source_inputs": 280,
+  "upstream_source_inputs": 8,
+  "all_compiled_inputs_match_current_tree": true,
+  "rsx_manifest_sha256": "36a961b5baee87e3f8fde36174d2142c7911efd71679e392381ff9aa26c6078c",
+  "upstream_manifest_sha256": "093cc2e1beed51d3455f26eff31b3d7273ca6e367853fb7af73a43b749a633d8"
+}

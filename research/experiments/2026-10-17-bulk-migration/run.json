@@ -1,0 +1,122 @@
+{
+  "started_utc": "2026-10-17T23:57:43.093193+00:00",
+  "baseline_commit": "1eadee26811bbee62521ae24abee52154adda695",
+  "status": "complete-selected-and-qualified",
+  "max_active_subagents": 5,
+  "nested_delegation": false,
+  "lanes": [
+    {
+      "lane": "allocator",
+      "agent": "next_metadata",
+      "branch": "experiment/bulk-migration-allocator",
+      "worktree": "tmp/2026-10-17-bulk-migration/worktrees/allocator",
+      "status": "selected; isolated trim/reuse and final integrated gates passed"
+    },
+    {
+      "lane": "driver",
+      "agent": "next_lifetimes",
+      "branch": "experiment/bulk-migration-driver",
+      "worktree": "tmp/2026-10-17-bulk-migration/worktrees/driver",
+      "status": "P0/P1 correctness and reuse passed; later-operation performance rejected; exact patches archived"
+    },
+    {
+      "lane": "map",
+      "agent": "next_upgrade",
+      "branch": "experiment/bulk-migration-map",
+      "worktree": "tmp/2026-10-17-bulk-migration/worktrees/map",
+      "status": "selected; conversion and ordered copy/Set merge gates passed; small residuals explicitly accepted"
+    },
+    {
+      "lane": "hash",
+      "agent": "next_principal",
+      "branch": "experiment/bulk-migration-hash",
+      "worktree": "tmp/2026-10-17-bulk-migration/worktrees/hash",
+      "status": "selected1c4f90a; direct source scan and ordinary sequential target insertion; full matched and fresh current-API gates passed"
+    },
+    {
+      "lane": "ic",
+      "agent": "next_ic_migration",
+      "branch": "experiment/bulk-migration-ic",
+      "worktree": "tmp/2026-10-17-bulk-migration/worktrees/ic",
+      "status": "independent target research, migration/rollback, source lineage and final receipt audits complete"
+    }
+  ],
+  "rejected": [
+    {
+      "lane": "driver",
+      "sources": [
+        "6c8f999",
+        "2c0564e"
+      ],
+      "reason": "Later-operation IC costs regress despite real reuse and lower instrumented Store peak; patches preserved, SDK APIs not integrated."
+    },
+    {
+      "lane": "hash",
+      "sources": [
+        "c622e979",
+        "3788e22",
+        "d135ec5",
+        "0a702c8"
+      ],
+      "scope": "public grouped/profile policies and final private grouped target writer",
+      "reason": "Grouped target construction regressed later actual IC operations; all grouped machinery removed from SDK. Exact source chains, patches and raw evidence remain research."
+    }
+  ],
+  "qualification": {
+    "status": "passed",
+    "packet": "research/artifacts/2026-10-18-bulk-migration/qualification.json",
+    "rust_test_executions": 1388,
+    "rust_suites": 262,
+    "ignored_examples": 3,
+    "fresh_correctness_wasms": 30,
+    "performance_packet": "research/artifacts/2026-10-18-bulk-migration/performance.json",
+    "normal_operations": "disjoint selected-source coverage3072cases/9216samples; eleven-family matched preservation and separate final Hash matched gate",
+    "failed_attempts": "provisional native compile zero tests; old-catalog003642 canonical coverage rejection; superseded53dd correctness; shared Candid build collision; all preserved"
+  },
+  "notes": [
+    "Worktrees exclude historical bench/results; original evidence remains in main.",
+    "Pinned toolchain/Cargo cache symlinked; fresh artifacts require source attribution.",
+    "All rejected implementation paths remain research-only; no runtime policy switches or compatibility adapters.",
+    "Fresh API evidence uses exact-artifact lineage for eleven unchanged families and fresh final Hash measurements; it is not a fabricated single-run canonical publication."
+  ],
+  "accepted_components": [
+    {
+      "lane": "map",
+      "source": "ad36f0c108c702f7d5b87b6d9dd633ccca4ac300",
+      "integration": "96ab652",
+      "scope": "isolated migration writer; final integrated qualification passed",
+      "residual": "four scalar maximum-insert rows +1 instruction (at most0.000108%); payload60rows no increases; small100 full-install chargedcycles retained separately"
+    },
+    {
+      "lane": "allocator",
+      "source": "2de2dea16735e58bab11b83f5da28dfdb8bbb27f",
+      "integration": "57075f6",
+      "scope": "66explicit trim/reuse and12automaticcaller IC cases improve, final integrated qualification passed",
+      "delta": "source comment clarified after integration; no runtime difference"
+    },
+    {
+      "lane": "map",
+      "source": "6395913",
+      "integration": "3e1d291",
+      "scope": "ordered Map copy and Set copy/whole merge constructors; isolated and final normal gates passed"
+    },
+    {
+      "lane": "hash",
+      "source": "1c4f90aae6c602d7cf6060ce4b9767a3b799ab2b",
+      "integration": "4b76095",
+      "scope": "owned sequential arraysN<=64; frozen direct source read and ordinary target put; matched and fresh API gates passed"
+    }
+  ],
+  "completed_utc": "2026-10-18T01:22:26.324420+00:00",
+  "selected_sdk": {
+    "integration_commit": "4b76095",
+    "inventory_sha256": "08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215",
+    "files": 361
+  },
+  "cleanup": "research/artifacts/2026-10-18-bulk-migration/worktree-cleanup.json",
+  "independent_reviews": [
+    "research/experiments/2026-10-17-bulk-migration/allocator/final-qualification-review.md",
+    "research/experiments/2026-10-17-bulk-migration/ic/compilation-charge-review.md",
+    "research/experiments/2026-10-17-bulk-migration/driver/review-main.md"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "label": "hash-inline16",
+  "base_commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round7/baseline.json",
+    "sha256": "c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e"
+  },
+  "patches": {
+    "research/experiments/2026-10-17-round7/hash-inline16-v2/candidate.patch": "fd1fbc3fa863b1fba48902dbb236364ca9cf24429eae074343668f65e3b98fa5"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "2d66b4698799d41ae506dcbb65286a4c563f208d721ba2088ca91d9eeaa5bea5",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "8ed0bd3294979d9438e7211444246e73f2aef6b4ce4e9eeee3f7cf790bb292d7"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round7/profiles/hash.json",
+  "trials": 1,
+  "geometry": {
+    "branch_fanout": 16,
+    "leaf_capacity": 16,
+    "node_bytes": 392
+  },
+  "scope": "Complete HashMap/HashSet catalogs, all three sizes and both placements; 522 cases. Same benchmark fixtures.",
+  "failed_native_import_attempt": "research/artifacts/2026-10-17-round7/hash-inline16/native-import-failure/native-execution.json",
+  "native": {
+    "status": "complete",
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "2d66b4698799d41ae506dcbb65286a4c563f208d721ba2088ca91d9eeaa5bea5",
+      "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "8ed0bd3294979d9438e7211444246e73f2aef6b4ce4e9eeee3f7cf790bb292d7"
+    },
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --lib --test hash_inline --test hash_map --test hash_clear --test scoped_hash --test new_collection_upgrades"
+    ],
+    "cwd": "ver1",
+    "started_unix_ms": 1792236247937,
+    "exit_code": 0,
+    "finished_unix_ms": 1792236261352,
+    "log_sha256": "069a8cc65fd2fe6cb62f2e9391a792503c959c34bb2010ce0fa28c1b68e7a564",
+    "passing_executions": 55
+  }
+}

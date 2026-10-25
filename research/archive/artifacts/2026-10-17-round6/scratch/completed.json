@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "run": "bench/results/2026-10-17-052712",
+  "raw": "bench/results/2026-10-17-052712/merged/api.json.gz",
+  "raw_sha256": "4d558dda35437a42daf46fd2ad248748b180765a91d33aa2988c8b39f5fd2c7b",
+  "candidate_sha256": "f7ddec4c1f19c092c525a3c059295d0598fb32dc748d6947cff5a2fa0bf6c643",
+  "source_manifest_sha256": "6313d1a3987e975c15c85934a1ef1a7ffe7361fcec4f7f729d38105c61c48713",
+  "source_inputs": 416,
+  "source_guard": "All live inputs match completed frozen build; exact approved standalone source/test composition.",
+  "execution_sha256": "803062677632e3b7fb24ebfd7f2946b51e214e1dbbf149b3e0b126c8c2363ff4",
+  "cohorts": 78,
+  "samples": 2940,
+  "trials": 1,
+  "native_passes": 114
+}

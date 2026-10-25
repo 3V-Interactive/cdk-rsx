@@ -1,0 +1,10 @@
+{
+  "base_candidate": "hash-object32",
+  "base_source_sha256": "fd9f9519e9810ac4b713772d496d3eefc05cfc14abae9ca240174c8b4ec96522",
+  "source_sha256": "58bb3a9f59158f34d3ab39f77d23059e263d99beba6d267c7de82b4977982102",
+  "patch_sha256": "cbc88ac6aef32ab38150191ee3d5bee74dc7e1856694457c999194082b5b2bfc",
+  "files": [
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs"
+  ],
+  "status": "selected geometry cleanup only; tests unchanged; no canonical edits or builds"
+}

@@ -1,0 +1,362 @@
+{
+  "status": "PASS_FINAL_RRT_CALLBACK_AND_PREPARATION_COMPILED_CLOSURES_UNCHANGED",
+  "time": "2026-10-24T19:49:08.231519+00:00",
+  "measured_revision": "e92bd87b56134cb425e1210cff67c46d3a251302",
+  "final_revision": "67ff7992f6df427aad7dd74466d0f122766fe7e4",
+  "changed_paths": [
+    "rrt/tools/callback-safety-logs.mjs",
+    "rrt/tools/memory-limit-lifecycle.mjs",
+    "rrt/tools/timer-trap-logs.mjs",
+    "ver1/canisters/memory-limit-probe/README.md",
+    "ver1/canisters/memory-limit-probe/src/probe/mod.rs"
+  ],
+  "compiled_closures": [
+    {
+      "selected_package": "rrt-fourcans-canister",
+      "local_packages": [
+        {
+          "name": "rrt-fourcans-canister",
+          "directory": "rrt/bench/fourcans"
+        },
+        {
+          "name": "cdk-rsx-common",
+          "directory": "rrt/crates/cdk-rsx-common"
+        },
+        {
+          "name": "cdk-rsx-reactor",
+          "directory": "rrt/crates/cdk-rsx-reactor"
+        },
+        {
+          "name": "cdk-rsx-rechain",
+          "directory": "rrt/crates/cdk-rsx-rechain"
+        },
+        {
+          "name": "cdk-rsx-takt",
+          "directory": "rrt/crates/cdk-rsx-takt"
+        },
+        {
+          "name": "cdk-rsx-takt-generator",
+          "directory": "rrt/crates/cdk-rsx-takt-generator"
+        },
+        {
+          "name": "cdk-rsx",
+          "directory": "ver1/crates/cdk-rsx"
+        },
+        {
+          "name": "cdk-rsx-collections",
+          "directory": "ver1/crates/cdk-rsx-collections"
+        },
+        {
+          "name": "cdk-rsx-const-sha256",
+          "directory": "ver1/crates/cdk-rsx-const-sha256"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix-derive"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus-derive"
+        },
+        {
+          "name": "cdk-rsx-executor",
+          "directory": "ver1/crates/cdk-rsx-executor"
+        },
+        {
+          "name": "cdk-rsx-ic-wire",
+          "directory": "ver1/crates/cdk-rsx-ic-wire"
+        },
+        {
+          "name": "cdk-rsx-macros",
+          "directory": "ver1/crates/cdk-rsx-macros"
+        },
+        {
+          "name": "cdk-rsx-memory-abi",
+          "directory": "ver1/crates/cdk-rsx-memory-abi"
+        },
+        {
+          "name": "cdk-rsx-memory-abi-derive",
+          "directory": "ver1/crates/cdk-rsx-memory-abi-derive"
+        },
+        {
+          "name": "cdk-rsx-page-profile",
+          "directory": "ver1/crates/cdk-rsx-page-profile"
+        },
+        {
+          "name": "cdk-rsx-platform",
+          "directory": "ver1/crates/cdk-rsx-platform"
+        },
+        {
+          "name": "cdk-rsx-store",
+          "directory": "ver1/crates/cdk-rsx-store"
+        },
+        {
+          "name": "cdk-rsx-store-derive",
+          "directory": "ver1/crates/cdk-rsx-store-derive"
+        },
+        {
+          "name": "cdk-rsx-sys",
+          "directory": "ver1/crates/cdk-rsx-sys"
+        },
+        {
+          "name": "cdk-rsx-timers",
+          "directory": "ver1/crates/cdk-rsx-timers"
+        },
+        {
+          "name": "cdk-rsx-wire",
+          "directory": "ver1/crates/cdk-rsx-wire"
+        }
+      ],
+      "changed_paths_in_closure": []
+    },
+    {
+      "selected_package": "rrt-callback-probe-canister",
+      "local_packages": [
+        {
+          "name": "cdk-rsx-common",
+          "directory": "rrt/crates/cdk-rsx-common"
+        },
+        {
+          "name": "cdk-rsx-reactor",
+          "directory": "rrt/crates/cdk-rsx-reactor"
+        },
+        {
+          "name": "cdk-rsx-takt",
+          "directory": "rrt/crates/cdk-rsx-takt"
+        },
+        {
+          "name": "rrt-callback-probe-canister",
+          "directory": "rrt/tests/callback-probe"
+        },
+        {
+          "name": "cdk-rsx",
+          "directory": "ver1/crates/cdk-rsx"
+        },
+        {
+          "name": "cdk-rsx-collections",
+          "directory": "ver1/crates/cdk-rsx-collections"
+        },
+        {
+          "name": "cdk-rsx-const-sha256",
+          "directory": "ver1/crates/cdk-rsx-const-sha256"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix-derive"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus-derive"
+        },
+        {
+          "name": "cdk-rsx-executor",
+          "directory": "ver1/crates/cdk-rsx-executor"
+        },
+        {
+          "name": "cdk-rsx-ic-wire",
+          "directory": "ver1/crates/cdk-rsx-ic-wire"
+        },
+        {
+          "name": "cdk-rsx-macros",
+          "directory": "ver1/crates/cdk-rsx-macros"
+        },
+        {
+          "name": "cdk-rsx-memory-abi",
+          "directory": "ver1/crates/cdk-rsx-memory-abi"
+        },
+        {
+          "name": "cdk-rsx-memory-abi-derive",
+          "directory": "ver1/crates/cdk-rsx-memory-abi-derive"
+        },
+        {
+          "name": "cdk-rsx-page-profile",
+          "directory": "ver1/crates/cdk-rsx-page-profile"
+        },
+        {
+          "name": "cdk-rsx-platform",
+          "directory": "ver1/crates/cdk-rsx-platform"
+        },
+        {
+          "name": "cdk-rsx-store",
+          "directory": "ver1/crates/cdk-rsx-store"
+        },
+        {
+          "name": "cdk-rsx-store-derive",
+          "directory": "ver1/crates/cdk-rsx-store-derive"
+        },
+        {
+          "name": "cdk-rsx-sys",
+          "directory": "ver1/crates/cdk-rsx-sys"
+        },
+        {
+          "name": "cdk-rsx-timers",
+          "directory": "ver1/crates/cdk-rsx-timers"
+        },
+        {
+          "name": "cdk-rsx-wire",
+          "directory": "ver1/crates/cdk-rsx-wire"
+        }
+      ],
+      "changed_paths_in_closure": []
+    },
+    {
+      "selected_package": "rrt-fourcans-wire-verify",
+      "local_packages": [
+        {
+          "name": "rrt-fourcans-canister",
+          "directory": "rrt/bench/fourcans"
+        },
+        {
+          "name": "cdk-rsx-common",
+          "directory": "rrt/crates/cdk-rsx-common"
+        },
+        {
+          "name": "cdk-rsx-reactor",
+          "directory": "rrt/crates/cdk-rsx-reactor"
+        },
+        {
+          "name": "cdk-rsx-rechain",
+          "directory": "rrt/crates/cdk-rsx-rechain"
+        },
+        {
+          "name": "cdk-rsx-takt",
+          "directory": "rrt/crates/cdk-rsx-takt"
+        },
+        {
+          "name": "cdk-rsx-takt-generator",
+          "directory": "rrt/crates/cdk-rsx-takt-generator"
+        },
+        {
+          "name": "rrt-fourcans-wire-verify",
+          "directory": "rrt/tests/fourcans-wire-verify"
+        },
+        {
+          "name": "cdk-rsx",
+          "directory": "ver1/crates/cdk-rsx"
+        },
+        {
+          "name": "cdk-rsx-collections",
+          "directory": "ver1/crates/cdk-rsx-collections"
+        },
+        {
+          "name": "cdk-rsx-const-sha256",
+          "directory": "ver1/crates/cdk-rsx-const-sha256"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix"
+        },
+        {
+          "name": "cdk-rsx-engine-hylix-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-hylix-derive"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus"
+        },
+        {
+          "name": "cdk-rsx-engine-nyxus-derive",
+          "directory": "ver1/crates/cdk-rsx-engine-nyxus-derive"
+        },
+        {
+          "name": "cdk-rsx-executor",
+          "directory": "ver1/crates/cdk-rsx-executor"
+        },
+        {
+          "name": "cdk-rsx-ic-wire",
+          "directory": "ver1/crates/cdk-rsx-ic-wire"
+        },
+        {
+          "name": "cdk-rsx-macros",
+          "directory": "ver1/crates/cdk-rsx-macros"
+        },
+        {
+          "name": "cdk-rsx-memory-abi",
+          "directory": "ver1/crates/cdk-rsx-memory-abi"
+        },
+        {
+          "name": "cdk-rsx-memory-abi-derive",
+          "directory": "ver1/crates/cdk-rsx-memory-abi-derive"
+        },
+        {
+          "name": "cdk-rsx-page-profile",
+          "directory": "ver1/crates/cdk-rsx-page-profile"
+        },
+        {
+          "name": "cdk-rsx-platform",
+          "directory": "ver1/crates/cdk-rsx-platform"
+        },
+        {
+          "name": "cdk-rsx-store",
+          "directory": "ver1/crates/cdk-rsx-store"
+        },
+        {
+          "name": "cdk-rsx-store-derive",
+          "directory": "ver1/crates/cdk-rsx-store-derive"
+        },
+        {
+          "name": "cdk-rsx-sys",
+          "directory": "ver1/crates/cdk-rsx-sys"
+        },
+        {
+          "name": "cdk-rsx-timers",
+          "directory": "ver1/crates/cdk-rsx-timers"
+        },
+        {
+          "name": "cdk-rsx-wire",
+          "directory": "ver1/crates/cdk-rsx-wire"
+        }
+      ],
+      "changed_paths_in_closure": []
+    },
+    {
+      "selected_package": "cdk-rsx-wasm",
+      "local_packages": [
+        {
+          "name": "cdk-rsx-ic-wire",
+          "directory": "ver1/crates/cdk-rsx-ic-wire"
+        },
+        {
+          "name": "cdk-rsx-macros",
+          "directory": "ver1/crates/cdk-rsx-macros"
+        },
+        {
+          "name": "cdk-rsx-page-profile",
+          "directory": "ver1/crates/cdk-rsx-page-profile"
+        },
+        {
+          "name": "cdk-rsx-platform",
+          "directory": "ver1/crates/cdk-rsx-platform"
+        },
+        {
+          "name": "cdk-rsx-wasm",
+          "directory": "ver1/crates/cdk-rsx-wasm"
+        },
+        {
+          "name": "cdk-rsx-wire",
+          "directory": "ver1/crates/cdk-rsx-wire"
+        }
+      ],
+      "changed_paths_in_closure": []
+    }
+  ],
+  "heavy_harness_inputs_unchanged": true,
+  "callback_and_timer_core_runners_unchanged": true,
+  "scope": "Complete Cargo resolve dependency closures, including build dependencies, are an overapproximation. Every changed path is outside the qualified RRT Fourcans, callback probe, native block verifier and Wasm preparation tool package roots. Only the new memory-limit fixture/runner and separately requalified log wrappers differ. Final source is bound to the measured immutable guest artifacts; this does not re-label their original build revision."
+}

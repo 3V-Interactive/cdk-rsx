@@ -1,0 +1,175 @@
+{
+  "source": "6c8f9990839637badef9fdd8a98ada9b6f39571e",
+  "status": "research validation of consumption/reuse/rollback; performance acceptance remains failed",
+  "measurement": "separate source-instrumented Store counter maxima and exact original allocation start offsets; no instruction/cycle comparison, transient frontier or replica RAM inference",
+  "inputs": [
+    {
+      "path": "../ic/peaks-baseline-payload-repeat3-results.json",
+      "sha256": "185a625ddb5f0708354a32781cc173e55a2b068a1aa775771b8720a13430abe5"
+    },
+    {
+      "path": "../ic/peaks-candidate-payload-repeat3-results.json",
+      "sha256": "2d4cba7020e5c9b03fa7377867253885cdb692e60c68b913a673b4ccefa64191"
+    },
+    {
+      "path": "../ic/consuming-candidate-controls-large-results.json",
+      "sha256": "8e21355aebd86e78804e5a757fd8b270156f153d8ae3dee8aa54a1d1c05bd34b"
+    }
+  ],
+  "peak_and_reuse_rows": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "allocated_start_both": 765696,
+      "allocated_peak_baseline": 1507328,
+      "allocated_peak_candidate": 866048,
+      "allocated_end_baseline": 766976,
+      "allocated_end_candidate": 766464,
+      "group_reserved_start_both": 777216,
+      "group_reserved_peak_baseline": 1541120,
+      "group_reserved_peak_candidate": 876544,
+      "group_reserved_end_both": 777216,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 6
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "allocated_start_both": 33735424,
+      "allocated_peak_baseline": 67512064,
+      "allocated_peak_candidate": 33950464,
+      "allocated_end_baseline": 33736704,
+      "allocated_end_candidate": 33736192,
+      "group_reserved_start_both": 33799168,
+      "group_reserved_peak_baseline": 67650560,
+      "group_reserved_peak_candidate": 34013184,
+      "group_reserved_end_both": 33799168,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 359
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "allocated_start_both": 541098240,
+      "allocated_peak_baseline": 947037440,
+      "allocated_peak_candidate": 541493504,
+      "allocated_end_baseline": 541099520,
+      "allocated_end_candidate": 541099008,
+      "group_reserved_start_both": 541148160,
+      "group_reserved_peak_baseline": 947112960,
+      "group_reserved_peak_candidate": 541542400,
+      "group_reserved_end_both": 541148160,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 3358
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "allocated_start_both": 765696,
+      "allocated_peak_baseline": 1507328,
+      "allocated_peak_candidate": 866048,
+      "allocated_end_baseline": 766976,
+      "allocated_end_candidate": 766464,
+      "group_reserved_start_both": 777216,
+      "group_reserved_peak_baseline": 1541120,
+      "group_reserved_peak_candidate": 876544,
+      "group_reserved_end_both": 777216,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 6
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "allocated_start_both": 33735424,
+      "allocated_peak_baseline": 67512064,
+      "allocated_peak_candidate": 33950464,
+      "allocated_end_baseline": 33736704,
+      "allocated_end_candidate": 33736192,
+      "group_reserved_start_both": 33799168,
+      "group_reserved_peak_baseline": 67650560,
+      "group_reserved_peak_candidate": 34013184,
+      "group_reserved_end_both": 33799168,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 359
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "allocated_start_both": 541098240,
+      "allocated_peak_baseline": 947037440,
+      "allocated_peak_candidate": 541493504,
+      "allocated_end_baseline": 541099520,
+      "allocated_end_candidate": 541099008,
+      "group_reserved_start_both": 541148160,
+      "group_reserved_peak_baseline": 947112960,
+      "group_reserved_peak_candidate": 541542400,
+      "group_reserved_end_both": 541148160,
+      "exact_original_start_reuse_baseline": 0,
+      "exact_original_start_reuse_candidate": 3358
+    }
+  ],
+  "large_rollback_controls": [
+    {
+      "placement": "retained",
+      "changed_population": 49152,
+      "kept_population": 16384,
+      "controls": [
+        {
+          "stage": "first",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1 entries=16 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "middle",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1536 entries=24576 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "last",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=3071 entries=49152 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "adopt",
+          "rejection_first_line": "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: InvalidInput(\"consuming target retains consumed source\")'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        }
+      ]
+    },
+    {
+      "placement": "stable",
+      "changed_population": 49152,
+      "kept_population": 16384,
+      "controls": [
+        {
+          "stage": "first",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1 entries=16 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "middle",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=1536 entries=24576 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "last",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional consumed leaf trap: leaves=3071 entries=49152 total=49152'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        },
+        {
+          "stage": "adopt",
+          "rejection_first_line": "Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'storage mutation failed: InvalidInput(\"consuming target retains consumed source\")'",
+          "stats_and_module_hash_restored": true,
+          "callable_revision": 1
+        }
+      ]
+    }
+  ]
+}

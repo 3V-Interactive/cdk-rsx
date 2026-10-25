@@ -1,0 +1,41 @@
+{
+  "label": "scratch-high-water",
+  "base_commit": "0ad1dd5d2ebc913f440fab974686982b75f28477",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round6/baseline.json",
+    "sha256": "7058daefe3730893e638d62afee9e21b19a3f0ae3604f5a4f8a33cd7e33a4fa9"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round6/scratch/source.patch": "0f98c5f05c9d2efb6ddc0acad2a95efc14a4330bb83c70fea58ebdf97b47a995",
+    "research/artifacts/2026-10-17-round6/scratch/tests.patch": "aa106c97e690b3cf4549d0573ad6efaab796d55a73df16e89064df9cdb5ef61b"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/memory.rs": "f1d32fa852d141d9358b23def98a54ec2bc6a4883b82400188f4f091ccf8fe8e",
+    "ver1/crates/cdk-rsx-store/tests/scratch_windows.rs": "7ec25c48195cba5182dbe5abfd2bb5301579bfd9b49cf3d26488e69716c75cd9"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round6/profiles/all.json",
+  "trials": 1,
+  "native": {
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\ncargo test --locked -p cdk-rsx-store --lib --test scratch_windows --test object_preflight --test object_access --test storage_access --test storage_invariants --test bindings -- --nocapture"
+    ],
+    "cwd": "ver1",
+    "exit_code": 0,
+    "passed_executions": 114,
+    "test_binary_counts": [
+      52,
+      8,
+      8,
+      8,
+      4,
+      7,
+      27
+    ],
+    "elapsed_seconds": 10.774141479982063,
+    "log_sha256": "9d6313cc4dd7e158d2f36f217b02eac65d488da08a69e6aeff8e6268a598405a"
+  },
+  "scope": "Standalone generic Memory copying-backend scratch reuse; full13 catalog, all three sizes, both placements. Benchmark fixtures/protocol/runner unchanged."
+}

@@ -1,0 +1,35 @@
+{
+  "source_commit": "1c4f90aae6c602d7cf6060ce4b9767a3b799ab2b",
+  "runtime_inventory_sha256": "f2a72f91b543cb575bd2a104a82a6f9836195377e1c0c300e682aed82d46cfad",
+  "all_four_changed_files_exact": true,
+  "source_files": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map.rs",
+      "sha256": "9881ab9168a70e82a88865cf1182d42e8e829ae946a53a6c6bda58b2aa6c5079"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs",
+      "sha256": "35b23439b0129d9bd2e696268ba82b962716c221ef1b8acc388aeaf90c10458f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs",
+      "sha256": "e39ae16ecc2dff69057e668ab8425c3660ffaf9cccb9830bd417fda8947142c2"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+      "sha256": "3b4def0dab64468777072a5773a1678dd6d167bc145773327ee303bdc18c3cc5"
+    }
+  ],
+  "native_receipts_read_not_rerun": [
+    {
+      "path": "../hash/evidence/native-ordinary-target.log",
+      "sha256": "15092ac67538bb3c5ec4e1ef28a1750e404b5fac982b941d1cfb6e542e4ec8af"
+    },
+    {
+      "path": "../hash/evidence/const-ordinary-target.log",
+      "sha256": "953160a32346e266dcdb251baeef5a06254f88ef870b735b43eb243e1c3dd259"
+    }
+  ],
+  "source_blockers": [],
+  "performance": "pending own gate; predecessor0a rejected"
+}

@@ -1,0 +1,542 @@
+{
+  "artifact": "radix-map-stable",
+  "wasm_sha256": "1c1c66cb5c1c384d7957bed9afcede1419565ccb4b4c85827d4abb4eb62387d3",
+  "wasm_bytes": 1092009,
+  "provenance": "bench/results/2026-10-17-140600/merged/provenance.json",
+  "provenance_sha256": "3b281409b8ae963978f6d87031a8c0001fda21e013585e90899aafb6d8a8ba89",
+  "functions": [
+    {
+      "role": "write-value",
+      "symbol": "$_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE11write_valueINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1m_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2z_12StableMemoryEEECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 50,
+      "stack_frame_bytes": 144,
+      "static_bulk_operations": [],
+      "selected_call_contexts": [
+        {
+          "line": 46,
+          "wat": "    local.get 5\n    i64.const 2\n    i64.store offset=56\n    local.get 0\n    local.get 2\n    local.get 1\n    local.get 5\n    i64.const 24\n    i64.add\n    local.get 5\n    i64.const 56\n    i64.add\n    call $_RNvXs9_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_5WriteINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1p_12StableMemoryEENtB5_10StoreWrite20write_private_blocksCsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        }
+      ],
+      "extract_sha256": "e8f372e4e2d4e3e5d6747656812b82d2478fcaa8b8917a58c2a5a00ab6cf3c4d"
+    },
+    {
+      "role": "insert",
+      "symbol": "$_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE6insertINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1g_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2t_12StableMemoryEEECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 1727,
+      "stack_frame_bytes": 592,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 452,
+          "constant_bytes": 88
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1126,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1157,
+          "constant_bytes": null
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 487,
+          "wat": "                                                                  end\n                                                                  block  ;; label = @32\n                                                                    local.get 6\n                                                                    i64.load offset=536\n                                                                    local.tee 4\n                                                                    i64.eqz\n                                                                    br_if 0 (;@32;)\n                                                                    i64.const 1073813\n                                                                    local.get 6\n                                                                    i64.load offset=544\n                                                                    i64.const 1\n                                                                    local.get 4\n                                                                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 501,
+          "wat": "                                                                  local.get 6\n                                                                  i64.load offset=560\n                                                                  local.tee 4\n                                                                  i64.eqz\n                                                                  br_if 28 (;@3;)\n                                                                  i64.const 1073813\n                                                                  local.get 6\n                                                                  i64.load offset=568\n                                                                  i64.const 8\n                                                                  local.get 4\n                                                                  i64.const 4\n                                                                  i64.shl\n                                                                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 842,
+          "wat": "                                                      i64.store offset=488\n                                                      local.get 6\n                                                      i64.const 272\n                                                      i64.add\n                                                      local.get 2\n                                                      local.get 1\n                                                      local.get 6\n                                                      i64.const 296\n                                                      i64.add\n                                                      local.get 6\n                                                      i64.const 488\n                                                      i64.add\n                                                      call $_RNvXs9_NtCs8Wz3Hs6YpGB_13cdk_rsx_store7storageINtB5_5WriteINtNtB7_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1p_12StableMemoryEENtB5_10StoreWrite20write_private_blocksCsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 1075,
+          "wat": "                                                end\n                                                block  ;; label = @23\n                                                  local.get 6\n                                                  i64.load offset=536\n                                                  local.tee 4\n                                                  i64.eqz\n                                                  br_if 0 (;@23;)\n                                                  i64.const 1073813\n                                                  local.get 6\n                                                  i64.load offset=544\n                                                  i64.const 1\n                                                  local.get 4\n                                                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1089,
+          "wat": "                                                local.get 6\n                                                i64.load offset=560\n                                                local.tee 4\n                                                i64.eqz\n                                                br_if 14 (;@8;)\n                                                i64.const 1073813\n                                                local.get 6\n                                                i64.load offset=568\n                                                i64.const 8\n                                                local.get 4\n                                                i64.const 4\n                                                i64.shl\n                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1116,
+          "wat": "                                              local.set 11\n                                              i64.const 1\n                                              local.set 12\n                                              block  ;; label = @22\n                                                local.get 24\n                                                i64.eqz\n                                                local.tee 16\n                                                br_if 0 (;@22;)\n                                                call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                                                i64.const 1073813\n                                                i64.const 1\n                                                local.get 24\n                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 1144,
+          "wat": "                                              local.tee 15\n                                              i64.sub\n                                              local.set 14\n                                              block  ;; label = @22\n                                                local.get 5\n                                                local.get 15\n                                                i64.eq\n                                                br_if 0 (;@22;)\n                                                call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                                                i64.const 1073813\n                                                i64.const 1\n                                                local.get 14\n                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 1192,
+          "wat": "                                                br_if 9 (;@13;)\n                                              end\n                                              block  ;; label = @22\n                                                local.get 6\n                                                i64.load offset=80\n                                                local.tee 5\n                                                i64.eqz\n                                                br_if 0 (;@22;)\n                                                i64.const 1073813\n                                                local.get 17\n                                                i64.const 1\n                                                local.get 5\n                                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1379,
+          "wat": "                                              local.get 0\n                                              local.get 5\n                                              i64.store offset=8\n                                              local.get 0\n                                              local.get 10\n                                              i64.store\n                                              local.get 16\n                                              br_if 13 (;@8;)\n                                              i64.const 1073813\n                                              local.get 12\n                                              i64.const 1\n                                              local.get 24\n                                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1589,
+          "wat": "                  end\n                  block  ;; label = @8\n                    local.get 6\n                    i64.load offset=80\n                    local.tee 4\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 6\n                    i64.load offset=88\n                    i64.const 1\n                    local.get 4\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1603,
+          "wat": "                  local.get 6\n                  i64.load offset=104\n                  local.tee 4\n                  i64.eqz\n                  br_if 4 (;@3;)\n                  i64.const 1073813\n                  local.get 6\n                  i64.load offset=112\n                  i64.const 8\n                  local.get 4\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1674,
+          "wat": "            br_if 0 (;@4;)\n            block  ;; label = @5\n              local.get 6\n              i64.load offset=536\n              local.tee 4\n              i64.eqz\n              br_if 0 (;@5;)\n              i64.const 1073813\n              local.get 6\n              i64.load offset=544\n              i64.const 1\n              local.get 4\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1688,
+          "wat": "            local.get 6\n            i64.load offset=560\n            local.tee 4\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1073813\n            local.get 6\n            i64.load offset=568\n            i64.const 8\n            local.get 4\n            i64.const 4\n            i64.shl\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "a1748d82870c1edb9b09e43d1f456612f063fea6d6c45e2ef6494138feb478b4"
+    },
+    {
+      "role": "insert-private-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_private_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix12MutationStepINtB4_5WriteINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2K_12StableMemoryEENCINvMs8_B18_INtB18_8RadixMapyE9with_nodeB23_B16_NCINvB44_13mutation_stepKb1_B23_E0E0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 464,
+      "stack_frame_bytes": 528,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 310,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 342,
+          "constant_bytes": 72
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 399,
+          "constant_bytes": 72
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 126,
+          "wat": "                    local.get 6\n                    i64.const 16\n                    i64.gt_u\n                    br_if 0 (;@8;)\n                    local.get 4\n                    i64.const 96\n                    i64.add\n                    local.get 4\n                    i64.const 216\n                    i64.add\n                    i64.const 1\n                    i64.const 0\n                    call $_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 275,
+          "wat": "                    br_if 1 (;@7;)\n                    block  ;; label = @9\n                      local.get 4\n                      i64.load offset=408\n                      local.tee 5\n                      i64.eqz\n                      br_if 0 (;@9;)\n                      i64.const 1073813\n                      local.get 4\n                      i64.load offset=416\n                      i64.const 1\n                      local.get 5\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 289,
+          "wat": "                    local.get 4\n                    i64.load offset=432\n                    local.tee 5\n                    i64.eqz\n                    br_if 1 (;@7;)\n                    i64.const 1073813\n                    local.get 4\n                    i64.load offset=440\n                    i64.const 8\n                    local.get 5\n                    i64.const 4\n                    i64.shl\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 367,
+          "wat": "                  br_if 0 (;@7;)\n                  block  ;; label = @8\n                    local.get 5\n                    i64.load offset=48\n                    local.tee 2\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 5\n                    i64.load offset=56\n                    i64.const 1\n                    local.get 2\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 381,
+          "wat": "                  local.get 5\n                  i64.load offset=72\n                  local.tee 2\n                  i64.eqz\n                  br_if 0 (;@7;)\n                  i64.const 1073813\n                  local.get 5\n                  i64.load offset=80\n                  i64.const 8\n                  local.get 2\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "8c329f512566ce38204f992c85ac2f0c3c5a5760b22c915776a17c057cf046c3"
+    },
+    {
+      "role": "load-read",
+      "symbol": "$_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE9with_nodeINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage4ReadINtNtB1j_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2v_12StableMemoryEENtB6_4NodeNCINvB2_4loadB1e_E0ECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 169,
+      "stack_frame_bytes": 176,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 139,
+          "constant_bytes": 88
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 105,
+          "wat": "          br_if 2 (;@1;)\n          block  ;; label = @4\n            local.get 5\n            i64.load offset=88\n            local.tee 0\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1073813\n            local.get 5\n            i64.load offset=96\n            i64.const 1\n            local.get 0\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 119,
+          "wat": "          local.get 5\n          i64.load offset=112\n          local.tee 0\n          i64.eqz\n          br_if 2 (;@1;)\n          i64.const 1073813\n          local.get 5\n          i64.load offset=120\n          i64.const 8\n          local.get 0\n          i64.const 4\n          i64.shl\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "ad66e5958d8e96e98a1d7cec77fd6a55b13c733919f9d2a3e568360f2eba9f66"
+    },
+    {
+      "role": "load-read-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_private_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix4NodeINtB4_4ReadINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2A_12StableMemoryEENCINvMs8_B18_INtB18_8RadixMapyE9with_nodeB1U_B16_NCINvB3U_4loadB1U_E0E0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 699,
+      "stack_frame_bytes": 272,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 359,
+          "constant_bytes": null
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 96,
+          "wat": "                              i64.const 8\n                              local.set 12\n                              i64.const 0\n                              local.set 5\n                              br 1 (;@12;)\n                            end\n                            call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                            i64.const 8\n                            local.set 10\n                            i64.const 1073813\n                            i64.const 8\n                            local.get 5\n                            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 198,
+          "wat": "                          local.get 4\n                          i64.load offset=56\n                          local.tee 2\n                          i64.eqz\n                          br_if 7 (;@4;)\n                          i64.const 1073813\n                          local.get 4\n                          i64.load offset=64\n                          i64.const 8\n                          local.get 2\n                          i64.const 4\n                          i64.shl\n                          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 339,
+          "wat": "                        i32.eqz\n                        br_if 0 (;@10;)\n                        i64.const 1\n                        local.set 12\n                        i64.const 0\n                        local.set 6\n                        br 5 (;@5;)\n                      end\n                      call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                      i64.const 1073813\n                      i64.const 1\n                      local.get 6\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 521,
+          "wat": "                    i64.const 20\n                    local.set 9\n                  end\n                  block  ;; label = @8\n                    local.get 6\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 4\n                    i64.load offset=144\n                    i64.const 1\n                    local.get 6\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 535,
+          "wat": "                  local.get 4\n                  i64.load offset=56\n                  local.tee 2\n                  i64.eqz\n                  br_if 3 (;@4;)\n                  i64.const 1073813\n                  local.get 4\n                  i64.load offset=64\n                  i64.const 8\n                  local.get 2\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 637,
+          "wat": "          br_if 0 (;@3;)\n          block  ;; label = @4\n            local.get 2\n            i64.load offset=48\n            local.tee 1\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1073813\n            local.get 2\n            i64.load offset=56\n            i64.const 1\n            local.get 1\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 651,
+          "wat": "          local.get 2\n          i64.load offset=72\n          local.tee 1\n          i64.eqz\n          br_if 0 (;@3;)\n          i64.const 1073813\n          local.get 2\n          i64.load offset=80\n          i64.const 8\n          local.get 1\n          i64.const 4\n          i64.shl\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "620d76f9bd50a25cf6797f98973d7c21d9bc9295d2ae678fca60bdb1111550d4"
+    },
+    {
+      "role": "load-write",
+      "symbol": "$_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE9with_nodeINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1j_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2w_12StableMemoryEENtB6_4NodeNCINvB2_4loadB1e_E0ECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 169,
+      "stack_frame_bytes": 176,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 139,
+          "constant_bytes": 88
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 105,
+          "wat": "          br_if 2 (;@1;)\n          block  ;; label = @4\n            local.get 5\n            i64.load offset=88\n            local.tee 0\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1073813\n            local.get 5\n            i64.load offset=96\n            i64.const 1\n            local.get 0\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 119,
+          "wat": "          local.get 5\n          i64.load offset=112\n          local.tee 0\n          i64.eqz\n          br_if 2 (;@1;)\n          i64.const 1073813\n          local.get 5\n          i64.load offset=120\n          i64.const 8\n          local.get 0\n          i64.const 4\n          i64.shl\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "d72182b4d584159cb152ed71d1c8689b7cb938c5e84a040267a96b583227589d"
+    },
+    {
+      "role": "load-write-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_private_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix4NodeINtB4_5WriteINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2B_12StableMemoryEENCINvMs8_B18_INtB18_8RadixMapyE9with_nodeB1U_B16_NCINvB3V_4loadB1U_E0E0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 699,
+      "stack_frame_bytes": 272,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 359,
+          "constant_bytes": null
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 96,
+          "wat": "                              i64.const 8\n                              local.set 12\n                              i64.const 0\n                              local.set 5\n                              br 1 (;@12;)\n                            end\n                            call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                            i64.const 8\n                            local.set 10\n                            i64.const 1073813\n                            i64.const 8\n                            local.get 5\n                            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 198,
+          "wat": "                          local.get 4\n                          i64.load offset=56\n                          local.tee 2\n                          i64.eqz\n                          br_if 7 (;@4;)\n                          i64.const 1073813\n                          local.get 4\n                          i64.load offset=64\n                          i64.const 8\n                          local.get 2\n                          i64.const 4\n                          i64.shl\n                          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 339,
+          "wat": "                        i32.eqz\n                        br_if 0 (;@10;)\n                        i64.const 1\n                        local.set 12\n                        i64.const 0\n                        local.set 6\n                        br 5 (;@5;)\n                      end\n                      call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                      i64.const 1073813\n                      i64.const 1\n                      local.get 6\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 521,
+          "wat": "                    i64.const 20\n                    local.set 9\n                  end\n                  block  ;; label = @8\n                    local.get 6\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 4\n                    i64.load offset=144\n                    i64.const 1\n                    local.get 6\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 535,
+          "wat": "                  local.get 4\n                  i64.load offset=56\n                  local.tee 2\n                  i64.eqz\n                  br_if 3 (;@4;)\n                  i64.const 1073813\n                  local.get 4\n                  i64.load offset=64\n                  i64.const 8\n                  local.get 2\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 637,
+          "wat": "          br_if 0 (;@3;)\n          block  ;; label = @4\n            local.get 2\n            i64.load offset=48\n            local.tee 1\n            i64.eqz\n            br_if 0 (;@4;)\n            i64.const 1073813\n            local.get 2\n            i64.load offset=56\n            i64.const 1\n            local.get 1\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 651,
+          "wat": "          local.get 2\n          i64.load offset=72\n          local.tee 1\n          i64.eqz\n          br_if 0 (;@3;)\n          i64.const 1073813\n          local.get 2\n          i64.load offset=80\n          i64.const 8\n          local.get 1\n          i64.const 4\n          i64.shl\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "ce2d980eb94f57ad40df448c67e0416c7c70d01332691f2c5db57bf315566d22"
+    },
+    {
+      "role": "remove",
+      "symbol": "$_RINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage8mutationINtB2_5WriteINtNtB4_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1v_12StableMemoryEEbNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB2U_8RadixMapyE6removeBO_E0ECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 1326,
+      "stack_frame_bytes": 592,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 1090,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1104,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 1140,
+          "constant_bytes": 96
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 326,
+          "wat": "                              end\n                              block  ;; label = @14\n                                local.get 3\n                                i64.load offset=536\n                                local.tee 5\n                                i64.eqz\n                                br_if 0 (;@14;)\n                                i64.const 1073813\n                                local.get 3\n                                i64.load offset=544\n                                i64.const 1\n                                local.get 5\n                                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 346,
+          "wat": "                                br_if 0 (;@14;)\n                                local.get 9\n                                local.set 18\n                                br 2 (;@12;)\n                              end\n                              i64.const 1073813\n                              local.get 3\n                              i64.load offset=568\n                              i64.const 8\n                              local.get 5\n                              i64.const 4\n                              i64.shl\n                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 693,
+          "wat": "                                    local.tee 7\n                                    i32.load8_u\n                                    local.set 12\n                                    local.get 3\n                                    i64.const 488\n                                    i64.add\n                                    local.get 1\n                                    local.get 7\n                                    i64.load offset=8\n                                    local.tee 14\n                                    local.get 4\n                                    local.get 1\n                                    call $_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE9with_nodeINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1j_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2w_12StableMemoryEENtB6_4NodeNCINvB2_4loadB1e_E0ECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 1002,
+          "wat": "                          block  ;; label = @12\n                            local.get 12\n                            br_if 0 (;@12;)\n                            local.get 3\n                            i64.const 488\n                            i64.add\n                            local.get 1\n                            local.get 3\n                            i64.load offset=248\n                            local.tee 8\n                            local.get 4\n                            local.get 1\n                            call $_RINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtB6_8RadixMapyE9with_nodeINtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1j_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2w_12StableMemoryEENtB6_4NodeNCINvB2_4loadB1e_E0ECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 1116,
+          "wat": "                            memory.copy\n                            block  ;; label = @13\n                              local.get 3\n                              i64.load offset=104\n                              local.tee 7\n                              i64.eqz\n                              br_if 0 (;@13;)\n                              i64.const 1073813\n                              local.get 3\n                              i64.load offset=112\n                              i64.const 1\n                              local.get 7\n                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1131,
+          "wat": "                              local.get 3\n                              i64.load offset=128\n                              local.tee 7\n                              i64.eqz\n                              br_if 0 (;@13;)\n                              i64.const 1073813\n                              local.get 3\n                              i64.load offset=136\n                              i64.const 8\n                              local.get 7\n                              i64.const 4\n                              i64.shl\n                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1249,
+          "wat": "                  end\n                  block  ;; label = @8\n                    local.get 3\n                    i64.load offset=104\n                    local.tee 10\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 3\n                    i64.load offset=112\n                    i64.const 1\n                    local.get 10\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1263,
+          "wat": "                  local.get 3\n                  i64.load offset=128\n                  local.tee 10\n                  i64.eqz\n                  br_if 0 (;@7;)\n                  i64.const 1073813\n                  local.get 3\n                  i64.load offset=136\n                  i64.const 8\n                  local.get 10\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 1295,
+          "wat": "              i64.add\n              call $_RINvNtCskWZPj53a0AE_4core3ptr9drop_glueNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix4NodeECsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n              local.get 6\n              i64.eqz\n              br_if 1 (;@4;)\n            end\n            i64.const 1073813\n            local.get 15\n            i64.const 8\n            local.get 6\n            i64.const 5\n            i64.shl\n            call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "f1cc2b472ae1402e2092b73d074a4a817e70337c1400aaf777da379ed8553ba2"
+    },
+    {
+      "role": "remove-private-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage23read_private_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix12MutationStepINtB4_5WriteINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2K_12StableMemoryEENCINvMs8_B18_INtB18_8RadixMapyE9with_nodeB23_B16_NCINvB44_13mutation_stepKb0_B23_E0E0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 464,
+      "stack_frame_bytes": 528,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 310,
+          "constant_bytes": 96
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 342,
+          "constant_bytes": 72
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 399,
+          "constant_bytes": 72
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 126,
+          "wat": "                    local.get 6\n                    i64.const 16\n                    i64.gt_u\n                    br_if 0 (;@8;)\n                    local.get 4\n                    i64.const 96\n                    i64.add\n                    local.get 4\n                    i64.const 216\n                    i64.add\n                    i64.const 1\n                    i64.const 0\n                    call $_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb0_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 275,
+          "wat": "                    br_if 1 (;@7;)\n                    block  ;; label = @9\n                      local.get 4\n                      i64.load offset=408\n                      local.tee 5\n                      i64.eqz\n                      br_if 0 (;@9;)\n                      i64.const 1073813\n                      local.get 4\n                      i64.load offset=416\n                      i64.const 1\n                      local.get 5\n                      call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 289,
+          "wat": "                    local.get 4\n                    i64.load offset=432\n                    local.tee 5\n                    i64.eqz\n                    br_if 1 (;@7;)\n                    i64.const 1073813\n                    local.get 4\n                    i64.load offset=440\n                    i64.const 8\n                    local.get 5\n                    i64.const 4\n                    i64.shl\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 367,
+          "wat": "                  br_if 0 (;@7;)\n                  block  ;; label = @8\n                    local.get 5\n                    i64.load offset=48\n                    local.tee 2\n                    i64.eqz\n                    br_if 0 (;@8;)\n                    i64.const 1073813\n                    local.get 5\n                    i64.load offset=56\n                    i64.const 1\n                    local.get 2\n                    call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 381,
+          "wat": "                  local.get 5\n                  i64.load offset=72\n                  local.tee 2\n                  i64.eqz\n                  br_if 0 (;@7;)\n                  i64.const 1073813\n                  local.get 5\n                  i64.load offset=80\n                  i64.const 8\n                  local.get 2\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "b15614a46237ac7777634098819e71cb113a2a9173a0055484292429891ae6db"
+    },
+    {
+      "role": "remove-overflow-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage17decode_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix12MutationStepINtB4_5WriteINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2E_12StableMemoryEENCNCINvMs8_B12_INtB12_8RadixMapyE13mutation_stepKb0_B1X_E0s_0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 170,
+      "stack_frame_bytes": 208,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 103,
+          "constant_bytes": 72
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 162,
+          "constant_bytes": 72
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 60,
+          "wat": "            local.get 0\n            i64.const 2\n            i64.store\n            br 3 (;@1;)\n          end\n          local.get 4\n          i64.const 104\n          i64.add\n          local.get 5\n          i64.load offset=8\n          local.get 2\n          local.get 3\n          call $_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb0_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 128,
+          "wat": "        br_if 0 (;@2;)\n        block  ;; label = @3\n          local.get 6\n          i64.load offset=48\n          local.tee 1\n          i64.eqz\n          br_if 0 (;@3;)\n          i64.const 1073813\n          local.get 6\n          i64.load offset=56\n          i64.const 1\n          local.get 1\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 142,
+          "wat": "        local.get 6\n        i64.load offset=72\n        local.tee 1\n        i64.eqz\n        br_if 0 (;@2;)\n        i64.const 1073813\n        local.get 6\n        i64.load offset=80\n        i64.const 8\n        local.get 1\n        i64.const 4\n        i64.shl\n        call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "5d996d3d2ff524d777fac746cab0ab1b6974aaa3df71d256b3d1353c3ca3bd3f"
+    },
+    {
+      "role": "remove-route",
+      "symbol": "$_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb0_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 866,
+      "stack_frame_bytes": 176,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 621,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 666,
+          "constant_bytes": null
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 311,
+          "wat": "                                i64.const 8\n                                local.set 1\n                                i64.const 0\n                                local.set 13\n                                br 1 (;@13;)\n                              end\n                              call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                              i64.const 8\n                              local.set 9\n                              i64.const 1073813\n                              i64.const 8\n                              local.get 13\n                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 408,
+          "wat": "                              local.get 4\n                              i64.load offset=32\n                              local.tee 13\n                              i64.eqz\n                              br_if 0 (;@13;)\n                              i64.const 1073813\n                              local.get 4\n                              i64.load offset=40\n                              i64.const 8\n                              local.get 13\n                              i64.const 4\n                              i64.shl\n                              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 567,
+          "wat": "                  i32.eqz\n                  br_if 0 (;@7;)\n                  i64.const 1\n                  local.set 15\n                  br 1 (;@6;)\n                end\n                call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                i64.const 1\n                local.set 9\n                i64.const 1073813\n                i64.const 1\n                local.get 13\n                call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        }
+      ],
+      "extract_sha256": "5a424997a2acde876e16bdbebe91a2c1c591259bc344cbba8bf82b2d785703c4"
+    },
+    {
+      "role": "insert-overflow-bridge",
+      "symbol": "$_RNCINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage17decode_block_withNtNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix12MutationStepINtB4_5WriteINtNtB6_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2E_12StableMemoryEENCNCINvMs8_B12_INtB12_8RadixMapyE13mutation_stepKb1_B1X_E0s_0E0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 170,
+      "stack_frame_bytes": 208,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 103,
+          "constant_bytes": 72
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 162,
+          "constant_bytes": 72
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 60,
+          "wat": "            local.get 0\n            i64.const 2\n            i64.store\n            br 3 (;@1;)\n          end\n          local.get 4\n          i64.const 104\n          i64.add\n          local.get 5\n          i64.load offset=8\n          local.get 2\n          local.get 3\n          call $_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 128,
+          "wat": "        br_if 0 (;@2;)\n        block  ;; label = @3\n          local.get 6\n          i64.load offset=48\n          local.tee 1\n          i64.eqz\n          br_if 0 (;@3;)\n          i64.const 1073813\n          local.get 6\n          i64.load offset=56\n          i64.const 1\n          local.get 1\n          call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 142,
+          "wat": "        local.get 6\n        i64.load offset=72\n        local.tee 1\n        i64.eqz\n        br_if 0 (;@2;)\n        i64.const 1073813\n        local.get 6\n        i64.load offset=80\n        i64.const 8\n        local.get 1\n        i64.const 4\n        i64.shl\n        call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        }
+      ],
+      "extract_sha256": "6f3351c25ea72c8216859af6d5a52bd5f8744de070d6c37d849320d1b5f8e5f0"
+    },
+    {
+      "role": "insert-route",
+      "symbol": "$_RNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBa_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1w_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2J_12StableMemoryEEE00CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 406,
+      "stack_frame_bytes": 112,
+      "static_bulk_operations": [],
+      "selected_call_contexts": [
+        {
+          "line": 286,
+          "wat": "                  i64.load\n                  i64.add\n                  i64.const 64\n                  i64.add\n                  call $_RNvNtCs2Jymg4ThaI3_19cdk_rsx_collections5radix6u64_at\n                  local.set 12\n                  br 5 (;@2;)\n                end\n                local.get 0\n                local.get 4\n                i64.const 40\n                i64.add\n                call $_RNCNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBc_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1y_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2L_12StableMemoryEEE00s_0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        },
+        {
+          "line": 306,
+          "wat": "              local.get 4\n              v128.load offset=16 align=8\n              v128.store offset=8 align=8\n              local.get 0\n              i64.const 3\n              i64.store\n              br 4 (;@1;)\n            end\n            local.get 0\n            local.get 4\n            i64.const 40\n            i64.add\n            call $_RNCNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBc_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1y_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2L_12StableMemoryEEE00s_0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map\n"
+        }
+      ],
+      "extract_sha256": "3368255b1f2cbb7b7158c19a8c6ab4cd72cbda1b5942a20396f9795c6d7ba90a"
+    },
+    {
+      "role": "insert-structural-node",
+      "symbol": "$_RNCNCNCINvMs8_NtCs2Jymg4ThaI3_19cdk_rsx_collections5radixINtBc_8RadixMapyE13mutation_stepKb1_INtNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5WriteINtNtB1y_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB2L_12StableMemoryEEE00s_0CsiHkKgY7i6Fs_23cdk_rsx_bench_radix_map",
+      "wat_lines": 508,
+      "stack_frame_bytes": 144,
+      "static_bulk_operations": [
+        {
+          "opcode": "memory.copy",
+          "line": 343,
+          "constant_bytes": null
+        },
+        {
+          "opcode": "memory.copy",
+          "line": 388,
+          "constant_bytes": null
+        }
+      ],
+      "selected_call_contexts": [
+        {
+          "line": 73,
+          "wat": "                    i64.const 8\n                    local.set 14\n                    i64.const 0\n                    local.set 12\n                    br 1 (;@7;)\n                  end\n                  call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n                  i64.const 8\n                  local.set 13\n                  i64.const 1073813\n                  i64.const 8\n                  local.get 12\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        },
+        {
+          "line": 168,
+          "wat": "                  local.get 2\n                  i64.load\n                  local.tee 12\n                  i64.eqz\n                  br_if 0 (;@7;)\n                  i64.const 1073813\n                  local.get 2\n                  i64.load offset=8\n                  i64.const 8\n                  local.get 12\n                  i64.const 4\n                  i64.shl\n                  call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc7dealloc\n"
+        },
+        {
+          "line": 289,
+          "wat": "                i32.eqz\n                br_if 0 (;@6;)\n                i64.const 1\n                local.set 8\n                br 1 (;@5;)\n              end\n              call $_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2\n              i64.const 1\n              local.set 13\n              i64.const 1073813\n              i64.const 1\n              local.get 12\n              call $_RNvXs3_NtCs6QMuInTDmV9_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCskWZPj53a0AE_4core5alloc6global11GlobalAlloc5alloc\n"
+        }
+      ],
+      "extract_sha256": "a3cd9ead3d0619141a3bfcf0e8157b6c7beedc4f42ad5ad5dd8a698cac9ae684"
+    }
+  ],
+  "limits": "Static submitted code shape; sites can lie on different paths. Per-function reservations are not peak stack. No dynamic frequency, total allocation or IC charge attribution."
+}

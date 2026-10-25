@@ -1,0 +1,111 @@
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -1,6 +1,6 @@
+ //! Persistent hash tries with bounded local growth.
+ //!
+-//! Hashes route through sixteen-way nodes. A leaf holds at most sixteen distinct
++//! Hashes route through sixteen-way nodes. A leaf holds at most sixty-four distinct
+ //! hashes; exact-hash collisions use equality-tested chains. Splitting moves
+ //! only hash-group links, never payloads or an entire table. Iteration order is
+ //! unspecified. Keys obey [`StableHash`]'s equality and persisted-hash contract.
+@@ -15,16 +15,17 @@
+ use core::marker::PhantomData;
+ 
+ const KIND: u32 = 40;
+-const FORMAT: u64 = 0x5253_5848_4153_0002;
++const FORMAT: u64 = 0x5253_5848_4153_0003;
+ const FANOUT: usize = 16;
+-const NODE_BYTES: usize = 8 + FANOUT * 24;
++const LEAF_GROUPS: usize = 64;
++const NODE_BYTES: usize = 8 + LEAF_GROUPS * 24;
+ const ENTRY_HEADER: usize = 32;
+ const TAG_MASK: u64 = 7;
+-const BRANCH_TAG: u64 = 4;
++const BRANCH_TAG: u64 = 7;
+ const _: () = assert!(cdk_rsx_store::storage::PRIVATE_SLOT_ALIGNMENT.is_multiple_of(8));
+ fn node_extent(tag: u64) -> Result<usize> {
+     match tag {
+-        0..=3 => Ok(8 + (2usize << tag) * 24),
++        0..=5 => Ok(8 + (2usize << tag) * 24),
+         BRANCH_TAG => Ok(8 + FANOUT * 8),
+         _ => Err(Error::Corrupt("hash node tag")),
+     }
+@@ -36,7 +37,9 @@
+             0..=2 => 0,
+             3..=4 => 1,
+             5..=8 => 2,
+-            _ => 3,
++            9..=16 => 3,
++            17..=32 => 4,
++            _ => 5,
+         },
+     }
+ }
+@@ -305,7 +308,7 @@
+     match bytes[0] {
+         0 => {
+             let count = usize::from(bytes[1]);
+-            if count > FANOUT || 8 + count * 24 > bytes.len() {
++            if count > LEAF_GROUPS || 8 + count * 24 > bytes.len() {
+                 return Err(Error::Corrupt("hash bucket count"));
+             }
+             let mut groups = Vec::with_capacity(count);
+@@ -795,7 +798,7 @@
+         groups: Vec<Group>,
+         depth: usize,
+     ) -> Result<Node> {
+-        if groups.len() <= FANOUT {
++        if groups.len() <= LEAF_GROUPS {
+             return Ok(Node::Leaf(groups));
+         }
+         if depth == 16 {
+@@ -1497,18 +1500,34 @@
+                 tx.with_storage(placement, |tx| {
+                     let map = HashMap::<Directed, (Blob, Text)>::new(tx)?;
+                     let blob = Blob::new(tx, b"retained child")?;
+-                    for key in 0..16 {
++                    for key in core::iter::once(0).chain((0..63).map(|i| i / 15 * 16 + i % 15 + 1))
++                    {
+                         map.put(tx, Directed(key), (blob, Text::new(format!("{key}"))?))?;
+                     }
+                     Ok((map, blob))
+                 })
+             })?;
+-            let mut keys: Vec<_> = (0..16).collect();
+-            for (stride, step) in (1..=16)
+-                .map(|step| (16, step))
+-                .chain((2..=16).map(|step| (256, step)))
++            // Fill a root leaf without populating prefix zero. Successive
++            // phases then grow its child and grandchild through all capacities.
++            let nonzero: Vec<u64> = (0..63).map(|i| i / 15 * 16 + i % 15 + 1).collect();
++            let mut keys: Vec<_> = core::iter::once(0).chain(nonzero.iter().copied()).collect();
++            for (stride, step, hash) in nonzero
++                .iter()
++                .copied()
++                .chain(core::iter::once(16))
++                .enumerate()
++                .map(|(i, hash)| (16, i + 1, hash))
++                .chain(
++                    nonzero
++                        .iter()
++                        .copied()
++                        .skip(1)
++                        .chain(core::iter::once(16))
++                        .enumerate()
++                        .map(|(i, hash)| (256, i + 2, hash)),
++                )
+             {
+-                let key = step * stride;
++                let key = hash * stride;
+                 let mut cursor = store.read(owner, |read| map.cursor(read))?;
+                 store.write(owner, |tx| {
+                     map.put(tx, Directed(key), (blob, Text::new(format!("{key}"))?))
+@@ -1530,6 +1549,8 @@
+                         2..=3 => 1,
+                         4..=7 => 2,
+                         8..=15 => 3,
++                        16..=31 => 4,
++                        32..=63 => 5,
+                         _ => BRANCH_TAG,
+                     };
+                     let target = if stride == 16 {

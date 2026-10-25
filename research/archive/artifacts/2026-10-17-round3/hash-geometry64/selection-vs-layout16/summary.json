@@ -1,0 +1,91 @@
+{
+  "status": "complete",
+  "scope": "Exploratory standalone geometry64 versus standalone layout16; one trial versus one trial; no repeatability claim",
+  "formula": "For each exact matched catalog row: geometry64 new value minus layout16 new value; percent=100*delta/layout16. Both source tables independently validated against the same pinned022339 control.",
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round3/baseline.json",
+    "sha256": "80d2de8e809043d1f5960d4051063d35227a9925d8a4eb7b951661b70d9ea914",
+    "bytes": 25550
+  },
+  "cases": 522,
+  "cohorts": 12,
+  "reference_trials": 1,
+  "candidate_trials": 1,
+  "repetition_established": false,
+  "counts": {
+    "instructions": {
+      "unchanged": 96,
+      "regressed": 222,
+      "improved": 204
+    },
+    "loop_instructions": {
+      "unchanged": 96,
+      "regressed": 227,
+      "improved": 199
+    }
+  },
+  "body_or_inner_regressions": 227,
+  "population_memory": {
+    "unchanged": 172,
+    "increased": 16,
+    "decreased": 52
+  },
+  "inputs": [
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-layout/comparison/summary.json",
+      "sha256": "8589d22b76dbef186eefff6d72a68f00b89e0b80784da7665d6e9070b8f11221",
+      "bytes": 45456
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-layout/comparison/instructions.csv",
+      "sha256": "edb4301a791597a335b68db0fb80751d409dfe7851bff3b117b5cbfa9901af76",
+      "bytes": 105396
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-layout/comparison/population-memory.csv",
+      "sha256": "a3857242dd9dcd5c89395bf76b362bc19f2f7a355299ae45560ce4607130737f",
+      "bytes": 29439
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-geometry64/comparison/summary.json",
+      "sha256": "e406386b2978b6831128745d001b1b4feb00c0a399257c6bd369db3820208ce6",
+      "bytes": 45460
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-geometry64/comparison/instructions.csv",
+      "sha256": "0f865e7eeee38685ceb8fe6647b4eeed17a6c0fd2488d8b17b70d006e3ec01e4",
+      "bytes": 105125
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round3/hash-geometry64/comparison/population-memory.csv",
+      "sha256": "5c62a37a478d117c128b521ccd7bfd3e74028ef7027d24fc6d57f9faacf201ca",
+      "bytes": 29463
+    }
+  ],
+  "raws": {
+    "layout16": {
+      "path": "bench/results/2026-10-17-025616/merged/api.json.gz",
+      "sha256": "a9c00bff0c0347d9fa55d65c5eae2063e8e129e00814081c434cc6259a7c23a0",
+      "bytes": 1096662
+    },
+    "geometry64": {
+      "path": "bench/results/2026-10-17-030005/merged/api.json.gz",
+      "sha256": "9dabdf393a3e68df53d0294934dc34f989d8b9bffe0bef22f7b4edf31dbb09f8",
+      "bytes": 1097650
+    }
+  },
+  "tables": {
+    "instructions.csv": {
+      "rows": 522,
+      "sha256": "714df103a7ae011a85f912c47b780b941e789dcf603a3be63f9b8dcb0f2823bb"
+    },
+    "regressions.csv": {
+      "rows": 227,
+      "sha256": "1a4d08352829499ea7b00caa69e9380def90384b328417b4b3ed3dd73cc8c87f"
+    },
+    "population-memory.csv": {
+      "rows": 240,
+      "sha256": "89881d73b5e90310bb8817aff5f4402d0eea98b872e6d84a517722fe3ecaf5b0"
+    }
+  }
+}

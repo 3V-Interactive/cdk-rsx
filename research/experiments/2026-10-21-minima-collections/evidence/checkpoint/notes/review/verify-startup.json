@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "packet_format": "bounded-startup-evidence-v1",
+  "payload_files": 520,
+  "payload_bytes": 59876886,
+  "manifest_sha256": "ec8fb8609dbc3bd9e53afa58b00c9fa16017bc3a30962d7a1a74a8fec36ea273",
+  "exact_source_patches": 2,
+  "retained_source_checks": 129,
+  "trace_exports": 48,
+  "recorded_executions": 798,
+  "reconciled_profiles": 2,
+  "stack_details_truncated_preserved": [
+    true,
+    true
+  ],
+  "warmed_business_calls_equal": 352,
+  "first_action_groups_equal": 6,
+  "qualifier_retained_records": 9,
+  "native_passed": 192,
+  "native_ignored": 1,
+  "formatting_prepared_bytes_equal": true,
+  "catalog_source_hashes_checked": 31,
+  "scope": "Offline packet integrity and recorded-evidence checks only; no build or canister execution."
+}

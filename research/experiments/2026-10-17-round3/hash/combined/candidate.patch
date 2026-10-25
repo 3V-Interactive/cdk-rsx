@@ -1,0 +1,624 @@
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -15,10 +15,31 @@
+ use core::marker::PhantomData;
+ 
+ const KIND: u32 = 40;
+-const FORMAT: u64 = 0x5253_5848_4153_0001;
++const FORMAT: u64 = 0x5253_5848_4153_0002;
+ const FANOUT: usize = 16;
+ const NODE_BYTES: usize = 8 + FANOUT * 24;
+ const ENTRY_HEADER: usize = 32;
++const TAG_MASK: u64 = 7;
++const BRANCH_TAG: u64 = 4;
++const _: () = assert!(cdk_rsx_store::storage::PRIVATE_SLOT_ALIGNMENT.is_multiple_of(8));
++fn node_extent(tag: u64) -> Result<usize> {
++    match tag {
++        0..=3 => Ok(8 + (2usize << tag) * 24),
++        BRANCH_TAG => Ok(8 + FANOUT * 8),
++        _ => Err(Error::Corrupt("hash node tag")),
++    }
++}
++fn node_tag(node: &Node) -> u64 {
++    match node {
++        Node::Branch(_) => BRANCH_TAG,
++        Node::Leaf(groups) => match groups.len() {
++            0..=2 => 0,
++            3..=4 => 1,
++            5..=8 => 2,
++            _ => 3,
++        },
++    }
++}
+ const MAX_KEY: usize = 512;
+ const MAX_VALUE: usize = 4096;
+ 
+@@ -214,6 +235,7 @@
+         link: Link,
+         groups: Vec<Group>,
+         depth: usize,
++        parent: Option<(Link, usize)>,
+     },
+     Branch {
+         link: Link,
+@@ -283,7 +305,7 @@
+     match bytes[0] {
+         0 => {
+             let count = usize::from(bytes[1]);
+-            if count > FANOUT {
++            if count > FANOUT || 8 + count * 24 > bytes.len() {
+                 return Err(Error::Corrupt("hash bucket count"));
+             }
+             let mut groups = Vec::with_capacity(count);
+@@ -297,6 +319,9 @@
+             Ok(Node::Leaf(groups))
+         }
+         1 => {
++            if bytes.len() < 8 + FANOUT * 8 {
++                return Err(Error::Corrupt("hash branch extent"));
++            }
+             let mut children = [0; FANOUT];
+             for (i, address) in children.iter_mut().enumerate() {
+                 *address = get64(bytes, 8 + i * 8)
+@@ -344,7 +369,12 @@
+             store.dispose(self.id)
+         })
+     }
+-    fn read_node<S: StoreRead + ?Sized>(&self, store: &S, link: Link) -> Result<Node> {
++    fn with_node<T, S: StoreRead + ?Sized>(
++        &self,
++        store: &S,
++        link: Link,
++        decode: impl FnOnce(&[u8]) -> Result<T>,
++    ) -> Result<T> {
+         match link {
+             Link::Root(block) => read_bounded_block_with(
+                 store,
+@@ -352,14 +382,24 @@
+                 block,
+                 NODE_BYTES as u64,
+                 NODE_BYTES as u64,
+-                decode_node,
++                decode,
+             ),
+-            // SAFETY: links are read only from this admitted resource's live private
+-            // nodes, and all nodes have the same initialized NODE_BYTES extent.
+-            Link::Child(address) => unsafe {
+-                read_private_block_with(store, self.id, address, 0, NODE_BYTES, decode_node)
++            // SAFETY: private links preserve the shape of their live initialized
++            // slot. Tags never escape as public addresses or survive mutation.
++            Link::Child(tagged) => unsafe {
++                read_private_block_with(
++                    store,
++                    self.id,
++                    tagged & !TAG_MASK,
++                    0,
++                    node_extent(tagged & TAG_MASK)?,
++                    decode,
++                )
+             },
+         }
++    }
++    fn read_node<S: StoreRead + ?Sized>(&self, store: &S, link: Link) -> Result<Node> {
++        self.with_node(store, link, decode_node)
+     }
+     fn write_node<S: StoreWrite + ?Sized>(
+         &self,
+@@ -370,13 +410,13 @@
+         let bytes = node_bytes(node);
+         match link {
+             Link::Root(block) => store.write_block(self.id, block, 0, &bytes),
+-            Link::Child(address) => unsafe {
++            Link::Child(tagged) => unsafe {
+                 store.write_private_blocks(
+                     self.id,
+                     &[PrivateWrite {
+-                        address,
++                        address: tagged & !TAG_MASK,
+                         offset: 0,
+-                        data: &bytes,
++                        data: &bytes[..node_extent(tagged & TAG_MASK)?],
+                     }],
+                     None,
+                 )
+@@ -384,7 +424,46 @@
+         }
+     }
+     fn alloc_node<S: StoreWrite + ?Sized>(&self, store: &mut S, node: &Node) -> Result<u64> {
+-        store.alloc_private(self.id, NODE_BYTES as u64, &node_bytes(node))
++        let tag = node_tag(node);
++        let extent = node_extent(tag)?;
++        Ok(store.alloc_private(self.id, extent as u64, &node_bytes(node)[..extent])? | tag)
++    }
++    fn replace_node<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        link: Link,
++        parent: Option<(Link, usize)>,
++        node: &Node,
++    ) -> Result<()> {
++        let Link::Child(old) = link else {
++            return self.write_node(store, link, node);
++        };
++        let old_tag = old & TAG_MASK;
++        let new_tag = node_tag(node);
++        if old_tag == new_tag || (old_tag < BRANCH_TAG && new_tag < old_tag) {
++            return self.write_node(store, link, node);
++        }
++        let replacement = self.alloc_node(store, node)?;
++        let (parent, index) = parent.ok_or(Error::Corrupt("hash child parent"))?;
++        let bytes = replacement.to_le_bytes();
++        let offset = (8 + index * 8) as u64;
++        match parent {
++            Link::Root(block) => store.write_block(self.id, block, offset, &bytes)?,
++            Link::Child(tagged) => unsafe {
++                store.write_private_blocks(
++                    self.id,
++                    &[PrivateWrite {
++                        address: tagged & !TAG_MASK,
++                        offset,
++                        data: &bytes,
++                    }],
++                    None,
++                )?;
++            },
++        }
++        // SAFETY: the parent now points to its replacement, so no structural
++        // link remains to this live old slot. Cursors reject the new revision.
++        unsafe { store.free_private_slot(self.id, old & !TAG_MASK) }
+     }
+     fn read_header<S: StoreRead + ?Sized>(&self, store: &S, entry: EntryId) -> Result<EntryHeader> {
+         // SAFETY: entry links are private to admitted nodes/chains. All entry
+@@ -471,6 +550,7 @@
+             return Ok(Location::Vacant(Vacant::Root));
+         };
+         let mut link = Link::Root(root);
++        let mut parent = None;
+         for depth in 0..=16 {
+             match self.read_node(store, link)? {
+                 Node::Branch(children) => {
+@@ -485,6 +565,7 @@
+                             index,
+                         }));
+                     }
++                    parent = Some((link, index));
+                     link = Link::Child(children[index]);
+                 }
+                 Node::Leaf(groups) => {
+@@ -512,6 +593,7 @@
+                         link,
+                         groups,
+                         depth,
++                        parent,
+                     }));
+                 }
+             }
+@@ -530,32 +612,119 @@
+             Location::Vacant(_) => None,
+         })
+     }
++    // Point reads return only a routing address or a hash-chain head; they
++    // never allocate a decoded leaf vector or a copied branch array.
++    fn point_head<S: StoreRead + ?Sized>(&self, store: &S, key: &K) -> Result<EntryId> {
++        enum Route {
++            Head(EntryId),
++            Child(u64),
++        }
++        let meta = self.meta(store)?;
++        let hash = key.stable_hash()?;
++        let Some(root) = meta.root else {
++            return Ok(EntryId::default());
++        };
++        let mut link = Link::Root(root);
++        for depth in 0..=16 {
++            let route = self.with_node(store, link, |bytes| match bytes[0] {
++                0 => {
++                    let count = usize::from(bytes[1]);
++                    if count > FANOUT || 8 + count * 24 > bytes.len() {
++                        return Err(Error::Corrupt("hash bucket count"));
++                    }
++                    for index in 0..count {
++                        let offset = 8 + index * 24;
++                        if get64(bytes, offset) == hash {
++                            return Ok(Route::Head(EntryId::decode(
++                                &bytes[offset + 8..offset + 24],
++                            )));
++                        }
++                    }
++                    Ok(Route::Head(EntryId::default()))
++                }
++                1 => {
++                    if bytes.len() < 8 + FANOUT * 8 {
++                        return Err(Error::Corrupt("hash branch extent"));
++                    }
++                    if depth == 16 {
++                        return Err(Error::Corrupt("hash directory height"));
++                    }
++                    Ok(Route::Child(get64(bytes, 8 + nibble(hash, depth) * 8)))
++                }
++                _ => Err(Error::Corrupt("hash node kind")),
++            })?;
++            match route {
++                Route::Head(head) => return Ok(head),
++                Route::Child(0) => return Ok(EntryId::default()),
++                Route::Child(address) => link = Link::Child(address),
++            }
++        }
++        Err(Error::Corrupt("hash directory height"))
++    }
+     pub fn contains_key<S: StoreRead + ?Sized>(&self, store: &S, key: &K) -> Result<bool> {
+-        let meta = self.meta(store)?;
+-        Ok(self
+-            .locate(store, meta.root, key.stable_hash()?, key)?
+-            .is_some())
++        let mut entry = self.point_head(store, key)?;
++        while !entry.is_none() {
++            let (header, stored) = self.read_header_key(store, entry)?;
++            if stored == *key {
++                return Ok(true);
++            }
++            entry = header.next;
++        }
++        Ok(false)
+     }
+     pub fn get<S: StoreRead + ?Sized>(&self, store: &S, key: &K) -> Result<Option<V>> {
+-        let meta = self.meta(store)?;
+-        self.locate(store, meta.root, key.stable_hash()?, key)?
+-            .map(|found| self.read_value(store, found.entry, found.header))
+-            .transpose()
++        Ok(self.get_key_value(store, key)?.map(|(_, value)| value))
+     }
+     pub fn get_key_value<S: StoreRead + ?Sized>(
+         &self,
+         store: &S,
+         key: &K,
+     ) -> Result<Option<(K, V)>> {
+-        let meta = self.meta(store)?;
+-        self.locate(store, meta.root, key.stable_hash()?, key)?
+-            .map(|found| {
+-                Ok((
+-                    found.key,
+-                    self.read_value(store, found.entry, found.header)?,
+-                ))
+-            })
+-            .transpose()
++        let mut entry = self.point_head(store, key)?;
++        // Compile-time fixed geometry bounds speculative copying on a full-hash
++        // collision. Large/variable values retain their selected-value read.
++        let fused = match (K::FIXED_SIZE, V::FIXED_SIZE) {
++            (Some(key), Some(value)) if ENTRY_HEADER + key + value <= 256 => Some((key, value)),
++            _ => None,
++        };
++        while !entry.is_none() {
++            if let Some((key_width, value_width)) = fused {
++                // SAFETY: prepare verifies both fixed encoded widths. This
++                // exact initialized prefix excludes unused capacity and ledger.
++                let (next, found) = unsafe {
++                    read_private_block_with(
++                        store,
++                        self.id,
++                        entry.payload()?,
++                        0,
++                        ENTRY_HEADER + key_width + value_width,
++                        |bytes| {
++                            let header = EntryHeader::decode::<K, V>(bytes)?;
++                            let value_at = ENTRY_HEADER + key_width;
++                            let stored = K::decode(&bytes[ENTRY_HEADER..value_at])?;
++                            // Do not run a value decoder for an unequal key.
++                            let found = if stored == *key {
++                                Some((stored, V::decode(&bytes[value_at..])?))
++                            } else {
++                                None
++                            };
++                            Ok((header.next, found))
++                        },
++                    )
++                }?;
++                if found.is_some() {
++                    return Ok(found);
++                }
++                entry = next;
++            } else {
++                let (header, stored) = self.read_header_key(store, entry)?;
++                if stored == *key {
++                    return Ok(Some((stored, self.read_value(store, entry, header)?)));
++                }
++                entry = header.next;
++            }
++        }
++        Ok(None)
+     }
+     fn prepare(key: &K, value: &V, next: EntryId) -> Result<Prepared> {
+         let mut bytes = vec![0; ENTRY_HEADER];
+@@ -768,6 +937,7 @@
+                         link,
+                         mut groups,
+                         depth,
++                        parent,
+                     } => {
+                         if let Some(group) = groups.iter_mut().find(|group| group.hash == hash) {
+                             group.head = entry;
+@@ -775,7 +945,7 @@
+                             groups.push(Group { hash, head: entry });
+                         }
+                         let node = self.split(store, groups, depth)?;
+-                        self.write_node(store, link, &node)?;
++                        self.replace_node(store, link, parent, &node)?;
+                     }
+                     Vacant::Branch {
+                         link,
+@@ -937,7 +1107,9 @@
+                     store.free(self.id, block)?;
+                     return Ok(true);
+                 }
+-                Link::Child(address) => unsafe { store.free_private_slot(self.id, address)? },
++                Link::Child(tagged) => unsafe {
++                    store.free_private_slot(self.id, tagged & !TAG_MASK)?
++                },
+             }
+             let Some((parent, mut children, index)) = path.pop() else {
+                 return Err(Error::Corrupt("hash prune path"));
+@@ -1388,4 +1560,262 @@
+         }
+         Ok(())
+     }
+-}
++    #[derive(Clone, PartialEq, Eq)]
++    struct Directed(u64);
++    impl Codec for Directed {
++        const SCHEMA: u64 = 0x4841_5348_4144_4150;
++        const MAX_SIZE: usize = 8;
++        const FIXED_SIZE: Option<usize> = Some(8);
++        const REFERENCE_DEPTH: Option<u32> = Some(0);
++        fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++            self.0.encode(out)
++        }
++        fn decode(bytes: &[u8]) -> Result<Self> {
++            Ok(Self(u64::decode(bytes)?))
++        }
++    }
++    impl StableHash for Directed {
++        const HASH_SCHEMA: u64 = 0x4841_5348_4144_4151;
++        fn stable_hash(&self) -> Result<u64> {
++            Ok(self.0)
++        }
++    }
++
++    #[test]
++    fn adaptive_children_grow_split_prune_and_reuse_with_references() -> Result<()> {
++        use crate::blob::Blob;
++        type Text = BoundedString<512>;
++        for placement in [Storage::Retained, Storage::Stable] {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let owner = OwnerId(713);
++            let (map, blob) = store.write(owner, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let map = HashMap::<Directed, (Blob, Text)>::new(tx)?;
++                    let blob = Blob::new(tx, b"retained child")?;
++                    for key in 0..16 {
++                        map.put(tx, Directed(key), (blob, Text::new(format!("{key}"))?))?;
++                    }
++                    Ok((map, blob))
++                })
++            })?;
++            let mut keys: Vec<_> = (0..16).collect();
++            for (stride, step) in (1..=16)
++                .map(|step| (16, step))
++                .chain((2..=16).map(|step| (256, step)))
++            {
++                let key = step * stride;
++                let mut cursor = store.read(owner, |read| map.cursor(read))?;
++                store.write(owner, |tx| {
++                    map.put(tx, Directed(key), (blob, Text::new(format!("{key}"))?))
++                })?;
++                keys.push(key);
++                assert!(matches!(
++                    store.read(owner, |read| cursor.next(read)),
++                    Err(Error::StaleCursor)
++                ));
++                store = Store::open(store.into_memory())?;
++                store.read(owner, |read| {
++                    let root = map.meta(read)?.root.unwrap();
++                    assert_eq!(read.block_len(map.id(), root)?, NODE_BYTES as u64);
++                    let Node::Branch(children) = map.read_node(read, Link::Root(root))? else {
++                        panic!("root did not split")
++                    };
++                    let expected_tag = match step {
++                        1 => 0,
++                        2..=3 => 1,
++                        4..=7 => 2,
++                        8..=15 => 3,
++                        _ => BRANCH_TAG,
++                    };
++                    let target = if stride == 16 {
++                        children[0]
++                    } else {
++                        assert_eq!(children[0] & TAG_MASK, BRANCH_TAG);
++                        let Node::Branch(children) =
++                            map.read_node(read, Link::Child(children[0]))?
++                        else {
++                            panic!("private parent did not remain a branch")
++                        };
++                        children[0]
++                    };
++                    assert_eq!(target & TAG_MASK, expected_tag);
++                    for key in &keys {
++                        let (saved, text) = map.get(read, &Directed(*key))?.unwrap();
++                        assert_eq!(saved, blob);
++                        assert_eq!(text.as_str(), key.to_string());
++                    }
++                    assert_eq!(read.inbound_refs(blob.resource_id())?, keys.len() as u64);
++                    Ok(())
++                })?;
++            }
++            while store.read(owner, |read| map.len(read))? != 0 {
++                assert_eq!(store.write(owner, |tx| map.clear_step(tx, 1))?, 1);
++            }
++            store = Store::open(store.into_memory())?;
++            assert_eq!(
++                store.read(owner, |read| read.inbound_refs(blob.resource_id()))?,
++                0
++            );
++            store.write(owner, |tx| {
++                for key in &keys {
++                    map.put(tx, Directed(*key), (blob, Text::new("reused")?))?;
++                }
++                Ok(())
++            })?;
++            store.read(owner, |read| {
++                for key in &keys {
++                    assert_eq!(
++                        map.get(read, &Directed(*key))?.unwrap().1.as_str(),
++                        "reused"
++                    );
++                }
++                assert_eq!(read.inbound_refs(blob.resource_id())?, keys.len() as u64);
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn adaptive_nodes_support_varied_byte_keys_and_payload_widths() -> Result<()> {
++        use cdk_rsx_store::codec::BoundedBytes;
++        type Key = BoundedBytes<64>;
++        type Text = BoundedString<4096>;
++        for placement in [Storage::Retained, Storage::Stable] {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let owner = OwnerId(714);
++            let map = store.write(owner, |tx| {
++                tx.with_storage(placement, HashMap::<Key, Text>::new)
++            })?;
++            let keys: Vec<Key> = (0..129u16)
++                .map(|i| {
++                    let mut bytes = i.to_le_bytes().to_vec();
++                    bytes.resize(2 + usize::from(i) % 63, (i * 17) as u8);
++                    Key::new(bytes)
++                })
++                .collect::<Result<_>>()?;
++            store.write(owner, |tx| {
++                map.put(tx, Key::new([])?, Text::new("empty key")?)?;
++                for (i, key) in keys.iter().enumerate() {
++                    map.put(
++                        tx,
++                        key.clone(),
++                        Text::new("x".repeat([0, 63, 1024, 3000][i % 4]))?,
++                    )?;
++                }
++                Ok(())
++            })?;
++            store = Store::open(store.into_memory())?;
++            store.read(owner, |read| {
++                for (i, key) in keys.iter().enumerate() {
++                    assert_eq!(
++                        map.get(read, key)?.unwrap().as_str().len(),
++                        [0, 63, 1024, 3000][i % 4]
++                    );
++                }
++                assert_eq!(
++                    map.get(read, &Key::new([])?)?.unwrap().as_str(),
++                    "empty key"
++                );
++                Ok(())
++            })?;
++            store.write(owner, |tx| {
++                for key in &keys {
++                    assert!(map.remove(tx, key)?);
++                }
++                assert!(map.remove(tx, &Key::new([])?)?);
++                assert!(map.is_empty(tx)?);
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++    #[derive(Debug, PartialEq, Eq)]
++    struct SelectiveValue(u64);
++    impl Codec for SelectiveValue {
++        const SCHEMA: u64 = 0x4841_5348_5244_0001;
++        const MAX_SIZE: usize = 8;
++        const FIXED_SIZE: Option<usize> = Some(8);
++        const REFERENCE_DEPTH: Option<u32> = Some(0);
++        fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++            self.0.encode(out)
++        }
++        fn decode(bytes: &[u8]) -> Result<Self> {
++            let value = u64::decode(bytes)?;
++            if value == 999 {
++                return Err(Error::Codec("unselected value was decoded"));
++            }
++            Ok(Self(value))
++        }
++    }
++
++    #[test]
++    fn fused_point_reads_decode_only_the_matching_collision_value() -> Result<()> {
++        for placement in [Storage::Retained, Storage::Stable] {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let owner = OwnerId(715);
++            let map = store.write(owner, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let map = HashMap::<Colliding, SelectiveValue>::new(tx)?;
++                    map.put(tx, Colliding(1), SelectiveValue(11))?;
++                    map.put(tx, Colliding(2), SelectiveValue(999))?;
++                    map.put(tx, Colliding(3), SelectiveValue(33))?;
++                    Ok(map)
++                })
++            })?;
++            store = Store::open(store.into_memory())?;
++            store.read(owner, |read| {
++                assert_eq!(map.get(read, &Colliding(1))?, Some(SelectiveValue(11)));
++                assert_eq!(
++                    map.get_key_value(read, &Colliding(3))?.unwrap().1,
++                    SelectiveValue(33)
++                );
++                assert_eq!(map.get(read, &Colliding(4))?, None);
++                assert!(map.contains_key(read, &Colliding(2))?);
++                assert!(!map.contains_key(read, &Colliding(4))?);
++                assert!(matches!(
++                    map.get(read, &Colliding(2)),
++                    Err(Error::Codec("unselected value was decoded"))
++                ));
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn point_reads_cover_zero_width_references_and_large_fixed_values() -> Result<()> {
++        use crate::blob::Blob;
++        for placement in [Storage::Retained, Storage::Stable] {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let owner = OwnerId(716);
++            let (zero, references, wide, blob) = store.write(owner, |tx| {
++                tx.with_storage(placement, |tx| {
++                    let zero = HashMap::<(), ()>::new(tx)?;
++                    zero.put(tx, (), ())?;
++                    let blob = Blob::new(tx, b"selected payload")?;
++                    let references = HashMap::<Colliding, Blob>::new(tx)?;
++                    references.put(tx, Colliding(1), blob)?;
++                    references.put(tx, Colliding(2), blob)?;
++                    let wide = HashMap::<Colliding, [u8; 512]>::new(tx)?;
++                    wide.put(tx, Colliding(1), [7; 512])?;
++                    wide.put(tx, Colliding(2), [9; 512])?;
++                    Ok((zero, references, wide, blob))
++                })
++            })?;
++            store = Store::open(store.into_memory())?;
++            store.read(owner, |read| {
++                assert_eq!(zero.get(read, &())?, Some(()));
++                assert!(zero.contains_key(read, &())?);
++                assert_eq!(references.get(read, &Colliding(1))?, Some(blob));
++                assert_eq!(references.get(read, &Colliding(3))?, None);
++                assert_eq!(read.inbound_refs(blob.resource_id())?, 2);
++                assert_eq!(wide.get(read, &Colliding(1))?, Some([7; 512]));
++                assert_eq!(wide.get(read, &Colliding(2))?, Some([9; 512]));
++                assert_eq!(wide.get(read, &Colliding(3))?, None);
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++}

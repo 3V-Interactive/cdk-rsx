@@ -1,0 +1,8 @@
+{
+  "source_snapshot_sha256": "d86452ded345d75c5d3f47f5fe6ccb2ba702830112b55461e81759c486984d4d",
+  "source_files": 295,
+  "source_unchanged_during_build": true,
+  "wasm_sha256": "27e8545400dc1b2002fcae84fb742ba864282556f07a2665f9ebc4170ba4de1d",
+  "runtime_commit": "87e836c4",
+  "tool_commit": "ccfa6430"
+}

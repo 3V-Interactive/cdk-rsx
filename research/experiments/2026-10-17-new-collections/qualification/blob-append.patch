@@ -1,0 +1,12 @@
+--- a/bench/hash-map/src/service/qualification.rs
++++ b/bench/hash-map/src/service/qualification.rs
+@@ -77,7 +77,8 @@
+     assert_eq!(payloads.get(tx, &1)?.unwrap().as_ref(), &[3; 17]);
+     let blobs = HashMap::<u64, cdk_rsx_collections::blob::Blob>::new(tx)?;
+     let builder = BlobBuilder::create(tx, 64)?;
+-    builder.append(tx, &[19; 128])?;
++    builder.append(tx, &[19; 64])?;
++    builder.append(tx, &[19; 64])?;
+     let blob = builder.finish(tx)?;
+     blobs.put(tx, 1, blob)?;
+     blobs.put(tx, 2, blob)?;

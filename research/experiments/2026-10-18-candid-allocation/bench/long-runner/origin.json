@@ -1,0 +1,7 @@
+{
+  "source": "bench/app-scenarios/runner/src/main.rs",
+  "source_revision": "b8e099dcc9deb293cc38ff6d81f216e5cccb9bea",
+  "original_sha256": "fe5c44c472fc55a2525740adec1628c07063db886ae10ea955106a0bce14f161",
+  "scope": "Host-only long qualification. 1,024 calls from the same permutation and field formulas; original32 trace is the prefix. Only distributed traces run. Inspection chunks stay outside measured intervals. Canister artifacts unchanged.",
+  "new_sha256": "7ed47208333f83bdc119038062fa4a55a67f6f7def08f544828bc144d83b18ab"
+}

@@ -1,0 +1,11 @@
+{
+  "kinds": [
+    "native-map"
+  ],
+  "mode": "consecutive",
+  "sizes": [
+    100
+  ],
+  "status": "running",
+  "trials": 1
+}

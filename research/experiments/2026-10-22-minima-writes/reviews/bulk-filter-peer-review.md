@@ -1,0 +1,29 @@
+# Bulk Memento / Aeris source peer review
+
+Read-only review of clean `filters-bulk` at `c40b3b8b`, based on C `d524ceb0`: Memento `b3f20814`, Aeris `d5031c7f`, private mode-one fixture `c40b3b8b`. No edits, builds, PIC runs or child agents. The author reports passing final native screens (13 Memento, 16 Aeris/faults and the focused mode-one pipeline test); this reviewer did not rerun them.
+
+**No established correctness defect found.** The additive bulk methods do not edit scalar methods, existing decoders, encoders or publishers, so their source scopes are separate from the selected scalar Memento changes. Parent owns actual cherry-pick/compile/IC qualification.
+
+## Result, rejection and publication rules
+
+- Both APIs bound input/results to 1,024 keys before source/persistent mutation and return one result per input. A configured max-key limit produces Full for that input and all later insertions once admitted count reaches the limit. Input order is retained.
+- Memento stages decoded runs once, preserves every colliding occurrence, and checks every proposed intermediate image size. Its compressed count exactly matches `encode_boxes`: two endpoint slots, base-(2^r-1) digits and digits-1 sentinels, then inner mementos packed at width r+f. The zero-fingerprint / r<2 / n<=2 cases use the original uncompressed length. Canonical positioning, displacement and 95% nominal load tests match the encoder. A failed input removes one equal stored occurrence from the proposal; equal duplicates are indistinguishable and multiplicity is restored. Empty boxes/runs are cleaned up. Later inputs are still attempted, including compressed success after an earlier Full.
+- Aeris stages its sorted keepsakes, reuses stored identities exactly like scalar insertion and increments the admitted-key count when distinct exact keys collide with an existing complete stored identity. New prefixes use the same extension quanta and overlap checks; exhausted extension returns FingerprintLimit for that input. A failed size/displacement/load check removes precisely its newly inserted memento or new keepsake. `bulk_fits_boxes` matches encoder bit/slot counts and canonical placement.
+- Normal read/decode, backing validation, overflow/capacity and final encoding errors occur before the sole publication. Proposed arrays/maps are transient next state, not undo images. The shared publishers use `expect` on allocation and every write: a late provider fault traps and IC rollback owns recovery. Descriptor len/used_slots changes follow publication. No transient byte loan crosses an await. A native caller must discard/restore an aborted image, as before.
+- Arithmetic is bounded by immutable configuration: at most 2^20 admitted keys, bounded fingerprint widths/geometry and at most 1,024 new inputs. Successful insertion increments cannot overflow u64. Decoded Memento multiplicity equals len before deletion, so successful removals cannot underflow it. Aeris exact backing length equals len and the unique remaining-key set bounds removals, protecting its count and per-identity decrements.
+
+## Aeris authoritative backing / duplicate deletion
+
+`remove_known_present_many` accepts the complete exact backing **before** the batch and validates it once using the existing validator: correct total length and bound, no duplicate exact keys, correct fingerprints, and exact deduplicated stored mementos. It builds counts keyed by `(fingerprint,memento)` for every exact key, while a separate remaining exact-key set decides per-input success. Thus an absent requested key or the second request for an already removed key returns false; neither is authorized by a filter positive. A shared stored identity remains until its last exact key is removed. When the count reaches zero, its memento/empty keepsake is removed from the proposal. These results match scalar calls whose complete backing is updated after each successful removal. The application commits its exact-set removals only after the batch succeeds, synchronously.
+
+The new native comparison covers reverse-order removal plus a repeated final key and invalid incomplete backing without publication. Existing shared-identity tests also describe the scalar contract. No repeated exact backing key is silently normalized: validation rejects it before the set is built.
+
+## Private mode-one comparison scope
+
+Baseline mode one previously ignored the flag for Memento/Aeris and executed scalar insertion/removal. Candidate mode one prepares the same unique key sequence, performs the same n admitted insertions, n positive membership checks and n successful removals, followed by Memento’s n final negative checks or Aeris’s unchanged separate probe/refinement work, checksum/count checks and owner retirement. Public report fields and final empty state are preserved; n is inside the new batch bound for all fixture cases.
+
+The candidate moves **all positive queries before the deletion batch**, whereas the baseline interleaves each positive query with its removal. This is equivalent logical complete work, but not an identical intermediate query-state or I/O trace: candidate positive queries see a full filter and baseline queries see a shrinking one. Any recorded gain is the complete new bulk pipeline, including this query ordering, preparation, final encoding and output allocation. It is not an isolated mutation-kernel comparison. No query or removal was omitted.
+
+## Coverage limit
+
+The new methods reuse the trapping publishers and source staging is sound, but `range_filter_fault_tests.rs` does not directly invoke these new bulk entry points. Existing late-fault tests exercise their shared scalar publishers. A direct bulk preflight read fault and late publication fault would strengthen runtime evidence for the new entry points; this is a coverage gap, not an established source bug or a request for another reviewer build. Parent and author were informed.

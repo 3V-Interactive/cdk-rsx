@@ -1,0 +1,18 @@
+{
+  "scope": "Reused qualified baseline artifact, live README-only path mismatch restored from its exact saved source archive; no executable or compiled source bytes replaced",
+  "originalManifest": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/nyxus/manifest.json",
+  "originalManifestSha256": "a3326ca603d63ff2949a3fcf19da2e87200f9da35012df9597a6a0586a954feb",
+  "originalWasmSha256": "3545d06da4cab6272b0ee8b3668e72da8b4a7b6f155378ce9c7fb6e2b4acce4c",
+  "sourceArchiveSha256": "d286e690f737bfa0f430fb2642ac522a67c5ee0c5804ba74a261484db98d13b9",
+  "originalRecordsVerified": 12269,
+  "changedLivePaths": [
+    "/srv/shared/code/icrustmem/ver1/canisters/candid-probe/README.md"
+  ],
+  "restoredRecord": {
+    "oldPath": "/srv/shared/code/icrustmem/ver1/canisters/candid-probe/README.md",
+    "path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/experiment/minima-payloads/baseline-frozen/source/candid-probe/README.md",
+    "bytes": 1588,
+    "sha256": "42d4642aae5ab20f8d633e4e71779e23499ef1312811a1212c025b67f625c315"
+  },
+  "adaptedManifestSha256": "ff42ebc7606a5b97cb65d8f817bc0b41b0147b42bb0635355f5baed8a9b8103f"
+}

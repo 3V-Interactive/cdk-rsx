@@ -1,0 +1,53 @@
+{
+  "artifact_source_commit": "5f10566",
+  "final_harness_commit": "fbf0ca8b0f263fa0a6a046b8708e77c5092e0c32",
+  "source_and_artifact_manifests_verified_before_and_after_run": true,
+  "harness_sha256": {
+    "ver1/tests/apps/src/main.rs": "e957cbb9e17dbe7cc041b59caca6322f0d3357446ac2fc7fb4d1d16d7923bd1f",
+    "ver1/tests/apps/src/async_probe.rs": "d8910ce49c033ecb7bf5f20ebe354169beb4746967bb3c8af3cdf71ad3b268fb",
+    "ver1/tests/apps/Cargo.toml": "359de6082c5e4ace8a1fce566e420ac31f6252dbc912c2e14cea2a33338e7b87",
+    "ver1/tests/apps/Cargo.lock": "158e87060937d04a60494dbb94858cd5b704c316a562f9580e4525f30c416298"
+  },
+  "server": "PocketIC16.0.0",
+  "status": "passed",
+  "wasm_target": "wasm32-unknown-unknown",
+  "artifact_reuse_note": "Canister sources and exact ten Wasms stayed unchanged after canonical build; only host runner lock/assertions changed for final run.",
+  "raw_memory_fixture": {
+    "status": "compiled and final-artifact validated; not installed in this campaign",
+    "wasm_bytes": 1510619,
+    "sha256": "56f86cf3367d8e639ad0ddcef51003b3b4582689f656641110c93b1ea2b44fbb",
+    "profile": {
+      "active_data_segments": 2,
+      "address_limit": 4294967296,
+      "bootstrap_address": 16777216,
+      "durable_begin": 16777216,
+      "heap_base": 1077296,
+      "memory64": false,
+      "platform_format": 1,
+      "pointer_width": 32,
+      "profile": "icrustmem-retained-wasm32-v1",
+      "stack_bytes": 1048576,
+      "startup": "guard-bootstrap-then-passive-reinitialize-runtime-zone",
+      "static_limit": 2097152,
+      "transient_begin": 2097152,
+      "transient_end": 16777216,
+      "upgrade_option": "wasm_memory_persistence=keep",
+      "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+    }
+  },
+  "exact_artifact_archive": "ver1/target/ic-apps-wasm32",
+  "artifact_manifest_archive_replay": "Replace target/ic-apps/ prefix by target/ic-apps-wasm32/ when checking SHA256SUMS after the paired64build.",
+  "host_driver_sha256": "977e91fb30c4d4ed7da5abba8c21af5b2230922d31984133286ab5dc742a7417",
+  "server_binary": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "independent_ic_review": {
+    "status": "passed",
+    "source_hashes_verified": 382,
+    "artifact_hashes_verified": 41,
+    "all10_actual_wasm_profiles_checked": true,
+    "harness_receipt_and_report_hashes_checked": true,
+    "generated_lifecycle_query_mutation_and_rollback_receipts_reviewed": true
+  }
+}

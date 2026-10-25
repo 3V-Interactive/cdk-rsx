@@ -1,0 +1,29 @@
+{
+  "base_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/map/slots.rs": {
+      "before_sha256": "f0a9504efffaa08ff887774392f2ed18790b9d57d9acd99a610843f4a093b515",
+      "candidate_sha256": "0fec80083d09b7aa7cb0910086af387a8fc33d6bb2992bf66aed696b430aefbe"
+    },
+    "ver1/crates/cdk-rsx-collections/src/map/tests.rs": {
+      "before_sha256": "334fd0be6f94e77c44dbab8256e322b84de79e3564b50e2a3b579f7afb245062",
+      "candidate_sha256": "d8ddbf41174f20b7b20399e19b68dda2afde6b3aa63efd2c3cb54bb52bf50eff"
+    },
+    "ver1/crates/cdk-rsx-collections/src/map.rs": {
+      "before_sha256": "cf3d7aca969ee57783a213256b52cb308e9b0ab6256e0daf0fcd9d37974f88c4",
+      "candidate_sha256": "88d803af66a42ebeac168ab794a87a4fd3ac057e996c80adc92251b745352445"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/map_scan_windows.rs": {
+      "before_sha256": "f0de8ea9967bdc6e3ae9384310ae08e0098565dea111b101633598e6f175e8f7",
+      "candidate_sha256": "e4f0761d4bb04d735e2cc22a630f28aac428a6fc5105d5ebf3127be48821bde7"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": {
+      "before_sha256": "091e68d1668874f58a7f749331b76698c8959df63076e973f81f76f10c0d451c",
+      "candidate_sha256": "4e977107478b192218b469c4bca629de7d7d0c3ad83cf2d2022fb502bb4f2f87"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "before_sha256": "4155f43c6118bddc479812f6805f7f78b62151476925de2d36b9c2e6214fdaf0",
+      "candidate_sha256": "a8fcfcf3d05c9a8a6ce3af74d2cac827ea403f311075ecfa7a676e835346c088"
+    }
+  }
+}

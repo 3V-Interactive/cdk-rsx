@@ -1,0 +1,8 @@
+{
+  "run": "bench/results/2026-10-17-024446",
+  "expected_cohorts": 52,
+  "expected_samples": 1960,
+  "trial_count": 1,
+  "mode": "exploratory standalone screen",
+  "log": "research/artifacts/2026-10-17-round3/allocator-lean-release/screen.log"
+}

@@ -1,0 +1,8 @@
+{
+  "status": "superseded, not selected",
+  "reason": "generic padding safety corrected with fully initialized staging buffer, but singleton Node scalar and replacement phases regress 5-11% in final sample",
+  "all_collections_gate": "551 pass,87 groups,0fail/ignored",
+  "binary_sha256": "f1ef75e84f5e43e95cd52d4337bf89fffd07f10ac9a59eb565713f22736899af",
+  "binary_archive": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/reactor-read/rrt/tmp/takt-head-slots/artifacts/stack-staging-screen.bin",
+  "next": "direct scoped V::write into already initialized private slot plus revision-only publication using existing collection-author APIs"
+}

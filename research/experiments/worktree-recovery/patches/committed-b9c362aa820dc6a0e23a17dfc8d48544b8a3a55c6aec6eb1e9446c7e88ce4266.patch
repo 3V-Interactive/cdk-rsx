@@ -1,0 +1,559 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map.rs b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+index f2e9aea2247421c20de308f78a6dcbbc23bf12a0..abb42a1e74ad7c72cf0c3f55702bdae9d7666ce1 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+@@ -1008,13 +1008,15 @@ impl<'a, K: Retained + Ord, V: Retained> MapWriter<'a, K, V> {
+         mut bytes: RegionMut<'a>,
+         root_offset: usize,
+         root_len: usize,
++        header: Header,
+         additional: usize,
+     ) -> Result<Self> {
+-        let header = Header::read::<K, V>(
+-            bytes
+-                .get(root_offset..root_offset.checked_add(root_len).ok_or(Error::Bounds)?)
+-                .ok_or(Error::Bounds)?,
+-        )?;
++        // Reservation already decoded the current header and completed growth.
++        // Keep only decoded facts across that work; acquire the byte capability
++        // and check its exact root window after all allocations have finished.
++        bytes
++            .get(root_offset..root_offset.checked_add(root_len).ok_or(Error::Bounds)?)
++            .ok_or(Error::Bounds)?;
+         let base = bytes.as_mut_ptr();
+         let directory = base.wrapping_add(root_offset);
+         let max_len = header
+@@ -1031,8 +1033,12 @@ impl<'a, K: Retained + Ord, V: Retained> MapWriter<'a, K, V> {
+             marker: PhantomData,
+         })
+     }
+-    fn buffer(bytes: &'a mut [u8], directory: &'a mut [u8], additional: usize) -> Result<Self> {
+-        let header = Header::read::<K, V>(directory)?;
++    fn buffer(
++        bytes: &'a mut [u8],
++        directory: &'a mut [u8],
++        header: Header,
++        additional: usize,
++    ) -> Result<Self> {
+         let max_len = header
+             .len
+             .checked_add(additional as u64)
+@@ -1658,7 +1664,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+         store: &mut (impl StoreWrite + ?Sized),
+         additional: usize,
+         contract: TreeContract,
+-    ) -> Result<(BlockId, usize)> {
++    ) -> Result<(BlockId, usize, Header)> {
+         let mut meta = self.meta_for(store, contract)?;
+         let old = meta.root.ok_or(Error::Corrupt("retained map root"))?;
+         let mut saved = None;
+@@ -1673,7 +1679,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+                 .expect("admitted pool capacity")
+         });
+         if segments == old_segments {
+-            return Ok((old, old_len));
++            return Ok((old, old_len, header));
+         }
+         let root_len = directory_bytes(*segments.iter().max().unwrap())?;
+         let block = if root_len > old_len {
+@@ -1706,7 +1712,6 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+             for &(offset, address) in &addresses {
+                 bytes[offset..offset + 8].copy_from_slice(&address.to_le_bytes());
+             }
+-            header.save(bytes);
+             Ok(())
+         })?;
+         if block != old {
+@@ -1714,7 +1719,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+             store.set_meta(self.id, meta)?;
+             store.free(self.id, old)?;
+         }
+-        Ok((block, root_len.max(old_len)))
++        Ok((block, root_len.max(old_len), header))
+     }
+     /// Reserve for `additional` net new entries before borrowing. This session
+     /// enforces that length bound and never relocates memory while borrowed.
+@@ -1733,7 +1738,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+         contract: TreeContract,
+         f: impl FnOnce(&mut MapWriter<'_, K, V>) -> Result<R>,
+     ) -> Result<R> {
+-        let (block, root_len) = self.reserve_for(store, additional, contract)?;
++        let (block, root_len, header) = self.reserve_for(store, additional, contract)?;
+         let root_offset = usize::try_from(block.payload_address()?).map_err(|_| Error::Capacity)?;
+         let mut f = Some(f);
+         let mut out = None;
+@@ -1743,7 +1748,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+         // The exclusive callback cannot grow/free memory and no pointer escapes.
+         unsafe {
+             store.with_retained_arena_mut(self.id, &mut |bytes| {
+-                let mut writer = MapWriter::new(bytes, root_offset, root_len, additional)?;
++                let mut writer = MapWriter::new(bytes, root_offset, root_len, header, additional)?;
+                 let result = f.take().expect("single retained callback")(&mut writer)?;
+                 changes = Some(writer.finish());
+                 out = Some(result);
+@@ -1939,8 +1944,8 @@ impl<K: Retained + Ord, V: Retained> Buffer<K, V> {
+             header.capacity[pool] = Layout::<K, V>::capacity(pool, segments[pool])
+                 .expect("reserved pool capacity") as u32;
+         }
+-        header.save(&mut self.directory);
+-        let mut writer = MapWriter::buffer(&mut self.bytes, &mut self.directory, additional)?;
++        let mut writer =
++            MapWriter::buffer(&mut self.bytes, &mut self.directory, header, additional)?;
+         let result = f(&mut writer);
+         writer.finish();
+         result
+@@ -2219,8 +2224,9 @@ mod safety_tests {
+         let mut map = Buffer::<u64, u64>::new();
+         map.with_writer(1, |w| w.insert(1, 2)).unwrap();
+         map.bytes[HEIGHT_OFFSET] = 1; // A leaf cannot have a branch height.
++        let header = Header::read::<u64, u64>(&map.directory).unwrap();
+         let mut writer =
+-            MapWriter::<u64, u64>::buffer(&mut map.bytes, &mut map.directory, 0).unwrap();
++            MapWriter::<u64, u64>::buffer(&mut map.bytes, &mut map.directory, header, 0).unwrap();
+         writer.free(writer.header.root);
+     }
+ 
+@@ -2371,7 +2377,9 @@ mod safety_tests {
+         let mut map = Buffer::<u64, u64>::new();
+         map.with_writer(1, |w| w.insert(1, 2)).unwrap();
+         map.bytes[..4].fill(0);
+-        let writer = MapWriter::<u64, u64>::buffer(&mut map.bytes, &mut map.directory, 0).unwrap();
++        let header = Header::read::<u64, u64>(&map.directory).unwrap();
++        let writer =
++            MapWriter::<u64, u64>::buffer(&mut map.bytes, &mut map.directory, header, 0).unwrap();
+         writer.extreme(0, false);
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+index 6755f978c91a8c98194b75401e6a7a37dbde71f8..c5ae26d8f7afbeefe0e11c70f4f538554b7cce13 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+@@ -164,35 +164,37 @@ impl<K: Retained + Ord, V: Retained> IndirectMap<K, V> {
+         })
+     }
+     pub fn put(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<()> {
+-        self.assign(write, key, next, true, |_| ())
++        self.assign::<false, _>(write, key, next, true, |_, _| ())
+     }
+     pub fn insert(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<Option<V>> {
+-        self.assign(write, key, next, true, |old| old)
++        self.assign::<true, _>(write, key, next, true, |_, old| old)
+     }
+     /// Replace an existing key only. A missing key returns false and is never
+     /// recreated by an operation holding an older detached application value.
+     pub fn replace(self, write: &mut dyn StoreWrite, key: K, next: V) -> Result<bool> {
+-        self.assign(write, key, next, false, |old| old.is_some())
++        self.assign::<false, _>(write, key, next, false, |existed, _| existed)
+     }
+-    // Choose the result inside the mutation so put/replace do not return a
+-    // discarded wide previous value across its callback boundary.
+-    fn assign<R>(
++    // Read a previous slot only when the caller needs its value or its compiled
++    // owning graph needs comparison. Ref-free put/replace never lift that copy.
++    fn assign<const RETURN_PREVIOUS: bool, R>(
+         self,
+         write: &mut dyn StoreWrite,
+         key: K,
+         next: V,
+         insert_missing: bool,
+-        output: impl FnOnce(Option<V>) -> R,
++        output: impl FnOnce(bool, Option<V>) -> R,
+     ) -> Result<R> {
+         mutation(write, |write| {
+             let () = Self::VALIDATE;
+             let index = self.index();
+             let address = index.with_reader_for(write, Self::contract(), |r| Ok(r.get(&key)))?;
+             if address.is_none() && !insert_missing {
+-                return Ok(output(None));
++                return Ok(output(false, None));
+             }
+             let mut changes = ReferenceChanges::default();
+-            let previous = if let Some(address) = address {
++            let previous = if let Some(address) = address
++                && (RETURN_PREVIOUS || V::REFERENCE_DEPTH != Some(0))
++            {
+                 // SAFETY: no mutation/free between current-index lookup/read.
+                 let previous = unsafe { self.value(write, address)? };
+                 changes.replace(&previous, &next);
+@@ -231,7 +233,10 @@ impl<K: Retained + Ord, V: Retained> IndirectMap<K, V> {
+             // a revision. An empty checked batch performs that explicit tail,
+             // using Store's current descriptor and checked revision increment.
+             write.write_blocks(self.id, &[], None)?;
+-            Ok(output(previous))
++            Ok(output(
++                address.is_some(),
++                if RETURN_PREVIOUS { previous } else { None },
++            ))
+         })
+     }
+     pub fn remove(self, write: &mut dyn StoreWrite, key: &K) -> Result<Option<V>> {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs b/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
+index 364e1f8586a3b1f3dba27acaeaf4ca5473704233..3ab16d9da5b3897c36635d56fb4f99e42b548e99 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
+@@ -9,9 +9,81 @@ use cdk_rsx_store::{
+     Bindings, Codec, Error, MemoryContract, Native, Persistent, ResourceId, Result, Retained,
+     Store, StoreRead, StoreWrite, VecMemory,
+ };
+-use core::ops::Bound::{Excluded, Included, Unbounded};
++use core::{
++    cell::Cell,
++    ops::Bound::{Excluded, Included, Unbounded},
++};
+ 
+ const MAX_BODY: usize = 2_000_000;
++
++#[repr(transparent)]
++#[derive(Clone, Copy)]
++struct ReadCounted([u64; 192]);
++thread_local! {
++    static SLOT_READS: Cell<usize> = const { Cell::new(0) };
++}
++// SAFETY: an array of integers has no padding, invalid bit patterns, pointers,
++// references or drop behavior. Reads only observe the admitted slot; the counter
++// records how many full values an operation materializes in this test.
++unsafe impl Retained for ReadCounted {
++    const ABI: cdk_rsx_store::codec::ContractId = <[u64; 192] as Retained>::ABI;
++    unsafe fn read(source: *const u8) -> Self {
++        SLOT_READS.set(SLOT_READS.get() + 1);
++        Self(unsafe { <[u64; 192] as Retained>::read(source) })
++    }
++    unsafe fn write(self, target: *mut u8) {
++        unsafe { self.0.write(target) }
++    }
++}
++#[derive(Persistent)]
++struct ReadCountedRoot {
++    values: IndirectMap<u32, ReadCounted>,
++}
++impl MemoryContract for ReadCountedRoot {
++    const VERSION: u32 = 1;
++}
++
++#[test]
++fn ref_free_put_and_replace_skip_old_wide_slot_but_insert_returns_it() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let root = Module::create(&mut store, |write| {
++        let values = IndirectMap::new(write)?;
++        values.put(write, 7, ReadCounted([1; 192]))?;
++        Ok(ReadCountedRoot { values })
++    })?;
++    SLOT_READS.set(0);
++    root.update(&mut store, |write, saved| {
++        saved.values.put(write, 7, ReadCounted([2; 192]))?;
++        assert!(saved.values.replace(write, 7, ReadCounted([3; 192]))?);
++        assert!(!saved.values.replace(write, 8, ReadCounted([4; 192]))?);
++        assert_eq!(SLOT_READS.get(), 0);
++        assert_eq!(saved.values.get(write, &7)?.unwrap().0, [3; 192]);
++        assert_eq!(SLOT_READS.get(), 1);
++        let previous = saved
++            .values
++            .insert(write, 7, ReadCounted([5; 192]))?
++            .unwrap();
++        assert_eq!(previous.0, [3; 192]);
++        assert_eq!(SLOT_READS.get(), 2);
++        assert!(
++            saved
++                .values
++                .insert(write, 9, ReadCounted([6; 192]))?
++                .is_none()
++        );
++        assert_eq!(SLOT_READS.get(), 2);
++        Ok(())
++    })?;
++    store = Store::open(store.into_memory())?;
++    let root = Module::<ReadCountedRoot>::open(&store)?;
++    root.update(&mut store, |write, saved| {
++        assert_eq!(saved.values.remove(write, &7)?.unwrap().0, [5; 192]);
++        assert_eq!(saved.values.get(write, &9)?.unwrap().0, [6; 192]);
++        assert_eq!(saved.values.len(write)?, 1);
++        Ok(())
++    })
++}
++
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+ struct Head {
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 3828549585fee484e8545f7bb42273d13ac2bf99..ba610429a769558ab97f33594c8a0837096a5391 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -9,7 +9,6 @@ use crate::memory::{RetainedRegion, RetainedRegionMut};
+ 
+ use crate::memory::{Memory, Storage};
+ use crate::{Error, Result, StoreId};
+-mod control;
+ mod directory;
+ mod graph;
+ mod placement;
+@@ -22,7 +21,6 @@ pub use pool::{MAX_PRIVATE_SLOT, PRIVATE_SLOT_ALIGNMENT};
+ use std::cell::RefCell;
+ use std::collections::{BTreeMap, BTreeSet, VecDeque};
+ use std::num::NonZeroU64;
+-use std::rc::Rc;
+ use std::sync::atomic::{AtomicU64, Ordering};
+ 
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+@@ -1394,7 +1392,6 @@ pub struct Store<M: Memory> {
+     // Append-only geometry admitted once at open and updated by arena growth.
+     // Allocation liveness is mutable and remains independently checked.
+     arena_counts: [u64; 2],
+-    controls: RefCell<control::ControlCache>,
+     write_descriptors: DescriptorCache,
+ }
+ /// An immutable command-local view. Header caches cannot outlive this borrow.
+@@ -1610,7 +1607,6 @@ impl<M: Memory> Store<M> {
+             origin_session: new_origin_session(&NEXT_ORIGIN_SESSION),
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+-            controls: RefCell::new(control::ControlCache::default()),
+             write_descriptors: DescriptorCache::default(),
+             arena_counts: [0; 2],
+         })
+@@ -1626,7 +1622,6 @@ impl<M: Memory> Store<M> {
+             origin_session: new_origin_session(&NEXT_ORIGIN_SESSION),
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+-            controls: RefCell::new(control::ControlCache::default()),
+             write_descriptors: DescriptorCache::default(),
+             arena_counts: [0; 2],
+         };
+@@ -1839,18 +1834,6 @@ impl<M: Memory> Store<M> {
+         self.write_descriptors = DescriptorCache::default();
+     }
+ 
+-    // Only descriptors and admitted current-root headers enter this cache.
+-    // Payloads are borrowed directly; no backing pointer survives its scope.
+-    fn control_bytes(&self, offset: u64, len: usize) -> Result<Rc<[u8]>> {
+-        if let Some(bytes) = self.controls.borrow().get(offset, len) {
+-            return Ok(bytes);
+-        }
+-        let mut bytes = vec![0; len];
+-        self.memory.read(offset, &mut bytes)?;
+-        let bytes: Rc<[u8]> = bytes.into();
+-        self.controls.borrow_mut().insert(offset, bytes.clone());
+-        Ok(bytes)
+-    }
+     fn check_identity(&self, id: ResourceId) -> Result<()> {
+         if id.store_id() != self.id {
+             Err(Error::WrongStore)
+@@ -1897,7 +1880,10 @@ impl<M: Memory> Store<M> {
+         Ok(offset + BLOCK_HEADER + (slot % SLOTS_PER_PAGE) * DESC_SIZE)
+     }
+     fn descriptor_slot(&self, slot: u64) -> Result<Descriptor> {
+-        let bytes = self.control_bytes(self.desc_offset(slot)?, DESC_SIZE as usize)?;
++        // Fixed metadata needs no heap workspace or second cache beneath the
++        // checked descriptor table, including on a copying backend.
++        let mut bytes = [0; DESC_SIZE as usize];
++        self.memory.read(self.desc_offset(slot)?, &mut bytes)?;
+         Descriptor::decode(&bytes)
+     }
+     fn descriptor(
+@@ -2180,14 +2166,9 @@ impl<M: Memory> Store<M> {
+         // allocation start. It does not prove the current header's contents.
+         let b = if live_root {
+             let arena = self.arena(id.offset)?;
+-            if storage == Storage::Retained {
+-                let bytes = self.control_bytes(id.offset, BLOCK_HEADER as usize)?;
+-                self.decode_block(id.offset, arena, &bytes)?
+-            } else {
+-                let mut bytes = [0; BLOCK_HEADER as usize];
+-                self.memory.read(id.offset, &mut bytes)?;
+-                self.decode_block(id.offset, arena, &bytes)?
+-            }
++            let mut bytes = [0; BLOCK_HEADER as usize];
++            self.memory.read(id.offset, &mut bytes)?;
++            self.decode_block(id.offset, arena, &bytes)?
+         } else {
+             self.raw_block(id.offset)?
+         };
+@@ -2872,7 +2853,6 @@ impl<M: Memory> Write<'_, M> {
+     }
+     fn write(&mut self, offset: u64, bytes: &[u8]) -> Result<()> {
+         self.store.memory.write(offset, bytes)?;
+-        self.store.controls.get_mut().patch(offset, bytes);
+         Ok(())
+     }
+     fn u64(&mut self, offset: u64, value: u64) -> Result<()> {
+@@ -3385,10 +3365,6 @@ impl<M: Memory> Write<'_, M> {
+         // allocations remain valid across release, coalescing and reuse.
+         self.block_reads.get_mut().remove(&(b.resource, id));
+         self.object_reads.get_mut().remove(&b.resource);
+-        self.store
+-            .controls
+-            .get_mut()
+-            .discard(id.offset, (MIN_BLOCK << b.order) as usize);
+         self.live_start(id.offset, false)?;
+         self.sub_counters(H_BLOCKS, 1, MIN_BLOCK << b.order)?;
+         if b.group.is_some() {
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/control.rs b/ver1/crates/cdk-rsx-store/src/storage/control.rs
+deleted file mode 100644
+index 52c3597cf3e9003fb195fc25f633b9484588e20f..0000000000000000000000000000000000000000
+--- a/ver1/crates/cdk-rsx-store/src/storage/control.rs
++++ /dev/null
+@@ -1,147 +0,0 @@
+-//! Bounded copies of descriptor/header metadata, never resource payloads.
+-//! Managed metadata writes patch overlapping copies.
+-use std::rc::Rc;
+-
+-const MAX_ENTRIES: usize = 32;
+-
+-#[derive(Default)]
+-pub(super) struct ControlCache {
+-    entries: Vec<(u64, Rc<[u8]>)>,
+-    victim_after: u64,
+-    start: u64,
+-    end: u64,
+-}
+-impl ControlCache {
+-    pub fn get(&self, offset: u64, len: usize) -> Option<Rc<[u8]>> {
+-        let index = self
+-            .entries
+-            .binary_search_by_key(&offset, |entry| entry.0)
+-            .ok()?;
+-        let bytes = &self.entries[index].1;
+-        (bytes.len() == len).then(|| bytes.clone())
+-    }
+-    pub fn insert(&mut self, offset: u64, bytes: Rc<[u8]>) {
+-        // Empty reads need no cache entry and must not create a duplicate start
+-        // beside an existing nonempty range.
+-        if bytes.is_empty() {
+-            return;
+-        }
+-        // Sorted, disjoint control ranges. Replacing a root's size cannot leave
+-        // contradictory partial copies behind.
+-        self.discard(offset, bytes.len());
+-        while self.entries.len() >= MAX_ENTRIES {
+-            let index = self
+-                .entries
+-                .partition_point(|entry| entry.0 < self.victim_after);
+-            let index = if index == self.entries.len() {
+-                0
+-            } else {
+-                index
+-            };
+-            let (address, _) = self.entries.remove(index);
+-            self.victim_after = address + 1;
+-        }
+-        let index = self.entries.partition_point(|entry| entry.0 < offset);
+-        self.entries.insert(index, (offset, bytes));
+-        self.update_bounds();
+-    }
+-    fn update_bounds(&mut self) {
+-        self.start = self.entries.first().map_or(0, |entry| entry.0);
+-        self.end = self
+-            .entries
+-            .last()
+-            .map_or(0, |(start, bytes)| start + bytes.len() as u64);
+-    }
+-    fn first_overlap(&self, offset: u64) -> usize {
+-        self.entries
+-            .partition_point(|(start, bytes)| start + bytes.len() as u64 <= offset)
+-    }
+-    pub fn discard(&mut self, offset: u64, len: usize) {
+-        let end = offset + len as u64;
+-        let first = self.first_overlap(offset);
+-        let count = self.entries[first..].partition_point(|entry| entry.0 < end);
+-        self.entries.drain(first..first + count);
+-        self.update_bounds();
+-    }
+-    pub fn patch(&mut self, offset: u64, bytes: &[u8]) {
+-        let end = offset + bytes.len() as u64;
+-        // Stable payloads and unrelated retained bytes skip index traversal.
+-        if offset >= self.end || end <= self.start {
+-            return;
+-        }
+-        let first = self.first_overlap(offset);
+-        for (start, cached) in &mut self.entries[first..] {
+-            if *start >= end {
+-                break;
+-            }
+-            let from = (*start).max(offset);
+-            let to = (*start + cached.len() as u64).min(end);
+-            Rc::make_mut(cached)[(from - *start) as usize..(to - *start) as usize]
+-                .copy_from_slice(&bytes[(from - offset) as usize..(to - offset) as usize]);
+-        }
+-    }
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-
+-    #[test]
+-    fn copies_follow_overlapping_writes_without_exposing_mutable_snapshots() {
+-        let mut cache = ControlCache::default();
+-        cache.insert(100, Rc::from([1u8; 16]));
+-        cache.insert(116, Rc::from([2u8; 16]));
+-        cache.insert(100, Rc::from([]));
+-        assert_eq!(cache.entries.len(), 2);
+-        assert_eq!(&*cache.get(100, 16).unwrap(), &[1; 16]);
+-        let old = cache.get(100, 16).unwrap();
+-        cache.patch(108, &[3; 16]);
+-        assert_eq!(&*old, &[1; 16]);
+-        assert_eq!(&cache.get(100, 16).unwrap()[8..], &[3; 8]);
+-        assert_eq!(&cache.get(116, 16).unwrap()[..8], &[3; 8]);
+-        cache.insert(108, Rc::from([4u8; 16]));
+-        assert!(cache.get(100, 16).is_none());
+-        assert!(cache.get(116, 16).is_none());
+-        assert_eq!((cache.start, cache.end), (108, 124));
+-        cache.patch(0, &[9; 16]);
+-        cache.patch(1 << 63, &[9; 16]);
+-        assert_eq!(&*cache.get(108, 16).unwrap(), &[4; 16]);
+-        cache.discard(108, 8);
+-        assert_eq!((cache.start, cache.end), (0, 0));
+-        for n in 0..100 {
+-            cache.insert(1000 + n * 256, Rc::from(vec![0; 224]));
+-            assert!(cache.entries.len() <= MAX_ENTRIES);
+-        }
+-    }
+-
+-    #[test]
+-    fn bounded_index_matches_backing_across_overlaps_gaps_and_eviction() {
+-        let mut cache = ControlCache::default();
+-        let mut backing = [0u8; 4096];
+-        let mut seed = 17u64;
+-        for step in 0..1200u64 {
+-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+-            let offset = (seed as usize >> 8) % 4000;
+-            let len = ((seed >> 32) as usize % 64) + 1;
+-            match step % 5 {
+-                0 | 1 => cache.insert(offset as u64, Rc::from(&backing[offset..offset + len])),
+-                2 => {
+-                    backing[offset..offset + len].fill(step as u8);
+-                    cache.patch(offset as u64, &backing[offset..offset + len]);
+-                }
+-                _ => cache.discard(offset as u64, len),
+-            }
+-            assert!(cache.entries.len() <= MAX_ENTRIES);
+-            for (start, bytes) in &cache.entries {
+-                let start = *start as usize;
+-                assert_eq!(&**bytes, &backing[start..start + bytes.len()]);
+-            }
+-            assert!(
+-                cache
+-                    .entries
+-                    .windows(2)
+-                    .all(|pair| { pair[0].0 + pair[0].1.len() as u64 <= pair[1].0 })
+-            );
+-        }
+-    }
+-}
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs b/ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs
+index dc31d6bf926f786653f382f030bd62da4285bcb3..d07c8617d02ca49ce1f962c1a40103504545d4a3 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/retained_tests.rs
+@@ -26,13 +26,6 @@ fn direct_root_loans_follow_every_payload_mutation_and_identity_reuse() -> Resul
+         Ok((id, block, other))
+     })?;
+     assert_eq!(store.read(OWNER, |read| value(read, id))?, 1);
+-    assert!(
+-        store
+-            .controls
+-            .borrow()
+-            .get(block.payload_address()?, 32)
+-            .is_none()
+-    );
+     store.write(OWNER, |write| {
+         write.write_block(id, block, 0, &[2])?;
+         assert_eq!(value(write, id)?, 2);

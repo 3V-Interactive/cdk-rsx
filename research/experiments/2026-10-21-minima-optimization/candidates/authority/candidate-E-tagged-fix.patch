@@ -1,0 +1,193 @@
+diff --git a/bench/minima-papers/Cargo.lock b/bench/minima-papers/Cargo.lock
+index ed8d62ea..6e456781 100644
+--- a/bench/minima-papers/Cargo.lock
++++ b/bench/minima-papers/Cargo.lock
+@@ -80,6 +80,7 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-const-sha256",
+  "cdk-rsx-engine-nyxus",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-platform",
+  "sha2",
+ ]
+diff --git a/bench/minima/Cargo.lock b/bench/minima/Cargo.lock
+index caf86137..a63e92d4 100644
+--- a/bench/minima/Cargo.lock
++++ b/bench/minima/Cargo.lock
+@@ -80,6 +80,7 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-const-sha256",
+  "cdk-rsx-engine-nyxus",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-platform",
+  "sha2",
+ ]
+diff --git a/ver1/Cargo.lock b/ver1/Cargo.lock
+index 96fcdf2a..cecc6cd3 100644
+--- a/ver1/Cargo.lock
++++ b/ver1/Cargo.lock
+@@ -289,7 +289,9 @@ dependencies = [
+  "cdk-rsx-const-sha256",
+  "cdk-rsx-engine-hylix",
+  "cdk-rsx-engine-nyxus",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-platform",
++ "cdk-rsx-store",
+  "sha2",
+ ]
+ 
+diff --git a/ver1/crates/cdk-rsx-engine-minima/Cargo.toml b/ver1/crates/cdk-rsx-engine-minima/Cargo.toml
+index a75b829c..5051ae3a 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/Cargo.toml
++++ b/ver1/crates/cdk-rsx-engine-minima/Cargo.toml
+@@ -9,9 +9,11 @@ license.workspace = true
+ cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
+ cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+ cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
++cdk-rsx-memory-abi = { path = "../cdk-rsx-memory-abi" }
+ 
+ [dev-dependencies]
+ cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
++cdk-rsx-store = { path = "../cdk-rsx-store" }
+ 
+ [build-dependencies]
+ sha2 = "0.10"
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/lib.rs b/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
+index 42844bd9..f3845a63 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
+@@ -3,7 +3,7 @@
+ //! Descriptors and the block authority are retained Nyxus data. Node bytes live
+ //! in exclusive, absolutely aligned 64 KiB stable blocks. No native Rust value
+ //! or pointer is dumped into stable memory.
+-#![feature(allocator_ext, array_try_from_fn)]
++#![feature(allocator_ext, arbitrary_self_types_pointers, array_try_from_fn)]
+ #![deny(unsafe_op_in_unsafe_fn)]
+ 
+ mod fixed;
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+index b64ab5a4..148a0169 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+@@ -295,37 +295,46 @@ impl Drop for Block {
+ 
+ /// One-block collections need no separate retained directory allocation. The
+ /// remaining blocks keep normal move-only ownership in a scalable vector.
++#[repr(C, u8)]
++#[derive(cdk_rsx_memory_abi::Tagged)]
++enum FirstBlock {
++    Empty = 0,
++    Owned(Block) = 1,
++}
+ struct Blocks {
+-    first: Option<Block>,
++    first: FirstBlock,
+     rest: RetainedVec<Block>,
+ }
+ impl Blocks {
+     fn new() -> Self {
+         Self {
+-            first: None,
++            first: FirstBlock::Empty,
+             rest: RetainedVec::new_in(Nyxus),
+         }
+     }
+     fn len(&self) -> usize {
+-        usize::from(self.first.is_some()) + self.rest.len()
++        usize::from(matches!(self.first, FirstBlock::Owned(_))) + self.rest.len()
+     }
+     fn get(&self, index: usize) -> Option<&Block> {
+         if index == 0 {
+-            self.first.as_ref()
++            match &self.first {
++                FirstBlock::Empty => None,
++                FirstBlock::Owned(block) => Some(block),
++            }
+         } else {
+             self.rest.get(index - 1)
+         }
+     }
+     fn push(&mut self, block: Block) {
+-        if self.first.is_none() {
+-            self.first = Some(block);
++        if matches!(self.first, FirstBlock::Empty) {
++            self.first = FirstBlock::Owned(block);
+         } else {
+             self.rest.push(block);
+         }
+     }
+     fn truncate(&mut self, len: usize) {
+         if len == 0 {
+-            self.first = None;
++            self.first = FirstBlock::Empty;
+             self.rest.clear();
+         } else {
+             self.rest.truncate(len - 1);
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/owner_contract.rs b/ver1/crates/cdk-rsx-engine-minima/tests/owner_contract.rs
+new file mode 100644
+index 00000000..7dce6f9d
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/owner_contract.rs
+@@ -0,0 +1,62 @@
++use cdk_rsx_store::{Catalog, catalog};
++
++mod owner {
++    use cdk_rsx_engine_minima::{Arena, Collection, Root};
++    use cdk_rsx_engine_nyxus::NyxusData;
++    use cdk_rsx_platform::memory::VecMemory;
++    use cdk_rsx_store::Store;
++
++    #[repr(C)]
++    #[derive(NyxusData)]
++    pub struct Data {
++        root: Root,
++        collection: Collection,
++    }
++
++    #[cdk_rsx_store::memory(owner = crate::owner, dependencies = [cdk_rsx_engine_minima::MINIMA_POLICY])]
++    pub struct Memory;
++
++    pub fn exercise() {
++        let mut arena = Arena::format(VecMemory::new()).unwrap();
++        let root = arena.root();
++        let collection = Collection::new(&mut arena).unwrap();
++        let store = Store::default();
++        let actor = store
++            .install(&KEY, |scope| {
++                scope.create(
++                    &KEY,
++                    Data {
++                        root: root.clone(),
++                        collection,
++                    },
++                )
++            })
++            .unwrap();
++        actor
++            .with(|scope, owner| {
++                let mut data = owner.write(scope, &KEY)?;
++                // Exercise both the tagged inline carrier and later-block Vec.
++                data.collection.ensure_nodes(&mut arena, 17).unwrap();
++                data.collection.write_at(&mut arena, 0, &[31]).unwrap();
++                data.collection.truncate_nodes(&mut arena, 0).unwrap();
++                data.collection.ensure_nodes(&mut arena, 1).unwrap();
++                let mut byte = [255];
++                data.collection.read_at(&arena, 0, &mut byte).unwrap();
++                assert_eq!(byte, [0]);
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(root.allocated_blocks(), 1);
++    }
++}
++
++// Actual owner-memory declaration and root catalog evaluation must walk the
++// complete private Collection/Block carrier, including its enum tag recipe.
++const CATALOG: Catalog = catalog::<owner::Memory>();
++
++#[test]
++fn collection_owner_compiles_its_complete_native_memory_contract() {
++    assert_eq!(CATALOG.module_count(), 1);
++    let _ = CATALOG.digest(&[]);
++    owner::exercise();
++}

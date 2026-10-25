@@ -1,0 +1,30 @@
+{
+  "nyxus": {
+    "status": "PASS",
+    "differences": {
+      "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/worktrees/measurement/rrt/bench/fourcans-rsx/bench/admission.test.mjs": {
+        "baseline": "64ab6c02a7c26005270fb39ca9c1cefeface439db6272fbd8dae18792bcb0285",
+        "candidate": "34aa94d19babcd64b69d1206a983848007c52034dc451ae95a7435e06b9b5be7"
+      },
+      "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/worktrees/measurement/rrt/tools/audit-heavy.mjs": {
+        "baseline": "675a0d0ecb2eb11f80bb906be098979d89947c06aa3bb9359c963dd6da0faecb",
+        "candidate": "21cecea72264137a4d09a0e0b91ce0d46f59259867070766cf7bf3b1ddd65123"
+      }
+    },
+    "scope": "Runtime workload/execution/trace-export harness bytes equal qualified controls. Only unused regression test source and post-run archive auditor changed."
+  },
+  "hylix": {
+    "status": "PASS",
+    "differences": {
+      "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/worktrees/measurement/rrt/bench/fourcans-rsx/bench/admission.test.mjs": {
+        "baseline": "64ab6c02a7c26005270fb39ca9c1cefeface439db6272fbd8dae18792bcb0285",
+        "candidate": "34aa94d19babcd64b69d1206a983848007c52034dc451ae95a7435e06b9b5be7"
+      },
+      "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/worktrees/measurement/rrt/tools/audit-heavy.mjs": {
+        "baseline": "675a0d0ecb2eb11f80bb906be098979d89947c06aa3bb9359c963dd6da0faecb",
+        "candidate": "21cecea72264137a4d09a0e0b91ce0d46f59259867070766cf7bf3b1ddd65123"
+      }
+    },
+    "scope": "Runtime workload/execution/trace-export harness bytes equal qualified controls. Only unused regression test source and post-run archive auditor changed."
+  }
+}

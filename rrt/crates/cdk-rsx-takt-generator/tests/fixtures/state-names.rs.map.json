@@ -1,0 +1,650 @@
+[
+  {
+    "line": 1,
+    "path": "/"
+  },
+  {
+    "line": 2,
+    "path": "/"
+  },
+  {
+    "line": 3,
+    "path": "/Modules/M"
+  },
+  {
+    "line": 4,
+    "path": "/Modules/O"
+  },
+  {
+    "line": 5,
+    "path": "/Modules/R"
+  },
+  {
+    "line": 6,
+    "path": "/Coordination"
+  },
+  {
+    "line": 7,
+    "path": "/Types"
+  },
+  {
+    "line": 8,
+    "path": "/Types"
+  },
+  {
+    "line": 9,
+    "path": "/Types"
+  },
+  {
+    "line": 10,
+    "path": "/Workflow"
+  },
+  {
+    "line": 11,
+    "path": "/Workflow"
+  },
+  {
+    "line": 12,
+    "path": "/Workflow"
+  },
+  {
+    "line": 13,
+    "path": "/States"
+  },
+  {
+    "line": 14,
+    "path": "/States"
+  },
+  {
+    "line": 15,
+    "path": "/States/开始"
+  },
+  {
+    "line": 16,
+    "path": "/States/Foo"
+  },
+  {
+    "line": 17,
+    "path": "/States/foo"
+  },
+  {
+    "line": 18,
+    "path": "/States/self"
+  },
+  {
+    "line": 19,
+    "path": "/States/n0"
+  },
+  {
+    "line": 20,
+    "path": "/States/with spaces"
+  },
+  {
+    "line": 21,
+    "path": "/States/type"
+  },
+  {
+    "line": 22,
+    "path": "/States/lower"
+  },
+  {
+    "line": 23,
+    "path": "/States/大小"
+  },
+  {
+    "line": 24,
+    "path": "/States/async"
+  },
+  {
+    "line": 25,
+    "path": "/States/crate"
+  },
+  {
+    "line": 26,
+    "path": "/States/9zero"
+  },
+  {
+    "line": 27,
+    "path": "/States"
+  },
+  {
+    "line": 28,
+    "path": "/Types/Data"
+  },
+  {
+    "line": 29,
+    "path": "/Types/Data"
+  },
+  {
+    "line": 30,
+    "path": "/Progress/Start"
+  },
+  {
+    "line": 31,
+    "path": "/Progress/Intermediate"
+  },
+  {
+    "line": 32,
+    "path": "/Progress/First"
+  },
+  {
+    "line": 33,
+    "path": "/Progress/Second"
+  },
+  {
+    "line": 34,
+    "path": "/Progress/Result"
+  },
+  {
+    "line": 35,
+    "path": "/Progress/Failure"
+  },
+  {
+    "line": 36,
+    "path": "/Types/Data"
+  },
+  {
+    "line": 37,
+    "path": "/Progress"
+  },
+  {
+    "line": 38,
+    "path": "/Progress/Start"
+  },
+  {
+    "line": 39,
+    "path": "/Progress/Intermediate"
+  },
+  {
+    "line": 40,
+    "path": "/Progress/First"
+  },
+  {
+    "line": 41,
+    "path": "/Progress/Second"
+  },
+  {
+    "line": 42,
+    "path": "/Progress/Result"
+  },
+  {
+    "line": 43,
+    "path": "/Progress/Failure"
+  },
+  {
+    "line": 44,
+    "path": "/Progress"
+  },
+  {
+    "line": 45,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 46,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 47,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 48,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 49,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 50,
+    "path": "/Workflow"
+  },
+  {
+    "line": 51,
+    "path": "/States"
+  },
+  {
+    "line": 52,
+    "path": "/States"
+  },
+  {
+    "line": 53,
+    "path": "/States"
+  },
+  {
+    "line": 54,
+    "path": "/States"
+  },
+  {
+    "line": 55,
+    "path": "/States"
+  },
+  {
+    "line": 56,
+    "path": "/States/开始"
+  },
+  {
+    "line": 57,
+    "path": "/States/开始/Input"
+  },
+  {
+    "line": 58,
+    "path": "/States/开始/Handler"
+  },
+  {
+    "line": 59,
+    "path": "/States/开始/Next"
+  },
+  {
+    "line": 60,
+    "path": "/States/开始"
+  },
+  {
+    "line": 61,
+    "path": "/States/Foo"
+  },
+  {
+    "line": 62,
+    "path": "/States/Foo/Input"
+  },
+  {
+    "line": 63,
+    "path": "/States/Foo/Handler"
+  },
+  {
+    "line": 64,
+    "path": "/States/Foo/Next"
+  },
+  {
+    "line": 65,
+    "path": "/States/Foo"
+  },
+  {
+    "line": 66,
+    "path": "/States/foo"
+  },
+  {
+    "line": 67,
+    "path": "/States/foo/Input"
+  },
+  {
+    "line": 68,
+    "path": "/States/foo/Routes/0"
+  },
+  {
+    "line": 69,
+    "path": "/States/foo/Routes/1"
+  },
+  {
+    "line": 70,
+    "path": "/States/foo"
+  },
+  {
+    "line": 71,
+    "path": "/States/foo"
+  },
+  {
+    "line": 72,
+    "path": "/States/self"
+  },
+  {
+    "line": 73,
+    "path": "/States/self/Input"
+  },
+  {
+    "line": 74,
+    "path": "/States/self"
+  },
+  {
+    "line": 75,
+    "path": "/States/self"
+  },
+  {
+    "line": 76,
+    "path": "/States/n0"
+  },
+  {
+    "line": 77,
+    "path": "/States/n0/Input"
+  },
+  {
+    "line": 78,
+    "path": "/States/n0"
+  },
+  {
+    "line": 79,
+    "path": "/States/n0/Branches/0/StartAt"
+  },
+  {
+    "line": 80,
+    "path": "/States/n0/Branches/1/StartAt"
+  },
+  {
+    "line": 81,
+    "path": "/States/n0"
+  },
+  {
+    "line": 82,
+    "path": "/States/n0"
+  },
+  {
+    "line": 83,
+    "path": "/States/with spaces"
+  },
+  {
+    "line": 84,
+    "path": "/States/with spaces/Input"
+  },
+  {
+    "line": 85,
+    "path": "/States/with spaces/Handler"
+  },
+  {
+    "line": 86,
+    "path": "/States/with spaces/Next"
+  },
+  {
+    "line": 87,
+    "path": "/States/with spaces"
+  },
+  {
+    "line": 88,
+    "path": "/States/type"
+  },
+  {
+    "line": 89,
+    "path": "/States/type/Input"
+  },
+  {
+    "line": 90,
+    "path": "/States/type"
+  },
+  {
+    "line": 91,
+    "path": "/States/type"
+  },
+  {
+    "line": 92,
+    "path": "/States/lower"
+  },
+  {
+    "line": 93,
+    "path": "/States/lower/Input"
+  },
+  {
+    "line": 94,
+    "path": "/States/lower/Handler"
+  },
+  {
+    "line": 95,
+    "path": "/States/lower/Next"
+  },
+  {
+    "line": 96,
+    "path": "/States/lower"
+  },
+  {
+    "line": 97,
+    "path": "/States/大小"
+  },
+  {
+    "line": 98,
+    "path": "/States/大小/Input"
+  },
+  {
+    "line": 99,
+    "path": "/States/大小"
+  },
+  {
+    "line": 100,
+    "path": "/States/大小"
+  },
+  {
+    "line": 101,
+    "path": "/States/async"
+  },
+  {
+    "line": 102,
+    "path": "/States/async/Input"
+  },
+  {
+    "line": 103,
+    "path": "/States/async"
+  },
+  {
+    "line": 104,
+    "path": "/States/async"
+  },
+  {
+    "line": 105,
+    "path": "/States/crate"
+  },
+  {
+    "line": 106,
+    "path": "/States/crate/Input"
+  },
+  {
+    "line": 107,
+    "path": "/States/crate"
+  },
+  {
+    "line": 108,
+    "path": "/States/crate"
+  },
+  {
+    "line": 109,
+    "path": "/States/9zero"
+  },
+  {
+    "line": 110,
+    "path": "/States/9zero/Input"
+  },
+  {
+    "line": 111,
+    "path": "/States/9zero"
+  },
+  {
+    "line": 112,
+    "path": "/States/9zero"
+  },
+  {
+    "line": 113,
+    "path": "/States"
+  },
+  {
+    "line": 114,
+    "path": "/Defaults"
+  },
+  {
+    "line": 115,
+    "path": "/States/Foo/TimeoutMillis"
+  },
+  {
+    "line": 116,
+    "path": "/States"
+  },
+  {
+    "line": 117,
+    "path": "/States"
+  },
+  {
+    "line": 118,
+    "path": "/States/Foo/SafeUntil"
+  },
+  {
+    "line": 119,
+    "path": "/States/Foo/SafeUntil"
+  },
+  {
+    "line": 120,
+    "path": "/States/Foo/SafeUntil"
+  },
+  {
+    "line": 121,
+    "path": "/States"
+  },
+  {
+    "line": 122,
+    "path": "/States"
+  },
+  {
+    "line": 123,
+    "path": "/States"
+  },
+  {
+    "line": 124,
+    "path": "/States"
+  },
+  {
+    "line": 125,
+    "path": "/States/Foo/Catch"
+  },
+  {
+    "line": 126,
+    "path": "/States/Foo/Catch"
+  },
+  {
+    "line": 127,
+    "path": "/States/Foo/Catch/0"
+  },
+  {
+    "line": 128,
+    "path": "/States/Foo/Catch"
+  },
+  {
+    "line": 129,
+    "path": "/States"
+  },
+  {
+    "line": 130,
+    "path": "/States"
+  },
+  {
+    "line": 131,
+    "path": "/States/Foo/Retry"
+  },
+  {
+    "line": 132,
+    "path": "/States/Foo/Retry/0"
+  },
+  {
+    "line": 133,
+    "path": "/States/Foo/Retry"
+  },
+  {
+    "line": 134,
+    "path": "/States"
+  },
+  {
+    "line": 135,
+    "path": "/States"
+  },
+  {
+    "line": 136,
+    "path": "/States"
+  },
+  {
+    "line": 137,
+    "path": "/States"
+  },
+  {
+    "line": 138,
+    "path": "/States"
+  },
+  {
+    "line": 139,
+    "path": "/States"
+  },
+  {
+    "line": 140,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 141,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 142,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 143,
+    "path": "/States"
+  },
+  {
+    "line": 144,
+    "path": "/States"
+  },
+  {
+    "line": 145,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 146,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 147,
+    "path": "/States/async/Event"
+  },
+  {
+    "line": 148,
+    "path": "/States"
+  },
+  {
+    "line": 149,
+    "path": "/States"
+  },
+  {
+    "line": 150,
+    "path": "/States/n0/Branches"
+  },
+  {
+    "line": 151,
+    "path": "/States/n0/Branches"
+  },
+  {
+    "line": 152,
+    "path": "/States/n0/Branches"
+  },
+  {
+    "line": 153,
+    "path": "/States/n0/Branches/0/Result"
+  },
+  {
+    "line": 154,
+    "path": "/States/n0/Branches/1/Result"
+  },
+  {
+    "line": 155,
+    "path": "/States/n0/Next"
+  },
+  {
+    "line": 156,
+    "path": "/States"
+  },
+  {
+    "line": 157,
+    "path": "/States"
+  },
+  {
+    "line": 158,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 159,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 160,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 161,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 162,
+    "path": "/Storage"
+  }
+]

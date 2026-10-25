@@ -1,0 +1,270 @@
+{
+  "retained-v1.SHA256SUMS": "c165eb799639e81f1a1047b472df3235e156d6931d47ecf47e7e31465f62adb6  retained-v1.wasm\n5ac0d1a2afffb6cc855fa2712fd1cc7cbc07b9c1d5e79ed95d87d5d507aa13ab  retained-v1.did\nfa09172deae93ed93d8cf62ccb80c93d74f55b3f4a567df1bb40c293f776bc7d  retained-v1.memory.json\n644b33bc3e3089fea16b53de15fe64e498d71dff4eae9aeba4d4d1c92d3e13d2  retained-v1.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  retained-v1.toolchain.txt\n211114a783c177035e6aaf576501b64da96c3f1fa376a92381e1227af86da343  retained-v1.build.json\n",
+  "retained-v1.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/build-inputs/Cargo.toml",
+    "package": "store-next-stack-migration-probe",
+    "library": "store_next_stack_migration_probe",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/store_next_stack_migration_probe.wasm",
+    "raw_wasm_sha256": "7feb9f122444e982d463c89bac5a3ce142e2604ab5febfbdeb489e874d64c3b0",
+    "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "retained-v1.did": "service : () -> {\n  drain : () -> (vec record { nat64; text });\n  info : () -> (vec nat64) query;\n  seed : (nat32) -> ();\n  stats : () -> (vec nat64) query;\n}\n",
+  "retained-v1.inspect.json": {
+    "bytes": 751804,
+    "operators": 230822,
+    "simd_operators": 5195
+  },
+  "retained-v1.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1109472,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "retained-v1.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "retained-v2.SHA256SUMS": "a6f576e53e8f8cacb65c11a008658065ad22ac823ed1923fd6ac24471385cc96  retained-v2.wasm\n5ac0d1a2afffb6cc855fa2712fd1cc7cbc07b9c1d5e79ed95d87d5d507aa13ab  retained-v2.did\nefd7025b4a608a7d3ac376d7b082c142f32a53f0affa9819c1f735f2d14e5b6e  retained-v2.memory.json\n1fe3166324173ab7b446aeb453cda4651940e8edb7ffe21a8ea4dae2044a6c7d  retained-v2.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  retained-v2.toolchain.txt\n242eb94bf3ae031dc32b8221178fa5996ab3c8877e3a4b2a3466a62a002a0bd0  retained-v2.build.json\n",
+  "retained-v2.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/build-inputs/Cargo.toml",
+    "package": "store-next-stack-migration-probe",
+    "library": "store_next_stack_migration_probe",
+    "features": [
+      "revision-two"
+    ],
+    "feature_options": [
+      "--features",
+      "revision-two"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/store_next_stack_migration_probe.wasm",
+    "raw_wasm_sha256": "357d5be487821ec817cc21cd92eae91ff41d4428256d183fb0c0fd4b1706e6b7",
+    "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "retained-v2.did": "service : () -> {\n  drain : () -> (vec record { nat64; text });\n  info : () -> (vec nat64) query;\n  seed : (nat32) -> ();\n  stats : () -> (vec nat64) query;\n}\n",
+  "retained-v2.inspect.json": {
+    "bytes": 1006763,
+    "operators": 320138,
+    "simd_operators": 7516
+  },
+  "retained-v2.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1114448,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "retained-v2.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "stable-v1.SHA256SUMS": "6c4deef8bb63072fb61af51b81f21c3c920d5a8259166eed92f5f8f8309211b3  stable-v1.wasm\n5ac0d1a2afffb6cc855fa2712fd1cc7cbc07b9c1d5e79ed95d87d5d507aa13ab  stable-v1.did\nfa09172deae93ed93d8cf62ccb80c93d74f55b3f4a567df1bb40c293f776bc7d  stable-v1.memory.json\n65e2da3843b4a4d2b481bdc0e86a6463e2b1e3c3f47480c7cc34c6e07f54b0c6  stable-v1.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  stable-v1.toolchain.txt\na0cc5f6a3991f07fd9d8644303e02c538fb09b5584278f53a9687fd9e35f8e18  stable-v1.build.json\n",
+  "stable-v1.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/build-inputs/Cargo.toml",
+    "package": "store-next-stack-migration-probe",
+    "library": "store_next_stack_migration_probe",
+    "features": [
+      "stable"
+    ],
+    "feature_options": [
+      "--features",
+      "stable"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/store_next_stack_migration_probe.wasm",
+    "raw_wasm_sha256": "e568d18441b4f815db284686ca12dcf61801db22b250625542e4f40b0efb16de",
+    "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "stable-v1.did": "service : () -> {\n  drain : () -> (vec record { nat64; text });\n  info : () -> (vec nat64) query;\n  seed : (nat32) -> ();\n  stats : () -> (vec nat64) query;\n}\n",
+  "stable-v1.inspect.json": {
+    "bytes": 751813,
+    "operators": 230822,
+    "simd_operators": 5195
+  },
+  "stable-v1.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1109472,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "stable-v1.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "stable-v2.SHA256SUMS": "02e6ff9728aec5b3a587e048484cec26048a5d4805a4f8a534202518f6aac478  stable-v2.wasm\n5ac0d1a2afffb6cc855fa2712fd1cc7cbc07b9c1d5e79ed95d87d5d507aa13ab  stable-v2.did\nefd7025b4a608a7d3ac376d7b082c142f32a53f0affa9819c1f735f2d14e5b6e  stable-v2.memory.json\n48ea032356f2d01c79c5404ada92a88e66f2b7529102cb81f573a61a7c56d369  stable-v2.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  stable-v2.toolchain.txt\n682ee9d444b5becaac25d01f61bacb2777cf651c317a6fa69c40dda3a1844120  stable-v2.build.json\n",
+  "stable-v2.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/build-inputs/Cargo.toml",
+    "package": "store-next-stack-migration-probe",
+    "library": "store_next_stack_migration_probe",
+    "features": [
+      "revision-two",
+      "stable"
+    ],
+    "feature_options": [
+      "--features",
+      "stable,revision-two"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/store_next_stack_migration_probe.wasm",
+    "raw_wasm_sha256": "c2f55d0f47337086f8090911f0fcdab10fb3927d4767aa45940eaf7470780172",
+    "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "stable-v2.did": "service : () -> {\n  drain : () -> (vec record { nat64; text });\n  info : () -> (vec nat64) query;\n  seed : (nat32) -> ();\n  stats : () -> (vec nat64) query;\n}\n",
+  "stable-v2.inspect.json": {
+    "bytes": 1006772,
+    "operators": 320138,
+    "simd_operators": 7516
+  },
+  "stable-v2.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1114448,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "stable-v2.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+}

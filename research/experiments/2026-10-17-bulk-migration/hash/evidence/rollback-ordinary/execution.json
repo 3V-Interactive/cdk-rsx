@@ -1,0 +1,35 @@
+{
+  "started_unix_ms": 1792285338642,
+  "temporary": "/srv/shared/code/icrustmem/tmp/hr-_gny02xp",
+  "runner_sha256": "1c2d161036049582207f627e39de4cde653685007a95fa887e7220b7c2c1df24",
+  "command": [
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/ver1/target/x86_64-unknown-linux-gnu/release/rollback",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/v1/hash.wasm",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/candidate-fail-ordinary/hash.wasm",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/rollback-ordinary/ic.json"
+  ],
+  "pid": 3613387,
+  "exit_code": 0,
+  "status": "complete",
+  "report_sha256": "13b4345287ade350bd41c7a6a9399b5674dbe696d9c92488c57a55e3c23b46bb",
+  "driver_cleanup": {
+    "pid": 3613387,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 3613406,
+      "start": "38524835",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "zombie",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792285344737
+}

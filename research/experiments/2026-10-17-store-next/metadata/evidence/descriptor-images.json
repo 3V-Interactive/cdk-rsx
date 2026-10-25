@@ -1,0 +1,30 @@
+[
+  {
+    "name": "meta-63-0.bin",
+    "bytes": 1327616,
+    "baseline_sha256": "bd2c4c9055f1e0135e00100937585160923f9efda86b7a606d6fb31d04f59e9c",
+    "candidate_sha256": "bd2c4c9055f1e0135e00100937585160923f9efda86b7a606d6fb31d04f59e9c",
+    "equal": true
+  },
+  {
+    "name": "meta-63-5.bin",
+    "bytes": 1327616,
+    "baseline_sha256": "bd2c4c9055f1e0135e00100937585160923f9efda86b7a606d6fb31d04f59e9c",
+    "candidate_sha256": "bd2c4c9055f1e0135e00100937585160923f9efda86b7a606d6fb31d04f59e9c",
+    "equal": true
+  },
+  {
+    "name": "meta-64-0.bin",
+    "bytes": 1327616,
+    "baseline_sha256": "b16d0baa705a6f77a3687cfac72cac58c5a334b738cbe429024d693000a3a690",
+    "candidate_sha256": "b16d0baa705a6f77a3687cfac72cac58c5a334b738cbe429024d693000a3a690",
+    "equal": true
+  },
+  {
+    "name": "meta-64-5.bin",
+    "bytes": 1327616,
+    "baseline_sha256": "b16d0baa705a6f77a3687cfac72cac58c5a334b738cbe429024d693000a3a690",
+    "candidate_sha256": "b16d0baa705a6f77a3687cfac72cac58c5a334b738cbe429024d693000a3a690",
+    "equal": true
+  }
+]

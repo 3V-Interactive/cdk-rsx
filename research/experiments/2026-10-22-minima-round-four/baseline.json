@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "ea1bf9f5",
+  "qualifiedCompiledSourceCommit": "17c8cec7",
+  "results": {
+    "core": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core-run/results.json",
+      "sha256": "7258ffb18f1944f148d90f2cf939a0870d74dc563f0c7027f864c889272a10cb",
+      "rows": 159
+    },
+    "sketches": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/sketches-run/results.json",
+      "sha256": "62f38a5cf5fa75f0512c3ba9d1a5e1b39540d82ee9981124d997ad11a87a764c",
+      "rows": 150
+    },
+    "papers": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/papers-run/result.json",
+      "sha256": "d9051158d25d75b05379ff4c310f082a25d46d603c1a9084bc6c3e32c79b2a10",
+      "rows": 32
+    },
+    "operations": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/operations-run/results.json",
+      "sha256": "5bb0c32dfa7fe3b7df3cc0ad984c7fff7137aab26e44776d4d3467a1f13ea066",
+      "rows": 37
+    }
+  },
+  "scope": "Reuse exact previous qualified Main controls. New round only; no old control rebuild.",
+  "supplementalBatches": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/results.json",
+    "sha256": "fc687369a30a9f2436dff6ddca43f18a1552bd8176bcf52b317f7afe46497aec",
+    "rows": 48,
+    "control": "Same lookupAPI; groupedflag ignored for3/4/10 in qualified17c8, so scalar fallback requires no rebuiltoldartifact."
+  }
+}

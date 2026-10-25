@@ -1,0 +1,740 @@
+{
+  "scope": "Build-log invocation evidence only. A Compiling line is not a proof of every dependency origin. Source guards do not establish which cached host procedural macro was linked. No IC artifact has yet been demonstrated stale. Fresh checksum hash comparisons pending.",
+  "artifacts": [
+    {
+      "artifact": "phase1-chat",
+      "buildLog": "phase1-chat-build.log.gz",
+      "buildLogSha256": "5e7d3e8b1fde87c209b6488a55a9c8c8ab354b15abc198bae5c4b99b2e96a85a",
+      "compressedBuildLogSha256": "eaafea4e71afcb573ee695c8a76727734d2b280110f0c2cf9d8a37a12325559c",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase1-chat/source-build-receipt.json",
+      "savedWasmSha256": "640bceccd07b0b1eacc90ec7972cc3faaafa2da1e2a2ee8f2d023acf8d48ac3d",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-platform",
+            "cdk-rsx-wasm"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-wasm)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 8.39s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store-derive",
+            "cdk-rsx-sys",
+            "cdk-rsx-macros",
+            "cdk-rsx-timers",
+            "cdk-rsx-takt-generator",
+            "cdk-rsx-candidx",
+            "rrt-chat-canister",
+            "cdk-rsx-dcid",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-macros)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-takt-generator v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt-generator)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat)",
+            "Compiling cdk-rsx-dcid v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-dcid)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 2m 33s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store",
+            "cdk-rsx-sys",
+            "cdk-rsx-timers",
+            "cdk-rsx-candidx",
+            "rrt-chat-canister",
+            "cdk-rsx-dcid",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat)",
+            "Compiling cdk-rsx-dcid v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-dcid)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 3m 12s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "phase1-fourcans",
+      "buildLog": "phase1-fourcans-build.log.gz",
+      "buildLogSha256": "bc473ddbe573912564160a1260627e73284a385c9bbc297f9c7d73edeaf13146",
+      "compressedBuildLogSha256": "c95bd2030d1dc89cc5bfa332af58a5938bdebb5dd61fcf9ec706a813c9c879a8",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase1-fourcans/source-build-receipt.json",
+      "savedWasmSha256": "f2cab5daa1e1fa6c00a1bf303e9d2c3c9109bd9764f8bb29fd086d0da5e2cd52",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-platform",
+            "cdk-rsx-wasm"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-wasm)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 8.47s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store-derive",
+            "cdk-rsx-sys",
+            "cdk-rsx-macros",
+            "cdk-rsx-timers",
+            "cdk-rsx-takt-generator",
+            "cdk-rsx-candidx",
+            "rrt-fourcans-canister",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-macros)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-takt-generator v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt-generator)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 5m 33s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store",
+            "cdk-rsx-sys",
+            "cdk-rsx-timers",
+            "cdk-rsx-candidx",
+            "rrt-fourcans-canister",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 7m 47s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "phase2-chat",
+      "buildLog": "phase2-chat-build.log.gz",
+      "buildLogSha256": "1968f298b5b279303bb75933f0224bd59b6dc1377408400f5046c405478f6e16",
+      "compressedBuildLogSha256": "d897ee3fcaa3f1151cbb5ff02224a8130dd2426452b4aad10b27a5d2a10dcf6b",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase2-chat/source-build-receipt.json",
+      "savedWasmSha256": "2a0dcca5d9a0f58e0a3ab773ab6530352e7b939e484069eae93903663d352422",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [],
+          "localCompileLines": [],
+          "finished": "Finished `release` profile [optimized] target(s) in 0.22s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store-derive",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt",
+            "rrt-chat-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 2m 53s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt",
+            "rrt-chat-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/examples/chat)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 3m 35s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "phase2-fourcans",
+      "buildLog": "phase2-fourcans-build.log.gz",
+      "buildLogSha256": "600ee33757fea8323a67e55e9ebc5d4e6dc4659dc90ef8ebe5c8866405416331",
+      "compressedBuildLogSha256": "c9cfcbc03d9124f130f98aa2c76e6f17de920172f67c32f686de49d5f308689a",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase2-fourcans/source-build-receipt.json",
+      "savedWasmSha256": "95666af5e343d949785c272526243700025d4bee25266e256ecb3c4c952d882c",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [],
+          "localCompileLines": [],
+          "finished": "Finished `release` profile [optimized] target(s) in 0.21s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store-derive",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain",
+            "rrt-fourcans-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 6m 14s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain",
+            "rrt-fourcans-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/crates/cdk-rsx-rechain)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 8m 43s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "phase3-chat",
+      "buildLog": "phase3-chat-build.log.gz",
+      "buildLogSha256": "c7b75ff6dd74037bd22c9d1b1e0c964db22493687f1c31941669656fb45efdc7",
+      "compressedBuildLogSha256": "edcd0d2a1ede0c0bd8b82f99ab8a59ef70b2d0dbc4d9da9bd628859fb807f9f7",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase3-chat/source-build-receipt.json",
+      "savedWasmSha256": "d42da1c60e6c3868669550d8139c9837148a7aaaac22d68b9dbea1b7cf4f4445",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-platform",
+            "cdk-rsx-wasm"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-wasm)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 9.63s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store-derive",
+            "cdk-rsx-sys",
+            "cdk-rsx-macros",
+            "cdk-rsx-timers",
+            "cdk-rsx-takt-generator",
+            "cdk-rsx-candidx",
+            "rrt-chat-canister",
+            "cdk-rsx-dcid",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-macros)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-takt-generator v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt-generator)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/examples/chat)",
+            "Compiling cdk-rsx-dcid v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-dcid)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 3m 00s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store",
+            "cdk-rsx-sys",
+            "cdk-rsx-timers",
+            "cdk-rsx-candidx",
+            "rrt-chat-canister",
+            "cdk-rsx-dcid",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/examples/chat)",
+            "Compiling cdk-rsx-dcid v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-dcid)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-rechain)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 3m 34s"
+        }
+      ],
+      "freshChecksumRevalidation": "PASS: all seven canonical outputs byte-identical; see phase3-chat-revalidation/receipt.json"
+    },
+    {
+      "artifact": "phase3-fourcans",
+      "buildLog": "phase3-fourcans-build.log.gz",
+      "buildLogSha256": "a147bbef71f2f52a05c38fc59404c3ed4af6eebe168aedd4e9dc98172126e456",
+      "compressedBuildLogSha256": "0afbca1766e10ebca68401c798aa22b8dc66ef880eadcc39a537bb5345934887",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/phase3-fourcans/source-build-receipt.json",
+      "savedWasmSha256": "c114cbdc80ea6ab72a1538e192a97672187457198b2e8d7ec6ee789b9e512198",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-platform",
+            "cdk-rsx-wasm"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-wasm)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 9.23s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store-derive",
+            "cdk-rsx-sys",
+            "cdk-rsx-macros",
+            "cdk-rsx-timers",
+            "cdk-rsx-takt-generator",
+            "cdk-rsx-candidx",
+            "rrt-fourcans-canister",
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-macros)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-takt-generator v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt-generator)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/bench/fourcans)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 6m 05s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-executor",
+            "cdk-rsx-store",
+            "cdk-rsx-sys",
+            "cdk-rsx-timers",
+            "cdk-rsx-candidx",
+            "rrt-fourcans-canister",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-timers)",
+            "Compiling cdk-rsx-candidx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-candidx)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/bench/fourcans)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3/rrt/crates/cdk-rsx-rechain)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 8m 14s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "main59-chat",
+      "buildLog": "main59-chat-build.log.gz",
+      "buildLogSha256": "39e4d6ce7c638242b300c16343c76b1a616736ee52dde5a0d1f6551c822b14ff",
+      "compressedBuildLogSha256": "fb47461c5514ee7997373b6737913d8b97a5d673bc8a7968f3e0f0846f8aaeb5",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/main59-chat/source-build-receipt.json",
+      "savedWasmSha256": "fa07e44b2e2af41a5626cd65af4881ffc0ab7611026c769d4ad10cd1cd03f885",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [],
+          "localCompileLines": [],
+          "finished": "Finished `release` profile [optimized] target(s) in 0.12s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store",
+            "cdk-rsx",
+            "cdk-rsx-collections",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-rechain",
+            "cdk-rsx-takt",
+            "rrt-chat-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-rechain)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-takt)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/examples/chat)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 2m 41s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/examples/chat/Cargo.toml --package rrt-chat-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-store",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "cdk-rsx-management",
+            "cdk-rsx-reactor",
+            "cdk-rsx-takt",
+            "cdk-rsx-rechain",
+            "rrt-chat-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)",
+            "Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-management)",
+            "Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-reactor)",
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-takt)",
+            "Compiling cdk-rsx-rechain v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-rechain)",
+            "Compiling rrt-chat-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/examples/chat)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 3m 13s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "ranked-edge-safety",
+      "buildLog": "ranked-edge-safety-build.log.gz",
+      "buildLogSha256": "0267dcd7a69067a90e6750a97eef69b7048eac899eb0c8e446697dde831650dd",
+      "compressedBuildLogSha256": "4f2a720c31b12c008476521357d7ad59c7c3a3d6f83ffb0c30183e57db724cb8",
+      "sourceBuildReceipt": "rrt/tmp/perf-round1/ranked-edge-safety/source-build-receipt.json",
+      "savedWasmSha256": "26cf7a3ca7d4f7e945e1aeb0fc4fc26ce2d0d1de29df27a880de545ba0b2041a",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-platform",
+            "cdk-rsx-wasm"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-wasm)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 9.34s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/rrt/bench/native-safety/canister/Cargo.toml --package rrt-native-safety-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "syn",
+            "cdk-rsx-store-derive",
+            "cdk-rsx-executor",
+            "cdk-rsx-sys",
+            "cdk-rsx-macros",
+            "serde_derive",
+            "serde",
+            "ic_principal",
+            "num-bigint",
+            "ic-error-types",
+            "cdk-rsx-store",
+            "candid",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "rrt-native-safety-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-store-derive)",
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-macros)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx)",
+            "Compiling rrt-native-safety-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/rrt/bench/native-safety/canister)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 33.34s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/rrt/bench/native-safety/canister/Cargo.toml --package rrt-native-safety-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "serde",
+            "cdk-rsx-executor",
+            "cdk-rsx-sys",
+            "ic_principal",
+            "num-bigint",
+            "ic-error-types",
+            "cdk-rsx-store",
+            "candid",
+            "cdk-rsx-platform",
+            "cdk-rsx-collections",
+            "cdk-rsx",
+            "rrt-native-safety-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-executor)",
+            "Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-sys)",
+            "Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-store)",
+            "Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-platform)",
+            "Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx-collections)",
+            "Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/ver1/crates/cdk-rsx)",
+            "Compiling rrt-native-safety-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/ranked-edges/rrt/bench/native-safety/canister)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 35.13s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    },
+    {
+      "artifact": "main59-fourcans",
+      "buildLog": "main59-fourcans-build.log.gz",
+      "buildLogSha256": "a9cfacfeb755f694924330920bb7896dffc0d9de8857647f64147561f80b1b1d",
+      "compressedBuildLogSha256": "07f2f25a48a702c4b150ed85013b9f460bc2bc69cca3d177be6ffdf8a034cc9f",
+      "sourceBuildReceipt": "rrt/tmp/fourcans-native-priority/source-build-receipt.json",
+      "savedWasmSha256": "123d76be86626358da4447d15b8b2afbec0677f915b413857ec4da6bacae594d",
+      "stages": [
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --locked --message-format=json-render-diagnostics",
+          "compiled": [],
+          "localCompileLines": [],
+          "finished": "Finished `release` profile [optimized] target(s) in 0.16s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-takt",
+            "rrt-fourcans-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-takt)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/bench/fourcans)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 5m 12s"
+        },
+        {
+          "command": "+ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem/rrt/bench/fourcans/Cargo.toml --package rrt-fourcans-canister --lib --release --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics",
+          "compiled": [
+            "cdk-rsx-takt",
+            "rrt-fourcans-canister"
+          ],
+          "localCompileLines": [
+            "Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/crates/cdk-rsx-takt)",
+            "Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/bench/fourcans)"
+          ],
+          "finished": "Finished `release` profile [optimized] target(s) in 7m 04s"
+        }
+      ],
+      "freshChecksumRevalidation": "pending"
+    }
+  ],
+  "priority": [
+    "main59-chat",
+    "phase3-chat",
+    "main59-fourcans",
+    "phase3-fourcans"
+  ],
+  "negativeControl": {
+    "oldStoreCommit": "59e3bfa1",
+    "newDeriveCommit": "8dc4eeae",
+    "finding": "59e3bfa1 Store has no same_references trait method; phase3 Native/Retained derive emits it. Rebuilding old Reactor/Rechain with that newer macro should fail compilation, so absent derive Compiling line is not itself proof of phase3 macro reuse. This inference does not replace exact artifact validation."
+  },
+  "pathConfounder": "Saved Wasm contains absolute SDK source, registry/compiler and generated OUT_DIR panic paths. Recreate original source/target paths where possible. A mismatching rebuild hash from different paths/configuration does not alone prove stale source.",
+  "completedRevalidations": [
+    {
+      "artifact": "phase3-chat",
+      "status": "exact-byte-match",
+      "receipt": "phase3-chat-revalidation/receipt.json",
+      "wasmSha256": "d42da1c60e6c3868669550d8139c9837148a7aaaac22d68b9dbea1b7cf4f4445"
+    }
+  ]
+}

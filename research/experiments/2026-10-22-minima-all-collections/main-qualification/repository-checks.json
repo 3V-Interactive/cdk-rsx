@@ -1,0 +1,38 @@
+{
+  "status": "PASS_SCOPED_CHECKS",
+  "recordedAt": "2026-10-22T03:06:27.414767+00:00",
+  "scope": "Selected Minima packages, canister fixtures and current documentation; qualification runs are in the linked artifact-specific receipts.",
+  "checks": [
+    {
+      "command": "source ver1/tools/env.sh && cargo fmt --manifest-path ver1/Cargo.toml -p cdk-rsx-engine-minima -p cdk-rsx-collections-minima -- --check",
+      "exitCode": 0
+    },
+    {
+      "command": "source ver1/tools/env.sh && cargo fmt --manifest-path bench/minima/Cargo.toml -- --check",
+      "exitCode": 0
+    },
+    {
+      "command": "source ver1/tools/env.sh && cargo fmt --manifest-path bench/minima-papers/Cargo.toml -- --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check bench/minima/operations.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 tools/check-docs.py",
+      "exitCode": 0,
+      "checkedLinks": 686,
+      "scopedFiles": 80
+    },
+    {
+      "command": "git diff --check && git diff --cached --check",
+      "exitCode": 0
+    }
+  ],
+  "broaderCheck": {
+    "command": "source ver1/tools/env.sh && cargo fmt --manifest-path ver1/Cargo.toml --all -- --check",
+    "exitCode": 1,
+    "limitation": "Formatting differences in unchanged workspace packages, including hylix-probe and Store tests. All modified Minima packages and both fixtures pass their scoped checks. No unrelated formatting was applied."
+  }
+}

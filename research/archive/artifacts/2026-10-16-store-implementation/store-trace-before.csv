@@ -1,0 +1,9 @@
+case,operations,reads,read_bytes,writes,write_bytes,allocations,allocated_bytes,deallocations,reallocations,reallocated_bytes
+empty_read_scope,1,0,0,0,0,0,0,0,0,0
+empty_write_scope,1,0,0,0,0,0,0,0,0,0
+cell_get_u64,1,18,357,0,0,4,5544,4,0,0
+cell_set_u64_existing_capacity,1,17,349,3,240,3,3648,3,0,0
+deque_push_u64_existing_chunk,1,32,568,5,352,3,3648,3,0,0
+map_get_10k_single,1,77,4224,0,0,8,8920,8,1,384
+map_get_10k_batch32,32,1579,120721,0,0,147,144464,147,5,11904
+map_replace_10k_u64,1,78,4392,5,736,70,10856,70,7,912

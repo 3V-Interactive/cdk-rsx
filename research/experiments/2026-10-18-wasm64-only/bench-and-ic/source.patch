@@ -1,0 +1,2677 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 33ebde4..17935f3 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -97,14 +97,12 @@ canister dependencies, build tools and examples together when names change.
+ Do not keep old package aliases. Fork-specific provenance checks apply only to
+ the six copied upstream packages, not to our Store, derives or native tools.
+ 
+-The canister SDK is cdk-rsx. wasm64 is the default; wasm32 is an explicit build
+-option. Qualify platform/runtime changes with matched performance and actual
+-lifecycle tests on both targets. Native targets exist for tests and tools.
+-Share the modern runtime and Store across targets;
+-keep target-specific pointer widths, IC ABI and memory limits at platform/build
+-boundaries. Keep stable offsets 64-bit on both targets. A target change is not
+-permission to reinterpret an installed retained layout: reject incompatible
+-saved contracts. Keep Store as the only persistence system. Do not restore
++The canister SDK is cdk-rsx and supports only wasm64 canisters. Native targets
++exist for tests and tools. Do not restore wasm32 profiles, target-selection
++options or compatibility branches. Keep the IC ABI and memory limits at the
++platform/build boundary, and stable offsets 64-bit. Qualify platform/runtime
++changes with matched performance and actual wasm64 lifecycle tests. Reject
++incompatible saved contracts before interpreting retained memory. Keep Store as the only persistence system. Do not restore
+ upstream CDK storage helpers, legacy executor adapters, the superseded standalone
+ host or alternate runtime copies.
+ Retain upstream license/provenance for forked source. Root-generated lifecycle
+diff --git a/bench/README.md b/bench/README.md
+index fb9e293..1f85b7f 100644
+--- a/bench/README.md
++++ b/bench/README.md
+@@ -11,7 +11,7 @@ checkouts and previews across several maps using normal public endpoints. Run
+ requests, success/duplicate/rejection checks, memory capacities and Wasm sizes.
+ The [first qualified report](../bench-2026-10-18-141550-app-scenarios.md) covers
+ 100, 10,000 and 100,000 accounts with separate inventory and receipt maps.
+-The [matched target report](../bench-2026-10-18-143100-app-targets.md) compares
++The historical [matched target report](../bench-2026-10-18-143100-app-targets.md) compares
+ wasm32 and wasm64 on identical source, populations and requests. Its large case
+ contains 210,000 records across three maps, with 32 distinct measured requests
+ per operation. The [representative Map report](../research/2026-10-18-representative-map-traces.md)
+@@ -73,8 +73,7 @@ canonical run. This disjoint selection does not rewrite either original run.
+ The [implementation record](../research/2026-10-18-bulk-construction.md) records
+ migration gains, explicit small residuals and rejected experiments.
+ 
+-One command builds fresh canisters (wasm64 by default; set
+-`CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` for wasm32) and runs Map, Set, Deque, HistoryRing,
++One command builds fresh wasm64 canisters and runs Map, Set, Deque, HistoryRing,
+ AppendLog, NodeStore, RTree, Cell, Blob, RadixMap, HashMap, HashSet and BloomFilter
+ in PocketIC, in both retained and stable memory. Defaults are **100, 10,000 and
+ 100,000 records, three trials**; Cell and Blob sizes denote payload bytes. Bloom
+diff --git a/bench/app-scenarios/README.md b/bench/app-scenarios/README.md
+index 2970b2a..4c24265 100644
+--- a/bench/app-scenarios/README.md
++++ b/bench/app-scenarios/README.md
+@@ -38,11 +38,10 @@ restores the matched populated state and runs one separate no-op before its
+ measured sequence. All replies and relevant post-state are checked against
+ expected outcomes; duplicates and rejections must preserve state.
+ 
+-`CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` selects the RSX wasm32 build;
+-`wasm64-unknown-unknown` is the default. The upstream control always uses wasm32.
+-Build manifests, the runner and reporter validate the selected target against
+-actual Wasm memory types and retain it in the raw results. To compare target
+-widths, run separate fresh archives from the same frozen SDK source and inputs.
++RSX canisters use wasm64; the independent upstream control uses wasm32.
++Build manifests, the runner and reporter validate actual Wasm memory types and
++retain them in the raw results. These different targets are part of the measured
++storage stacks, not a target-selection option in RSX.
+ 
+ Defaults are sizes 100, 10,000 and 100,000, three trials and four workers.
+ `BENCH_SIZES`, `BENCH_TRIALS` and `BENCH_JOBS` select a focused run.
+@@ -52,7 +51,7 @@ builds fresh original and instrumented Wasms, checks source/artifact identities,
+ runs the typed PocketIC client and writes `bench-*-app-scenarios.md` plus raw
+ evidence. The reporter checks observer call-count/sum deltas and frozen inputs.
+ 
+-RSX uses the selected target; upstream uses wasm32. Compare the direct instruction counts
++RSX uses wasm64; upstream uses wasm32. Compare the direct instruction counts
+ without converting cycle prices. Wasm/stable capacities and allocator placement
+ are separate from live payload size. Plain heap has no upgrade-persistence
+ guarantee, and this suite does not measure upgrades. Follow the
+diff --git a/bench/app-scenarios/build.sh b/bench/app-scenarios/build.sh
+index 1631258..8de8018 100644
+--- a/bench/app-scenarios/build.sh
++++ b/bench/app-scenarios/build.sh
+@@ -8,7 +8,6 @@ export CARGO_INCREMENTAL=0
+ unset CARGO_ENCODED_RUSTFLAGS
+ source "$ROOT/ver1/tools/wasm-retain/env.sh"
+ rustc -Vv > "$ARCHIVE/toolchain.txt"
+-printf '%s\n' "$CDK_RSX_WASM_TARGET" > "$ARCHIVE/rsx-target.txt"
+ RUSTFLAGS='' cargo build --locked --release --manifest-path ver1/Cargo.toml -p cdk-rsx-wasm --target "$ICRUSTMEM_HOST_TARGET"
+ RUSTFLAGS='' cargo build --locked --release --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-runner -p app-scenarios-instrument --target "$ICRUSTMEM_HOST_TARGET"
+ TOOL="$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-wasm"
+@@ -18,23 +17,23 @@ for backend in retained stable heap; do
+  RUSTFLAGS='' cargo build --locked --release --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-rsx-canister --bin candid --target "$ICRUSTMEM_HOST_TARGET" --no-default-features --features "$backend"
+  "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/candid" > "$output.did"
+  source "$ROOT/ver1/tools/wasm-retain/env.sh"
+- cargo build --locked --release --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-rsx-canister --lib -Zbuild-std=std,panic_abort --target "$CDK_RSX_WASM_TARGET" --no-default-features --features "$backend"
+- "$TOOL" prepare "$CARGO_TARGET_DIR/$CDK_RSX_WASM_TARGET/release/app_scenarios_rsx_canister.wasm" "$output.original.wasm" --candid "$output.did"
++ cargo build --locked --release --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-rsx-canister --lib -Zbuild-std=std,panic_abort --target "wasm64-unknown-unknown" --no-default-features --features "$backend"
++ "$TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/app_scenarios_rsx_canister.wasm" "$output.original.wasm" --candid "$output.did"
+  "$TOOL" check-candid "$output.original.wasm" "$output.did"
+  "$OBSERVER" "$output.original.wasm" "$output.wasm"
+ done
+ RUSTFLAGS='-Cpanic=abort -Ctarget-feature=+simd128' cargo build --locked --release --manifest-path bench/app-scenarios/Cargo.toml -p app-scenarios-upstream --lib -Zbuild-std=std,panic_abort --target wasm32-unknown-unknown
+ cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/app_scenarios_upstream.wasm" "$ARCHIVE/inputs/upstream-stable.original.wasm"
+ "$OBSERVER" "$ARCHIVE/inputs/upstream-stable.original.wasm" "$ARCHIVE/inputs/upstream-stable.wasm"
+-python3 - "$ARCHIVE" "$CDK_RSX_WASM_TARGET" <<'PY'
++python3 - "$ARCHIVE" <<'PY'
+ import hashlib,json,sys
+ from pathlib import Path
+-r=Path(sys.argv[1]).resolve();rsx_target=sys.argv[2];controls=[];artifacts={}
++r=Path(sys.argv[1]).resolve();controls=[];artifacts={}
+ for name in ['rsx-retained','rsx-stable','rsx-heap','upstream-stable']:
+  p=r/'inputs'/f'{name}.wasm';original=r/'inputs'/f'{name}.original.wasm';receipt=p.with_suffix('.instructions.json')
+- target='wasm32-unknown-unknown' if name=='upstream-stable' else rsx_target
++ target='wasm32-unknown-unknown' if name=='upstream-stable' else 'wasm64-unknown-unknown'
+  proof=json.loads(receipt.read_text());memory64=target=='wasm64-unknown-unknown'
+- assert proof['memory64']==memory64, f'{name}: actual Wasm target differs from selected target'
++ assert proof['memory64']==memory64, f'{name}: actual Wasm target differs from control'
+  controls.append(dict(name=name,wasm=str(p),original=str(original),target=target,memory64=memory64,persistent=name!='rsx-heap',receipt=str(receipt)))
+  for f in [p,original,receipt]:artifacts[str(f.relative_to(r))]={'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}
+ (r/'controls.json').write_text(json.dumps(controls,indent=2)+'\n');(r/'artifacts.json').write_text(json.dumps(artifacts,indent=2)+'\n')
+diff --git a/bench/app-scenarios/report-instructions.py b/bench/app-scenarios/report-instructions.py
+index 6096e54..badee31 100644
+--- a/bench/app-scenarios/report-instructions.py
++++ b/bench/app-scenarios/report-instructions.py
+@@ -46,7 +46,7 @@ artifact_rows = []
+ for control in controls:
+     original, observed = (archive / control[key] for key in ("original", "wasm"))
+     receipt = load(observed.with_suffix(".instructions.json"))
+-    assert control["target"] in {"wasm32-unknown-unknown", "wasm64-unknown-unknown"}
++    assert control["target"] == ("wasm32-unknown-unknown" if control["name"] == "upstream-stable" else "wasm64-unknown-unknown")
+     assert control["memory64"] == (control["target"] == "wasm64-unknown-unknown") == receipt["memory64"]
+     assert receipt["input_sha256"] == sha(original) and receipt["output_sha256"] == sha(observed)
+     assert receipt["original_function_bodies_unchanged"] and receipt["import_data_memory_table_custom_sections_unchanged"]
+diff --git a/bench/app-scenarios/runner/src/main.rs b/bench/app-scenarios/runner/src/main.rs
+index 7f762fb..d7bd26a 100644
+--- a/bench/app-scenarios/runner/src/main.rs
++++ b/bench/app-scenarios/runner/src/main.rs
+@@ -422,11 +422,13 @@ fn inspection_keys(n: u64, setup: &[Action], actions: &[Action]) -> (Vec<u64>, V
+ fn cohort(server: &Path, control: &Control, n: u64, trials: u32, observed: bool) -> Value {
+     let wasm = std::fs::read(&control.wasm).unwrap();
+     let receipt: Value = serde_json::from_slice(&std::fs::read(&control.receipt).unwrap()).unwrap();
+-    assert!(matches!(
+-        control.target.as_str(),
+-        "wasm32-unknown-unknown" | "wasm64-unknown-unknown"
+-    ));
+-    assert_eq!(control.memory64, control.target == "wasm64-unknown-unknown");
++    let expected = if control.name == "upstream-stable" {
++        "wasm32-unknown-unknown"
++    } else {
++        "wasm64-unknown-unknown"
++    };
++    assert_eq!(control.target, expected);
++    assert_eq!(control.memory64, control.name != "upstream-stable");
+     assert_eq!(receipt["memory64"].as_bool().unwrap(), control.memory64);
+     let hash_field = if observed {
+         "output_sha256"
+diff --git a/bench/four-way/README.md b/bench/four-way/README.md
+index a08e1e7..4f401e8 100644
+--- a/bench/four-way/README.md
++++ b/bench/four-way/README.md
+@@ -45,9 +45,8 @@ with the observer evidence in a dated `whole-instructions-*` child. The command
+ writes two root reports: **`bench-*-whole-instructions.md` is the primary ordinary
+ endpoint instruction comparison**; `bench-*-four-way.md` retains body/hot,
+ whole-call cycle, memory, raw diagnostic and upgrade tables. Upstream is wasm32,
+-RSX defaults to wasm64; set `CDK_RSX_WASM_TARGET=wasm32-unknown-unknown`
+-for the explicit wasm32 build. The runner verifies actual module width and
+-records the selected target. IC instruction-cycle pricing differs by target. Keep
++RSX uses wasm64 exclusively. The runner verifies actual module width and
++records the target for each control. IC instruction-cycle pricing differs by target. Keep
+ cycle debits separate from metered instructions. The auxiliary upstream heap row
+ helps reveal runtime/target effects.
+ 
+diff --git a/bench/four-way/build-rsx.sh b/bench/four-way/build-rsx.sh
+index cbc9521..535d0c8 100755
+--- a/bench/four-way/build-rsx.sh
++++ b/bench/four-way/build-rsx.sh
+@@ -7,8 +7,6 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$RSX_ROOT/bench/four-way/target}"
+ export CARGO_INCREMENTAL=0
+ unset CARGO_ENCODED_RUSTFLAGS
+ source "$RSX_ROOT/ver1/tools/env.sh"
+-export CDK_RSX_WASM_TARGET="${CDK_RSX_WASM_TARGET:-wasm64-unknown-unknown}"
+-printf '%s\n' "$CDK_RSX_WASM_TARGET" > "$ARCHIVE/rsx-target.txt"
+ python3 "$RSX_ROOT/bench/four-way/fingerprint.py" > "$ARCHIVE/source-before.json"
+ rustc -Vv > "$ARCHIVE/toolchain.txt"
+ RUSTFLAGS='' cargo build --locked --release --manifest-path "$RSX_ROOT/ver1/Cargo.toml" -p cdk-rsx-wasm --target "$ICRUSTMEM_HOST_TARGET"
+@@ -21,8 +19,8 @@ for backend in retained stable heap; do
+   RUSTFLAGS='' cargo build --locked --release --manifest-path "$RSX_ROOT/bench/four-way/rsx-canister/Cargo.toml" --bin candid --target "$ICRUSTMEM_HOST_TARGET" --no-default-features --features "$profile"
+   "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/candid" > "$output.did"
+   source "$RSX_ROOT/ver1/tools/wasm-retain/env.sh"
+-  cargo build --locked --release --manifest-path "$RSX_ROOT/bench/four-way/rsx-canister/Cargo.toml" --lib -Zbuild-std=std,panic_abort --target "$CDK_RSX_WASM_TARGET" --no-default-features --features "$profile"
+-  "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/$CDK_RSX_WASM_TARGET/release/four_way_rsx_canister.wasm" "$output.wasm" --candid "$output.did"
++  cargo build --locked --release --manifest-path "$RSX_ROOT/bench/four-way/rsx-canister/Cargo.toml" --lib -Zbuild-std=std,panic_abort --target "wasm64-unknown-unknown" --no-default-features --features "$profile"
++  "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/four_way_rsx_canister.wasm" "$output.wasm" --candid "$output.did"
+   "$WASM_TOOL" check-candid "$output.wasm" "$output.did"
+   "$WASM_TOOL" inspect "$output.wasm" > "$output.inspect.json"
+   sha256sum "$output.wasm" > "$output.sha256"
+diff --git a/bench/four-way/instrument/README.md b/bench/four-way/instrument/README.md
+index b0c469d..cc37c6e 100644
+--- a/bench/four-way/instrument/README.md
++++ b/bench/four-way/instrument/README.md
+@@ -16,7 +16,7 @@ four-way-instrument INPUT.wasm OUTPUT.wasm
+ 
+ The tool writes the instrumented module and `OUTPUT.instructions.json`, with
+ input/output hashes, sizes, original function indices and preservation checks.
+-It supports wasm32 and wasm64, including both RSX targets and wasm32 upstream, checking the
++It supports wasm32 and wasm64, for RSX wasm64 and the independent wasm32 upstream control, checking the
+ required system-call signatures for each memory width. Existing imports and
+ function indices do not move. Original function bodies and untouched sections
+ (including data, memory, tables and custom metadata) must remain byte-identical.
+diff --git a/bench/four-way/prepare.py b/bench/four-way/prepare.py
+index dc949c8..f324056 100644
+--- a/bench/four-way/prepare.py
++++ b/bench/four-way/prepare.py
+@@ -12,8 +12,8 @@ rsx_before=load(rsx/'source-before.json');assert rsx_before==load(rsx/'source-af
+ assert all((repo/k).is_file() and sha(repo/k)==v for k,v in rsx_before.items()),'RSX compiled input mismatch'
+ up_before=load(upstream/'evidence/source-before.json');assert up_before==load(upstream/'evidence/source-build.json')
+ assert all(sha(repo/'bench/four-way/upstream'/k)==v for k,v in up_before.items()),'upstream compiled input mismatch'
+-target=(rsx/'rsx-target.txt').read_text().strip();assert target in ('wasm32-unknown-unknown','wasm64-unknown-unknown')
+-main_limit=(6 if target.startswith('wasm64') else 4)<<30
++target='wasm64-unknown-unknown'
++main_limit=6<<30
+ artifacts={};origins={}
+ for name in ('retained','stable','heap'):
+  for revision in ('v1','v2'):
+@@ -23,11 +23,11 @@ for name in ('retained','stable','heap'):
+    origin=rsx/f'{name}-{revision}.{ext}'
+    if origin.exists():shutil.copy2(origin,out/'inputs'/f'{key}.{ext}')
+   profile=load(rsx/f'{name}-{revision}.memory.json')
+-  assert profile['memory64']==target.startswith('wasm64') and profile['address_limit']==main_limit
++  assert profile['memory64'] is True and profile['address_limit']==main_limit
+   artifacts[key]={'sha256':expected,'bytes':dest.stat().st_size,'target':target}
+ for revision,info in load(upstream/'evidence/artifacts.json').items():
+  file=upstream/'artifacts'/revision;assert sha(file)==info['sha256'] and file.stat().st_size==info['bytes'];key='upstream-'+revision.removesuffix('.wasm');shutil.copy2(file,out/'inputs'/f'{key}.wasm');artifacts[key]={**info,'target':'wasm32-unknown-unknown'}
+-for source,label,names in [(rsx,'rsx',('source-before.json','source-after.json','toolchain.txt','rsx-target.txt')),(upstream/'evidence','upstream',('source-before.json','source-build.json','toolchain.txt','provenance.json','artifacts.json'))]:
++for source,label,names in [(rsx,'rsx',('source-before.json','source-after.json','toolchain.txt')),(upstream/'evidence','upstream',('source-before.json','source-build.json','toolchain.txt','provenance.json','artifacts.json'))]:
+  for name in names:shutil.copy2(source/name,out/f'{label}-{name}')
+ controls=[]
+ for name,kind in [('retained','NativeMap'),('stable','StableMap'),('heap','HeapBTreeMap')]:
+diff --git a/bench/four-way/report-instructions.py b/bench/four-way/report-instructions.py
+index bbdcdf9..0d02715 100644
+--- a/bench/four-way/report-instructions.py
++++ b/bench/four-way/report-instructions.py
+@@ -16,8 +16,8 @@ sources=load(p/'source-before.json');assert sources==load(p/'source-after-build.
+ differences=[k for k,v in sources.items() if not (root/k).is_file() or sha((root/k).read_bytes())!=v]
+ assert not differences, f'Source changed: {differences}; audit historical results at their frozen revision'
+ artifacts=load(p/'artifacts.json');actual=0
+-rsx_targets={meta['target'].removesuffix('-unknown-unknown') for name,meta in artifacts.items() if name.startswith('rsx-')};assert len(rsx_targets)==1
+-rsx_target=rsx_targets.pop()
++rsx_targets={meta['target'].removesuffix('-unknown-unknown') for name,meta in artifacts.items() if name.startswith('rsx-')};assert rsx_targets=={'wasm64'}
++rsx_target='wasm64'
+ for name,meta in artifacts.items():
+  receipt=load(p/'inputs'/f'{name}.instructions.json');assert receipt['input_sha256']==meta['original_sha256'] and receipt['output_sha256']==meta['instrumented_sha256']
+  assert receipt['memory64']==meta['target'].startswith('wasm64')
+diff --git a/bench/four-way/report.py b/bench/four-way/report.py
+index 0be30b9..addecee 100644
+--- a/bench/four-way/report.py
++++ b/bench/four-way/report.py
+@@ -58,8 +58,8 @@ def main():
+         return os.path.relpath(path, output.parent)
+ 
+     artifact_targets = {a["target"].removesuffix("-unknown-unknown") for name, a in artifacts.items() if name.startswith("rsx-")}
+-    assert len(artifact_targets) == 1
+-    rsx_target = artifact_targets.pop()
++    assert artifact_targets == {"wasm64"}
++    rsx_target = "wasm64"
+     paragraph("Measured with PocketIC 16, pinned nightly-2026-10-15, u64 keys and "
+               "u64 values. Exact SDK, fixture and runner inputs are pinned in the "
+               "source inventories. The upstream control uses unmodified ic-cdk 0.20.3 and "
+diff --git a/bench/four-way/runner/src/main.rs b/bench/four-way/runner/src/main.rs
+index 8a0ae34..c869b89 100644
+--- a/bench/four-way/runner/src/main.rs
++++ b/bench/four-way/runner/src/main.rs
+@@ -182,6 +182,10 @@ fn main() {
+                     break;
+                 };
+                 let wasm = std::fs::read(archive.join(&c.v1)).unwrap();
++                if c.name.starts_with("rsx-") {
++                    baseline::wasm::rsx(&wasm);
++                    baseline::wasm::rsx(&std::fs::read(archive.join(&c.v2)).unwrap());
++                }
+                 assert_eq!(
+                     c.target,
+                     format!("{}-unknown-unknown", baseline::wasm::target(&wasm))
+diff --git a/bench/heap-noop/run.sh b/bench/heap-noop/run.sh
+index a15ad64..f29d928 100755
+--- a/bench/heap-noop/run.sh
++++ b/bench/heap-noop/run.sh
+@@ -1,9 +1,5 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-if [[ "${CDK_RSX_WASM_TARGET:-wasm64-unknown-unknown}" != wasm64-unknown-unknown ]]; then
+-  printf '%s\n' 'heap-noop probes a wasm64 custom allocator; use bench/app-scenarios for target comparisons' >&2
+-  exit 1
+-fi
+ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ cd "$ROOT"
+ export HEAP_NOOP_ARCHIVE="${HEAP_NOOP_ARCHIVE:-$ROOT/research/experiments/2026-10-18-heap-noop/$(date -u +%Y-%m-%d-%H%M%S)}"
+diff --git a/bench/module-fields/build.sh b/bench/module-fields/build.sh
+index fc91433..c073ec4 100644
+--- a/bench/module-fields/build.sh
++++ b/bench/module-fields/build.sh
+@@ -18,9 +18,9 @@ export CARGO_TARGET_DIR="$TARGET"
+ for placement in retained stable; do
+     features=()
+     if [[ "$placement" == stable ]]; then features=(--features stable); fi
+-    cargo build --locked --manifest-path "$SOURCE_REPO/bench/Cargo.toml" -Zbuild-std=std,panic_abort -p cdk-rsx-bench-module-fields --lib "${features[@]}" --release --target "$CDK_RSX_WASM_TARGET"
++    cargo build --locked --manifest-path "$SOURCE_REPO/bench/Cargo.toml" -Zbuild-std=std,panic_abort -p cdk-rsx-bench-module-fields --lib "${features[@]}" --release --target "wasm64-unknown-unknown"
+     output="$OUT/module-fields-$placement.wasm"
+-    "$WASM_TOOL" prepare "$TARGET/$CDK_RSX_WASM_TARGET/release/cdk_rsx_bench_module_fields.wasm" "$output" --candid "$OUT/module-fields.did"
++    "$WASM_TOOL" prepare "$TARGET/wasm64-unknown-unknown/release/cdk_rsx_bench_module_fields.wasm" "$output" --candid "$OUT/module-fields.did"
+     "$WASM_TOOL" check-candid "$output" "$OUT/module-fields.did"
+     "$WASM_TOOL" inspect "$output" > "$OUT/module-fields-$placement.inspect.json"
+ done
+diff --git a/bench/retained-native/reuse.py b/bench/retained-native/reuse.py
+index 0a9e21c..f03e459 100644
+--- a/bench/retained-native/reuse.py
++++ b/bench/retained-native/reuse.py
+@@ -8,9 +8,6 @@ import hashlib,json,pathlib,shutil,sys
+ old,new=map(lambda p:pathlib.Path(p).resolve(),sys.argv[1:])
+ repo=pathlib.Path(__file__).resolve().parents[2]
+ assert old.is_relative_to(repo) and new.is_relative_to(repo)
+-target=(new/'rsx-target.txt').read_text().strip()
+-assert target in ('wasm32-unknown-unknown','wasm64-unknown-unknown'), target
+-assert (old/'rsx-target.txt').read_text().strip()==target,'reused artifact target differs; rebuild required'
+ before=json.loads((old/'source-before.json').read_text())
+ after=json.loads((old/'source-after-build.json').read_text())
+ assert before==after,'origin build inputs changed during build'
+@@ -33,7 +30,7 @@ for name in ('v1','v2','bad-layout','layout-v2'):
+     inspection=json.loads((new/'inputs'/f'{name}.inspect.json').read_text())
+     assert inspection['bytes']==(new/'inputs'/f'{name}.wasm').stat().st_size
+     profile=json.loads((new/'inputs'/f'{name}.memory.json').read_text())
+-    assert profile['memory64']==(target=='wasm64-unknown-unknown'),'reused artifact profile differs from selected target'
+-    assert profile['pointer_width']==(64 if profile['memory64'] else 32)
+-    assert profile['address_limit']==((6 if profile['memory64'] else 4)<<30)
+-(new/'build-lineage.json').write_text(json.dumps({'target':target,'origin':str(old.relative_to(repo)),'origin_source_guard_sha256':hashlib.sha256((old/'source-before.json').read_bytes()).hexdigest(),'compiled_inputs_identical':True,'allowed_differences':'native runner and orchestration/report scripts only','copied_inputs_sha256':manifest},indent=2)+'\n')
++    assert profile['memory64'] is True,'reused RSX artifact requires wasm64'
++    assert profile['pointer_width']==64
++    assert profile['address_limit']==6<<30
++(new/'build-lineage.json').write_text(json.dumps({'target':'wasm64-unknown-unknown','origin':str(old.relative_to(repo)),'origin_source_guard_sha256':hashlib.sha256((old/'source-before.json').read_bytes()).hexdigest(),'compiled_inputs_identical':True,'allowed_differences':'native runner and orchestration/report scripts only','copied_inputs_sha256':manifest},indent=2)+'\n')
+diff --git a/bench/retained-native/run.sh b/bench/retained-native/run.sh
+index 11b1f57..20fa626 100755
+--- a/bench/retained-native/run.sh
++++ b/bench/retained-native/run.sh
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env bash
+-# Selected Wasm target + canonical transformation + typed PocketIC16 runs.
++# Wasm64 + canonical transformation + typed PocketIC16 runs.
+ set -euo pipefail
+ BENCH_ROOT="$(cd "$(dirname "$0")" && pwd)"
+ RSX_ROOT="$(cd "$BENCH_ROOT/../.." && pwd)"
+@@ -14,8 +14,6 @@ export CARGO_INCREMENTAL=0
+ unset CARGO_ENCODED_RUSTFLAGS
+ source "$RSX_ROOT/ver1/tools/env.sh"
+ mkdir -p "$RETAINED_NATIVE_ARCHIVE/inputs"
+-export CDK_RSX_WASM_TARGET="${CDK_RSX_WASM_TARGET:-wasm64-unknown-unknown}"
+-printf '%s\n' "$CDK_RSX_WASM_TARGET" > "$RETAINED_NATIVE_ARCHIVE/rsx-target.txt"
+ cd "$BENCH_ROOT"
+ # Resolve only before recording immutable inputs; subsequent builds are locked.
+ if [[ ! -f Cargo.lock ]]; then cargo generate-lockfile; fi
+@@ -37,8 +35,8 @@ for revision in v1 v2 bad-layout layout-v2; do
+     RUSTFLAGS='' cargo build --locked -p retained-native-canister --bin candid --release --target "$ICRUSTMEM_HOST_TARGET" "${FEATURE[@]}"
+     "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/candid" > "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.did"
+     source "$RSX_ROOT/ver1/tools/wasm-retain/env.sh"
+-    cargo build --locked -Zbuild-std=std,panic_abort -p retained-native-canister --lib --release --target "$CDK_RSX_WASM_TARGET" "${FEATURE[@]}"
+-    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/$CDK_RSX_WASM_TARGET/release/retained_native_canister.wasm" "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.wasm" --candid "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.did"
++    cargo build --locked -Zbuild-std=std,panic_abort -p retained-native-canister --lib --release --target "wasm64-unknown-unknown" "${FEATURE[@]}"
++    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/retained_native_canister.wasm" "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.wasm" --candid "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.did"
+     "$WASM_TOOL" check-candid "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.wasm" "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.did"
+     "$WASM_TOOL" inspect "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.wasm" > "$RETAINED_NATIVE_ARCHIVE/inputs/$revision.inspect.json"
+ done
+diff --git a/bench/retained-native/runner/src/main.rs b/bench/retained-native/runner/src/main.rs
+index d5003c4..99e14a9 100644
+--- a/bench/retained-native/runner/src/main.rs
++++ b/bench/retained-native/runner/src/main.rs
+@@ -725,12 +725,8 @@ fn main() {
+     let v2 = std::fs::read(archive.join("inputs/v2.wasm")).unwrap();
+     let bad_layout = std::fs::read(archive.join("inputs/bad-layout.wasm")).unwrap();
+     let layout_v2 = std::fs::read(archive.join("inputs/layout-v2.wasm")).unwrap();
+-    let selected = std::fs::read_to_string(archive.join("rsx-target.txt")).unwrap();
+     for bytes in [&*v1, &v2, &bad_layout, &layout_v2] {
+-        assert_eq!(
+-            selected.trim(),
+-            format!("{}-unknown-unknown", wasm::selected(bytes))
+-        );
++        wasm::rsx(bytes);
+     }
+     let lifecycle = qualification(&server, &v1, &v2, &bad_layout, &layout_v2);
+     std::fs::write(
+diff --git a/bench/retained-native/test-reuse.py b/bench/retained-native/test-reuse.py
+index f35301c..7ea6e8e 100644
+--- a/bench/retained-native/test-reuse.py
++++ b/bench/retained-native/test-reuse.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Target-aware reuse rejects mismatched artifacts without a Wasm build."""
++"""RSX reuse requires exact compiled inputs and a wasm64 profile."""
+ import hashlib
+ import json
+ from pathlib import Path
+@@ -11,15 +11,14 @@ HERE = Path(__file__).resolve().parent
+ 
+ 
+ class ReuseTests(unittest.TestCase):
+-    def attempt(self, selected, original, profile_target=None, changed_source=False):
++    def attempt(self, memory64=True, changed_source=False):
+         with tempfile.TemporaryDirectory(prefix='reuse-test-', dir=HERE / 'tmp') as temp:
+             old, new = Path(temp) / 'old', Path(temp) / 'new'
+-            for directory, target in [(old, original), (new, selected)]:
++            for directory in [old, new]:
+                 (directory / 'inputs').mkdir(parents=True)
+-                (directory / 'rsx-target.txt').write_text(target + '\n')
+                 (directory / 'source-before.json').write_text(json.dumps({'ver1/example.rs': 'new' if changed_source and directory == new else 'same'}))
+             (old / 'source-after-build.json').write_bytes((old / 'source-before.json').read_bytes())
+-            wide = (profile_target or original) == 'wasm64-unknown-unknown'
++            wide = memory64
+             for revision in ['v1', 'v2', 'bad-layout', 'layout-v2']:
+                 (old / 'inputs' / f'{revision}.wasm').write_bytes(b'fixture bytes')
+                 (old / 'inputs' / f'{revision}.did').write_text('service : {}')
+@@ -28,27 +27,21 @@ class ReuseTests(unittest.TestCase):
+             result = subprocess.run(['python3', str(HERE / 'reuse.py'), str(old), str(new)], text=True, capture_output=True)
+             if result.returncode == 0:
+                 receipt = json.loads((new / 'build-lineage.json').read_text())
+-                self.assertEqual(receipt['target'], selected)
++                self.assertEqual(receipt['target'], 'wasm64-unknown-unknown')
+                 self.assertEqual(receipt['copied_inputs_sha256']['v1.wasm'], hashlib.sha256(b'fixture bytes').hexdigest())
+             return result
+ 
+-    def test_matching_target_reuses_exact_bytes(self):
+-        for target in ['wasm32-unknown-unknown', 'wasm64-unknown-unknown']:
+-            result = self.attempt(target, target)
+-            self.assertEqual(result.returncode, 0, result.stderr)
++    def test_wasm64_reuses_exact_bytes(self):
++        result = self.attempt()
++        self.assertEqual(result.returncode, 0, result.stderr)
+ 
+-    def test_same_sources_with_other_target_are_rejected(self):
+-        result = self.attempt('wasm32-unknown-unknown', 'wasm64-unknown-unknown')
++    def test_memory32_is_rejected(self):
++        result = self.attempt(memory64=False)
+         self.assertNotEqual(result.returncode, 0)
+-        self.assertIn('artifact target differs', result.stderr)
+-
+-    def test_target_receipt_cannot_override_actual_profile(self):
+-        result = self.attempt('wasm32-unknown-unknown', 'wasm32-unknown-unknown', 'wasm64-unknown-unknown')
+-        self.assertNotEqual(result.returncode, 0)
+-        self.assertIn('artifact profile differs', result.stderr)
++        self.assertIn('requires wasm64', result.stderr)
+ 
+     def test_changed_compiled_source_still_requires_build(self):
+-        result = self.attempt('wasm64-unknown-unknown', 'wasm64-unknown-unknown', changed_source=True)
++        result = self.attempt(changed_source=True)
+         self.assertNotEqual(result.returncode, 0)
+         self.assertIn('compiled SDK/canister inputs differ', result.stderr)
+ 
+diff --git a/bench/run-map-search.sh b/bench/run-map-search.sh
+index a363b1e..e3b3fad 100755
+--- a/bench/run-map-search.sh
++++ b/bench/run-map-search.sh
+@@ -32,8 +32,8 @@ export CARGO_TARGET_DIR="$BENCH_ROOT/target"
+ export TMPDIR="$BENCH_ROOT/tmp"
+ for kind in retained stable; do
+     "$CANDID_TOOL" "$kind" > "$ARCHIVE/inputs/rsx-$kind.did"
+-    cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-map-$kind" --release --target "$CDK_RSX_WASM_TARGET"
+-    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/$CDK_RSX_WASM_TARGET/release/cdk_rsx_bench_map_$kind.wasm" "$ARCHIVE/inputs/rsx-$kind.wasm" --candid "$ARCHIVE/inputs/rsx-$kind.did"
++    cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-map-$kind" --release --target "wasm64-unknown-unknown"
++    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/cdk_rsx_bench_map_$kind.wasm" "$ARCHIVE/inputs/rsx-$kind.wasm" --candid "$ARCHIVE/inputs/rsx-$kind.did"
+     "$WASM_TOOL" check-candid "$ARCHIVE/inputs/rsx-$kind.wasm" "$ARCHIVE/inputs/rsx-$kind.did"
+     "$WASM_TOOL" inspect "$ARCHIVE/inputs/rsx-$kind.wasm" > "$ARCHIVE/inputs/rsx-$kind.inspect.json"
+ done
+diff --git a/bench/runner/src/bin/api.rs b/bench/runner/src/bin/api.rs
+index d5f366a..9b9c7a8 100644
+--- a/bench/runner/src/bin/api.rs
++++ b/bench/runner/src/bin/api.rs
+@@ -419,18 +419,8 @@ fn run() {
+                 "canister_update benchmark_warmup",
+             )
+             .unwrap();
+-            let target = if observer["memory64"] == true {
+-                "wasm64"
+-            } else {
+-                "wasm32"
+-            };
+-            let selected = std::env::var("CDK_RSX_WASM_TARGET")
+-                .unwrap_or_else(|_| "wasm64-unknown-unknown".into());
+-            assert_eq!(
+-                selected,
+-                format!("{target}-unknown-unknown"),
+-                "artifact differs from selected target"
+-            );
++            assert_eq!(observer["memory64"], true, "RSX canisters require wasm64");
++            let target = "wasm64";
+             let artifact_dir = output.parent().unwrap().join("artifacts");
+             std::fs::create_dir_all(&artifact_dir).unwrap();
+             let artifact = artifact_dir.join(format!("{implementation}.wasm"));
+diff --git a/bench/runner/src/bin/collections.rs b/bench/runner/src/bin/collections.rs
+index a55dd0f..844224a 100644
+--- a/bench/runner/src/bin/collections.rs
++++ b/bench/runner/src/bin/collections.rs
+@@ -180,7 +180,7 @@ fn main() {
+             let implementation = format!("{kind}-{placement}");
+             let artifact = format!("artifacts/collections/{implementation}.wasm");
+             let wasm = std::fs::read(root.join(&artifact)).unwrap();
+-            report["artifacts"][&implementation] = json!({"path":artifact,"sha256":hash(&wasm),"bytes":wasm.len(),"target":wasm::selected(&wasm)});
++            report["artifacts"][&implementation] = json!({"path":artifact,"sha256":hash(&wasm),"bytes":wasm.len(),"target":wasm::rsx(&wasm)});
+             for &size in &sizes {
+                 for trial in 1..=trials {
+                     let cid = pic.create_canister();
+diff --git a/bench/runner/src/bin/map-points.rs b/bench/runner/src/bin/map-points.rs
+index 7afc919..2318738 100644
+--- a/bench/runner/src/bin/map-points.rs
++++ b/bench/runner/src/bin/map-points.rs
+@@ -464,7 +464,7 @@ fn main() {
+             "memory":"Committed IC capacities and Store state counters before/after each call. Does not measure dirty pages, peak allocation traffic or cycles. Query validation is discarded by IC."
+         },
+         "provenance":{
+-            "artifact":{"path":artifact,"sha256":wasm_hash,"bytes":wasm.len(),"target":wasm::selected(&wasm)},
++            "artifact":{"path":artifact,"sha256":wasm_hash,"bytes":wasm.len(),"target":wasm::rsx(&wasm)},
+             "artifact_build":artifact_provenance,
+             "runner_sha256":hash(&std::fs::read(&runner).unwrap()),
+             "runner_sources":source_hashes,
+diff --git a/bench/runner/src/bin/map-search.rs b/bench/runner/src/bin/map-search.rs
+index 2a07915..e2c8237 100644
+--- a/bench/runner/src/bin/map-search.rs
++++ b/bench/runner/src/bin/map-search.rs
+@@ -388,7 +388,7 @@ fn main() {
+         let wasm = std::fs::read(&artifact).unwrap();
+         let target = wasm::target(&wasm);
+         if implementation.starts_with("rsx-") {
+-            wasm::selected(&wasm);
++            wasm::rsx(&wasm);
+         }
+         report["artifacts"][implementation] = json!({"path":artifact.strip_prefix(repo).unwrap(),"sha256":hash(&wasm),"bytes":wasm.len(),"target":target,"search_supported":search_supported});
+         for trial in 1..=trials {
+diff --git a/bench/runner/src/main.rs b/bench/runner/src/main.rs
+index 58d9ed3..91b573e 100644
+--- a/bench/runner/src/main.rs
++++ b/bench/runner/src/main.rs
+@@ -163,7 +163,7 @@ fn main() {
+         let wasm = std::fs::read(root.join(artifact)).unwrap();
+         let target = wasm::target(&wasm);
+         if implementation.starts_with("rsx-") {
+-            wasm::selected(&wasm);
++            wasm::rsx(&wasm);
+         }
+         report["artifacts"][implementation] = json!({"path":artifact,"bytes":wasm.len(),"sha256":hash(&wasm),"target":target,"stack":stack});
+         for &size in &sizes {
+diff --git a/bench/runner/src/wasm.rs b/bench/runner/src/wasm.rs
+index 479cede..6fb5e22 100644
+--- a/bench/runner/src/wasm.rs
++++ b/bench/runner/src/wasm.rs
+@@ -23,19 +23,10 @@ pub fn limit(bytes: &[u8]) -> u64 {
+     }
+ }
+ 
+-pub fn selected(bytes: &[u8]) -> &'static str {
+-    let expected =
+-        std::env::var("CDK_RSX_WASM_TARGET").unwrap_or_else(|_| "wasm64-unknown-unknown".into());
+-    matches_target(bytes, &expected)
+-}
+-
+-fn matches_target(bytes: &[u8], expected: &str) -> &'static str {
++/// RSX canisters use memory64; generic width inspection also serves upstream controls.
++pub fn rsx(bytes: &[u8]) -> &'static str {
+     let actual = target(bytes);
+-    assert_eq!(
+-        expected,
+-        format!("{actual}-unknown-unknown"),
+-        "artifact differs from selected target"
+-    );
++    assert_eq!(actual, "wasm64", "RSX canisters require wasm64");
+     actual
+ }
+ 
+@@ -47,18 +38,13 @@ mod tests {
+     const M64: &[u8] = b"\0asm\x01\0\0\0\x05\x03\x01\x04\x01";
+     #[test]
+     fn actual_width_and_limits() {
+-        assert_eq!(matches_target(M32, "wasm32-unknown-unknown"), "wasm32");
+-        assert_eq!(matches_target(M64, "wasm64-unknown-unknown"), "wasm64");
++        assert_eq!(target(M32), "wasm32");
++        assert_eq!(rsx(M64), "wasm64");
+         assert_eq!(limit(M32), 4 << 30);
+         assert_eq!(limit(M64), 6 << 30);
+     }
+     #[test]
+-    fn mismatched_selection_is_rejected() {
+-        assert!(
+-            std::panic::catch_unwind(|| matches_target(M32, "wasm64-unknown-unknown")).is_err()
+-        );
+-        assert!(
+-            std::panic::catch_unwind(|| matches_target(M64, "wasm32-unknown-unknown")).is_err()
+-        );
++    fn rsx_rejects_memory32() {
++        assert!(std::panic::catch_unwind(|| rsx(M32)).is_err());
+     }
+ }
+diff --git a/bench/tools/build-api.sh b/bench/tools/build-api.sh
+index a57f2e1..820dae1 100644
+--- a/bench/tools/build-api.sh
++++ b/bench/tools/build-api.sh
+@@ -28,10 +28,10 @@ for kind in "${kinds[@]}"; do
+             if [[ "$placement" == stable ]]; then features=(--features stable); fi
+         fi
+         "$CANDID_TOOL" "$candid_kind" > "artifacts/api/$kind-$placement.did"
+-        cargo build --locked -Zbuild-std=std,panic_abort -p "$package" "${features[@]}" --release --target "$CDK_RSX_WASM_TARGET"
+-        cp "target/$CDK_RSX_WASM_TARGET/release/${package//-/_}.d" "artifacts/api/dep-info/$kind-$placement.d"
++        cargo build --locked -Zbuild-std=std,panic_abort -p "$package" "${features[@]}" --release --target "wasm64-unknown-unknown"
++        cp "target/wasm64-unknown-unknown/release/${package//-/_}.d" "artifacts/api/dep-info/$kind-$placement.d"
+         output="artifacts/api/$kind-$placement.wasm"
+-        "$WASM_TOOL" prepare "target/$CDK_RSX_WASM_TARGET/release/${package//-/_}.wasm" "$output" --candid "artifacts/api/$kind-$placement.did"
++        "$WASM_TOOL" prepare "target/wasm64-unknown-unknown/release/${package//-/_}.wasm" "$output" --candid "artifacts/api/$kind-$placement.did"
+         "$WASM_TOOL" check-candid "$output" "artifacts/api/$kind-$placement.did"
+         "$WASM_TOOL" inspect "$output" > "${output%.wasm}.inspect.json"
+     done
+diff --git a/bench/tools/build-collections.sh b/bench/tools/build-collections.sh
+index 2a78da7..c8efc99 100644
+--- a/bench/tools/build-collections.sh
++++ b/bench/tools/build-collections.sh
+@@ -18,9 +18,9 @@ for kind in "${kinds[@]}"; do
+     for placement in retained stable; do
+         features=()
+         if [[ "$placement" == stable ]]; then features=(--features stable); fi
+-        cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-$kind" "${features[@]}" --release --target "$CDK_RSX_WASM_TARGET"
++        cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-$kind" "${features[@]}" --release --target "wasm64-unknown-unknown"
+         output="artifacts/collections/$kind-$placement.wasm"
+-        "$WASM_TOOL" prepare "target/$CDK_RSX_WASM_TARGET/release/cdk_rsx_bench_${kind//-/_}.wasm" "$output" --candid "artifacts/collections/$kind.did"
++        "$WASM_TOOL" prepare "target/wasm64-unknown-unknown/release/cdk_rsx_bench_${kind//-/_}.wasm" "$output" --candid "artifacts/collections/$kind.did"
+         "$WASM_TOOL" check-candid "$output" "artifacts/collections/$kind.did"
+         "$WASM_TOOL" inspect "$output" > "${output%.wasm}.inspect.json"
+     done
+diff --git a/bench/tools/build.sh b/bench/tools/build.sh
+index 938e184..5a98e3e 100755
+--- a/bench/tools/build.sh
++++ b/bench/tools/build.sh
+@@ -18,8 +18,8 @@ export CARGO_TARGET_DIR="$BENCH_ROOT/target"
+ export TMPDIR="$BENCH_ROOT/tmp"
+ for kind in retained stable; do
+     "$CANDID_TOOL" "$kind" > "artifacts/rsx-$kind.did"
+-    cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-map-$kind" --release --target "$CDK_RSX_WASM_TARGET"
+-    "$WASM_TOOL" prepare "target/$CDK_RSX_WASM_TARGET/release/cdk_rsx_bench_map_$kind.wasm" "artifacts/rsx-$kind.wasm" --candid "artifacts/rsx-$kind.did"
++    cargo build --locked -Zbuild-std=std,panic_abort -p "cdk-rsx-bench-map-$kind" --release --target "wasm64-unknown-unknown"
++    "$WASM_TOOL" prepare "target/wasm64-unknown-unknown/release/cdk_rsx_bench_map_$kind.wasm" "artifacts/rsx-$kind.wasm" --candid "artifacts/rsx-$kind.did"
+     "$WASM_TOOL" check-candid "artifacts/rsx-$kind.wasm" "artifacts/rsx-$kind.did"
+     "$WASM_TOOL" inspect "artifacts/rsx-$kind.wasm" > "artifacts/rsx-$kind.inspect.json"
+ done
+diff --git a/bench/tools/merge-api-shards.py b/bench/tools/merge-api-shards.py
+index bc7bd7a..3c711d7 100644
+--- a/bench/tools/merge-api-shards.py
++++ b/bench/tools/merge-api-shards.py
+@@ -351,7 +351,7 @@ def merge(baseline, journal, shards, output_dir, orchestration=(), control_attes
+             inputs.append(record)
+             for name, artifact in metadata["artifacts"].items():
+                 frozen_identity = {field: artifact[field] for field in ("sha256", "bytes", "target", "original_sha256", "observer")}
+-                require(artifact["target"] in {"wasm32", "wasm64"}, f"invalid Wasm target: {name}")
++                require(artifact["target"] == "wasm64", f"invalid Wasm target: {name}")
+                 artifact_source = Path(artifact["path"])
+                 if not artifact_source.is_absolute():
+                     artifact_source = source.parent / artifact_source
+diff --git a/bench/tools/report-api.py b/bench/tools/report-api.py
+index bdeb572..4b03f07 100644
+--- a/bench/tools/report-api.py
++++ b/bench/tools/report-api.py
+@@ -251,9 +251,9 @@ def validate(data: dict[str, Any]) -> dict[tuple[Any, ...], list[dict[str, Any]]
+         digest(artifact.get("sha256"), f"artifacts.{name}")
+         require(isinstance(artifact.get("path"), str) and bool(artifact["path"]), f"{name}: missing artifact path")
+         integer(artifact.get("bytes"), f"{name}.bytes", 1)
+-        require(artifact.get("target") in {"wasm32", "wasm64"}, f"{name}: invalid Wasm target")
++        require(artifact.get("target") == "wasm64", f"{name}: invalid Wasm target")
+         observer = artifact.get("observer", {})
+-        require(observer.get("memory64") == (artifact["target"] == "wasm64"), f"{name}: target/actual memory mismatch")
++        require(observer.get("memory64") is True, f"{name}: target/actual memory mismatch")
+         require(observer.get("input_sha256") == digest(artifact.get("original_sha256"), f"{name}: original hash"), f"{name}: observer input mismatch")
+         require(observer.get("output_sha256") == artifact["sha256"], f"{name}: observer output mismatch")
+         require(observer.get("original_function_bodies_unchanged") is True and observer.get("import_data_memory_table_custom_sections_unchanged") is True, f"{name}: observer preservation proof missing")
+diff --git a/convention.md b/convention.md
+index 4ad89f9..9a829b7 100644
+--- a/convention.md
++++ b/convention.md
+@@ -490,12 +490,10 @@ types select this mode. Stop/drain callbacks and async tasks before upgrade;
+ generated hooks enforce quiescence. Transient services are rebuilt from the
+ activated root after conversion, before ordinary business calls resume.
+ 
+-Use the pinned compiler and checked final Wasm artifact. wasm64 is the default;
+-the app builder accepts `--target wasm32-unknown-unknown`, and bundled scripts
+-honor `CDK_RSX_WASM_TARGET`. Select a target before deployment: a KEEP upgrade
+-cannot reinterpret a saved retained image from the other pointer width. Memory
+-folders, opaque child handles, bindings and typed endpoints are identical on
+-both targets.
++Use the pinned compiler and checked final wasm64 artifact. The SDK and bundled
++builders support only `wasm64-unknown-unknown`; there is no target-selection
++option. KEEP checks the saved platform geometry and memory contracts before
++opening the retained graph.
+ 
+ Run the checks:
+ 
+diff --git a/ver1/.cargo/config.toml b/ver1/.cargo/config.toml
+index e6215b1..f1347d5 100644
+--- a/ver1/.cargo/config.toml
++++ b/ver1/.cargo/config.toml
+@@ -1,6 +1,4 @@
+-# wasm64 remains the qualified default. tools/wasm-retain/env.sh selects the
+-# canister target through CDK_RSX_WASM_TARGET; tools/env.sh selects the native
+-# host only for tests and build tooling.
++# Canisters use wasm64. tools/env.sh selects the native host for tests and tools.
+ [build]
+ target = "wasm64-unknown-unknown"
+ 
+@@ -15,13 +13,3 @@ rustflags = [
+     "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
+     "-Clink-arg=--export=__data_end",
+ ]
+-
+-[target.wasm32-unknown-unknown]
+-rustflags = [
+-    "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
+-    "-Cpanic=abort", "-Ctarget-feature=+simd128",
+-    "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1048576",
+-    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=4294967296",
+-    "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
+-    "-Clink-arg=--export=__data_end",
+-]
+diff --git a/ver1/BUILDING.md b/ver1/BUILDING.md
+index 21008c0..6fdb97b 100644
+--- a/ver1/BUILDING.md
++++ b/ver1/BUILDING.md
+@@ -31,14 +31,9 @@ python3 /path/to/icrustmem/ver1/tools/build-app.py \
+ `.build.json` and `.SHA256SUMS`. Deploy the prepared `.wasm`. A raw Cargo Wasm
+ does not have the retained-memory startup transform.
+ 
+-The builder defaults to wasm64. Select wasm32 with
+-`--target wasm32-unknown-unknown`, or set
+-`CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` for bundled scripts. An explicit
+-`--target` takes precedence over the environment. App types and methods are the
+-same on both targets; target-specific runtime imports stay inside the SDK.
+-Choose the target before first deployment: KEEP rejects a saved image from a
+-different target width before resetting runtime memory. It does not convert one
+-target's retained representation to another.
++The builder produces wasm64 canisters using one checked profile. There is no
++canister target-selection option. KEEP validates the saved ABI and geometry
++before resetting runtime memory; it never reinterprets incompatible saved bytes.
+ 
+ The builder uses the compiler pinned in `rust-toolchain.toml`, builds the selected
+ standard library, and applies the SDK's linker/memory profile, SIMD128, thin LTO,
+@@ -111,7 +106,7 @@ Repository-level `research/` holds additional experiments
+ and recorded evidence. Neighboring repositories are read-only. The local cdk-rsx
+ fork owns the outer IC runtime; Store remains an independent memory engine.
+ 
+-Cargo defaults to wasm64; wasm32 is an explicit build option. For native checks from
++Cargo defaults to wasm64. For native checks from
+ `ver1/`, use:
+ 
+ ```sh
+@@ -123,10 +118,10 @@ cargo test --workspace --all-features
+ Run these commands from `ver1/`. Do not install or update global packages or
+ toolchains. Native checks and Wasm builds use the same workspace-local compiler pinned in `rust-toolchain.toml`.
+ 
+-Both canister profiles use the pinned standard-library build. Rust does not
++The wasm64 profile uses the pinned standard-library build. Rust does not
+ distribute a precompiled standard library for wasm64, so
+ `tools/wasm-retain/build.sh` uses a pinned nightly with
+-`-Z build-std=std,panic_abort` on both targets. Its setup script installs
++`-Z build-std=std,panic_abort`. Its setup script installs
+ that toolchain and `rust-src` into `ver1/.rustup`, with dependencies under
+ `ver1/.cargo-home`. No global Rust installation is changed.
+ 
+diff --git a/ver1/README.md b/ver1/README.md
+index 1d29ff5..0edf162 100644
+--- a/ver1/README.md
++++ b/ver1/README.md
+@@ -6,7 +6,7 @@ automatic rooted lifetimes and typed schema upgrades. One logical kernel combine
+ typed references between them. The controlled retained-memory profile runs as
+ real Wasm and is exercised through upgrades in PocketIC.
+ 
+-The application SDK is **cdk-rsx**, our fork of the IC Rust CDK for wasm64 and wasm32,
++The application SDK is **cdk-rsx**, our fork of the IC Rust CDK for wasm64,
+ with this Store as its only persistence system. It includes typed Candid
+ entrypoints, async calls, executor, timers and management helpers. Takt, Reactor
+ and Rechain are not ported yet; the example apps reproduce their storage patterns.
+@@ -41,9 +41,8 @@ root setup and composed V1 → V2 upgrades.
+ For an application outside this workspace, follow
+ [the app-owned build workflow](BUILDING.md): `tools/build-app.py` accepts its
+ manifest, revision features and output directory, generates Candid from the
+-app's typed descriptors and prepares the final Wasm artifact. wasm64 remains the
+-default; pass `--target wasm32-unknown-unknown` to select wasm32. The equivalent
+-`CDK_RSX_WASM_TARGET` environment variable also selects the target in bundled scripts.
++app's typed descriptors and prepares the final wasm64 artifact. The SDK supports
++only `wasm64-unknown-unknown`; application builds need no target selection.
+ 
+ ```sh
+ # From the repository root:
+@@ -56,7 +55,7 @@ bash tools/wasm-retain/setup.sh
+ These scripts place dependency caches, build artifacts and temporary files inside
+ `ver1/`. Cargo defaults to wasm64. Native checks select the host target using the same
+ pinned workspace compiler as Wasm builds. The Wasm integration uses
+-the selected Wasm target and Python 3; its build script installs a pinned nightly
++wasm64 and Python 3; its build script installs a pinned nightly
+ and standard-library sources into `.rustup/` inside this version. The IC smoke
+ script uses a pinned PocketIC server and may download it into `tmp/`.
+ 
+@@ -153,11 +152,10 @@ codecs truthful or mathematically collision-free. Custom composites must identif
+ the child representations they store. Canonical framing and migration alias
+ checks retain compact `u64 SCHEMA`; Cell's schema also identifies its object layout.
+ 
+-The retained profiles have total main-memory address limits of 6 GiB for wasm64
+-and 4 GiB for wasm32. Both reserve the first 16 MiB for runtime memory; wasm32
+-also leaves the final 64 KiB outside retained allocation so bounded Rust windows
+-cannot wrap the address space. Stable64 addresses stay 64-bit on both targets.
+-Changing target width is not an automatic upgrade of an installed retained image.
++The retained profile has a 6-GiB main-memory address limit and reserves the
++first 16 MiB for runtime memory. Retained access uses bounded Rust windows.
++Stable64 addresses remain 64-bit in the separate stable address space.
++Saved ABI and geometry checks reject incompatible retained images.
+ Choose a child
+ module's storage with `ModuleRef::new_in(tx, Storage::Stable, constructor)`;
+ its saved handle works from either arena. Updates inherit that child's persisted
+diff --git a/ver1/canisters/memory-demo/src/lib.rs b/ver1/canisters/memory-demo/src/lib.rs
+index 9e2464d..c6fdacd 100644
+--- a/ver1/canisters/memory-demo/src/lib.rs
++++ b/ver1/canisters/memory-demo/src/lib.rs
+@@ -1,10 +1,7 @@
+ //! A synchronous memory qualification canister with a deliberately small raw-byte
+ //! test interface. No replacement IC async machinery is installed.
+ #![cfg(target_family = "wasm")]
+-#![cfg_attr(target_arch = "wasm64", feature(simd_wasm64))]
+-#[cfg(target_arch = "wasm32")]
+-use core::arch::wasm32 as wasm;
+-#[cfg(target_arch = "wasm64")]
++#![feature(simd_wasm64)]
+ use core::arch::wasm64 as wasm;
+ 
+ mod actor_upgrade_probe;
+diff --git a/ver1/crates/cdk-rsx-platform/README.md b/ver1/crates/cdk-rsx-platform/README.md
+index 76a809d..34c3fc3 100644
+--- a/ver1/crates/cdk-rsx-platform/README.md
++++ b/ver1/crates/cdk-rsx-platform/README.md
+@@ -1,6 +1,6 @@
+ # IC backing-memory adapters
+ 
+-`cdk-rsx-platform` supplies three components for wasm64 and wasm32:
++`cdk-rsx-platform` supplies three components for wasm64:
+ 
+ - `RetainedMemory`: checked byte access and growth in a protected durable arena,
+   reopened through a versioned anchor after a keep-memory upgrade.
+@@ -17,16 +17,14 @@ placement routes its storage access; typed handles can connect retained and
+ stable objects within that graph. The kernel keeps its catalog and allocation
+ metadata in retained memory and validates a matching stable anchor on reopen.
+ 
+-The retained profiles cap total linear memory at 6 GiB (wasm64) or 4 GiB (wasm32)
+-and reserve the first 16 MiB for runtime use. wasm32 excludes the final 64 KiB
+-from retained allocation. System-import pointer widths follow the target;
+-stable64 offsets remain 64-bit. Retained access lends bounded byte windows from
++The retained profile caps total linear memory at 6 GiB and reserves the first
++16 MiB for runtime use. System-import pointers and stable64 offsets are 64-bit. Retained access lends bounded byte windows from
+ an address-space capability without constructing an oversized whole-arena Rust
+ slice; stable access copies bounded ranges into caller buffers.
+ Neither adapter persists native Rust references. Stable allocations use the
+ public stable-memory address space directly, without a 255-slot memory manager.
+-The bootstrap anchor binds pointer width and geometry. Incompatible target/profile
+-upgrades reject before runtime reset; there is no automatic cross-target conversion.
++The bootstrap anchor binds pointer width and geometry. Incompatible profile
++upgrades reject before runtime reset. Only wasm64 canisters are supported.
+ 
+ `RuntimeAllocator` uses segregated size bins and a two-level bitmap to select a
+ free block without scanning a free list. The free extent at the arena end stays
+diff --git a/ver1/crates/cdk-rsx-platform/src/lib.rs b/ver1/crates/cdk-rsx-platform/src/lib.rs
+index b8da24e..095032f 100644
+--- a/ver1/crates/cdk-rsx-platform/src/lib.rs
++++ b/ver1/crates/cdk-rsx-platform/src/lib.rs
+@@ -1,9 +1,9 @@
+-//! IC wasm32/wasm64 memory adapters. No executor, callback dispatcher, or async runtime.
++//! IC wasm64 memory adapters. No executor, callback dispatcher, or async runtime.
+ //!
+ //! The retained profile requires the `tools/wasm-retain` final-artifact transform.
+ //! It reserves [0, 2 MiB) for stack/statics, [2 MiB, 16 MiB) for runtime-lived
+ //! transient allocations, and the remaining main memory for the controlled
+-//! durable arena: up to 6 GiB on wasm64, or 4 GiB minus one final page on wasm32.
++//! durable arena within the 6 GiB main-memory limit.
+ //! The transient allocator is reusable and is reset only during binary startup,
+ //! never at message boundaries. The host must establish a safe upgrade boundary.
+ //! `HybridMemory<RetainedMemory, StableMemory>` pairs the arenas under one store
+@@ -13,6 +13,9 @@
+ #![cfg_attr(target_arch = "wasm64", feature(simd_wasm64))]
+ #![deny(unsafe_op_in_unsafe_fn)]
+ 
++#[cfg(all(target_family = "wasm", not(target_arch = "wasm64")))]
++compile_error!("cdk-rsx requires wasm64-unknown-unknown");
++
+ pub mod profile;
+ pub use profile::{ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, STATIC_LIMIT, WASM_PAGE};
+ 
+diff --git a/ver1/crates/cdk-rsx-platform/src/profile.rs b/ver1/crates/cdk-rsx-platform/src/profile.rs
+index d2d9e05..8860b96 100644
+--- a/ver1/crates/cdk-rsx-platform/src/profile.rs
++++ b/ver1/crates/cdk-rsx-platform/src/profile.rs
+@@ -9,57 +9,22 @@ pub const STACK_SIZE: usize = 1024 * 1024;
+ pub const STATIC_LIMIT: usize = 2 * 1024 * 1024;
+ pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
+ pub const ARENA_BASE: usize = BOOTSTRAP_BASE;
+-/// Exact exclusive linear-memory address limit; 4 GiB does not fit a wasm32 usize.
+-pub const ARENA_LIMIT: u64 = TARGET.address_limit();
+-
+-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+-pub enum WasmTarget {
+-    Wasm32,
+-    Wasm64,
+-}
+-impl WasmTarget {
+-    pub const fn pointer_bits(self) -> u64 {
+-        match self {
+-            Self::Wasm32 => 32,
+-            Self::Wasm64 => 64,
+-        }
+-    }
+-    pub const fn address_limit(self) -> u64 {
+-        match self {
+-            Self::Wasm32 => 4u64 << 30,
+-            Self::Wasm64 => 6u64 << 30,
+-        }
+-    }
+-    /// Keep every bounded Rust window's one-past address representable on wasm32.
+-    pub const fn usable_arena_end(self) -> u64 {
+-        match self {
+-            Self::Wasm32 => self.address_limit() - WASM_PAGE as u64,
+-            Self::Wasm64 => self.address_limit(),
+-        }
+-    }
+-    pub const fn anchor_words(self) -> [(usize, u64); 6] {
+-        [
+-            (0, u64::from_le_bytes(*b"ICRMRET1")),
+-            (8, self.pointer_bits()),
+-            (32, ARENA_BASE as u64),
+-            (40, self.address_limit()),
+-            (48, STATIC_LIMIT as u64),
+-            (56, PLATFORM_FORMAT),
+-        ]
+-    }
+-}
+-pub const TARGET: WasmTarget = if cfg!(target_pointer_width = "32") {
+-    WasmTarget::Wasm32
+-} else {
+-    WasmTarget::Wasm64
+-};
++/// Exclusive linear-memory address limit for the wasm64 canister profile.
++pub const ARENA_LIMIT: u64 = 6u64 << 30;
+ pub const ANCHOR_SIZE: usize = 64;
+ pub const WASM_PAGE: usize = 65536;
+ pub const PLATFORM_FORMAT: u64 = 1;
+ 
+ /// Fixed words checked before startup writes or Rust runtime initialization.
+ /// The remaining words at 16/24 are the dynamic logical length/complement.
+-pub const ANCHOR_WORDS: [(usize, u64); 6] = TARGET.anchor_words();
++pub const ANCHOR_WORDS: [(usize, u64); 6] = [
++    (0, u64::from_le_bytes(*b"ICRMRET1")),
++    (8, 64),
++    (32, ARENA_BASE as u64),
++    (40, ARENA_LIMIT),
++    (48, STATIC_LIMIT as u64),
++    (56, PLATFORM_FORMAT),
++];
+ 
+ const _: () = {
+     assert!(ANCHOR_SIZE == 64);
+@@ -74,9 +39,9 @@ const _: () = {
+ mod tests {
+     use super::*;
+     #[test]
+-    fn target_profiles_preserve_64_and_separate_32() {
++    fn persisted_wasm64_profile_is_fixed() {
+         assert_eq!(
+-            WasmTarget::Wasm64.anchor_words(),
++            ANCHOR_WORDS,
+             [
+                 (0, u64::from_le_bytes(*b"ICRMRET1")),
+                 (8, 64),
+@@ -86,11 +51,5 @@ mod tests {
+                 (56, 1)
+             ]
+         );
+-        assert_eq!(WasmTarget::Wasm32.address_limit(), 1u64 << 32);
+-        assert_eq!(WasmTarget::Wasm32.anchor_words()[1], (8, 32));
+-        assert_ne!(
+-            WasmTarget::Wasm32.anchor_words(),
+-            WasmTarget::Wasm64.anchor_words()
+-        );
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index 9716e44..c6dc5bf 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -1,13 +1,10 @@
+-use crate::profile::{ANCHOR_WORDS, BOOTSTRAP_BASE, TARGET};
++use crate::profile::{ANCHOR_WORDS, BOOTSTRAP_BASE};
+ use crate::stable_capacity::{CapacityError, StableCapacity};
+ use crate::transient::Arena;
+ use crate::{ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, STATIC_LIMIT, WASM_PAGE};
+ use cdk_rsx_store::memory::{RetainedRegion, RetainedRegionMut};
+ use cdk_rsx_store::{Error, Result, StoreId, memory::Memory};
+ use core::alloc::{GlobalAlloc, Layout};
+-#[cfg(target_arch = "wasm32")]
+-use core::arch::wasm32 as wasm;
+-#[cfg(target_arch = "wasm64")]
+ use core::arch::wasm64 as wasm;
+ use core::cell::UnsafeCell;
+ 
+@@ -15,7 +12,7 @@ use core::cell::UnsafeCell;
+ // unique canister identity: persistent handles never cross canisters, and whole
+ // graph snapshots must keep the retained and stable images together.
+ const CANISTER_STORE_ID: StoreId = StoreId::from_bytes(*b"icrm.canister.01");
+-const MAX_LEN: u64 = TARGET.usable_arena_end() - ARENA_BASE as u64 - ANCHOR_SIZE as u64;
++const MAX_LEN: u64 = ARENA_LIMIT - ARENA_BASE as u64 - ANCHOR_SIZE as u64;
+ 
+ /// A unique capability over the controlled retained arena.
+ ///
+diff --git a/ver1/crates/cdk-rsx-sys/src/lib.rs b/ver1/crates/cdk-rsx-sys/src/lib.rs
+index 1e4e771..96ab886 100644
+--- a/ver1/crates/cdk-rsx-sys/src/lib.rs
++++ b/ver1/crates/cdk-rsx-sys/src/lib.rs
+@@ -714,5 +714,5 @@ fn to_high_low(x: u128) -> (u64, u64) {
+     (high, low)
+ }
+ 
+-#[cfg(all(target_family = "wasm", not(target_family = "wasm")))]
++#[cfg(all(target_family = "wasm", not(target_arch = "wasm64")))]
+ compile_error!("cdk-rsx requires wasm64-unknown-unknown");
+diff --git a/ver1/crates/cdk-rsx-wasm/src/lib.rs b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+index 272d63f..04c9710 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+@@ -1,6 +1,6 @@
+ //! Build-time validation and controlled startup for the cdk-rsx memory profile.
+ use anyhow::{Context, Result, bail, ensure};
+-use cdk_rsx_platform::profile::{self, WasmTarget};
++use cdk_rsx_platform::profile;
+ use serde_json::{Value, json};
+ use wasm_encoder as enc;
+ use wasmparser::{
+@@ -29,28 +29,11 @@ pub fn features() -> WasmFeatures {
+         | WasmFeatures::MEMORY64
+ }
+ 
+-fn pointer_type(target: WasmTarget) -> ValType {
+-    match target {
+-        WasmTarget::Wasm32 => ValType::I32,
+-        WasmTarget::Wasm64 => ValType::I64,
+-    }
+-}
+-
+-fn pointer_const(target: WasmTarget, value: i64) -> enc::Instruction<'static> {
+-    match target {
+-        // These are only admitted stack/static addresses, bootstrap addresses,
+-        // or page counts. Their compiled profile bounds fit in signed i32.
+-        WasmTarget::Wasm32 => enc::Instruction::I32Const(i32::try_from(value).unwrap()),
+-        WasmTarget::Wasm64 => enc::Instruction::I64Const(value),
+-    }
+-}
+-
+-fn constant(expr: wasmparser::ConstExpr<'_>, target: WasmTarget) -> Result<i64> {
++fn constant(expr: wasmparser::ConstExpr<'_>) -> Result<i64> {
+     let mut ops = expr.get_operators_reader();
+-    let value = match (target, ops.read()?) {
+-        (WasmTarget::Wasm32, Operator::I32Const { value }) => i64::from(value),
+-        (WasmTarget::Wasm64, Operator::I64Const { value }) => value,
+-        _ => bail!("constant pointer-width initializer required"),
++    let value = match ops.read()? {
++        Operator::I64Const { value } => value,
++        _ => bail!("constant i64 initializer required"),
+     };
+     ensure!(
+         matches!(ops.read()?, Operator::End) && ops.eof(),
+@@ -59,11 +42,9 @@ fn constant(expr: wasmparser::ConstExpr<'_>, target: WasmTarget) -> Result<i64>
+     Ok(value)
+ }
+ 
+-/// IC `I` parameters follow the main-memory width. Fixed-width quantities,
+-/// including every stable64 argument, remain i64 on both targets.
+-fn check_import(name: &str, ty: &FuncType, target: WasmTarget) -> Result<()> {
++/// IC main-memory pointers and stable64 offsets use i64 in this wasm64 profile.
++fn check_import(name: &str, ty: &FuncType) -> Result<()> {
+     use ValType::{I32, I64};
+-    let pointer = pointer_type(target);
+     let (params, results): (&[ValType], &[ValType]) = match name {
+         "msg_arg_data_size"
+         | "msg_caller_size"
+@@ -75,7 +56,7 @@ fn check_import(name: &str, ty: &FuncType, target: WasmTarget) -> Result<()> {
+         | "msg_method_name_size"
+         | "root_key_size"
+         | "data_certificate_size"
+-        | "env_var_count" => (&[], &[pointer]),
++        | "env_var_count" => (&[], &[I64]),
+         "msg_deadline" | "canister_version" | "time" | "stable64_size" => (&[], &[I64]),
+         "msg_arg_data_copy"
+         | "msg_caller_copy"
+@@ -87,9 +68,9 @@ fn check_import(name: &str, ty: &FuncType, target: WasmTarget) -> Result<()> {
+         | "msg_method_name_copy"
+         | "root_key_copy"
+         | "data_certificate_copy"
+-        | "cost_http_request_v2" => (&[pointer, pointer, pointer], &[]),
++        | "cost_http_request_v2" => (&[I64, I64, I64], &[]),
+         "msg_cycles_accept128" | "cycles_burn128" | "cost_call" | "cost_http_request" => {
+-            (&[I64, I64, pointer], &[])
++            (&[I64, I64, I64], &[])
+         }
+         "stable64_read" | "stable64_write" => (&[I64, I64, I64], &[]),
+         "msg_reject_code"
+@@ -104,37 +85,31 @@ fn check_import(name: &str, ty: &FuncType, target: WasmTarget) -> Result<()> {
+         | "call_data_append"
+         | "certified_data_set"
+         | "debug_print"
+-        | "trap" => (&[pointer, pointer], &[]),
++        | "trap" => (&[I64, I64], &[]),
+         "call_cycles_add128" => (&[I64, I64], &[]),
+         "msg_reply" | "accept_message" => (&[], &[]),
+         "msg_cycles_available128"
+         | "msg_cycles_refunded128"
+         | "canister_cycle_balance128"
+         | "canister_liquid_cycle_balance128"
+-        | "cost_create_canister" => (&[pointer], &[]),
+-        "call_new" => (
+-            &[
+-                pointer, pointer, pointer, pointer, pointer, pointer, pointer, pointer,
+-            ],
+-            &[],
+-        ),
++        | "cost_create_canister" => (&[I64], &[]),
++        "call_new" => (&[I64, I64, I64, I64, I64, I64, I64, I64], &[]),
+         "call_with_best_effort_response" => (&[I32], &[]),
+         "global_timer_set" | "stable64_grow" => (&[I64], &[I64]),
+-        "env_var_name_size" => (&[pointer], &[pointer]),
++        "env_var_name_size" => (&[I64], &[I64]),
+         "performance_counter" => (&[I32], &[I64]),
+-        "is_controller" | "env_var_name_exists" => (&[pointer, pointer], &[I32]),
++        "is_controller" | "env_var_name_exists" => (&[I64, I64], &[I32]),
+         "cost_sign_with_ecdsa" | "cost_sign_with_schnorr" | "cost_vetkd_derive_key" => {
+-            (&[pointer, pointer, I32, pointer], &[I32])
++            (&[I64, I64, I32, I64], &[I32])
+         }
+-        "env_var_name_copy" => (&[pointer, pointer, pointer, pointer], &[]),
+-        "env_var_value_size" => (&[pointer, pointer], &[pointer]),
+-        "env_var_value_copy" => (&[pointer, pointer, pointer, pointer, pointer], &[]),
++        "env_var_name_copy" => (&[I64, I64, I64, I64], &[]),
++        "env_var_value_size" => (&[I64, I64], &[I64]),
++        "env_var_value_copy" => (&[I64, I64, I64, I64, I64], &[]),
+         _ => bail!("unsupported ic0 import {name}"),
+     };
+     ensure!(
+         ty.params() == params && ty.results() == results,
+-        "wrong wasm{} IC signature for ic0.{name}",
+-        target.pointer_bits()
++        "wrong wasm64 IC signature for ic0.{name}"
+     );
+     Ok(())
+ }
+@@ -143,21 +118,6 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     Validator::new_with_features(features())
+         .validate_all(raw)
+         .context("input is not valid for the IC feature profile")?;
+-    // The module is the source of truth; a caller cannot prepare memory32 with
+-    // a memory64 startup profile by selecting an unrelated command-line flag.
+-    let mut target = None;
+-    for payload in Parser::new(0).parse_all(raw) {
+-        if let Payload::MemorySection(reader) = payload? {
+-            ensure!(reader.count() == 1, "exactly one user memory required");
+-            target = Some(if reader.into_iter().next().unwrap()?.memory64 {
+-                WasmTarget::Wasm64
+-            } else {
+-                WasmTarget::Wasm32
+-            });
+-            break;
+-        }
+-    }
+-    let target = target.context("exactly one defined user memory required")?;
+     let mut sections = Vec::new();
+     let mut types = Vec::new();
+     let mut functions = Vec::new();
+@@ -185,7 +145,7 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+                     let TypeRef::Func(index) = import.ty else {
+                         bail!("only function imports supported")
+                     };
+-                    check_import(import.name, &types[index as usize], target)?;
++                    check_import(import.name, &types[index as usize])?;
+                     imported.push(index);
+                 }
+             }
+@@ -197,14 +157,15 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+             Payload::MemorySection(reader) => {
+                 ensure!(reader.count() == 1, "exactly one user memory required");
+                 let memory = reader.into_iter().next().unwrap()?;
++                ensure!(memory.memory64, "wasm64 memory required");
+                 ensure!(
+                     !memory.shared && memory.page_size_log2.is_none(),
+                     "non-shared memory with ordinary pages required"
+                 );
+                 ensure!(
+-                    memory.maximum == Some(target.address_limit() / 65536),
++                    memory.maximum == Some(profile::ARENA_LIMIT / 65536),
+                     "link with --max-memory={}",
+-                    target.address_limit()
++                    profile::ARENA_LIMIT
+                 );
+                 ensure!(
+                     memory.initial > ARENA_BASE / 65536,
+@@ -215,10 +176,10 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+                 for global in reader {
+                     let global = global?;
+                     ensure!(
+-                        global.ty.content_type == pointer_type(target) && !global.ty.shared,
+-                        "only non-shared pointer-width globals supported"
++                        global.ty.content_type == ValType::I64 && !global.ty.shared,
++                        "only non-shared i64 globals supported"
+                     );
+-                    globals.push((constant(global.init_expr, target)?, global.ty.mutable));
++                    globals.push((constant(global.init_expr)?, global.ty.mutable));
+                 }
+             }
+             Payload::ExportSection(reader) => exports.extend(
+@@ -236,7 +197,7 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+                     } = item.kind
+                     {
+                         ensure!(memory_index == 0, "multiple memories unsupported");
+-                        let offset = constant(offset_expr, target)?;
++                        let offset = constant(offset_expr)?;
+                         ensure!(
+                             offset >= STACK_SIZE as i64
+                                 && (offset as u64)
+@@ -435,13 +396,13 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     }
+     let mut reset = enc::Function::new([]);
+     reset
+-        .instruction(&pointer_const(target, 0))
++        .instruction(&enc::Instruction::I64Const(0))
+         .instruction(&enc::Instruction::I32Const(0))
+-        .instruction(&pointer_const(target, ARENA_BASE as i64))
++        .instruction(&enc::Instruction::I64Const(ARENA_BASE as i64))
+         .instruction(&enc::Instruction::MemoryFill(0));
+     for &(index, offset, len) in &copies {
+         reset
+-            .instruction(&pointer_const(target, offset))
++            .instruction(&enc::Instruction::I64Const(offset))
+             .instruction(&enc::Instruction::I32Const(0))
+             .instruction(&enc::Instruction::I32Const(len as i32))
+             .instruction(&enc::Instruction::MemoryInit {
+@@ -455,7 +416,7 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     for (is_upgrade, original) in [(false, original_init), (true, original_upgrade)] {
+         let mut wrapper = enc::Function::new([]);
+         if is_upgrade {
+-            guard_bootstrap(&mut wrapper, target);
++            guard_bootstrap(&mut wrapper);
+         }
+         wrapper
+             .instruction(&enc::Instruction::Call(initializer))
+@@ -463,9 +424,9 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+             .instruction(&enc::Instruction::End);
+         new_code.function(&wrapper);
+     }
+-    let manifest = json!({"profile":format!("icrustmem-retained-wasm{}-v1", target.pointer_bits()), "memory64":target == WasmTarget::Wasm64, "pointer_width":target.pointer_bits(),
++    let manifest = json!({"profile":"icrustmem-retained-wasm64-v1", "memory64":true, "pointer_width":64,
+         "stack_bytes":STACK_SIZE,"static_limit":STATIC_LIMIT,"transient_begin":STATIC_LIMIT,
+-        "transient_end":ARENA_BASE,"durable_begin":ARENA_BASE,"address_limit":target.address_limit(),
++        "transient_end":ARENA_BASE,"durable_begin":ARENA_BASE,"address_limit":profile::ARENA_LIMIT,
+         "heap_base":heap_base,"active_data_segments":copies.len(),"startup":"guard-bootstrap-then-passive-reinitialize-runtime-zone",
+         "platform_format":profile::PLATFORM_FORMAT,"bootstrap_address":profile::BOOTSTRAP_BASE,
+         "upgrade_option":"wasm_memory_persistence=keep", "validator":"cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"});
+@@ -532,19 +493,16 @@ pub fn transform(raw: &[u8], candid: Option<&str>) -> Result<(Vec<u8>, Value)> {
+ /// Runs without Rust statics, allocator, data segments, or runtime services.
+ /// The IC rolls back a rejected upgrade; this establishes the physical contract
+ /// before startup is allowed to write or interpret the retained image.
+-fn guard_bootstrap(body: &mut enc::Function, target: WasmTarget) {
++fn guard_bootstrap(body: &mut enc::Function) {
+     let pages = (profile::BOOTSTRAP_BASE + profile::ANCHOR_SIZE).div_ceil(profile::WASM_PAGE);
+     body.instruction(&enc::Instruction::MemorySize(0))
+-        .instruction(&pointer_const(target, pages as i64))
+-        .instruction(&match target {
+-            WasmTarget::Wasm32 => enc::Instruction::I32LtU,
+-            WasmTarget::Wasm64 => enc::Instruction::I64LtU,
+-        })
++        .instruction(&enc::Instruction::I64Const(pages as i64))
++        .instruction(&enc::Instruction::I64LtU)
+         .instruction(&enc::Instruction::If(enc::BlockType::Empty))
+         .instruction(&enc::Instruction::Unreachable)
+         .instruction(&enc::Instruction::End);
+-    for (offset, expected) in target.anchor_words() {
+-        body.instruction(&pointer_const(target, profile::BOOTSTRAP_BASE as i64))
++    for (offset, expected) in profile::ANCHOR_WORDS {
++        body.instruction(&enc::Instruction::I64Const(profile::BOOTSTRAP_BASE as i64))
+             .instruction(&enc::Instruction::I64Load(enc::MemArg {
+                 offset: offset as u64,
+                 align: 3,
+@@ -556,23 +514,6 @@ fn guard_bootstrap(body: &mut enc::Function, target: WasmTarget) {
+             .instruction(&enc::Instruction::Unreachable)
+             .instruction(&enc::Instruction::End);
+     }
+-    if target == WasmTarget::Wasm32 {
+-        // A declared 4-GiB memory is valid, but retained allocations leave its
+-        // last page unused. Prove the saved logical extent before any startup
+-        // write; the runtime also checks its complement and physical capacity.
+-        let maximum_len = target.usable_arena_end() - ARENA_BASE - profile::ANCHOR_SIZE as u64;
+-        body.instruction(&pointer_const(target, profile::BOOTSTRAP_BASE as i64))
+-            .instruction(&enc::Instruction::I64Load(enc::MemArg {
+-                offset: 16,
+-                align: 3,
+-                memory_index: 0,
+-            }))
+-            .instruction(&enc::Instruction::I64Const(maximum_len as i64))
+-            .instruction(&enc::Instruction::I64GtU)
+-            .instruction(&enc::Instruction::If(enc::BlockType::Empty))
+-            .instruction(&enc::Instruction::Unreachable)
+-            .instruction(&enc::Instruction::End);
+-    }
+ }
+ 
+ pub fn check_candid(raw: &[u8], expected: &[u8]) -> Result<()> {
+diff --git a/ver1/crates/cdk-rsx-wasm/tests/profile.rs b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+index 0ca108d..4043e9f 100644
+--- a/ver1/crates/cdk-rsx-wasm/tests/profile.rs
++++ b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+@@ -1,4 +1,3 @@
+-use cdk_rsx_platform::profile::WasmTarget;
+ use cdk_rsx_wasm::{CANDID_NAME, EOP_NAME, features, transform};
+ use wasmparser::{DataKind, Operator, Parser, Payload, Validator};
+ 
+@@ -29,230 +28,64 @@ fn bodies(raw: &[u8]) -> Vec<Vec<u8>> {
+         .collect()
+ }
+ 
+-fn module32(extra: &str) -> Vec<u8> {
+-    wat::parse_str(format!(
+-        r#"(module
+-        (memory 257 65536)
+-        (global (export "__stack_pointer") (mut i32) (i32.const 1048576))
+-        (global (export "__heap_base") i32 (i32.const 1048704))
+-        (global (export "__data_end") i32 (i32.const 1048592))
+-        (func (export "canister_init"))
+-        (func (export "canister_post_upgrade"))
+-        (data (i32.const 1048576) "test")
+-        {extra})"#
+-    ))
+-    .unwrap()
+-}
+-
+ #[test]
+ fn wasm64_output_is_byte_identical_to_qualified_profile() {
+-    // Captured from f72ff17 before target parameterization. The original input
+-    // is exactly module(""); this pins code bodies and embedded profile bytes.
++    // The original input is exactly module(""); this pins the qualified wasm64
++    // startup code bodies and embedded profile bytes.
+     let (output, _) = transform(&module(""), Some("service : {}")).unwrap();
+     assert_eq!(output, include_bytes!("fixtures/wasm64-profile.bin"));
+ }
+ 
+ #[test]
+-fn memory32_startup_uses_narrow_addresses_and_guards_saved_width_before_reset() {
+-    let raw = module32("(data \"passive\")");
+-    let (out, manifest) = transform(&raw, Some("service : {}")).unwrap();
+-    Validator::new_with_features(features())
+-        .validate_all(&out)
+-        .unwrap();
+-    assert_eq!(manifest["memory64"], false);
+-    assert_eq!(manifest["pointer_width"], 32);
+-    assert_eq!(manifest["address_limit"], 1u64 << 32);
+-    assert_eq!(manifest["profile"], "icrustmem-retained-wasm32-v1");
+-    assert_eq!(&bodies(&out)[..2], bodies(&raw));
+-    let mut funcs = Vec::new();
+-    let mut passive = 0;
+-    for payload in Parser::new(0).parse_all(&out) {
+-        match payload.unwrap() {
+-            Payload::MemorySection(reader) => {
+-                let memory = reader.into_iter().next().unwrap().unwrap();
+-                assert!(!memory.memory64);
+-                assert_eq!(memory.maximum, Some(65536));
+-            }
+-            Payload::DataSection(reader) => {
+-                for data in reader {
+-                    assert!(matches!(data.unwrap().kind, DataKind::Passive));
+-                    passive += 1;
+-                }
+-            }
+-            Payload::CodeSectionEntry(body) => funcs.push(
+-                body.get_operators_reader()
+-                    .unwrap()
+-                    .into_iter()
+-                    .map(Result::unwrap)
+-                    .collect::<Vec<_>>(),
+-            ),
+-            _ => {}
+-        }
+-    }
+-    assert_eq!(passive, 2);
+-    assert!(matches!(
+-        &funcs[2][..],
+-        [
+-            Operator::I32Const { value: 0 },
+-            Operator::I32Const { value: 0 },
+-            Operator::I32Const { value: 16777216 },
+-            Operator::MemoryFill { mem: 0 },
+-            Operator::I32Const { value: 1048576 },
+-            Operator::I32Const { value: 0 },
+-            Operator::I32Const { value: 4 },
+-            Operator::MemoryInit {
+-                data_index: 0,
+-                mem: 0
+-            },
+-            Operator::DataDrop { data_index: 0 },
+-            Operator::End
+-        ]
+-    ));
+-    let upgrade = &funcs[4];
+-    assert!(matches!(
+-        &upgrade[..6],
+-        [
+-            Operator::MemorySize { mem: 0 },
+-            Operator::I32Const { value: 257 },
+-            Operator::I32LtU,
+-            Operator::If { .. },
+-            Operator::Unreachable,
+-            Operator::End
+-        ]
+-    ));
+-    let words = WasmTarget::Wasm32.anchor_words();
+-    let guard_end = 6 + 7 * words.len();
+-    for (chunk, (offset, expected)) in upgrade[6..guard_end].chunks_exact(7).zip(words) {
+-        assert!(matches!(chunk, [
+-            Operator::I32Const { value: 16777216 }, Operator::I64Load { memarg },
+-            Operator::I64Const { value }, Operator::I64Ne, Operator::If { .. },
+-            Operator::Unreachable, Operator::End
+-        ] if memarg.offset == offset as u64 && memarg.memory == 0 && *value == expected as i64));
+-    }
+-    // A saved 64-bit image differs at the checked pointer-width and limit words.
+-    // Both checks precede the first call, and no store/replay occurs in the guard.
+-    assert_eq!(words[1], (8, 32));
+-    assert_eq!(words[3], (40, 1u64 << 32));
+-    assert_ne!(words, WasmTarget::Wasm64.anchor_words());
+-    let maximum_len = WasmTarget::Wasm32.usable_arena_end()
+-        - cdk_rsx_platform::profile::ARENA_BASE as u64
+-        - cdk_rsx_platform::profile::ANCHOR_SIZE as u64;
+-    assert!(matches!(&upgrade[guard_end..guard_end + 7], [
+-        Operator::I32Const { value: 16777216 }, Operator::I64Load { memarg },
+-        Operator::I64Const { value }, Operator::I64GtU, Operator::If { .. },
+-        Operator::Unreachable, Operator::End
+-    ] if memarg.offset == 16 && memarg.memory == 0 && *value == maximum_len as i64));
+-    assert!(matches!(
+-        &upgrade[guard_end + 7..],
+-        [
+-            Operator::Call { function_index: 2 },
+-            Operator::Call { function_index: 1 },
+-            Operator::End
+-        ]
+-    ));
+-}
+-
+-#[test]
+-fn memory32_rejects_wrong_profile_globals_and_protected_data() {
+-    for extra in [
+-        "(global i64 (i64.const 0))",
+-        "(data (i32.const 16777216) \"overlap\")",
+-        "(data (i32.const -1) \"negative\")",
+-        "(memory 1 1)",
+-    ] {
+-        assert!(
+-            transform(&module32(extra), None).is_err(),
+-            "accepted {extra}"
+-        );
+-    }
+-    for (initial, maximum) in [(256, 65536), (257, 65535)] {
+-        let mut raw = module32("");
+-        // Re-encode just the memory declaration, leaving all original sections.
+-        let mut out = wasm_encoder::Module::new();
+-        for payload in Parser::new(0).parse_all(&raw) {
+-            let payload = payload.unwrap();
+-            if let Some((id, range)) = payload.as_section() {
+-                if id == 5 {
+-                    let mut memories = wasm_encoder::MemorySection::new();
+-                    memories.memory(wasm_encoder::MemoryType {
+-                        minimum: initial,
+-                        maximum: Some(maximum),
+-                        memory64: false,
+-                        shared: false,
+-                        page_size_log2: None,
+-                    });
+-                    out.section(&memories);
+-                } else {
+-                    out.section(&wasm_encoder::RawSection {
+-                        id,
+-                        data: &raw[range.start as usize..range.end as usize],
+-                    });
+-                }
+-            }
+-        }
+-        raw = out.finish();
+-        assert!(transform(&raw, None).is_err());
+-    }
++fn rejects_memory32_canisters() {
++    let source = String::from_utf8(wat_source())
++        .unwrap()
++        .replace("memory i64 257 98304", "memory 257 65536")
++        .replace("i64", "i32");
++    let raw = wat::parse_str(source).unwrap();
++    let error = transform(&raw, None).unwrap_err();
++    assert!(error.to_string().contains("wasm64 memory required"));
+ }
+ 
+ #[test]
+-fn ic_imports_follow_target_pointers_but_keep_fixed_64_bit_quantities() {
+-    // `I` is the IC specification's main-memory-width type. These signatures
+-    // cover pointers, callbacks, environment variables and mixed-width costs.
++fn ic_imports_use_wasm64_pointers_and_fixed_width_quantities() {
++    // Pointers and fixed 64-bit quantities use i64; statuses and cost flags
++    // retain their i32 signatures.
+     let signatures = [
+-        ("msg_arg_data_size", "", "I"),
+-        ("msg_arg_data_copy", "I I I", ""),
++        ("msg_arg_data_size", "", "i64"),
++        ("msg_arg_data_copy", "i64 i64 i64", ""),
+         ("msg_deadline", "", "i64"),
+         ("time", "", "i64"),
+-        ("msg_cycles_accept128", "i64 i64 I", ""),
+-        ("cycles_burn128", "i64 i64 I", ""),
+-        ("call_new", "I I I I I I I I", ""),
+-        ("call_on_cleanup", "I I", ""),
++        ("msg_cycles_accept128", "i64 i64 i64", ""),
++        ("cycles_burn128", "i64 i64 i64", ""),
++        ("call_new", "i64 i64 i64 i64 i64 i64 i64 i64", ""),
++        ("call_on_cleanup", "i64 i64", ""),
+         ("call_cycles_add128", "i64 i64", ""),
+-        ("cost_call", "i64 i64 I", ""),
+-        ("cost_http_request", "i64 i64 I", ""),
+-        ("cost_http_request_v2", "I I I", ""),
+-        ("cost_sign_with_ecdsa", "I I i32 I", "i32"),
+-        ("env_var_count", "", "I"),
+-        ("env_var_name_size", "I", "I"),
+-        ("env_var_name_copy", "I I I I", ""),
+-        ("env_var_value_size", "I I", "I"),
+-        ("env_var_value_copy", "I I I I I", ""),
++        ("cost_call", "i64 i64 i64", ""),
++        ("cost_http_request", "i64 i64 i64", ""),
++        ("cost_http_request_v2", "i64 i64 i64", ""),
++        ("cost_sign_with_ecdsa", "i64 i64 i32 i64", "i32"),
++        ("env_var_count", "", "i64"),
++        ("env_var_name_size", "i64", "i64"),
++        ("env_var_name_copy", "i64 i64 i64 i64", ""),
++        ("env_var_value_size", "i64 i64", "i64"),
++        ("env_var_value_copy", "i64 i64 i64 i64 i64", ""),
+         ("stable64_size", "", "i64"),
+         ("stable64_grow", "i64", "i64"),
+         ("stable64_read", "i64 i64 i64", ""),
+         ("stable64_write", "i64 i64 i64", ""),
+     ];
+-    for target in [WasmTarget::Wasm32, WasmTarget::Wasm64] {
+-        let pointer = if target == WasmTarget::Wasm32 {
+-            "i32"
+-        } else {
+-            "i64"
+-        };
+-        let base = String::from_utf8(wat_source()).unwrap();
+-        let base = if target == WasmTarget::Wasm32 {
+-            base.replace("memory i64 257 98304", "memory 257 65536")
+-                .replace("i64", "i32")
+-        } else {
+-            base
+-        };
+-        for (name, params, results) in signatures {
+-            let params = params.replace('I', pointer);
+-            let results = results.replace('I', pointer);
+-            let import =
+-                format!("(import \"ic0\" \"{name}\" (func (param {params}) (result {results})))");
+-            let raw =
+-                wat::parse_str(base.replacen("(module", &format!("(module {import}"), 1)).unwrap();
+-            transform(&raw, None).unwrap_or_else(|e| panic!("{target:?}/{name}: {e}"));
+-        }
++    let base = String::from_utf8(wat_source()).unwrap();
++    for (name, params, results) in signatures {
++        let import =
++            format!("(import \"ic0\" \"{name}\" (func (param {params}) (result {results})))");
++        let raw =
++            wat::parse_str(base.replacen("(module", &format!("(module {import}"), 1)).unwrap();
++        transform(&raw, None).unwrap_or_else(|e| panic!("{name}: {e}"));
+     }
+-    let base = String::from_utf8(wat_source())
+-        .unwrap()
+-        .replace("memory i64 257 98304", "memory 257 65536")
+-        .replace("i64", "i32");
+     for import in [
+-        "(import \"ic0\" \"msg_arg_data_size\" (func (result i64)))",
+-        "(import \"ic0\" \"call_new\" (func (param i64 i64 i64 i64 i64 i64 i64 i64)))",
++        "(import \"ic0\" \"msg_arg_data_size\" (func (result i32)))",
++        "(import \"ic0\" \"call_new\" (func (param i32 i32 i32 i32 i32 i32 i32 i32)))",
+         "(import \"ic0\" \"msg_cycles_accept128\" (func (param i32 i32 i32)))",
+         "(import \"ic0\" \"stable64_read\" (func (param i32 i64 i64)))",
+         "(import \"ic0\" \"stable_read\" (func (param i32 i32 i32)))",
+diff --git a/ver1/crates/cdk-rsx/README.md b/ver1/crates/cdk-rsx/README.md
+index 86d7533..c7881cd 100644
+--- a/ver1/crates/cdk-rsx/README.md
++++ b/ver1/crates/cdk-rsx/README.md
+@@ -1,6 +1,6 @@
+ # cdk-rsx
+ 
+-An Internet Computer SDK for wasm64 and wasm32 with Store as its sole persistence system.
++An Internet Computer SDK for wasm64 with Store as its sole persistence system.
+ This is a local source fork of IC Rust CDK, integrated with the controlled retained
+ memory profile. It is an unreleased prototype; there are no legacy compatibility
+ APIs or alternative storage backends in the SDK.
+diff --git a/ver1/crates/cdk-rsx/UPSTREAM.md b/ver1/crates/cdk-rsx/UPSTREAM.md
+index d0ba11a..cd4ed98 100644
+--- a/ver1/crates/cdk-rsx/UPSTREAM.md
++++ b/ver1/crates/cdk-rsx/UPSTREAM.md
+@@ -22,7 +22,7 @@ bindings, the legacy executor adapter, independent init/pre/post hook attributes
+ macro crate-name compatibility override and Candid runtime extraction methods.
+ 
+ Added: Store host and root marker, bounded Candid transport, controlled wasm64
+-and wasm32 build profiles, callback/task upgrade gate, synchronous Store access closures, timer
++build profile, callback/task upgrade gate, synchronous Store access closures, timer
+ runtime reconstruction, retained-memory management upgrade mode, and regression
+ fixes for timer cleanup/context release and cancellation during invocation.
+ Startup-bound service graphs and typed read/write views replace the per-access
+@@ -30,10 +30,10 @@ root wrapper. Query classification covers guards and task/waker destruction,
+ without changing executor scheduling or callback ownership. Shared write scopes
+ finalize persistent attachments; rollback is supplied solely by the IC.
+ The standalone icrustmem-canister host was removed rather than retained as an alias.
+-The initial wasm64-only fork was expanded with a shared modern wasm32 runtime;
+-pointer-sized imports, startup operands and retained geometry follow the selected
+-target, while stable64 offsets stay 64-bit. This does not restore legacy storage
+-or permit incompatible saved target ABIs to reopen.
++Canister builds support only wasm64. System imports, startup operands and retained
++geometry use one controlled profile; stable64 offsets remain 64-bit. The temporary
++wasm32 experiment and its target-selection machinery have been removed. Saved
++ABI and geometry checks still reject incompatible retained images.
+ 
+ The source API is intentionally not drop-in compatible. Current tests and scope
+ are in [verification](../../docs/verification.md); research and decisions are in
+diff --git a/ver1/design/kernel.md b/ver1/design/kernel.md
+index 53fb84a..cdd94fa 100644
+--- a/ver1/design/kernel.md
++++ b/ver1/design/kernel.md
+@@ -2177,29 +2177,22 @@ and arena counts.
+ 
+ ### 12.3 Upgrade and runtime contract
+ 
+-The controlled retained profiles use a pinned nightly toolchain with a locally
+-built standard library. wasm64 is the default, with a 6 GiB total address limit;
+-the explicit wasm32 option has a 4 GiB total address limit.
++The controlled retained profile uses a pinned nightly toolchain with a locally
++built standard library. Canisters use wasm64 with a 6-GiB total address limit.
+ Stack/statics occupy the first 2 MiB, reusable transient allocation extends to
+-16 MiB, and the durable retained arena occupies the remaining range. wasm32
+-excludes the final 64 KiB from retained allocations to keep Rust window ends
+-representable. An address-space capability carries a raw base and checked extent;
+-only bounded node/segment windows become Rust slices. This respects wasm32's
+-per-slice `isize::MAX` restriction without limiting the whole arena to 2 GiB.
+-The capability validates its u64 backing extent before storing a pointer-sized
+-extent. Borrow lifetimes exclude escaping views, growth and overlapping mutation;
+-unchecked collection links still require the owned-private-layout proof.
+-Stable payloads keep 64-bit
+-offsets on both targets, in the IC's separate 500 GiB stable64 address space.
+-Configured canister limits also apply. Capacity is not a performance
+-qualification of a fully populated graph. The
+-[wasm32 runtime qualification](../../research/experiments/2026-10-18-wasm32-option/runtime-qualification.md)
+-covers sparse high-address access, native collections, KEEP, rollback and rejected
+-cross-target upgrades. Generated-root app lifecycles on
+-[wasm32](../../research/experiments/2026-10-18-wasm32-option/apps32/) and
+-[wasm64](../../research/experiments/2026-10-18-wasm32-option/apps64/), and
+-[matched endpoint measurements](../../bench-2026-10-18-143100-app-targets.md)
+-have separate receipts; adapter probes do not establish those layers by themselves.
++16 MiB, and the durable retained arena occupies the remaining range. An
++address-space capability carries a raw base and checked extent; only bounded
++node/segment windows become Rust slices. Each window must satisfy Rust's range,
++alignment and lifetime requirements. Borrow lifetimes exclude escaping views,
++growth and overlapping mutation; unchecked collection links still require the
++owned-private-layout proof. Stable payloads keep 64-bit offsets in the IC's
++separate 500-GiB stable64 address space. Configured canister limits also apply.
++Capacity is not a performance qualification of a fully populated graph.
++
++The temporary wasm32 option has been removed, including its runtime branches,
++build selectors and profile. Dated target comparisons remain historical evidence.
++The [current qualification record](../docs/verification.md) identifies fresh
++wasm64 builds and actual IC lifecycle checks separately from earlier experiments.
+ 
+ The build tool validates memory/global/data layout, transforms initialization
+ into controlled passive-segment replay and supplies the IC retention section.
+@@ -2207,8 +2200,8 @@ A keep-memory upgrade first checks the invariant 64-byte bootstrap anchor at
+ 16 MiB, before any reset, data replay or Rust runtime call. Minimal Wasm loads
+ compare its magic, pointer width, arena boundaries, static boundary and explicit
+ platform format after proving the anchor fits memory. The adapter and transformer
+-share these compiled constants. Cross-target KEEP is rejected before any reset;
+-adding wasm32 does not provide a native-graph conversion between pointer widths.
++share these compiled constants. Incompatible saved ABI or geometry is rejected
++before any reset; removing alternative profiles does not weaken that guard.
+ Then startup rebuilds runtime memory, validates
+ the dynamic retained length and opens the Store. Store's physical `FORMAT` is
+ checked before allocator metadata is adopted; recursive root contracts are
+@@ -2271,11 +2264,9 @@ stable bytes after intentionally discarding the retained image.
+ The Store engine remains independent of async execution. Its application host
+ is now **cdk-rsx**, a local source fork of the modern IC Rust CDK. Six local crates
+ provide the API, system bindings, endpoint macros, executor, timers and management
+-helpers. The workspace defaults to `wasm64-unknown-unknown`; the app builder's
+-`--target wasm32-unknown-unknown` or `CDK_RSX_WASM_TARGET` selects wasm32.
+-Both share the same modern runtime and Store. Pointer widths, system imports,
+-memory geometry and startup operands vary at platform/build boundaries;
+-stable64 offsets do not narrow. Native targets exist for testing. There is no
++helpers. Canister builds use `wasm64-unknown-unknown` with one controlled
++platform profile. System imports, memory geometry and startup operands follow
++that ABI; stable64 offsets remain 64-bit. Native targets exist for testing. There is no
+ old CDK storage module, stable serialization helper, legacy executor adapter or
+ alternate host crate.
+ Raw stable-memory access belongs to the Store backend, not the application SDK.
+@@ -2586,15 +2577,19 @@ limits explicit.
+ 
+ ## 15. Qualification and remaining work
+ 
+-The [integration review](../../research/2026-10-18-housekeeping.md) propagates
+-wasm32/wasm64 selection through generic builders and benchmark labels, binds
+-artifact reuse to the selected profile, and checks authoring contracts on both
+-targets. The native locality diagnostic now records actual control-cache refills
+-and hits. These changes leave Store formats, algorithms and normal-call checks
+-unchanged. Its full native workspace passes 942 tests with three ignored examples;
+-the final standard check passes 1,510 Rust executions across feature configurations
+-plus the required static/build gates. The linked receipts distinguish repeated
+-test executions, build checks and actual IC execution.
++The current implementation supports wasm64 canisters only. The target experiment
++was removed at the user's request; the runtime, builders and active qualification
++harnesses have one RSX profile. Native tests/tools and the independent upstream
++wasm32 benchmark control remain separate. Saved bootstrap ABI/geometry checks
++and bounded retained windows are preserved. The
++[removal record](../../research/2026-10-18-wasm64-only.md) records changes and
++validation for this source.
++
++The preceding [integration review](../../research/2026-10-18-housekeeping.md)
++corrected control-cache diagnostics and propagated complete endpoint accounting.
++Its dual-target qualification describes that historical source. Its full native
++workspace passed 942 tests; the standard check passed 1,510 executions across
++feature configurations. Those counts are not reruns of the wasm64-only revision.
+ 
+ The broad thirteen-family encoded API suite now uses the same generated-endpoint
+ observer as the focused comparisons, with body/inner counters kept separately.
+diff --git a/ver1/design/research/README.md b/ver1/design/research/README.md
+index 58b1e9d..a92686d 100644
+--- a/ver1/design/research/README.md
++++ b/ver1/design/research/README.md
+@@ -16,9 +16,9 @@ For the current system, use the [whitepaper](../kernel.md),
+ The [research index](../../../research/README.md) links subsequent evidence.
+ In particular:
+ 
+-- cdk-rsx shares its modern runtime and Store across wasm64 (default) and wasm32.
+-  [Target contracts and qualification](../../../research/2026-10-18-wasm-targets.md)
+-  describe the current profiles; there is no separate legacy host.
++- cdk-rsx supports wasm64 canisters with one modern runtime and Store.
++  The temporary wasm32 option has been removed; its dated target experiments
++  remain historical evidence, not supported build instructions.
+ - One Store combines retained main memory and stable64 storage. Shared metadata
+   remains retained, so the entire hybrid requires KEEP upgrades.
+ - Generated root hooks check runtime quiescence and saved contracts, run typed
+diff --git a/ver1/design/research/design-review.md b/ver1/design/research/design-review.md
+index 04ec417..dc32cd9 100644
+--- a/ver1/design/research/design-review.md
++++ b/ver1/design/research/design-review.md
+@@ -7,9 +7,9 @@ and drafts without writing
+ files or running builds. No performance measurements were produced.
+ 
+ The proposal has since become an implemented cdk-rsx SDK and hybrid Store, with
+-wasm64 the default and a shared modern wasm32 target.
+-[Target qualification](../../../research/2026-10-18-wasm-targets.md) records the
+-later evidence. Current architecture and qualification are in the
++wasm64 as its only canister target. The temporary wasm32 option was removed;
++[historical target qualification](../../../research/2026-10-18-wasm-targets.md)
++records that experiment. Current architecture and qualification are in the
+ [whitepaper](../kernel.md), [SDK guide](../../crates/cdk-rsx/README.md),
+ [verification record](../../docs/verification.md) and [status](../../docs/status.md).
+ The original open choices and gates below must not be read as current missing
+diff --git a/ver1/design/research/ic-execution.md b/ver1/design/research/ic-execution.md
+index 981b8ab..4c9d7e2 100644
+--- a/ver1/design/research/ic-execution.md
++++ b/ver1/design/research/ic-execution.md
+@@ -11,8 +11,8 @@ U unless explicitly marked historical. Read the [source baseline](README.md).
+ 
+ The implemented host uses one
+ `Store<HybridMemory<RetainedMemory, StableMemory>>` under the shared cdk-rsx
+-SDK, with wasm64 the default and wasm32 selectable. See
+-[target contracts and qualification](../../../research/2026-10-18-wasm-targets.md).
++SDK on wasm64. See the [current backend contract](../../docs/backends.md).
++The dated target comparison is historical; wasm32 is no longer supported by RSX.
+ `VecMemory` is a native test backing. The actual retained backend addresses
+ bytes at `16 MiB + 64 + Store offset`; growth extends Wasm memory without moving
+ this base. Runtime allocations occupy the separate `[2 MiB, 16 MiB)` region.
+diff --git a/ver1/design/research/kernel-draft2.md b/ver1/design/research/kernel-draft2.md
+index 0e32e3b..4c0c7c3 100644
+--- a/ver1/design/research/kernel-draft2.md
++++ b/ver1/design/research/kernel-draft2.md
+@@ -7,8 +7,8 @@ claims. The [current whitepaper](../kernel.md), [SDK guide](../../crates/cdk-rsx
+ [verification record](../../docs/verification.md) supersede it.
+ 
+ The implemented system is cdk-rsx with one Store over retained and stable64
+-arenas, shared across wasm64 (default) and wasm32. See the later
+-[target contracts and qualification](../../../research/2026-10-18-wasm-targets.md).
++arenas on wasm64. See the [current backend contract](../../docs/backends.md).
++The temporary wasm32 experiment is no longer a supported target.
+ Generated root hooks guard runtime quiescence, validate saved
+ contracts, convert the root synchronously and reconstruct runtime bindings.
+ KEEP preserves the retained metadata needed by both arenas; DTS slices remain
+@@ -16,7 +16,7 @@ inside one atomic installation. Current lifetime accounting uses counted
+ persisted references and bounded reclamation; there is no tracing collector or
+ local undo journal. Recommendations below about the initial target, a separate
+ schema compiler or unimplemented hybrid storage belong to the historical
+-proposal. Current target selection follows the linked contracts; the old sketches
++proposal. The current wasm64-only profile follows the linked contracts; the old sketches
+ are not instructions to restore superseded APIs.
+ 
+ # A Persistence Kernel for Modular Rust Canisters
+diff --git a/ver1/design/research/toolchain.md b/ver1/design/research/toolchain.md
+index 6831818..0bbd541 100644
+--- a/ver1/design/research/toolchain.md
++++ b/ver1/design/research/toolchain.md
+@@ -10,11 +10,10 @@ they are not a description of missing current functionality. Read the
+ Current cdk-rsx is a local CDK source fork with typed endpoints, executor,
+ callbacks, timers and management helpers. Store remains independent of that
+ async engine. It is the SDK's only persistence system, over retained main memory
+-and stable64 arenas on wasm64 (default) or wasm32. The pinned workspace toolchain,
+-Rust derives/root macros and `cdk-rsx-wasm` transformation implement the chosen
+-path. Both targets share the modern runtime; there is no separate legacy host.
+-[Target contracts and qualification](../../../research/2026-10-18-wasm-targets.md)
+-record their bounds and actual evidence.
++and stable64 arenas on wasm64. The pinned workspace toolchain, Rust derives/root
++macros and `cdk-rsx-wasm` transformation implement the chosen path. There is no
++separate legacy host or supported wasm32 profile. The
++[current backend contract](../../docs/backends.md) records the memory bounds.
+ The historical decision not to design a new async protocol does not mean the
+ upstream SDK remained untouched.
+ 
+@@ -126,8 +125,8 @@ memory as a second directly loaded application memory. Hybrid access uses the
+ supported stable64 copy API. Rust's
+ [wasm64 target](https://doc.rust-lang.org/rustc/platform-support/wasm64-unknown-unknown.html)
+ requires a qualified toolchain. Draft 2 recommended starting in wasm32; the
+-first implementation instead qualified wasm64. The later shared wasm32 target
+-has its own evidence linked above; it does not restore the earlier design.
++first implementation instead qualified wasm64. A later wasm32 experiment was
++measured and removed; its dated evidence does not change the current profile.
+ 
+ ## Original hybrid and collector options
+ 
+diff --git a/ver1/docs/backends.md b/ver1/docs/backends.md
+index c8946d4..bd7434d 100644
+--- a/ver1/docs/backends.md
++++ b/ver1/docs/backends.md
+@@ -88,16 +88,14 @@ retained objects. They are not a standalone image that can be reopened after
+ main memory is discarded. The host validates both backings during reopen and
+ never replaces an incompatible image with a freshly formatted kernel.
+ 
+-The retained profiles cap total main memory at 6 GiB for wasm64 and 4 GiB for
+-wasm32. Their first 16 MiB hold stack/statics and transient runtime memory;
+-wasm32 additionally excludes the final 64 KiB from retained allocation.
+-The remaining range includes retained metadata overhead. A raw address-space
+-capability lends bounded windows, never a whole wasm32 arena as a Rust slice
+-larger than `isize::MAX`. Stable payloads use 64-bit offsets on both targets,
+-with the IC's separate 500 GiB ceiling. Canister settings may impose smaller
++The wasm64 retained profile caps total main memory at 6 GiB. Its first 16 MiB
++hold stack/statics and transient runtime memory; the remaining range includes
++retained metadata overhead. A raw address-space capability lends bounded windows
++with checked ranges and lifetimes. Stable payloads use 64-bit offsets with the
++IC's separate 500 GiB ceiling. Canister settings may impose smaller
+ limits. Addressability does not establish fully populated capacity qualification.
+-The saved anchor binds target width and geometry; cross-target KEEP is rejected
+-before runtime reset. This is not an automatic representation conversion.
++The saved anchor binds the wasm64 ABI and geometry; incompatible KEEP images are
++rejected before runtime reset. This is not an automatic representation conversion.
+ 
+ Explicit schema upgrades may preserve handles across arenas. The typed
+ `upgrade_module` helper preserves a child's placement while replacing its
+diff --git a/ver1/docs/benchmarks.md b/ver1/docs/benchmarks.md
+index 217a551..e8f04bd 100644
+--- a/ver1/docs/benchmarks.md
++++ b/ver1/docs/benchmarks.md
+@@ -54,8 +54,7 @@ bash bench/run.sh
+ ```
+ 
+ The default API matrix exercises thirteen collection families through scoped service
+-views in freshly built canisters on PocketIC. wasm64 is the default; set
+-`CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` for wasm32. It covers retained and
++views in freshly built wasm64 canisters on PocketIC. It covers retained and
+ stable placement at sizes 100, 10,000 and 100,000 with three trials. Size means
+ stored bytes for Cell/Blob, configured expected population and inserted fixture
+ keys for Bloom, and entries for the exact collections. Bloom has no exact stored
+diff --git a/ver1/docs/retained.md b/ver1/docs/retained.md
+index eeb1da1..20e763e 100644
+--- a/ver1/docs/retained.md
++++ b/ver1/docs/retained.md
+@@ -130,7 +130,7 @@ preserves pool selection across splitting, root collapse and free-slot reuse. Pr
+ 32-bit compressed retained offsets plus a pool tag. Reads decode a node address
+ directly; only allocation follows the segment directory. Nodes round to four-byte
+ strides and newly allocated segments must fit the link domain (below 8 GiB,
+-covering both the 6 GiB wasm64 and 4 GiB wasm32 profiles). Native access still bounds the selected extent
++covering the 6 GiB wasm64 profile). Native access still bounds the selected extent
+ and node count. Pool geometry, count/height encoding and the links are part of the persisted
+ collection contract; changing from indexed links or two pools requires a new
+ physical format. The three-pool layout has matched independent-call measurements
+@@ -145,12 +145,10 @@ Neither native offsets nor typed references escape as public handles.
+ 
+ The backing capability describes an address range without borrowing that entire
+ range as a Rust slice. Each node or segment window is separately bounded by its
+-size, address range and lifetime. This allows wasm32 data above 2 GiB while
+-respecting Rust's per-slice `isize::MAX` restriction. Growth remains excluded
+-while a view is borrowed. The wasm32 profile excludes the final 64 KiB to keep
+-window ends representable. Native contracts and the platform's saved target ABI
+-are still checked across upgrades; changing the compilation target does not
+-convert an existing graph.
++size, address range and lifetime, respecting Rust's slice validity requirements.
++Growth remains excluded while a view is borrowed. Native contracts and the
++platform's saved wasm64 ABI and geometry are checked across upgrades before
++an existing graph can be opened.
+ 
+ `clear` resets logical contents for reuse; it is not a promise to shrink the
+ Wasm high-water mark. Detaching the last persistent collection handle schedules
+diff --git a/ver1/docs/status.md b/ver1/docs/status.md
+index 4c6bab6..f72acb1 100644
+--- a/ver1/docs/status.md
++++ b/ver1/docs/status.md
+@@ -3,7 +3,7 @@
+ `ver1` is an executable prototype. The [whitepaper](../design/kernel.md) describes
+ its current architecture; [verification](verification.md) records the executed
+ checks and distinguishes historical measurements from the current revision.
+-The application SDK is cdk-rsx, a local wasm64/wasm32 CDK fork using Store exclusively;
++The application SDK is cdk-rsx, a local wasm64 CDK fork using Store exclusively;
+ the old standalone host and CDK storage helpers are removed. All four ordinary
+ canisters use typed SDK endpoints and synchronous root access; the SDK owns
+ architecture gating. Optional root startup service graphs wrap the already validated Module,
+@@ -531,12 +531,10 @@ transient allocator remain limits. Exceeding installation limits fails the upgra
+ There is no automatic public staged fallback. Store has no undo journal; root
+ conversion remains synchronous and independent of the async executor.
+ 
+-The controlled profiles have 6 GiB (wasm64) and 4 GiB (wasm32) total address limits,
+-reserving the first 16 MiB for statics/stack and transient memory. wasm32 also
+-excludes its final 64 KiB from retained allocation and lends only bounded Rust
+-windows, including at addresses above 2 GiB. Stable offsets remain 64-bit on both
+-targets. Saved pointer-width/profile checks reject incompatible target changes
+-before runtime reset. The 14 MiB transient allocator uses
++The controlled wasm64 profile has a 6-GiB total address limit, reserving the
++first 16 MiB for statics/stack and transient memory. Retained access lends bounded
++Rust windows. Stable offsets remain 64-bit. Saved ABI/profile checks reject
++incompatible images before runtime reset. The 14 MiB transient allocator uses
+ segregated size bins and a two-level bitmap, boundary-tag coalescing and in-place
+ reallocation where space permits. The free end extent stays outside bins so
+ common allocation/free can move its frontier directly. Allocations survive message boundaries until
+diff --git a/ver1/docs/verification.md b/ver1/docs/verification.md
+index d4b55f0..2bf0498 100644
+--- a/ver1/docs/verification.md
++++ b/ver1/docs/verification.md
+@@ -1,6 +1,10 @@
+ # Store, collections and cdk-rsx qualification
+ 
+-The [integration review](../../research/2026-10-18-housekeeping.md) passes the full
++The SDK now supports wasm64 canisters only. The
++[removal record](../../research/2026-10-18-wasm64-only.md) identifies checks for
++this revision. Earlier dual-target receipts below remain historical evidence.
++
++The preceding [integration review](../../research/2026-10-18-housekeeping.md) passes the full
+ native workspace: **942 tests in 161 groups**, zero failures and three ignored
+ examples. Formatting passes after correcting the inherited module ordering.
+ The locality diagnostic now handles coherent control-cache reads correctly;
+@@ -20,8 +24,9 @@ configurations, plus the required static/build gates. A focused fresh retained32
+ control also passes raw access and three KEEP transitions; its body/cycle counters
+ remain distinct from complete endpoint measurements.
+ 
+-The [wasm32 option](../../research/experiments/2026-10-18-wasm32-option/runtime-qualification.md)
+-shares the modern runtime and Store with the default wasm64 target. Its platform,
++The historical [wasm32 option](../../research/experiments/2026-10-18-wasm32-option/runtime-qualification.md)
++shared the modern runtime and Store with the wasm64 target. That option has since
++been removed. Its platform,
+ Store and Collections passed **807 native tests in 115 groups**; the integrated
+ SDK, derives and Wasm tool passed another **80 tests in 20 groups**, with three
+ ignored examples. Authoring, codec contracts, Wasm compile-time contracts and
+diff --git a/ver1/tests/apps/README.md b/ver1/tests/apps/README.md
+index e2a04d9..fb5e78a 100644
+--- a/ver1/tests/apps/README.md
++++ b/ver1/tests/apps/README.md
+@@ -14,9 +14,8 @@ typed SDK endpoints and scoped root access; the three larger apps bind domain
+ startup service graphs without reopening the root. Every update guard is checked before Candid
+ decoding, alongside explicit ingress and request-bound rejection cases.
+ 
+-wasm64 is the default. Set `CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` for both
+-build and run to select wasm32; the runner validates each actual artifact's memory
+-width and profile. The two profiles use the same application code and assertions.
++The suite builds wasm64 canisters. The runner validates each actual artifact's
++memory width and controlled profile before installation.
+ 
+ Each canister has one hybrid Store and one actor root. Shop keeps inventory in
+ retained memory and settings/pricing in stable memory. Workflow has a stable
+diff --git a/ver1/tests/apps/STANDALONE.md b/ver1/tests/apps/STANDALONE.md
+index 3191cbb..d23a305 100644
+--- a/ver1/tests/apps/STANDALONE.md
++++ b/ver1/tests/apps/STANDALONE.md
+@@ -11,11 +11,8 @@ The helper builds two independent Cargo workspaces with the public
+ `ver1/tests/apps` against PocketIC 16.0.0. These are application correctness and
+ upgrade checks; their results do not establish throughput or performance.
+ 
+-The target defaults to `wasm64-unknown-unknown`. Set
+-`CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` for wasm32; use the same selection
+-for separate build and run commands. Keep each target's artifacts in its own
+-directory when retaining both results. The runner rejects a profile that does
+-not match the selection.
++The builder produces `wasm64-unknown-unknown` canisters. The runner rejects
++artifacts that do not match the controlled wasm64 profile.
+ 
+ | Fixture | Artifact stem | Cargo features |
+ | --- | --- | --- |
+@@ -33,7 +30,7 @@ conversion preserves the saved counter and initializes the new bonus to `200`.
+ The recursive fixture exercises a directory of opaque child handles with typed
+ recursive memory contracts and an explicit successor revision.
+ 
+-The runner checks the selected wasm32 or wasm64 profile, generated lifecycle
++The runner checks the wasm64 profile, generated lifecycle
+ hooks, exact feature-dependent Candid and public exports, and installed module
+ hashes. It
+ then exercises these operations through the actual canisters:
+diff --git a/ver1/tests/apps/src/bin/standalone.rs b/ver1/tests/apps/src/bin/standalone.rs
+index 209846e..fe0f2fb 100644
+--- a/ver1/tests/apps/src/bin/standalone.rs
++++ b/ver1/tests/apps/src/bin/standalone.rs
+@@ -9,14 +9,6 @@ use std::collections::BTreeSet;
+ use std::path::{Path, PathBuf};
+ use wasmparser::{ExternalKind, Parser, Payload};
+ 
+-fn wasm_target() -> &'static str {
+-    match std::env::var("CDK_RSX_WASM_TARGET").as_deref() {
+-        Ok("wasm32-unknown-unknown") => "wasm32-unknown-unknown",
+-        Ok("wasm64-unknown-unknown") | Err(_) => "wasm64-unknown-unknown",
+-        Ok(other) => panic!("unsupported canister target: {other}"),
+-    }
+-}
+-
+ fn digest(bytes: &[u8]) -> String {
+     Sha256::digest(bytes)
+         .iter()
+@@ -77,15 +69,10 @@ impl Artifact {
+             json_file(dir.join(format!("{name}.inspect.json")))
+         );
+         let profile = json_file(dir.join(format!("{name}.memory.json")));
+-        let memory64 = wasm_target() == "wasm64-unknown-unknown";
+-        let width = if memory64 { 64 } else { 32 };
+-        let address_limit = if memory64 { 6u64 << 30 } else { 4u64 << 30 };
+-        assert_eq!(
+-            profile["profile"],
+-            format!("icrustmem-retained-wasm{width}-v1")
+-        );
+-        assert_eq!(profile["memory64"], memory64);
+-        assert_eq!(profile["pointer_width"], width);
++        let address_limit = 6u64 << 30;
++        assert_eq!(profile["profile"], "icrustmem-retained-wasm64-v1");
++        assert_eq!(profile["memory64"], true);
++        assert_eq!(profile["pointer_width"], 64);
+         assert_eq!(profile["address_limit"], address_limit);
+         assert_eq!(
+             profile["startup"],
+@@ -107,7 +94,7 @@ impl Artifact {
+                 Payload::MemorySection(reader) => {
+                     for memory in reader {
+                         let memory = memory.unwrap();
+-                        assert_eq!(memory.memory64, memory64);
++                        assert_eq!(memory.memory64, true);
+                         assert!(!memory.shared);
+                         assert_eq!(memory.maximum, Some(address_limit / 65536));
+                         memories += 1;
+@@ -135,7 +122,7 @@ impl Artifact {
+         let build = json_file(dir.join(format!("{name}.build.json")));
+         assert_eq!(build["package"], package);
+         assert_eq!(build["library"], library);
+-        assert_eq!(build["target"], wasm_target());
++        assert_eq!(build["target"], "wasm64-unknown-unknown");
+         let actual_features: BTreeSet<_> = build["features"]
+             .as_array()
+             .unwrap()
+@@ -650,14 +637,14 @@ fn main() {
+     }
+     let report = json!({
+         "schema": "cdk-rsx.standalone-proof.v1", "server": version.trim(),
+-        "wasm_target": wasm_target(),
++        "wasm_target": "wasm64-unknown-unknown",
+         "tested_at_unix_seconds": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),
+         "source_manifest_sha256": digest(source.as_bytes()),
+         "harness_sha256": digest(include_bytes!("standalone.rs")),
+         "provenance_checked_before_execution_and_report": true,
+         "artifacts": artifacts.iter().map(|artifact| &artifact.evidence).collect::<Vec<_>>(),
+         "standalone": standalone_report, "recursive": recursive_report,
+-        "scope": "actual newly prepared artifacts for the selected target on PocketIC 16; behavior qualification, no performance claim",
++        "scope": "actual newly prepared artifacts for wasm64 on PocketIC 16; behavior qualification, no performance claim",
+     });
+     std::fs::write(
+         dir.join("report.json"),
+diff --git a/ver1/tests/apps/src/main.rs b/ver1/tests/apps/src/main.rs
+index f5b678f..26cce8b 100644
+--- a/ver1/tests/apps/src/main.rs
++++ b/ver1/tests/apps/src/main.rs
+@@ -16,14 +16,6 @@ use std::path::{Path, PathBuf};
+ use workflow_canister::api::{Completion, Progress};
+ use world_canister::api::{Entity, Rect, SearchPage};
+ 
+-fn wasm_target() -> &'static str {
+-    match std::env::var("CDK_RSX_WASM_TARGET").as_deref() {
+-        Ok("wasm32-unknown-unknown") => "wasm32-unknown-unknown",
+-        Ok("wasm64-unknown-unknown") | Err(_) => "wasm64-unknown-unknown",
+-        Ok(other) => panic!("unsupported canister target: {other}"),
+-    }
+-}
+-
+ fn digest(bytes: &[u8]) -> String {
+     Sha256::digest(bytes)
+         .iter()
+@@ -93,18 +85,10 @@ impl<'a> App<'a> {
+                     .unwrap(),
+             )
+             .unwrap();
+-            let memory64 = wasm_target() == "wasm64-unknown-unknown";
+-            let width = if memory64 { 64 } else { 32 };
+-            assert_eq!(
+-                profile["profile"],
+-                format!("icrustmem-retained-wasm{width}-v1")
+-            );
+-            assert_eq!(profile["memory64"], memory64);
+-            assert_eq!(profile["pointer_width"], width);
+-            assert_eq!(
+-                profile["address_limit"],
+-                if memory64 { 6u64 << 30 } else { 4u64 << 30 }
+-            );
++            assert_eq!(profile["profile"], "icrustmem-retained-wasm64-v1");
++            assert_eq!(profile["memory64"], true);
++            assert_eq!(profile["pointer_width"], 64);
++            assert_eq!(profile["address_limit"], 6u64 << 30);
+         }
+         let cid = pic.create_canister_with_settings(
+             Some(controller),
+@@ -307,7 +291,7 @@ impl<'a> App<'a> {
+             "typed_cdk_endpoints": true,
+             "all_updates_guard_before_decode": true,
+             "memory": "one hybrid store: retained main memory and IC stable memory",
+-            "wasm_target": wasm_target(),
++            "wasm_target": "wasm64-unknown-unknown",
+             "upgrade": if self.name == "shop" {
+                 "wasm_memory_persistence=keep; build_revision 1 -> 2; root and inventory schema V1 -> V2; bounded copy and cleanup"
+             } else {
+@@ -1014,7 +998,7 @@ fn main() {
+         "schema": "cdk-rsx.canister-proof.v1",
+         "source_manifest_sha256": digest(source_manifest.as_bytes()),
+         "server": server_version.trim(),
+-        "wasm_target": wasm_target(),
++        "wasm_target": "wasm64-unknown-unknown",
+         "rust_toolchain": std::fs::read_to_string(root.join("target/ic-apps/toolchain.txt")).unwrap(),
+         "tested_at_unix_seconds": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),
+         "apps": reports,
+diff --git a/ver1/tests/ic/src/bin/simd.rs b/ver1/tests/ic/src/bin/simd.rs
+index 648801a..533bb24 100644
+--- a/ver1/tests/ic/src/bin/simd.rs
++++ b/ver1/tests/ic/src/bin/simd.rs
+@@ -22,13 +22,6 @@ fn verify(root: &std::path::Path, manifest: &str) {
+     }
+ }
+ fn main() {
+-    let target =
+-        std::env::var("CDK_RSX_WASM_TARGET").unwrap_or_else(|_| "wasm64-unknown-unknown".into());
+-    assert!(matches!(
+-        target.as_str(),
+-        "wasm32-unknown-unknown" | "wasm64-unknown-unknown"
+-    ));
+-    let memory64 = target == "wasm64-unknown-unknown";
+     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+         .join("../..")
+         .canonicalize()
+@@ -72,12 +65,9 @@ fn main() {
+                 &fs::read(dir.join(format!("{variant}-{placement}.memory.json"))).unwrap(),
+             )
+             .unwrap();
+-            assert_eq!(profile["memory64"], memory64);
+-            assert_eq!(profile["pointer_width"], if memory64 { 64 } else { 32 });
+-            assert_eq!(
+-                profile["address_limit"],
+-                if memory64 { 6u64 << 30 } else { 4u64 << 30 }
+-            );
++            assert_eq!(profile["memory64"], true);
++            assert_eq!(profile["pointer_width"], 64);
++            assert_eq!(profile["address_limit"], 6u64 << 30);
+             let emitted = inspection["simd_operators"].as_u64().unwrap();
+             if variant == "scalar" {
+                 assert_eq!(emitted, 0, "scalar control emitted SIMD");
+@@ -131,7 +121,7 @@ fn main() {
+     }
+     verify(&root, &source);
+     verify(&root, &artifacts);
+-    let report = json!({"schema":"icrustmem.compiler-simd.v1","server":version.trim(),"wasm_target":target,
++    let report = json!({"schema":"icrustmem.compiler-simd.v1","server":version.trim(),"wasm_target":"wasm64-unknown-unknown",
+         "compiler":fs::read_to_string(dir.join("toolchain.txt")).unwrap(),"source_sha256":source,"artifact_sha256":artifacts,
+         "flags":fs::read_to_string(dir.join("flags.txt")).unwrap(),"harness_sha256":digest(include_bytes!("simd.rs")),
+         "metric":"IC instrumented instructions; map_fill includes Store opening and 256 inserts; other intervals contain 1000 map operations. Final reply and page-fault latency excluded.","results":results});
+diff --git a/ver1/tests/ic/src/main.rs b/ver1/tests/ic/src/main.rs
+index 891cf38..514bb9d 100644
+--- a/ver1/tests/ic/src/main.rs
++++ b/ver1/tests/ic/src/main.rs
+@@ -49,11 +49,6 @@ fn settle_install_debit(pic: &PocketIc) {
+ }
+ 
+ fn main() {
+-    assert_eq!(
+-        std::env::var("CDK_RSX_WASM_TARGET").unwrap_or_else(|_| "wasm64-unknown-unknown".into()),
+-        "wasm64-unknown-unknown",
+-        "raw smoke includes retained addresses above 4GiB; use tests/apps for wasm32 lifecycle qualification"
+-    );
+     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+         .join("../..")
+         .canonicalize()
+diff --git a/ver1/tools/build-app.py b/ver1/tools/build-app.py
+index 3b2abba..654fbdc 100755
+--- a/ver1/tools/build-app.py
++++ b/ver1/tools/build-app.py
+@@ -22,8 +22,7 @@ import tempfile
+ import tomllib
+ 
+ SDK = Path(__file__).resolve().parents[1]
+-DEFAULT_WASM_TARGET = "wasm64-unknown-unknown"
+-WASM_TARGETS = ("wasm32-unknown-unknown", DEFAULT_WASM_TARGET)
++WASM_TARGET = "wasm64-unknown-unknown"
+ 
+ 
+ def lock_path(directory, *identity):
+@@ -33,7 +32,7 @@ def lock_path(directory, *identity):
+ 
+ 
+ def library_lock(target_directory, name):
+-    # One gate covers native and both Wasm release library outputs.
++    # One gate covers native and Wasm release library outputs.
+     return lock_path(target_directory, "release", "library", name)
+ 
+ 
+@@ -137,9 +136,6 @@ def tool_outputs(metadata, target_directory, host):
+ 
+ 
+ def build(args):
+-    wasm_target = args.target or os.environ.get("CDK_RSX_WASM_TARGET", DEFAULT_WASM_TARGET)
+-    if wasm_target not in WASM_TARGETS:
+-        raise ValueError(f"unsupported canister target: {wasm_target}")
+     manifest = Path(args.manifest_path).resolve(strict=True)
+     output = Path(args.out_dir).resolve()
+     env = os.environ.copy()
+@@ -193,8 +189,8 @@ def build(args):
+         "--manifest-path", manifest, "--package", package["name"], "--lib", "--release",
+         *feature_options, *cargo_options,
+     ]
+-    profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"][wasm_target]["rustflags"]
+-    wasm_env = dict(env, CARGO_BUILD_TARGET=wasm_target, CARGO_ENCODED_RUSTFLAGS="\x1f".join(profile))
++    profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"][WASM_TARGET]["rustflags"]
++    wasm_env = dict(env, CARGO_BUILD_TARGET=WASM_TARGET, CARGO_ENCODED_RUSTFLAGS="\x1f".join(profile))
+     # These settings apply even when the application is outside the SDK workspace.
+     wasm_env["CARGO_PROFILE_RELEASE_PANIC"] = "abort"
+     output.mkdir(parents=True, exist_ok=True)
+@@ -260,7 +256,7 @@ def build(args):
+                         label="link temporary root::candid() descriptor driver", pass_fds=pass_fds)
+                     did_path.write_text(run([executable], cwd=manifest.parent, env=native_env,
+                                             capture=True, pass_fds=pass_fds))
+-                wasm = cargo_build(cargo, [*common, "--target", wasm_target, "-Zbuild-std=std,panic_abort"],
++                wasm = cargo_build(cargo, [*common, "--target", WASM_TARGET, "-Zbuild-std=std,panic_abort"],
+                                    cwd=manifest.parent, env=wasm_env, pass_fds=pass_fds)
+                 raw_wasm, wasm_app = artifact(wasm, package["id"], library["name"], ".wasm")
+                 if native_app["features"] != wasm_app["features"]:
+@@ -277,7 +273,7 @@ def build(args):
+             (stage / f"{name}.build.json").write_text(json.dumps({
+                 "manifest_path": str(manifest), "package": package["name"], "library": library["name"],
+                 "features": wasm_app["features"], "feature_options": feature_options,
+-                "target": wasm_target, "toolchain": toolchain, "rustflags": profile,
++                "target": WASM_TARGET, "toolchain": toolchain, "rustflags": profile,
+                 "profile": {"lto": "thin", "codegen_units": 1, "opt_level": 3, "panic": "abort"},
+                 "raw_wasm": str(raw_wasm), "raw_wasm_sha256": raw_sha256, "wasm_tool_sha256": tool_sha256,
+                 "cargo_profile": wasm_app["profile"],
+@@ -299,8 +295,6 @@ def build(args):
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--manifest-path", required=True, help="application or workspace Cargo.toml")
+-    parser.add_argument("--target", choices=WASM_TARGETS,
+-                        help="canister target (default: CDK_RSX_WASM_TARGET or wasm64-unknown-unknown)")
+     parser.add_argument("--package", "-p", help="select an application in a workspace")
+     parser.add_argument("--features", "-F", action="append", default=[], help="Cargo features; repeat or separate with commas/spaces")
+     parser.add_argument("--all-features", action="store_true")
+diff --git a/ver1/tools/check-rsx.py b/ver1/tools/check-rsx.py
+index 31bff02..4d3921b 100644
+--- a/ver1/tools/check-rsx.py
++++ b/ver1/tools/check-rsx.py
+@@ -70,7 +70,7 @@ for package in metadata['packages']:
+         assert not (dependency.get('rename') or '').startswith('icrustmem'), package['name']
+ config=tomllib.loads((ROOT/'.cargo/config.toml').read_text())
+ assert config['build']['target']=='wasm64-unknown-unknown'
+-assert set(config['target']) == {'wasm32-unknown-unknown', 'wasm64-unknown-unknown'}
++assert set(config['target']) == {'wasm64-unknown-unknown'}
+ for folder in (ROOT/'crates').iterdir():
+     if not folder.is_dir():
+         continue
+@@ -88,4 +88,4 @@ for name in sorted(FORK_PACKAGES):
+         source=path.read_text()
+         for removed in ('spawn_017_compat','pub mod stable;','pub mod storage;','pub fn export_candid','get_candid_pointer'):
+             assert removed not in source,(path,removed)
+-print('PASS: cdk-rsx crate naming, wasm32/wasm64 profiles with wasm64 default, exclusive Store storage, independent collection crates, fork-only runtime dependencies, license provenance')
++print('PASS: cdk-rsx crate naming, wasm64-only canister profile, exclusive Store storage, independent collection crates, fork-only runtime dependencies, license provenance')
+diff --git a/ver1/tools/check-wasm-contracts.py b/ver1/tools/check-wasm-contracts.py
+index 9e9e8af..29246e2 100644
+--- a/ver1/tools/check-wasm-contracts.py
++++ b/ver1/tools/check-wasm-contracts.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Compile invalid authoring contracts on both supported Wasm targets."""
++"""Compile invalid wasm64 authoring contracts using the pinned compiler."""
+ import os
+ from pathlib import Path
+ import subprocess
+@@ -27,18 +27,17 @@ with tempfile.TemporaryDirectory(prefix='wasm-contracts-',dir=ROOT/'tmp') as fol
+     folder=Path(folder)
+     (folder/'src').mkdir()
+     (folder/'Cargo.toml').write_text('[package]\nname="wasm-contract-fixture"\nversion="0.0.0"\nedition="2024"\n[lib]\ncrate-type=["rlib"]\n[workspace]\n[dependencies]\ncdk-rsx-store={path="'+str(ROOT/'crates/cdk-rsx-store')+'"}\ncdk-rsx={path="'+str(ROOT/'crates/cdk-rsx')+'"}\n')
+-    for target in ('wasm32-unknown-unknown', 'wasm64-unknown-unknown'):
+-        command=['cargo','check','--offline','--quiet','-Zbuild-std=std,panic_abort','--target',target,'--manifest-path',str(folder/'Cargo.toml')]
+-        for name,(program,expected) in cases.items():
+-            (folder/'src/lib.rs').write_text(program)
+-            run=subprocess.run(command,env=env,text=True,capture_output=True)
+-            assert run.returncode and expected in run.stderr, f'{target}/{name}: wrong result\n{run.stderr}'
+-            print(f'PASS: {name} rejected during {target} compilation', flush=True)
+-        (folder/'src/lib.rs').write_text(MEMORY+'''use cdk_rsx_store::Result;
++    command=['cargo','check','--offline','--quiet','-Zbuild-std=std,panic_abort','--target','wasm64-unknown-unknown','--manifest-path',str(folder/'Cargo.toml')]
++    for name,(program,expected) in cases.items():
++        (folder/'src/lib.rs').write_text(program)
++        run=subprocess.run(command,env=env,text=True,capture_output=True)
++        assert run.returncode and expected in run.stderr, f'wasm64/{name}: wrong result\n{run.stderr}'
++        print(f'PASS: {name} rejected during wasm64 compilation', flush=True)
++    (folder/'src/lib.rs').write_text(MEMORY+'''use cdk_rsx_store::Result;
+ fn guard() -> std::result::Result<(),String> { Ok(()) }
+ #[cdk_rsx::query(guard=guard)] fn guarded() -> u64 { 7 }
+ pub fn application_alias() -> Result<()> { Ok(()) }
+ pub async fn good(){let value=read(|r|Ok(r.get()?.count));std::future::pending::<()>().await;std::hint::black_box(value);}
+ ''')
+-        subprocess.run(command,env=env,check=True)
+-        print(f'PASS: scoped read releases Store before suspension on {target}', flush=True)
++    subprocess.run(command,env=env,check=True)
++    print('PASS: scoped read releases Store before suspension on wasm64', flush=True)
+diff --git a/ver1/tools/test-build-app-concurrency.py b/ver1/tools/test-build-app-concurrency.py
+index 7426e41..30f612b 100644
+--- a/ver1/tools/test-build-app-concurrency.py
++++ b/ver1/tools/test-build-app-concurrency.py
+@@ -145,7 +145,7 @@ def fake_cargo(arguments):
+                 path.write_text(contents)
+             files = [str(rlib), str(rmeta)]
+         else:
+-            wasm = target_dir / builder.DEFAULT_WASM_TARGET / "release" / f"{cfg['library']}.wasm"
++            wasm = target_dir / builder.WASM_TARGET / "release" / f"{cfg['library']}.wasm"
+             wasm.parent.mkdir(parents=True, exist_ok=True)
+             wasm.write_text(contents)
+             files = [str(wasm)]
+diff --git a/ver1/tools/test-build-app-integration.py b/ver1/tools/test-build-app-integration.py
+index 005488f..b1f8838 100644
+--- a/ver1/tools/test-build-app-integration.py
++++ b/ver1/tools/test-build-app-integration.py
+@@ -22,8 +22,6 @@ def digest(path):
+ 
+ 
+ def main():
+-    target = os.environ.get("CDK_RSX_WASM_TARGET", "wasm64-unknown-unknown")
+-    assert target in {"wasm32-unknown-unknown", "wasm64-unknown-unknown"}, target
+     OUTPUT.mkdir(parents=True, exist_ok=True)
+     SCRATCH.mkdir(parents=True, exist_ok=True)
+     (OUTPUT / "report.json").unlink(missing_ok=True)
+@@ -67,13 +65,13 @@ def main():
+         assert report["features"] == ["default", "default-api", "extra-api", "revision-two"]
+         assert report["cargo_profile"]["opt_level"] == "3"
+         assert report["cargo_profile"]["debuginfo"] == 0
+-        profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"][target]["rustflags"]
+-        assert report["target"] == target
++        profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"]["wasm64-unknown-unknown"]["rustflags"]
++        assert report["target"] == "wasm64-unknown-unknown"
+         assert report["rustflags"] == profile
+         memory = json.loads((ARTIFACTS / "external-all-features.memory.json").read_text())
+-        assert memory["memory64"] == (target == "wasm64-unknown-unknown")
+-        assert memory["pointer_width"] == (64 if memory["memory64"] else 32)
+-        assert memory["address_limit"] == (6 << 30 if memory["memory64"] else 4 << 30)
++        assert memory["memory64"] is True
++        assert memory["pointer_width"] == 64
++        assert memory["address_limit"] == 6 << 30
+         did = (ARTIFACTS / "external-all-features.did").read_text()
+         for method in ("bonus", "build_revision", "default_feature", "extra_feature", "set_value", "value"):
+             assert f"  {method} :" in did, method
+@@ -81,7 +79,7 @@ def main():
+             expected, relative = line.split("  ", 1)
+             assert digest(ARTIFACTS / relative) == expected, relative
+         (OUTPUT / "report.json").write_text(json.dumps({
+-            "status": "passed", "wasm_target": target, "memory_profile": memory, "fixture_inputs": inputs,
++            "status": "passed", "wasm_target": "wasm64-unknown-unknown", "memory_profile": memory, "fixture_inputs": inputs,
+             "features": report["features"], "cargo_profile": report["cargo_profile"],
+             "checks": ["external workspace", "custom library name", "all features", "literal paths",
+                        "ambient flags overridden", "Cargo target override", "unchanged application sources",
+diff --git a/ver1/tools/test-build-app.py b/ver1/tools/test-build-app.py
+index 6aa7fdf..65dd740 100644
+--- a/ver1/tools/test-build-app.py
++++ b/ver1/tools/test-build-app.py
+@@ -172,7 +172,7 @@ class BuildTests(unittest.TestCase):
+         (self.sdk / ".cargo").mkdir(parents=True)
+         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
+             (self.sdk / relative).write_text((builder.SDK / relative).read_text())
+-        self.profile = tomllib.loads((self.sdk / ".cargo/config.toml").read_text())["target"][builder.DEFAULT_WASM_TARGET]["rustflags"]
++        self.profile = tomllib.loads((self.sdk / ".cargo/config.toml").read_text())["target"][builder.WASM_TARGET]["rustflags"]
+         self.toolchain = tomllib.loads((self.sdk / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+         self.manifest = self.root / "app ; $literal 'space'" / "Cargo.toml"
+         self.manifest.parent.mkdir()
+@@ -201,7 +201,7 @@ class BuildTests(unittest.TestCase):
+         self.args = argparse.Namespace(
+             manifest_path=str(self.manifest), out_dir=str(self.output), package=None,
+             name="named artifact ; $literal", features=["alpha,beta", "gamma delta"],
+-            all_features=True, no_default_features=True, offline=True, locked=True, target=None,
++            all_features=True, no_default_features=True, offline=True, locked=True,
+         )
+         self.environment = {
+             "PATH": os.environ.get("PATH", ""),
+@@ -230,7 +230,7 @@ class BuildTests(unittest.TestCase):
+         if arguments[arguments.index("--package") + 1] == "cdk-rsx-wasm":
+             return [{"reason": "compiler-artifact", "package_id": self.tool_package["id"],
+                      "target": {"name": "cdk-rsx-wasm"}, "executable": self.tool}]
+-        if arguments[arguments.index("--target") + 1] in builder.WASM_TARGETS:
++        if arguments[arguments.index("--target") + 1] == builder.WASM_TARGET:
+             return [artifact_message(self.app, self.raw_wasm, features=self.wasm_features)]
+         return [
+             artifact_message(self.app, self.rlib, self.rlib.with_suffix(".rmeta"), features=self.native_features),
+@@ -306,7 +306,7 @@ class BuildTests(unittest.TestCase):
+         self.assertEqual(native[2]["CARGO_ENCODED_RUSTFLAGS"], "")
+         self.assertEqual(native[2]["RUSTFLAGS"], "")
+         self.assertEqual(native[2]["CARGO_PROFILE_RELEASE_PANIC"], "unwind")
+-        self.assertEqual(wasm[2]["CARGO_BUILD_TARGET"], builder.DEFAULT_WASM_TARGET)
++        self.assertEqual(wasm[2]["CARGO_BUILD_TARGET"], builder.WASM_TARGET)
+         self.assertEqual(wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"), self.profile)
+         self.assertEqual(wasm[2]["CARGO_PROFILE_RELEASE_PANIC"], "abort")
+         self.assertIn("-Zbuild-std=std,panic_abort", wasm[0])
+@@ -322,6 +322,7 @@ class BuildTests(unittest.TestCase):
+         self.assertTrue(all(not driver.parent.exists() for driver in self.drivers))
+         report = json.loads((self.output / f"{self.args.name}.build.json").read_text())
+         self.assertEqual(report["library"], "unrelated_library")
++        self.assertEqual(report["target"], builder.WASM_TARGET)
+         self.assertEqual(report["features"], self.wasm_features)
+         self.assertEqual(report["rustflags"], self.profile)
+         self.assertEqual(report["raw_wasm"], str(self.raw_wasm))
+@@ -333,33 +334,6 @@ class BuildTests(unittest.TestCase):
+             digest, filename = line.split("  ", 1)
+             self.assertEqual(digest, hashlib.sha256((self.output / filename).read_bytes()).hexdigest())
+ 
+-    def test_wasm32_selection_preserves_native_descriptor_and_publishes_target(self):
+-        self.args.target = "wasm32-unknown-unknown"
+-        os.environ["CDK_RSX_WASM_TARGET"] = builder.DEFAULT_WASM_TARGET
+-        builder.build(self.args)
+-        native, wasm = self.builds[1:]
+-        self.assertEqual(native[2]["CARGO_BUILD_TARGET"], self.host)
+-        self.assertEqual(wasm[0][wasm[0].index("--target") + 1], self.args.target)
+-        self.assertEqual(wasm[2]["CARGO_BUILD_TARGET"], self.args.target)
+-        profile = tomllib.loads((self.sdk / ".cargo/config.toml").read_text())["target"][self.args.target]["rustflags"]
+-        self.assertEqual(wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"), profile)
+-        self.assertIn("-Clink-arg=--max-memory=4294967296", profile)
+-        report = json.loads((self.output / f"{self.args.name}.build.json").read_text())
+-        self.assertEqual(report["target"], self.args.target)
+-        self.assertEqual(report["rustflags"], profile)
+-
+-    def test_environment_selects_target_when_not_explicit(self):
+-        os.environ["CDK_RSX_WASM_TARGET"] = "wasm32-unknown-unknown"
+-        builder.build(self.args)
+-        self.assertEqual(self.builds[-1][2]["CARGO_BUILD_TARGET"], "wasm32-unknown-unknown")
+-
+-    def test_invalid_environment_target_fails_before_build_or_publication(self):
+-        os.environ["CDK_RSX_WASM_TARGET"] = "wasm32-wasip1"
+-        with self.assertRaisesRegex(ValueError, "unsupported canister target"):
+-            builder.build(self.args)
+-        self.assertFalse(self.processes)
+-        self.assertFalse(self.builds)
+-
+     def test_relative_environment_paths_resolve_from_invocation_directory(self):
+         for key in ("CARGO_HOME", "CARGO_TARGET_DIR", "TMPDIR"):
+             self.environment[key] = f"relative {key.lower()}"
+diff --git a/ver1/tools/test-wasm-env.py b/ver1/tools/test-wasm-env.py
+index eac7169..d587d75 100644
+--- a/ver1/tools/test-wasm-env.py
++++ b/ver1/tools/test-wasm-env.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Check shell target/flag selection without compiling a crate."""
++"""Check fixed Wasm and native shell profiles without compiling a crate."""
+ import json
+ import os
+ from pathlib import Path
+@@ -9,46 +9,36 @@ import tomllib
+ import unittest
+ 
+ SDK = Path(__file__).resolve().parents[1]
+-PROFILE = tomllib.loads((SDK / '.cargo/config.toml').read_text())['target']
++PROFILE = tomllib.loads((SDK / '.cargo/config.toml').read_text())['target']['wasm64-unknown-unknown']
+ 
+ 
+ class ShellProfileTests(unittest.TestCase):
+-    def run_profile(self, target):
++    def run_profile(self, script):
+         with tempfile.TemporaryDirectory(prefix='wasm-env-', dir=SDK / 'tmp') as temp:
+             env = dict(os.environ, CARGO_TARGET_DIR=temp, TMPDIR=temp,
+-                       CDK_RSX_WASM_TARGET=target,
++                       CARGO_BUILD_TARGET='invalid-inherited-target',
+                        CARGO_ENCODED_RUSTFLAGS='--invalid-inherited-flag',
+                        RUSTFLAGS='--invalid-inherited-profile')
+-            return subprocess.run([
++            result = subprocess.run([
+                 'bash', '-c', 'set -euo pipefail; source "$1"; python3 -c '
+                 "'import json,os; print(json.dumps({k:os.environ.get(k) for k in "
+-                '["CARGO_BUILD_TARGET","CARGO_ENCODED_RUSTFLAGS","RUSTFLAGS"]}))' + "'",
+-                'test-wasm-env', str(SDK / 'tools/wasm-retain/env.sh'),
++                '["CARGO_BUILD_TARGET","ICRUSTMEM_HOST_TARGET","CARGO_ENCODED_RUSTFLAGS","RUSTFLAGS"]}))' + "'",
++                'test-wasm-env', str(SDK / script),
+             ], env=env, text=True, capture_output=True)
+-
+-    def test_selected_target_overrides_both_ambient_flag_forms(self):
+-        for target, profile in PROFILE.items():
+-            with self.subTest(target=target):
+-                result = self.run_profile(target)
+-                self.assertEqual(result.returncode, 0, result.stderr)
+-                actual = json.loads(result.stdout)
+-                self.assertEqual(actual['CARGO_BUILD_TARGET'], target)
+-                self.assertIsNone(actual['CARGO_ENCODED_RUSTFLAGS'])
+-                self.assertEqual(actual['RUSTFLAGS'].split(), profile['rustflags'])
+-
+-    def test_unknown_target_is_rejected_before_build(self):
+-        result = self.run_profile('wasm32-wasip1')
+-        self.assertNotEqual(result.returncode, 0)
+-        self.assertIn('Unsupported CDK_RSX_WASM_TARGET', result.stderr)
+-
+-    def test_width_specific_campaigns_reject_before_creating_outputs(self):
+-        for script in ['tools/wasm-retain/smoke.sh', '../bench/heap-noop/run.sh']:
+-            result = subprocess.run(['bash', str(SDK / script)],
+-                                    env=dict(os.environ, CDK_RSX_WASM_TARGET='wasm32-unknown-unknown'),
+-                                    text=True, capture_output=True)
+-            self.assertNotEqual(result.returncode, 0)
+-            self.assertIn('wasm64', result.stderr)
+-            self.assertEqual(result.stdout, '')
++            self.assertEqual(result.returncode, 0, result.stderr)
++            return json.loads(result.stdout)
++
++    def test_canister_profile_overrides_target_and_both_ambient_flag_forms(self):
++        actual = self.run_profile('tools/wasm-retain/env.sh')
++        self.assertEqual(actual['CARGO_BUILD_TARGET'], 'wasm64-unknown-unknown')
++        self.assertIsNone(actual['CARGO_ENCODED_RUSTFLAGS'])
++        self.assertEqual(actual['RUSTFLAGS'].split(), PROFILE['rustflags'])
++
++    def test_native_tools_select_host_and_clear_encoded_flags(self):
++        actual = self.run_profile('tools/env.sh')
++        self.assertEqual(actual['CARGO_BUILD_TARGET'], actual['ICRUSTMEM_HOST_TARGET'])
++        self.assertNotIn('wasm', actual['CARGO_BUILD_TARGET'])
++        self.assertIsNone(actual['CARGO_ENCODED_RUSTFLAGS'])
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/ver1/tools/wasm-retain/README.md b/ver1/tools/wasm-retain/README.md
+index 547850c..627ecdf 100644
+--- a/ver1/tools/wasm-retain/README.md
++++ b/ver1/tools/wasm-retain/README.md
+@@ -1,12 +1,9 @@
+-# Controlled retained Wasm profiles
+-
+-wasm64 remains the default. The wasm32 option uses the same Store and runtime;
+-its bounded-window and retained upgrade checks have passed
+-[actual IC qualification](../../../research/experiments/2026-10-18-wasm32-option/runtime-qualification.md).
+-Generated-root application lifecycles have a separate
+-[qualification suite](../../tests/apps/README.md). The transformer accepts both memory
+-widths and derives the profile from the input module, without a separate target
+-flag that could disagree with its memory declaration. It does not preserve the
++# Controlled retained wasm64 profile
++
++cdk-rsx supports wasm64 canisters with one checked memory profile. Generated-root
++application lifecycles have a separate [qualification suite](../../tests/apps/README.md).
++The transformer rejects memory32 inputs and validates the actual memory64
++layout; there is no target-selection option. It does not preserve the
+ ordinary Rust heap across upgrades. cdk-rsx provides the separate async runtime.
+ 
+ | Range | Authority | Lifetime |
+@@ -16,11 +13,8 @@ ordinary Rust heap across upgrades. cdk-rsx provides the separate async runtime.
+ | 2–16 MiB | `RuntimeAllocator` | Until individually freed; survives messages |
+ | 16 MiB–6 GiB | `RetainedMemory` and Store allocator | Durable |
+ 
+-The table describes the qualified wasm64 profile. wasm32 declares an exact
+-4-GiB memory maximum; its retained allocator leaves the last 64-KiB page unused
+-so local byte ranges cannot wrap a 32-bit pointer. The runtime must separately
+-prove each Rust slice's range, including `isize::MAX`; the IC memory maximum
+-alone does not establish Rust slice validity.
++The runtime separately proves each Rust slice's range and lifetime; the IC
++memory maximum alone does not establish Rust slice validity.
+ 
+ The 14-MiB transient capacity is a prototype choice. The 6-GiB address cap matches
+ the current IC wasm64 limit; usable payload capacity is smaller because runtime,
+@@ -54,15 +48,11 @@ server happens to be installed. Set `POCKET_IC_BIN` to supply that server yourse
+ The raw-byte canister interface exists only for qualification. Applications use
+ typed cdk-rsx endpoints and the generated root lifecycle.
+ 
+-The build environment accepts `CDK_RSX_WASM_TARGET=wasm32-unknown-unknown` or
+-`wasm64-unknown-unknown` (default). Source `tools/wasm-retain/env.sh` after setting
+-it to select `CARGO_BUILD_TARGET` and matching linker flags; the shell entrypoint
+-clears inherited encoded flags so they cannot override that profile. Application
+-and generic benchmark builders carry the same selection through Cargo and final
+-artifact paths, and runners validate the deployed width. The raw memory-demo
+-smoke deliberately includes greater-than-4-GiB retained addresses and rejects
+-wasm32 before building. Separate wasm32 qualification exercises bounded windows
+-near its 4-GiB limit.
++Source `tools/wasm-retain/env.sh` to select the pinned compiler, wasm64 Cargo
++target and matching linker flags. The shell entrypoint clears inherited encoded
++flags so they cannot override that profile. Application and benchmark builders
++use wasm64 and validate final artifacts. The raw memory-demo smoke includes
++retained addresses above 4 GiB.
+ 
+ [`../build-app.py`](../build-app.py) builds any application selected by
+ `--manifest-path`, with `--features` and `--out-dir` options; see
+@@ -131,14 +121,11 @@ zone authority and avoid raw accesses to another domain. The transformer checks
+ the declared binary layout; it cannot prove arbitrary linked code respects allocator ownership. A
+ default Rust allocator with these linker flags is **not** a supported profile.
+ 
+-The transformer requires one nonshared memory with an explicit maximum: 6 GiB
+-for memory64 or 4 GiB for memory32. Stack/address globals and active-data offsets
+-must match that memory's pointer width. It emits matching startup instructions;
+-anchor words remain u64, with a checked saved pointer-width word. An installed
+-32-bit image cannot be silently kept as a 64-bit image, or vice versa. System
+-imports use the IC's target-dependent pointer type, while fixed-width arguments
+-and **all** `stable64_read`/`stable64_write` arguments remain i64 on both targets.
+-Deprecated stable32 imports are not reintroduced.
++The transformer requires one nonshared memory64 with an explicit 6-GiB maximum.
++Stack/address globals and active-data offsets must use the wasm64 ABI. Startup
++instructions and saved anchor words use that same ABI, including the checked
++pointer-width word. System-import pointers and all `stable64_read`/`stable64_write`
++arguments are i64. Deprecated stable32 imports are absent.
+ It fails closed on imported memory/globals,
+ multiple or shared memories, start functions, unknown initializer forms, excessive
+ stack/statics, repeated transformation, missing lifecycle exports or unbounded
+diff --git a/ver1/tools/wasm-retain/bench-simd.sh b/ver1/tools/wasm-retain/bench-simd.sh
+index 314378c..e17df80 100644
+--- a/ver1/tools/wasm-retain/bench-simd.sh
++++ b/ver1/tools/wasm-retain/bench-simd.sh
+@@ -19,8 +19,8 @@ for variant in scalar simd; do
+   for placement in retained stable; do
+     features=()
+     if [[ "$placement" == stable ]]; then features=(--features stable-placement); fi
+-    cargo build -Z build-std=std,panic_abort -p memory-demo --target "$CDK_RSX_WASM_TARGET" --release "${features[@]}"
+-    "$RSX_WASM" prepare "$CARGO_TARGET_DIR/$CDK_RSX_WASM_TARGET/release/memory_demo.wasm" "target/ic-simd/$variant-$placement.wasm"
++    cargo build -Z build-std=std,panic_abort -p memory-demo --target wasm64-unknown-unknown --release "${features[@]}"
++    "$RSX_WASM" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/memory_demo.wasm" "target/ic-simd/$variant-$placement.wasm"
+     "$RSX_WASM" inspect "target/ic-simd/$variant-$placement.wasm" > "target/ic-simd/$variant-$placement.inspect.json"
+   done
+ done
+diff --git a/ver1/tools/wasm-retain/env.sh b/ver1/tools/wasm-retain/env.sh
+index 5cc4310..75d5052 100644
+--- a/ver1/tools/wasm-retain/env.sh
++++ b/ver1/tools/wasm-retain/env.sh
+@@ -1,17 +1,12 @@
+ #!/usr/bin/env bash
+ # Source this file for the pinned, workspace-local canister build environment.
+ source "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
+-export CDK_RSX_WASM_TARGET="${CDK_RSX_WASM_TARGET:-wasm64-unknown-unknown}"
+-case "$CDK_RSX_WASM_TARGET" in
+-    wasm32-unknown-unknown|wasm64-unknown-unknown) ;;
+-    *) printf 'Unsupported CDK_RSX_WASM_TARGET: %s\n' "$CDK_RSX_WASM_TARGET" >&2; return 1 ;;
+-esac
+-export CARGO_BUILD_TARGET="$CDK_RSX_WASM_TARGET"
++export CARGO_BUILD_TARGET=wasm64-unknown-unknown
+ 
+ # Apply the canonical target profile even in shells with prior RUSTFLAGS.
+-export RUSTFLAGS="$(python3 - "$ICRUSTMEM_VER1/.cargo/config.toml" "$CDK_RSX_WASM_TARGET" <<'PY_PROFILE'
++export RUSTFLAGS="$(python3 - "$ICRUSTMEM_VER1/.cargo/config.toml" <<'PY_PROFILE'
+ import sys, tomllib
+ with open(sys.argv[1], 'rb') as source:
+-    print(' '.join(tomllib.load(source)['target'][sys.argv[2]]['rustflags']))
++    print(' '.join(tomllib.load(source)['target']['wasm64-unknown-unknown']['rustflags']))
+ PY_PROFILE
+ )"
+diff --git a/ver1/tools/wasm-retain/smoke.sh b/ver1/tools/wasm-retain/smoke.sh
+index a543f9f..4420ad7 100755
+--- a/ver1/tools/wasm-retain/smoke.sh
++++ b/ver1/tools/wasm-retain/smoke.sh
+@@ -1,9 +1,5 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-if [[ "${CDK_RSX_WASM_TARGET:-wasm64-unknown-unknown}" != wasm64-unknown-unknown ]]; then
+-  printf '%s\n' 'raw smoke includes retained addresses above 4GiB and requires wasm64; use build-apps.sh and tests/apps for wasm32 lifecycle qualification' >&2
+-  exit 1
+-fi
+ VER1_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ source "$VER1_ROOT/tools/env.sh"
+ export POCKET_IC_BIN="${POCKET_IC_BIN:-$TMPDIR/pocketic16/pocket-ic}"

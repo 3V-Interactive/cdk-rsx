@@ -1,0 +1,1727 @@
+{
+  "status": "failed_overall_sdk_nonregression",
+  "runtime_source": "5388e6d2fa06e0b8d96e30b5f869261abbf8d427",
+  "source_commit": "4ed5e58517cb0c7bd967bf363b607805ad05175a",
+  "control_source": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "sizes": [
+    100,
+    100000
+  ],
+  "trials": 3,
+  "rows": 96,
+  "counts": {
+    "measured_calls": 2568,
+    "intervals": 288
+  },
+  "exact_actions_outcomes_inspections": true,
+  "reported_memory_identical": true,
+  "memory_differences": [],
+  "controls": {
+    "rsx-heap": {
+      "sum_control_instructions": 294784414,
+      "sum_candidate_instructions": 297904414,
+      "sum_change_percent": 1.0584005978009348,
+      "case_min_percent": 0.0,
+      "case_max_percent": 21.057489578736146,
+      "regressions": [
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "checkout-distributed32",
+          "control_instructions": 80840873,
+          "candidate_instructions": 81400873,
+          "delta_instructions": 560000,
+          "change_percent": 0.6927188923355532,
+          "control_cycles": 371729746,
+          "candidate_cycles": 372849746
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "checkout-duplicate",
+          "control_instructions": 762715,
+          "candidate_instructions": 842715,
+          "delta_instructions": 80000,
+          "change_percent": 10.488845768078514,
+          "control_cycles": 8089430,
+          "candidate_cycles": 8249430
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "checkout-rejected",
+          "control_instructions": 1959903,
+          "candidate_instructions": 2039903,
+          "delta_instructions": 80000,
+          "change_percent": 4.081834662225625,
+          "control_cycles": 10483806,
+          "candidate_cycles": 10643806
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "checkout-success",
+          "control_instructions": 2366462,
+          "candidate_instructions": 2446462,
+          "delta_instructions": 80000,
+          "change_percent": 3.3805740383745952,
+          "control_cycles": 11296924,
+          "candidate_cycles": 11456924
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "mixed-sequence",
+          "control_instructions": 5799949,
+          "candidate_instructions": 6119949,
+          "delta_instructions": 320000,
+          "change_percent": 5.517289893411137,
+          "control_cycles": 31269898,
+          "candidate_cycles": 31909898
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "preview-distributed32",
+          "control_instructions": 69643262,
+          "candidate_instructions": 70043262,
+          "delta_instructions": 400000,
+          "change_percent": 0.5743556354382173,
+          "control_cycles": 349270524,
+          "candidate_cycles": 350070524
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "transfer-distributed32",
+          "control_instructions": 54521548,
+          "candidate_instructions": 55561548,
+          "delta_instructions": 1040000,
+          "change_percent": 1.9075026996665523,
+          "control_cycles": 318451096,
+          "candidate_cycles": 320531096
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "transfer-duplicate",
+          "control_instructions": 744168,
+          "candidate_instructions": 824168,
+          "delta_instructions": 80000,
+          "change_percent": 10.750260693821833,
+          "control_cycles": 8032336,
+          "candidate_cycles": 8192336
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "transfer-rejected",
+          "control_instructions": 1139737,
+          "candidate_instructions": 1379737,
+          "delta_instructions": 240000,
+          "change_percent": 21.057489578736146,
+          "control_cycles": 8823474,
+          "candidate_cycles": 9303474
+        },
+        {
+          "control": "rsx-heap",
+          "size": 100000,
+          "case": "transfer-success",
+          "control_instructions": 1304306,
+          "candidate_instructions": 1544306,
+          "delta_instructions": 240000,
+          "change_percent": 18.40059004558747,
+          "control_cycles": 9152612,
+          "candidate_cycles": 9632612
+        }
+      ]
+    },
+    "rsx-retained": {
+      "sum_control_instructions": 329326068,
+      "sum_candidate_instructions": 327521421,
+      "sum_change_percent": -0.5479818257205227,
+      "case_min_percent": -1.6351533754489167,
+      "case_max_percent": -0.010555751029417415,
+      "regressions": []
+    },
+    "rsx-stable": {
+      "sum_control_instructions": 323152144,
+      "sum_candidate_instructions": 322283125,
+      "sum_change_percent": -0.2689194598071376,
+      "case_min_percent": -1.3912867089376446,
+      "case_max_percent": -0.0007619528634150718,
+      "regressions": []
+    },
+    "upstream-stable": {
+      "sum_control_instructions": 426188970,
+      "sum_candidate_instructions": 426188970,
+      "sum_change_percent": 0.0,
+      "case_min_percent": 0.0,
+      "case_max_percent": 0.0,
+      "regressions": []
+    }
+  },
+  "rows_data": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 21797309,
+      "candidate_instructions": 21797309,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 253642618,
+      "candidate_cycles": 253642618
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 668014,
+      "candidate_instructions": 668014,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7900028,
+      "candidate_cycles": 7900028
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 671605,
+      "candidate_instructions": 671605,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7907210,
+      "candidate_cycles": 7907210
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 675950,
+      "candidate_instructions": 675950,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7915900,
+      "candidate_cycles": 7915900
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 1995341,
+      "candidate_instructions": 1995341,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 23660682,
+      "candidate_cycles": 23660682
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 665091,
+      "candidate_instructions": 665091,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7892182,
+      "candidate_cycles": 7892182
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 21160451,
+      "candidate_instructions": 21160451,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 252304902,
+      "candidate_cycles": 252304902
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 664649,
+      "candidate_instructions": 664649,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7891298,
+      "candidate_cycles": 7891298
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 21224258,
+      "candidate_instructions": 21224258,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 251856516,
+      "candidate_cycles": 251856516
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 652874,
+      "candidate_instructions": 652874,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7849748,
+      "candidate_cycles": 7849748
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 651780,
+      "candidate_instructions": 651780,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7847560,
+      "candidate_cycles": 7847560
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 654803,
+      "candidate_instructions": 654803,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7853606,
+      "candidate_cycles": 7853606
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 80840873,
+      "candidate_instructions": 81400873,
+      "delta_instructions": 560000,
+      "change_percent": 0.6927188923355532,
+      "control_cycles": 371729746,
+      "candidate_cycles": 372849746
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 762715,
+      "candidate_instructions": 842715,
+      "delta_instructions": 80000,
+      "change_percent": 10.488845768078514,
+      "control_cycles": 8089430,
+      "candidate_cycles": 8249430
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1959903,
+      "candidate_instructions": 2039903,
+      "delta_instructions": 80000,
+      "change_percent": 4.081834662225625,
+      "control_cycles": 10483806,
+      "candidate_cycles": 10643806
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2366462,
+      "candidate_instructions": 2446462,
+      "delta_instructions": 80000,
+      "change_percent": 3.3805740383745952,
+      "control_cycles": 11296924,
+      "candidate_cycles": 11456924
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 5799949,
+      "candidate_instructions": 6119949,
+      "delta_instructions": 320000,
+      "change_percent": 5.517289893411137,
+      "control_cycles": 31269898,
+      "candidate_cycles": 31909898
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 2109908,
+      "candidate_instructions": 2109908,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10781816,
+      "candidate_cycles": 10781816
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 69643262,
+      "candidate_instructions": 70043262,
+      "delta_instructions": 400000,
+      "change_percent": 0.5743556354382173,
+      "control_cycles": 349270524,
+      "candidate_cycles": 350070524
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 2109458,
+      "candidate_instructions": 2109458,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10780916,
+      "candidate_cycles": 10780916
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 54521548,
+      "candidate_instructions": 55561548,
+      "delta_instructions": 1040000,
+      "change_percent": 1.9075026996665523,
+      "control_cycles": 318451096,
+      "candidate_cycles": 320531096
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 744168,
+      "candidate_instructions": 824168,
+      "delta_instructions": 80000,
+      "change_percent": 10.750260693821833,
+      "control_cycles": 8032336,
+      "candidate_cycles": 8192336
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1139737,
+      "candidate_instructions": 1379737,
+      "delta_instructions": 240000,
+      "change_percent": 21.057489578736146,
+      "control_cycles": 8823474,
+      "candidate_cycles": 9303474
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1304306,
+      "candidate_instructions": 1544306,
+      "delta_instructions": 240000,
+      "change_percent": 18.40059004558747,
+      "control_cycles": 9152612,
+      "candidate_cycles": 9632612
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 29293987,
+      "candidate_instructions": 28817953,
+      "delta_instructions": -476034,
+      "change_percent": -1.6250229099917357,
+      "control_cycles": 268635974,
+      "candidate_cycles": 267683906
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 763199,
+      "candidate_instructions": 756043,
+      "delta_instructions": -7156,
+      "change_percent": -0.9376322558074635,
+      "control_cycles": 8090398,
+      "candidate_cycles": 8076086
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 788263,
+      "candidate_instructions": 775391,
+      "delta_instructions": -12872,
+      "change_percent": -1.6329575281346487,
+      "control_cycles": 8140526,
+      "candidate_cycles": 8114782
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 908294,
+      "candidate_instructions": 893442,
+      "delta_instructions": -14852,
+      "change_percent": -1.6351533754489167,
+      "control_cycles": 8380588,
+      "candidate_cycles": 8350884
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 2548802,
+      "candidate_instructions": 2522700,
+      "delta_instructions": -26102,
+      "change_percent": -1.0240889641486506,
+      "control_cycles": 24767604,
+      "candidate_cycles": 24715400
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 781443,
+      "candidate_instructions": 780951,
+      "delta_instructions": -492,
+      "change_percent": -0.06296044625135888,
+      "control_cycles": 8124886,
+      "candidate_cycles": 8123902
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 24895154,
+      "candidate_instructions": 24879410,
+      "delta_instructions": -15744,
+      "change_percent": -0.06324122357307393,
+      "control_cycles": 259774308,
+      "candidate_cycles": 259742820
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 780987,
+      "candidate_instructions": 780495,
+      "delta_instructions": -492,
+      "change_percent": -0.06299720737988901,
+      "control_cycles": 8123974,
+      "candidate_cycles": 8122990
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 27846348,
+      "candidate_instructions": 27501692,
+      "delta_instructions": -344656,
+      "change_percent": -1.237706287373841,
+      "control_cycles": 265100696,
+      "candidate_cycles": 264411384
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 748053,
+      "candidate_instructions": 740897,
+      "delta_instructions": -7156,
+      "change_percent": -0.9566167103133072,
+      "control_cycles": 8040106,
+      "candidate_cycles": 8025794
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 757262,
+      "candidate_instructions": 747322,
+      "delta_instructions": -9940,
+      "change_percent": -1.312623636205168,
+      "control_cycles": 8058524,
+      "candidate_cycles": 8038644
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 860426,
+      "candidate_instructions": 849668,
+      "delta_instructions": -10758,
+      "change_percent": -1.250310892511386,
+      "control_cycles": 8264852,
+      "candidate_cycles": 8243336
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 91799811,
+      "candidate_instructions": 91340803,
+      "delta_instructions": -459008,
+      "change_percent": -0.5000097440287732,
+      "control_cycles": 393647622,
+      "candidate_cycles": 392729606
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 1017688,
+      "candidate_instructions": 1011040,
+      "delta_instructions": -6648,
+      "change_percent": -0.6532453954453676,
+      "control_cycles": 8599376,
+      "candidate_cycles": 8586080
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1916407,
+      "candidate_instructions": 1904043,
+      "delta_instructions": -12364,
+      "change_percent": -0.6451656667920802,
+      "control_cycles": 10396814,
+      "candidate_cycles": 10372086
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2925650,
+      "candidate_instructions": 2911306,
+      "delta_instructions": -14344,
+      "change_percent": -0.49028421034641445,
+      "control_cycles": 12415300,
+      "candidate_cycles": 12386612
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 6764655,
+      "candidate_instructions": 6739858,
+      "delta_instructions": -24797,
+      "change_percent": -0.3665671050482211,
+      "control_cycles": 33199310,
+      "candidate_cycles": 33149716
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 1826285,
+      "candidate_instructions": 1826082,
+      "delta_instructions": -203,
+      "change_percent": -0.011115461168442753,
+      "control_cycles": 10214570,
+      "candidate_cycles": 10214164
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 61539913,
+      "candidate_instructions": 61533417,
+      "delta_instructions": -6496,
+      "change_percent": -0.010555751029417415,
+      "control_cycles": 333063826,
+      "candidate_cycles": 333050834
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 1825821,
+      "candidate_instructions": 1825618,
+      "delta_instructions": -203,
+      "change_percent": -0.011118285965605601,
+      "control_cycles": 10213642,
+      "candidate_cycles": 10213236
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 64339815,
+      "candidate_instructions": 64011815,
+      "delta_instructions": -328000,
+      "change_percent": -0.5097931972605108,
+      "control_cycles": 338087630,
+      "candidate_cycles": 337431630
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 999131,
+      "candidate_instructions": 992483,
+      "delta_instructions": -6648,
+      "change_percent": -0.6653782136676778,
+      "control_cycles": 8542262,
+      "candidate_cycles": 8528966
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1405019,
+      "candidate_instructions": 1395587,
+      "delta_instructions": -9432,
+      "change_percent": -0.6713076477969371,
+      "control_cycles": 9354038,
+      "candidate_cycles": 9335174
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1993655,
+      "candidate_instructions": 1983405,
+      "delta_instructions": -10250,
+      "change_percent": -0.5141310808540078,
+      "control_cycles": 10531310,
+      "candidate_cycles": 10510810
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 37202849,
+      "candidate_instructions": 36875524,
+      "delta_instructions": -327325,
+      "change_percent": -0.87983853064586,
+      "control_cycles": 284453698,
+      "candidate_cycles": 283799048
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 850907,
+      "candidate_instructions": 844343,
+      "delta_instructions": -6564,
+      "change_percent": -0.7714121519743045,
+      "control_cycles": 8265814,
+      "candidate_cycles": 8252686
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 897227,
+      "candidate_instructions": 884744,
+      "delta_instructions": -12483,
+      "change_percent": -1.3912867089376446,
+      "control_cycles": 8358454,
+      "candidate_cycles": 8333488
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 1145387,
+      "candidate_instructions": 1130463,
+      "delta_instructions": -14924,
+      "change_percent": -1.3029657225025248,
+      "control_cycles": 8854774,
+      "candidate_cycles": 8824926
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 3020877,
+      "candidate_instructions": 2995591,
+      "delta_instructions": -25286,
+      "change_percent": -0.8370416935214564,
+      "control_cycles": 25711754,
+      "candidate_cycles": 25661182
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 811218,
+      "candidate_instructions": 811211,
+      "delta_instructions": -7,
+      "change_percent": -0.0008628999849658037,
+      "control_cycles": 8184436,
+      "candidate_cycles": 8184422
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 25845712,
+      "candidate_instructions": 25845488,
+      "delta_instructions": -224,
+      "change_percent": -0.0008666814827917868,
+      "control_cycles": 261675424,
+      "candidate_cycles": 261674976
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 810158,
+      "candidate_instructions": 810151,
+      "delta_instructions": -7,
+      "change_percent": -0.0008640289918759869,
+      "control_cycles": 8182316,
+      "candidate_cycles": 8182302
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 34740529,
+      "candidate_instructions": 34559819,
+      "delta_instructions": -180710,
+      "change_percent": -0.5201705477772101,
+      "control_cycles": 278889058,
+      "candidate_cycles": 278527638
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 835761,
+      "candidate_instructions": 829197,
+      "delta_instructions": -6564,
+      "change_percent": -0.7853919960371436,
+      "control_cycles": 8215522,
+      "candidate_cycles": 8202394
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 855597,
+      "candidate_instructions": 846203,
+      "delta_instructions": -9394,
+      "change_percent": -1.0979468137452542,
+      "control_cycles": 8255194,
+      "candidate_cycles": 8236406
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 1065632,
+      "candidate_instructions": 1055277,
+      "delta_instructions": -10355,
+      "change_percent": -0.9717238221074398,
+      "control_cycles": 8675264,
+      "candidate_cycles": 8654554
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 101352137,
+      "candidate_instructions": 101184791,
+      "delta_instructions": -167346,
+      "change_percent": -0.16511344008464102,
+      "control_cycles": 412752274,
+      "candidate_cycles": 412417582
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 791096,
+      "candidate_instructions": 784532,
+      "delta_instructions": -6564,
+      "change_percent": -0.8297349499934215,
+      "control_cycles": 8146192,
+      "candidate_cycles": 8133064
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1008190,
+      "candidate_instructions": 995707,
+      "delta_instructions": -12483,
+      "change_percent": -1.2381594739086843,
+      "control_cycles": 8580380,
+      "candidate_cycles": 8555414
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2971630,
+      "candidate_instructions": 2956372,
+      "delta_instructions": -15258,
+      "change_percent": -0.5134555782516648,
+      "control_cycles": 12507260,
+      "candidate_cycles": 12476744
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 5820109,
+      "candidate_instructions": 5794155,
+      "delta_instructions": -25954,
+      "change_percent": -0.4459366654473329,
+      "control_cycles": 31310218,
+      "candidate_cycles": 31258310
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 918692,
+      "candidate_instructions": 918685,
+      "delta_instructions": -7,
+      "change_percent": -0.0007619528634150718,
+      "control_cycles": 8399384,
+      "candidate_cycles": 8399370
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 27119127,
+      "candidate_instructions": 27118903,
+      "delta_instructions": -224,
+      "change_percent": -0.0008259852907532839,
+      "control_cycles": 264222254,
+      "candidate_cycles": 264221806
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 917624,
+      "candidate_instructions": 917617,
+      "delta_instructions": -7,
+      "change_percent": -0.0007628396816117267,
+      "control_cycles": 8397248,
+      "candidate_cycles": 8397234
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 70531445,
+      "candidate_instructions": 70510759,
+      "delta_instructions": -20686,
+      "change_percent": -0.02932876251152683,
+      "control_cycles": 350470890,
+      "candidate_cycles": 350429518
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 772539,
+      "candidate_instructions": 765975,
+      "delta_instructions": -6564,
+      "change_percent": -0.8496658421128234,
+      "control_cycles": 8089078,
+      "candidate_cycles": 8075950
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 957141,
+      "candidate_instructions": 947747,
+      "delta_instructions": -9394,
+      "change_percent": -0.9814645909014486,
+      "control_cycles": 8458282,
+      "candidate_cycles": 8439494
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1910560,
+      "candidate_instructions": 1899871,
+      "delta_instructions": -10689,
+      "change_percent": -0.5594694749183504,
+      "control_cycles": 10365120,
+      "candidate_cycles": 10343742
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 43216109,
+      "candidate_instructions": 43216109,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 253264109,
+      "candidate_cycles": 253264109
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 722182,
+      "candidate_instructions": 722182,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7286182,
+      "candidate_cycles": 7286182
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 934267,
+      "candidate_instructions": 934267,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7498267,
+      "candidate_cycles": 7498267
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 1321920,
+      "candidate_instructions": 1321920,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7885920,
+      "candidate_cycles": 7885920
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 3366144,
+      "candidate_instructions": 3366144,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 23036144,
+      "candidate_cycles": 23036144
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 931553,
+      "candidate_instructions": 931553,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7493553,
+      "candidate_cycles": 7493553
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 29938084,
+      "candidate_instructions": 29938084,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 239922084,
+      "candidate_cycles": 239922084
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 930438,
+      "candidate_instructions": 930438,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7492438,
+      "candidate_cycles": 7492438
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 34828977,
+      "candidate_instructions": 34828977,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 244236977,
+      "candidate_cycles": 244236977
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 712097,
+      "candidate_instructions": 712097,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7256097,
+      "candidate_cycles": 7256097
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 815653,
+      "candidate_instructions": 815653,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7359653,
+      "candidate_cycles": 7359653
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 1067839,
+      "candidate_instructions": 1067839,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7611839,
+      "candidate_cycles": 7611839
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 116873044,
+      "candidate_instructions": 116873044,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 326921044,
+      "candidate_cycles": 326921044
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 985872,
+      "candidate_instructions": 985872,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7549872,
+      "candidate_cycles": 7549872
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 2470839,
+      "candidate_instructions": 2470839,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9034839,
+      "candidate_cycles": 9034839
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 3272807,
+      "candidate_instructions": 3272807,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9836807,
+      "candidate_cycles": 9836807
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 7994781,
+      "candidate_instructions": 7994781,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 27664781,
+      "candidate_cycles": 27664781
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 2470556,
+      "candidate_instructions": 2470556,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9032556,
+      "candidate_cycles": 9032556
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 86397104,
+      "candidate_instructions": 86397104,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 296381104,
+      "candidate_cycles": 296381104
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 2468136,
+      "candidate_instructions": 2468136,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9030136,
+      "candidate_cycles": 9030136
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 79598369,
+      "candidate_instructions": 79598369,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 289006369,
+      "candidate_cycles": 289006369
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 974806,
+      "candidate_instructions": 974806,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7518806,
+      "candidate_cycles": 7518806
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1675466,
+      "candidate_instructions": 1675466,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8219466,
+      "candidate_cycles": 8219466
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 2221927,
+      "candidate_instructions": 2221927,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8765927,
+      "candidate_cycles": 8765927
+    }
+  ],
+  "memory": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1085603840,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1085603840,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 1376256
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 1376256
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 16056320
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 16056320
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    }
+  ],
+  "all_sources_unchanged": true,
+  "input_sha256": {
+    "control_results": "89322ab406fc9208a56cd5efc82ae18ffa19e033e4cf662c0fcbcdc76f8595c3",
+    "candidate_results": "e6036014adc0f5a3a6504701b3e4a135011e349540fcb77c5cbedf9ee978d1f4"
+  },
+  "archive": {
+    "path": "packet.tar.gz",
+    "sha256": "36d53bc7eb9853726d9de52a51e3de8fa6bbd7670a8109a355f05bd5922a0830",
+    "bytes": 350015,
+    "members": 84,
+    "scope": "raw results, source guards, build provenance and scripts; prepared binaries remain ignored"
+  },
+  "launch": {
+    "started_utc": "2026-10-19T01:45:32.644277+00:00",
+    "runtime_source": "5388e6d2fa06e0b8d96e30b5f869261abbf8d427",
+    "source_commit": "4ed5e58517cb0c7bd967bf363b607805ad05175a",
+    "source_files": 349,
+    "environment": {
+      "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+      "CARGO_BUILD_JOBS": "16",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+      "CARGO_BUILD_FINGERPRINT": "content",
+      "APP_SCENARIOS_ARCHIVE": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app",
+      "BENCH_SIZES": "100,100000",
+      "BENCH_TRIALS": "3",
+      "BENCH_JOBS": "4",
+      "POCKET_IC_BIN": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "TMPDIR": "/srv/shared/code/icrustmem/tmp/p7sdk"
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--release",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "-p",
+          "app-scenarios-instrument",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--message-format=json-render-diagnostics"
+        ],
+        "log": "observer-cargo.jsonl",
+        "wall_seconds": 20.4911877749837,
+        "exit": 0
+      },
+      {
+        "command": [
+          "python3",
+          "ver1/research/experiments/build-parallel/build-parallel.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "retained",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/canonical/rsx-retained",
+          "--name",
+          "rsx-retained",
+          "--locked",
+          "--offline",
+          "--native-target",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+          "--frozen-inputs",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/rsx-retained-inputs.json",
+          "--source-root",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair",
+          "--evidence",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/stages/rsx-retained"
+        ],
+        "log": "rsx-retained-build.log",
+        "wall_seconds": 14.22004151402507,
+        "exit": 0
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-retained.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-retained.wasm"
+        ],
+        "log": "rsx-retained-observe.log",
+        "wall_seconds": 0.01495773799251765,
+        "exit": 0
+      },
+      {
+        "command": [
+          "python3",
+          "ver1/research/experiments/build-parallel/build-parallel.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "stable",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/canonical/rsx-stable",
+          "--name",
+          "rsx-stable",
+          "--locked",
+          "--offline",
+          "--native-target",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+          "--frozen-inputs",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/rsx-stable-inputs.json",
+          "--source-root",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair",
+          "--evidence",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/stages/rsx-stable"
+        ],
+        "log": "rsx-stable-build.log",
+        "wall_seconds": 7.795694408996496,
+        "exit": 0
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-stable.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-stable.wasm"
+        ],
+        "log": "rsx-stable-observe.log",
+        "wall_seconds": 0.015921407961286604,
+        "exit": 0
+      },
+      {
+        "command": [
+          "python3",
+          "ver1/research/experiments/build-parallel/build-parallel.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "heap",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/canonical/rsx-heap",
+          "--name",
+          "rsx-heap",
+          "--locked",
+          "--offline",
+          "--native-target",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+          "--frozen-inputs",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/rsx-heap-inputs.json",
+          "--source-root",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair",
+          "--evidence",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/stages/rsx-heap"
+        ],
+        "log": "rsx-heap-build.log",
+        "wall_seconds": 4.767261100001633,
+        "exit": 0
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-heap.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/inputs/rsx-heap.wasm"
+        ],
+        "log": "rsx-heap-observe.log",
+        "wall_seconds": 0.01390039303805679,
+        "exit": 0
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/runner"
+        ],
+        "log": "run.log",
+        "wall_seconds": 19.616879537003115,
+        "exit": 0
+      },
+      {
+        "command": [
+          "python3",
+          "bench/app-scenarios/report-instructions.py",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app-report.md"
+        ],
+        "log": "report.log",
+        "wall_seconds": 0.10825720598222688,
+        "exit": 0
+      }
+    ]
+  },
+  "audit": {
+    "status": "passed",
+    "sources": 349,
+    "artifacts": 4,
+    "cohorts": 8,
+    "counts": {
+      "intervals": 288,
+      "measured_updates": 2568
+    },
+    "raw_sha256": "e6036014adc0f5a3a6504701b3e4a135011e349540fcb77c5cbedf9ee978d1f4",
+    "current_sources_exact": true,
+    "observer_deltas_exact": true
+  },
+  "artifacts": {
+    "inputs/rsx-retained.original.wasm": {
+      "bytes": 892318,
+      "sha256": "75d91c4d9388f3c9911a5a6e800e706bd8d103cb6956376812f5b924b55fbf28"
+    },
+    "inputs/rsx-retained.wasm": {
+      "bytes": 892762,
+      "sha256": "343b1958803cd40d49e7f66d2d42ca7eee99352f6e851ea6035e22786be18728"
+    },
+    "inputs/rsx-retained.instructions.json": {
+      "bytes": 1529,
+      "sha256": "73f485a21b5dd72b8e6d86a88376af7f1fd5445225290062e8555d7ab7cb8afb"
+    },
+    "inputs/rsx-stable.original.wasm": {
+      "bytes": 923321,
+      "sha256": "a6d10df1ecb180b684f34514fd2fc5c17d6f3798724a990186b11c83887afc44"
+    },
+    "inputs/rsx-stable.wasm": {
+      "bytes": 923765,
+      "sha256": "2479c70f75f90f34ae17169b3b1b15be5c37d579c8ce80278c51ddb8267b2b31"
+    },
+    "inputs/rsx-stable.instructions.json": {
+      "bytes": 1529,
+      "sha256": "f2317f3949a44154a8e29f395b0bb42784e30d39a7fb4820a0381c2c17c69a7d"
+    },
+    "inputs/rsx-heap.original.wasm": {
+      "bytes": 817290,
+      "sha256": "1f1aefc0121d4f3b27fa5a4bf31c9e069699ffd3169f136645173815f01a5a76"
+    },
+    "inputs/rsx-heap.wasm": {
+      "bytes": 817734,
+      "sha256": "6408e915611ee7e22d9b35ecf7167ac9a7e298f605c980dac68609bb74263b68"
+    },
+    "inputs/rsx-heap.instructions.json": {
+      "bytes": 1529,
+      "sha256": "d43300327362cb9918e37f07c0ed06ecd8fa99c75c3d26ad4dee0a309248fe45"
+    },
+    "inputs/upstream-stable.original.wasm": {
+      "bytes": 636584,
+      "sha256": "4ed10801016496180c1a1976692683558768f111c963f4497ab928a682623a61"
+    },
+    "inputs/upstream-stable.wasm": {
+      "bytes": 637028,
+      "sha256": "87d0fa9ab9442a8ab69f08937180a148b5eb008411fff807c735fe47dd16af82"
+    },
+    "inputs/upstream-stable.instructions.json": {
+      "bytes": 1527,
+      "sha256": "77c76039c75dc7cf88311fa1061b543cf70d42b9137fe918b79d566c47090891"
+    }
+  },
+  "ignored_run_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app",
+  "qualified_control": "rrt/research/performance/sdk-combined-content-app-screen",
+  "runner_reused": "526a1fdb8721b89e824ae7a022177caba6c98011464580b06467234e94cbc4b7  /srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/runner",
+  "pocketic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792  /srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+  "all_sdk_crates_exact_frozen_candidate": 297,
+  "canonical_native_did_matches_control_all_three": true,
+  "compiled_source_clean_before_and_after": true,
+  "no_op_subtracted": false,
+  "cause": "not yet attributed; exact80000 multiples do not prove allocator placement"
+}

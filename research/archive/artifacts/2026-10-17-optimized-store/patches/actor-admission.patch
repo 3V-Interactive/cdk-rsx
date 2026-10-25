@@ -1,0 +1,133 @@
+--- a/ver1/crates/cdk-rsx-store/src/module.rs
++++ b/ver1/crates/cdk-rsx-store/src/module.rs
+@@ -324,19 +324,30 @@
+     pub fn generation(&self) -> u64 {
+         self.generation
+     }
+-    pub(crate) fn check_access(&self, read: &(impl StoreRead + ?Sized)) -> Result<()> {
++    pub(crate) fn check_access(
++        &self,
++        read: &(impl StoreRead + ?Sized),
++        admitted_revision: Option<u64>,
++    ) -> Result<u64> {
+         if read.store_id() != self.catalog.store_id() {
+             return Err(Error::WrongStore);
+         }
+         if read.owner() != self.owner {
+             return Err(Error::WrongOwner);
+         }
++        // Safe Store mutations advance this revision before a changed catalog
++        // can be observed. Reuse the lifecycle proof only after re-admitting its
++        // exact public identity, owner and liveness through the descriptor.
++        let revision = read.meta(self.catalog)?.revision;
++        if admitted_revision == Some(revision) {
++            return Ok(revision);
++        }
+         let saved = Catalog::load(read, self.catalog)?;
+         saved.check::<R>(Some(self.generation))?;
+         if saved.frozen || saved.job.is_some() {
+             return Err(Error::Busy);
+         }
+-        Ok(())
++        Ok(revision)
+     }
+     pub(crate) fn read_record(&self, read: &(impl StoreRead + ?Sized)) -> Result<R> {
+         let saved = Catalog::load(read, self.catalog)?;
+--- a/ver1/crates/cdk-rsx-store/src/binding.rs
++++ b/ver1/crates/cdk-rsx-store/src/binding.rs
+@@ -181,6 +181,7 @@
+ pub struct Actor<R: MemoryContract, B: Binding> {
+     root: Module<R>,
+     bindings: B,
++    catalog_revision: u64,
+ }
+ impl<R: MemoryContract, B: Binding> Actor<R, B> {
+     pub fn bind<M: BackendMemory>(
+@@ -188,8 +189,15 @@
+         root: Module<R>,
+         bind: impl FnOnce(Module<R>, &R) -> Result<B>,
+     ) -> Result<Self> {
+-        let bindings = root.read(store, |_, memory| bind(root, memory))?;
+-        Ok(Self { root, bindings })
++        let (bindings, catalog_revision) = root.read(store, |read, memory| {
++            let revision = root.check_access(read, None)?;
++            Ok((bind(root, memory)?, revision))
++        })?;
++        Ok(Self {
++            root,
++            bindings,
++            catalog_revision,
++        })
+     }
+     pub fn bindings(&self) -> &B {
+         &self.bindings
+@@ -200,7 +208,7 @@
+         f: impl for<'a, 's> FnOnce(B::View<'b, Query<'a, 's, M>>) -> Result<T>,
+     ) -> Result<T> {
+         store.read(self.root.owner(), |read| {
+-            self.root.check_access(read)?;
++            self.root.check_access(read, Some(self.catalog_revision))?;
+             f(self.bindings.view(Query { read }))
+         })
+     }
+@@ -210,7 +218,7 @@
+         f: impl for<'a, 'w, 's> FnOnce(B::View<'b, Update<'a, 'w, 's, M>>) -> Result<T>,
+     ) -> Result<T> {
+         store.write(self.root.owner(), |write| {
+-            self.root.check_access(write)?;
++            self.root.check_access(write, Some(self.catalog_revision))?;
+             write.reclaim_step(8)?;
+             let frame = RefCell::new(write);
+             // Domain rejection is not a storage failure. Finalize attachments
+--- a/ver1/crates/cdk-rsx-store/tests/bindings.rs
++++ b/ver1/crates/cdk-rsx-store/tests/bindings.rs
+@@ -212,3 +212,49 @@
+     assert_eq!(actor.read(&store, |s| s.one().count())?, 1);
+     Ok(())
+ }
++
++#[derive(Persistent)]
++struct NextRoot {
++    first: Option<MemoryHandle>,
++    second: Option<MemoryHandle>,
++    added: u64,
++}
++impl MemoryContract for NextRoot {
++    const VERSION: u32 = 2;
++}
++
++#[test]
++fn bound_actor_admission_rejects_frozen_and_replaced_catalogs() -> Result<()> {
++    use cdk_rsx_store::module::{Migration, Step, WorkBudget};
++    let (mut store, actor) = setup()?;
++    let root = actor.bindings().root;
++    let job = Migration::<Root, NextRoot>::begin(&root, &mut store, [91; 32], |_, old| {
++        Ok(NextRoot {
++            first: old.first,
++            second: old.second,
++            added: 42,
++        })
++    })?;
++    assert_eq!(actor.read(&store, |_| Ok(())), Err(Error::Busy));
++    assert!(matches!(
++        Actor::bind(&store, root, |root, _| Ok(root)),
++        Err(Error::Busy)
++    ));
++    job.step(&mut store, WorkBudget::new(1, 1024), |_, _, _, _, _| {
++        Ok(Step::Done)
++    })?;
++    job.validate_step(&mut store, WorkBudget::new(1, 1024), |_, _, _, _, _| {
++        Ok(Step::Done)
++    })?;
++    job.activate(&mut store)?;
++    assert_eq!(actor.read(&store, |_| Ok(())), Err(Error::StaleHandle));
++    Ok(())
++}
++
++#[test]
++fn bound_actor_admission_remains_store_specific() -> Result<()> {
++    let (_, actor) = setup()?;
++    let (other, _) = setup()?;
++    assert_eq!(actor.read(&other, |_| Ok(())), Err(Error::WrongStore));
++    Ok(())
++}

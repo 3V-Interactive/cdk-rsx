@@ -1,0 +1,2980 @@
+  (func $_RNvNtCs2Jymg4ThaI3_19cdk_rsx_collections7spatial10split_node (type 2) (param i64 i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i64 i32 i64 i64 i32 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 v128 v128 v128)
+    global.get $__stack_pointer
+    i64.const 1312
+    i64.sub
+    local.tee 2
+    global.set $__stack_pointer
+    local.get 2
+    i64.const 224
+    i64.add
+    local.get 1
+    i64.load offset=24
+    local.tee 3
+    local.get 1
+    i64.load offset=72
+    local.tee 4
+    local.get 3
+    local.get 4
+    i64.gt_s
+    select
+    local.tee 5
+    local.get 1
+    i64.load offset=8
+    local.tee 6
+    local.get 1
+    i64.load offset=56
+    local.tee 7
+    local.get 6
+    local.get 7
+    i64.lt_s
+    select
+    local.tee 8
+    i64.sub
+    local.get 5
+    i64.const 63
+    i64.shr_s
+    local.get 8
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 5
+    local.get 8
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    local.get 1
+    i64.load offset=16
+    local.tee 9
+    local.get 1
+    i64.load offset=64
+    local.tee 10
+    local.get 9
+    local.get 10
+    i64.gt_s
+    select
+    local.tee 11
+    local.get 1
+    i64.load
+    local.tee 12
+    local.get 1
+    i64.load offset=48
+    local.tee 13
+    local.get 12
+    local.get 13
+    i64.lt_s
+    select
+    local.tee 14
+    i64.sub
+    local.get 11
+    i64.const 63
+    i64.shr_s
+    local.get 14
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 11
+    local.get 14
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    call $__multi3
+    local.get 2
+    i64.const 240
+    i64.add
+    local.get 3
+    local.get 6
+    i64.sub
+    local.get 3
+    i64.const 63
+    i64.shr_s
+    local.get 6
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 3
+    local.get 6
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    local.get 9
+    local.get 12
+    i64.sub
+    local.get 9
+    i64.const 63
+    i64.shr_s
+    local.get 12
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 9
+    local.get 12
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    call $__multi3
+    local.get 2
+    i64.const 208
+    i64.add
+    local.get 4
+    local.get 7
+    i64.sub
+    local.get 4
+    i64.const 63
+    i64.shr_s
+    local.get 7
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 4
+    local.get 7
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    local.get 10
+    local.get 13
+    i64.sub
+    local.get 10
+    i64.const 63
+    i64.shr_s
+    local.get 13
+    i64.const 63
+    i64.shr_s
+    i64.sub
+    local.get 10
+    local.get 13
+    i64.lt_u
+    i64.extend_i32_u
+    i64.sub
+    call $__multi3
+    local.get 2
+    i64.load offset=232
+    local.set 15
+    local.get 2
+    i64.load offset=224
+    local.set 16
+    block  ;; label = @1
+      block  ;; label = @2
+        block  ;; label = @3
+          local.get 2
+          i64.load offset=208
+          local.tee 17
+          local.get 2
+          i64.load offset=240
+          i64.add
+          local.tee 18
+          local.get 17
+          i64.lt_u
+          local.tee 19
+          local.get 2
+          i64.load offset=216
+          local.tee 20
+          local.get 2
+          i64.load offset=248
+          i64.add
+          local.get 19
+          i64.extend_i32_u
+          i64.add
+          local.tee 17
+          local.get 20
+          i64.lt_u
+          local.get 17
+          local.get 20
+          i64.eq
+          select
+          br_if 0 (;@3;)
+          i32.const 0
+          local.set 21
+          local.get 18
+          local.get 16
+          i64.gt_u
+          local.get 17
+          local.get 15
+          i64.gt_u
+          local.get 17
+          local.get 15
+          i64.eq
+          select
+          br_if 1 (;@2;)
+          local.get 15
+          local.get 17
+          i64.sub
+          local.get 16
+          local.get 18
+          i64.lt_u
+          i64.extend_i32_u
+          i64.sub
+          local.set 22
+          local.get 16
+          local.get 18
+          i64.sub
+          local.set 23
+          i32.const 0
+          local.set 24
+          i32.const 0
+          local.set 21
+          br 2 (;@1;)
+        end
+        local.get 18
+        local.get 16
+        i64.ge_u
+        local.get 17
+        local.get 15
+        i64.ge_u
+        local.get 17
+        local.get 15
+        i64.eq
+        select
+        local.set 21
+      end
+      local.get 17
+      local.get 15
+      i64.sub
+      local.get 18
+      local.get 16
+      i64.lt_u
+      i64.extend_i32_u
+      i64.sub
+      local.set 22
+      local.get 18
+      local.get 16
+      i64.sub
+      local.set 23
+      i32.const 1
+      local.set 24
+    end
+    block  ;; label = @1
+      block  ;; label = @2
+        local.get 1
+        i64.load offset=432
+        local.tee 25
+        i64.eqz
+        i32.eqz
+        br_if 0 (;@2;)
+        i64.const 1
+        local.set 26
+        i64.const 0
+        local.set 27
+        br 1 (;@1;)
+      end
+      local.get 6
+      i64.const 63
+      i64.shr_s
+      local.get 12
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 6
+      local.get 12
+      i64.add
+      local.tee 12
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 9
+      i64.const 63
+      i64.shr_s
+      local.get 3
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 9
+      local.get 3
+      i64.add
+      local.tee 6
+      local.get 9
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      i64.sub
+      local.get 12
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.sub
+      local.get 13
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 12
+      local.get 6
+      i64.sub
+      local.tee 9
+      local.get 13
+      i64.add
+      local.tee 6
+      local.get 9
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 7
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 6
+      local.get 7
+      i64.add
+      local.tee 9
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 14
+      i64.const 63
+      i64.shr_s
+      local.get 10
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 14
+      local.get 10
+      i64.add
+      local.tee 6
+      local.get 14
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 8
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 6
+      local.get 8
+      i64.add
+      local.tee 3
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 4
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 3
+      local.get 4
+      i64.add
+      local.tee 6
+      local.get 3
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      i64.sub
+      local.get 9
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.sub
+      local.get 11
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 9
+      local.get 6
+      i64.sub
+      local.tee 9
+      local.get 11
+      i64.add
+      local.tee 6
+      local.get 9
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.get 5
+      i64.const 63
+      i64.shr_s
+      i64.add
+      local.get 6
+      local.get 5
+      i64.add
+      local.tee 28
+      local.get 6
+      i64.lt_u
+      i64.extend_i32_u
+      i64.add
+      local.set 29
+      i64.const 0
+      local.set 27
+      local.get 1
+      local.set 30
+      i64.const 1
+      local.set 26
+      i64.const 0
+      local.set 31
+      loop  ;; label = @2
+        block  ;; label = @3
+          local.get 31
+          local.tee 32
+          i64.const 1
+          i64.add
+          local.tee 31
+          local.get 25
+          i64.ge_u
+          br_if 0 (;@3;)
+          block  ;; label = @4
+            block  ;; label = @5
+              local.get 32
+              i64.const 8
+              i64.gt_u
+              br_if 0 (;@5;)
+              local.get 1
+              local.get 32
+              i64.const 48
+              i64.mul
+              i64.add
+              local.set 5
+              local.get 30
+              local.set 33
+              local.get 31
+              local.set 34
+              loop  ;; label = @6
+                local.get 33
+                local.set 13
+                local.get 34
+                i64.const 9
+                i64.eq
+                br_if 2 (;@4;)
+                local.get 2
+                i64.const 176
+                i64.add
+                local.get 5
+                i64.load offset=24
+                local.tee 3
+                local.get 13
+                i64.const 72
+                i64.add
+                i64.load
+                local.tee 4
+                local.get 3
+                local.get 4
+                i64.gt_s
+                select
+                local.tee 15
+                local.get 5
+                i64.load offset=8
+                local.tee 6
+                local.get 13
+                i64.const 56
+                i64.add
+                i64.load
+                local.tee 7
+                local.get 6
+                local.get 7
+                i64.lt_s
+                select
+                local.tee 16
+                i64.sub
+                local.get 15
+                i64.const 63
+                i64.shr_s
+                local.tee 35
+                local.get 16
+                i64.const 63
+                i64.shr_s
+                local.tee 36
+                i64.sub
+                local.get 15
+                local.get 16
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                local.get 5
+                i64.load offset=16
+                local.tee 9
+                local.get 13
+                i64.const 64
+                i64.add
+                i64.load
+                local.tee 10
+                local.get 9
+                local.get 10
+                i64.gt_s
+                select
+                local.tee 18
+                local.get 5
+                i64.load
+                local.tee 12
+                local.get 13
+                i64.const 48
+                i64.add
+                local.tee 33
+                i64.load
+                local.tee 13
+                local.get 12
+                local.get 13
+                i64.lt_s
+                select
+                local.tee 17
+                i64.sub
+                local.get 18
+                i64.const 63
+                i64.shr_s
+                local.tee 37
+                local.get 17
+                i64.const 63
+                i64.shr_s
+                local.tee 38
+                i64.sub
+                local.get 18
+                local.get 17
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                call $__multi3
+                local.get 2
+                i64.const 192
+                i64.add
+                local.get 9
+                local.get 12
+                i64.sub
+                local.get 9
+                i64.const 63
+                i64.shr_s
+                local.tee 39
+                local.get 12
+                i64.const 63
+                i64.shr_s
+                local.tee 40
+                i64.sub
+                local.get 9
+                local.get 12
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                local.get 3
+                local.get 6
+                i64.sub
+                local.get 3
+                i64.const 63
+                i64.shr_s
+                local.tee 41
+                local.get 6
+                i64.const 63
+                i64.shr_s
+                local.tee 42
+                i64.sub
+                local.get 3
+                local.get 6
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                call $__multi3
+                local.get 2
+                i64.const 160
+                i64.add
+                local.get 4
+                local.get 7
+                i64.sub
+                local.get 4
+                i64.const 63
+                i64.shr_s
+                local.tee 43
+                local.get 7
+                i64.const 63
+                i64.shr_s
+                local.tee 44
+                i64.sub
+                local.get 4
+                local.get 7
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                local.get 10
+                local.get 13
+                i64.sub
+                local.get 10
+                i64.const 63
+                i64.shr_s
+                local.tee 45
+                local.get 13
+                i64.const 63
+                i64.shr_s
+                local.tee 46
+                i64.sub
+                local.get 10
+                local.get 13
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                call $__multi3
+                local.get 2
+                i64.load offset=184
+                local.set 20
+                local.get 2
+                i64.load offset=176
+                local.set 8
+                block  ;; label = @7
+                  block  ;; label = @8
+                    block  ;; label = @9
+                      local.get 2
+                      i64.load offset=160
+                      local.tee 14
+                      local.get 2
+                      i64.load offset=192
+                      i64.add
+                      local.tee 11
+                      local.get 14
+                      i64.lt_u
+                      local.tee 19
+                      local.get 2
+                      i64.load offset=168
+                      local.tee 47
+                      local.get 2
+                      i64.load offset=200
+                      i64.add
+                      local.get 19
+                      i64.extend_i32_u
+                      i64.add
+                      local.tee 14
+                      local.get 47
+                      i64.lt_u
+                      local.get 14
+                      local.get 47
+                      i64.eq
+                      select
+                      br_if 0 (;@9;)
+                      i32.const 0
+                      local.set 48
+                      local.get 11
+                      local.get 8
+                      i64.gt_u
+                      local.get 14
+                      local.get 20
+                      i64.gt_u
+                      local.get 14
+                      local.get 20
+                      i64.eq
+                      select
+                      br_if 1 (;@8;)
+                      local.get 20
+                      local.get 14
+                      i64.sub
+                      local.get 8
+                      local.get 11
+                      i64.lt_u
+                      i64.extend_i32_u
+                      i64.sub
+                      local.set 14
+                      local.get 8
+                      local.get 11
+                      i64.sub
+                      local.set 8
+                      i32.const 0
+                      local.set 19
+                      i32.const 0
+                      local.set 48
+                      br 2 (;@7;)
+                    end
+                    local.get 11
+                    local.get 8
+                    i64.ge_u
+                    local.get 14
+                    local.get 20
+                    i64.ge_u
+                    local.get 14
+                    local.get 20
+                    i64.eq
+                    select
+                    local.set 48
+                  end
+                  local.get 14
+                  local.get 20
+                  i64.sub
+                  local.get 11
+                  local.get 8
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  local.set 14
+                  local.get 11
+                  local.get 8
+                  i64.sub
+                  local.set 8
+                  i32.const 1
+                  local.set 19
+                end
+                local.get 42
+                local.get 39
+                local.get 41
+                i64.add
+                local.get 9
+                local.get 3
+                i64.add
+                local.tee 3
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                i64.sub
+                local.get 6
+                local.get 3
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                local.get 40
+                i64.add
+                local.get 6
+                local.get 3
+                i64.sub
+                local.tee 9
+                local.get 12
+                i64.add
+                local.tee 6
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 46
+                i64.add
+                local.get 6
+                local.get 13
+                i64.add
+                local.tee 9
+                local.get 6
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 44
+                i64.add
+                local.get 9
+                local.get 7
+                i64.add
+                local.tee 6
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 38
+                local.get 45
+                i64.add
+                local.get 17
+                local.get 10
+                i64.add
+                local.tee 9
+                local.get 17
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 36
+                i64.add
+                local.get 9
+                local.get 16
+                i64.add
+                local.tee 3
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 43
+                i64.add
+                local.get 3
+                local.get 4
+                i64.add
+                local.tee 9
+                local.get 3
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                i64.sub
+                local.get 6
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.sub
+                local.get 37
+                i64.add
+                local.get 6
+                local.get 9
+                i64.sub
+                local.tee 9
+                local.get 18
+                i64.add
+                local.tee 6
+                local.get 9
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.get 35
+                i64.add
+                local.get 6
+                local.get 15
+                i64.add
+                local.tee 9
+                local.get 6
+                i64.lt_u
+                i64.extend_i32_u
+                i64.add
+                local.set 6
+                block  ;; label = @7
+                  block  ;; label = @8
+                    block  ;; label = @9
+                      block  ;; label = @10
+                        local.get 19
+                        br_if 0 (;@10;)
+                        local.get 24
+                        i32.const 1
+                        i32.and
+                        br_if 2 (;@8;)
+                        local.get 8
+                        local.set 7
+                        local.get 14
+                        local.set 3
+                        local.get 23
+                        local.set 10
+                        local.get 22
+                        local.set 4
+                        block  ;; label = @11
+                          local.get 48
+                          local.get 21
+                          i32.sub
+                          i64.extend_i32_u
+                          i64.const 255
+                          i64.and
+                          i32.wrap_i64
+                          br_table 2 (;@9;) 3 (;@8;) 0 (;@11;)
+                        end
+                        i32.const 0
+                        local.set 24
+                        br 3 (;@7;)
+                      end
+                      block  ;; label = @10
+                        local.get 24
+                        i32.const 1
+                        i32.and
+                        br_if 0 (;@10;)
+                        i32.const 0
+                        local.set 24
+                        br 3 (;@7;)
+                      end
+                      local.get 23
+                      local.set 7
+                      local.get 22
+                      local.set 3
+                      local.get 8
+                      local.set 10
+                      local.get 14
+                      local.set 4
+                      block  ;; label = @10
+                        local.get 21
+                        local.get 48
+                        i32.sub
+                        i64.extend_i32_u
+                        i64.const 255
+                        i64.and
+                        i32.wrap_i64
+                        br_table 1 (;@9;) 2 (;@8;) 0 (;@10;)
+                      end
+                      i32.const 1
+                      local.set 24
+                      br 2 (;@7;)
+                    end
+                    block  ;; label = @9
+                      local.get 8
+                      local.get 23
+                      i64.xor
+                      local.get 14
+                      local.get 22
+                      i64.xor
+                      i64.or
+                      i64.eqz
+                      br_if 0 (;@9;)
+                      local.get 7
+                      local.get 10
+                      i64.gt_u
+                      local.get 3
+                      local.get 4
+                      i64.gt_u
+                      local.get 3
+                      local.get 4
+                      i64.eq
+                      select
+                      br_if 1 (;@8;)
+                      br 2 (;@7;)
+                    end
+                    local.get 9
+                    local.get 28
+                    i64.le_u
+                    local.get 6
+                    local.get 29
+                    i64.le_s
+                    local.get 6
+                    local.get 29
+                    i64.eq
+                    select
+                    br_if 1 (;@7;)
+                  end
+                  local.get 8
+                  local.set 23
+                  local.get 14
+                  local.set 22
+                  local.get 9
+                  local.set 28
+                  local.get 6
+                  local.set 29
+                  local.get 48
+                  local.set 21
+                  local.get 19
+                  local.set 24
+                  local.get 32
+                  local.set 27
+                  local.get 34
+                  local.set 26
+                end
+                local.get 25
+                local.get 34
+                i64.const 1
+                i64.add
+                local.tee 34
+                i64.eq
+                br_if 3 (;@3;)
+                br 0 (;@6;)
+              end
+            end
+            local.get 32
+            i64.const 9
+            i64.const 1075136
+            call $_RNvNtCskWZPj53a0AE_4core9panicking18panic_bounds_check
+            unreachable
+          end
+          i64.const 9
+          i64.const 9
+          i64.const 1075160
+          call $_RNvNtCskWZPj53a0AE_4core9panicking18panic_bounds_check
+          unreachable
+        end
+        local.get 30
+        i64.const 48
+        i64.add
+        local.set 30
+        local.get 31
+        local.get 25
+        i64.ne
+        br_if 0 (;@2;)
+      end
+    end
+    block  ;; label = @1
+      local.get 26
+      local.get 25
+      i64.ge_u
+      br_if 0 (;@1;)
+      local.get 2
+      local.get 1
+      local.get 26
+      i64.const 48
+      i64.mul
+      i64.add
+      local.tee 6
+      v128.load offset=32 align=8
+      v128.store offset=256 align=8
+      block  ;; label = @2
+        local.get 25
+        i64.const 10
+        i64.ge_u
+        br_if 0 (;@2;)
+        local.get 6
+        i64.load offset=24
+        local.set 35
+        local.get 6
+        i64.load offset=16
+        local.set 38
+        local.get 6
+        i64.load offset=8
+        local.set 47
+        local.get 6
+        i64.load
+        local.set 39
+        block  ;; label = @3
+          local.get 25
+          local.get 26
+          i64.const 1
+          i64.add
+          local.tee 9
+          i64.sub
+          i64.const 48
+          i64.mul
+          local.tee 3
+          i64.eqz
+          br_if 0 (;@3;)
+          local.get 6
+          local.get 1
+          local.get 9
+          i64.const 48
+          i64.mul
+          i64.add
+          local.get 3
+          memory.copy
+        end
+        local.get 1
+        local.get 1
+        i64.load offset=432
+        i64.const -1
+        i64.add
+        local.tee 9
+        i64.store offset=432
+        block  ;; label = @3
+          local.get 27
+          local.get 9
+          i64.ge_u
+          br_if 0 (;@3;)
+          local.get 2
+          local.get 1
+          local.get 27
+          i64.const 48
+          i64.mul
+          i64.add
+          local.tee 6
+          v128.load offset=32 align=8
+          v128.store offset=272 align=8
+          block  ;; label = @4
+            local.get 9
+            i64.const 10
+            i64.ge_u
+            br_if 0 (;@4;)
+            local.get 6
+            i64.load offset=24
+            local.set 36
+            local.get 6
+            i64.load offset=16
+            local.set 37
+            local.get 6
+            i64.load offset=8
+            local.set 33
+            local.get 6
+            i64.load
+            local.set 40
+            block  ;; label = @5
+              local.get 9
+              local.get 27
+              i64.const 1
+              i64.add
+              local.tee 3
+              i64.sub
+              i64.const 48
+              i64.mul
+              local.tee 9
+              i64.eqz
+              br_if 0 (;@5;)
+              local.get 6
+              local.get 1
+              local.get 3
+              i64.const 48
+              i64.mul
+              i64.add
+              local.get 9
+              memory.copy
+            end
+            local.get 1
+            local.get 1
+            i64.load offset=432
+            i64.const -1
+            i64.add
+            local.tee 49
+            i64.store offset=432
+            local.get 1
+            i32.load8_u offset=440
+            local.set 19
+            local.get 2
+            i64.const 736
+            i64.add
+            i64.const 48
+            i64.add
+            i32.const 0
+            i64.const 384
+            memory.fill
+            local.get 2
+            local.get 19
+            i32.store8 offset=728
+            local.get 2
+            i64.const 288
+            i64.add
+            i64.const 48
+            i64.add
+            i32.const 0
+            i64.const 384
+            memory.fill
+            local.get 2
+            local.get 36
+            i64.store offset=312
+            local.get 2
+            local.get 37
+            i64.store offset=304
+            local.get 2
+            local.get 33
+            i64.store offset=296
+            local.get 2
+            local.get 40
+            i64.store offset=288
+            local.get 2
+            i64.const 1
+            i64.store offset=720
+            local.get 2
+            local.get 19
+            i32.store8 offset=1176
+            local.get 2
+            local.get 35
+            i64.store offset=760
+            local.get 2
+            local.get 38
+            i64.store offset=752
+            local.get 2
+            local.get 47
+            i64.store offset=744
+            local.get 2
+            local.get 39
+            i64.store offset=736
+            local.get 2
+            i64.const 1
+            i64.store offset=1168
+            local.get 2
+            local.get 2
+            v128.load offset=272 align=8
+            v128.store offset=320 align=8
+            local.get 2
+            local.get 2
+            v128.load offset=256 align=8
+            v128.store offset=768 align=8
+            block  ;; label = @5
+              block  ;; label = @6
+                local.get 49
+                i64.eqz
+                br_if 0 (;@6;)
+                local.get 1
+                i64.const 48
+                i64.add
+                local.set 50
+                local.get 2
+                i64.const 1248
+                i64.add
+                local.set 51
+                i64.const 1
+                local.set 52
+                i64.const 1
+                local.set 53
+                loop  ;; label = @7
+                  block  ;; label = @8
+                    block  ;; label = @9
+                      block  ;; label = @10
+                        block  ;; label = @11
+                          block  ;; label = @12
+                            local.get 53
+                            local.get 49
+                            i64.add
+                            i64.const 4
+                            i64.ne
+                            br_if 0 (;@12;)
+                            local.get 53
+                            i64.const 5
+                            i64.ge_u
+                            br_if 2 (;@10;)
+                            local.get 49
+                            i64.const 10
+                            i64.ge_u
+                            br_if 1 (;@11;)
+                            block  ;; label = @13
+                              local.get 49
+                              i64.const 48
+                              i64.mul
+                              local.tee 6
+                              i64.eqz
+                              br_if 0 (;@13;)
+                              local.get 2
+                              i64.const 288
+                              i64.add
+                              local.get 53
+                              i64.const 48
+                              i64.mul
+                              i64.add
+                              local.get 1
+                              local.get 6
+                              memory.copy
+                            end
+                            local.get 2
+                            local.get 2
+                            i64.load offset=720
+                            local.get 49
+                            i64.add
+                            i64.store offset=720
+                            br 6 (;@6;)
+                          end
+                          block  ;; label = @12
+                            block  ;; label = @13
+                              block  ;; label = @14
+                                local.get 52
+                                local.get 49
+                                i64.add
+                                i64.const 4
+                                i64.ne
+                                br_if 0 (;@14;)
+                                local.get 52
+                                i64.const 5
+                                i64.ge_u
+                                br_if 2 (;@12;)
+                                local.get 49
+                                i64.const 10
+                                i64.ge_u
+                                br_if 1 (;@13;)
+                                block  ;; label = @15
+                                  local.get 49
+                                  i64.const 48
+                                  i64.mul
+                                  local.tee 6
+                                  i64.eqz
+                                  br_if 0 (;@15;)
+                                  local.get 2
+                                  i64.const 736
+                                  i64.add
+                                  local.get 52
+                                  i64.const 48
+                                  i64.mul
+                                  i64.add
+                                  local.get 1
+                                  local.get 6
+                                  memory.copy
+                                end
+                                local.get 2
+                                local.get 2
+                                i64.load offset=1168
+                                local.get 49
+                                i64.add
+                                i64.store offset=1168
+                                br 8 (;@6;)
+                              end
+                              block  ;; label = @14
+                                local.get 49
+                                i64.const 10
+                                i64.ge_u
+                                br_if 0 (;@14;)
+                                local.get 2
+                                i64.const 144
+                                i64.add
+                                local.get 33
+                                local.get 36
+                                i64.sub
+                                local.get 33
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 54
+                                local.get 36
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 55
+                                i64.sub
+                                local.get 33
+                                local.get 36
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 37
+                                local.get 40
+                                i64.sub
+                                local.tee 56
+                                local.get 37
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 6
+                                local.get 40
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 9
+                                i64.sub
+                                local.get 37
+                                local.get 40
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.tee 57
+                                call $__multi3
+                                local.get 2
+                                i64.const 128
+                                i64.add
+                                local.get 47
+                                local.get 35
+                                i64.sub
+                                local.get 47
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 58
+                                local.get 35
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 59
+                                i64.sub
+                                local.get 47
+                                local.get 35
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 38
+                                local.get 39
+                                i64.sub
+                                local.tee 60
+                                local.get 38
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 3
+                                local.get 39
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 4
+                                i64.sub
+                                local.get 38
+                                local.get 39
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.tee 61
+                                call $__multi3
+                                local.get 54
+                                local.get 9
+                                i64.add
+                                local.get 33
+                                local.get 40
+                                i64.add
+                                local.tee 42
+                                local.get 33
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.set 62
+                                local.get 6
+                                local.get 55
+                                i64.add
+                                local.get 37
+                                local.get 36
+                                i64.add
+                                local.tee 43
+                                local.get 37
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.set 63
+                                local.get 2
+                                i64.load offset=136
+                                local.set 64
+                                local.get 2
+                                i64.load offset=128
+                                local.set 65
+                                local.get 2
+                                i64.load offset=152
+                                local.set 66
+                                local.get 2
+                                i64.load offset=144
+                                local.set 67
+                                local.get 49
+                                i64.const 1
+                                i64.eq
+                                br_if 5 (;@9;)
+                                local.get 2
+                                i64.const 96
+                                i64.add
+                                local.get 36
+                                local.get 1
+                                i64.load offset=24
+                                local.tee 6
+                                local.get 36
+                                local.get 6
+                                i64.gt_s
+                                select
+                                local.tee 9
+                                local.get 33
+                                local.get 1
+                                i64.load offset=8
+                                local.tee 7
+                                local.get 33
+                                local.get 7
+                                i64.lt_s
+                                select
+                                local.tee 12
+                                i64.sub
+                                local.get 9
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 8
+                                local.get 12
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 11
+                                i64.sub
+                                local.get 9
+                                local.get 12
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 37
+                                local.get 1
+                                i64.load offset=16
+                                local.tee 10
+                                local.get 37
+                                local.get 10
+                                i64.gt_s
+                                select
+                                local.tee 13
+                                local.get 40
+                                local.get 1
+                                i64.load
+                                local.tee 17
+                                local.get 40
+                                local.get 17
+                                i64.lt_s
+                                select
+                                local.tee 14
+                                i64.sub
+                                local.get 13
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 15
+                                local.get 14
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 16
+                                i64.sub
+                                local.get 13
+                                local.get 14
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                call $__multi3
+                                local.get 2
+                                i64.const 112
+                                i64.add
+                                local.get 35
+                                local.get 6
+                                local.get 35
+                                local.get 6
+                                i64.gt_s
+                                select
+                                local.tee 6
+                                local.get 47
+                                local.get 7
+                                local.get 47
+                                local.get 7
+                                i64.lt_s
+                                select
+                                local.tee 7
+                                i64.sub
+                                local.get 6
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 18
+                                local.get 7
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 20
+                                i64.sub
+                                local.get 6
+                                local.get 7
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 38
+                                local.get 10
+                                local.get 38
+                                local.get 10
+                                i64.gt_s
+                                select
+                                local.tee 5
+                                local.get 39
+                                local.get 17
+                                local.get 39
+                                local.get 17
+                                i64.lt_s
+                                select
+                                local.tee 17
+                                i64.sub
+                                local.get 5
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 34
+                                local.get 17
+                                i64.const 63
+                                i64.shr_s
+                                local.tee 41
+                                i64.sub
+                                local.get 5
+                                local.get 17
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                call $__multi3
+                                i64.const 0
+                                local.set 10
+                                local.get 62
+                                local.get 63
+                                local.get 16
+                                i64.add
+                                local.get 43
+                                local.get 14
+                                i64.add
+                                local.tee 14
+                                local.get 43
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.get 11
+                                i64.add
+                                local.get 14
+                                local.get 12
+                                i64.add
+                                local.tee 12
+                                local.get 14
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                i64.sub
+                                local.get 42
+                                local.get 12
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 15
+                                i64.add
+                                local.get 42
+                                local.get 12
+                                i64.sub
+                                local.tee 14
+                                local.get 13
+                                i64.add
+                                local.tee 12
+                                local.get 14
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.get 8
+                                i64.add
+                                local.get 12
+                                local.get 9
+                                i64.add
+                                local.tee 9
+                                local.get 12
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.tee 12
+                                local.get 58
+                                local.get 4
+                                i64.add
+                                local.get 47
+                                local.get 39
+                                i64.add
+                                local.tee 44
+                                local.get 47
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.tee 68
+                                local.get 59
+                                local.get 3
+                                i64.add
+                                local.get 35
+                                local.get 38
+                                i64.add
+                                local.tee 45
+                                local.get 35
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.tee 69
+                                local.get 41
+                                i64.add
+                                local.get 45
+                                local.get 17
+                                i64.add
+                                local.tee 3
+                                local.get 45
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.get 20
+                                i64.add
+                                local.get 3
+                                local.get 7
+                                i64.add
+                                local.tee 4
+                                local.get 3
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                i64.sub
+                                local.get 44
+                                local.get 4
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.get 34
+                                i64.add
+                                local.get 44
+                                local.get 4
+                                i64.sub
+                                local.tee 4
+                                local.get 5
+                                i64.add
+                                local.tee 3
+                                local.get 4
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.get 18
+                                i64.add
+                                local.get 3
+                                local.get 6
+                                i64.add
+                                local.tee 6
+                                local.get 3
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                i64.sub
+                                local.get 9
+                                local.get 6
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.tee 3
+                                i64.const 0
+                                local.get 9
+                                local.get 6
+                                i64.sub
+                                local.tee 4
+                                local.get 9
+                                i64.gt_u
+                                local.get 3
+                                local.get 12
+                                i64.gt_u
+                                local.get 3
+                                local.get 12
+                                i64.eq
+                                select
+                                i64.extend_i32_u
+                                local.tee 6
+                                i64.sub
+                                local.tee 9
+                                i64.xor
+                                local.get 6
+                                i64.add
+                                local.get 4
+                                local.get 9
+                                i64.xor
+                                local.tee 3
+                                local.get 9
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.set 15
+                                local.get 3
+                                local.get 6
+                                i64.add
+                                local.set 34
+                                local.get 2
+                                i64.load offset=104
+                                local.get 66
+                                i64.add
+                                local.get 2
+                                i64.load offset=96
+                                local.tee 9
+                                local.get 67
+                                i64.add
+                                local.tee 6
+                                local.get 9
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                local.tee 9
+                                local.get 2
+                                i64.load offset=120
+                                local.get 64
+                                i64.add
+                                local.get 2
+                                i64.load offset=112
+                                local.tee 4
+                                local.get 65
+                                i64.add
+                                local.tee 3
+                                local.get 4
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.add
+                                i64.sub
+                                local.get 6
+                                local.get 3
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.tee 4
+                                i64.const 0
+                                local.get 6
+                                local.get 3
+                                i64.sub
+                                local.tee 3
+                                local.get 6
+                                i64.gt_u
+                                local.get 4
+                                local.get 9
+                                i64.gt_u
+                                local.get 4
+                                local.get 9
+                                i64.eq
+                                select
+                                i64.extend_i32_u
+                                local.tee 6
+                                i64.sub
+                                local.tee 9
+                                i64.xor
+                                local.get 6
+                                i64.add
+                                local.get 3
+                                local.get 9
+                                i64.xor
+                                local.tee 4
+                                local.get 9
+                                i64.lt_u
+                                i64.extend_i32_u
+                                i64.sub
+                                local.set 3
+                                local.get 4
+                                local.get 6
+                                i64.add
+                                local.set 4
+                                local.get 49
+                                i32.wrap_i64
+                                i32.const 48
+                                i32.mul
+                                i32.const -48
+                                i32.add
+                                i32.const 65520
+                                i32.and
+                                i32.const 48
+                                i32.div_u
+                                i64.extend_i32_u
+                                local.set 70
+                                local.get 50
+                                local.set 9
+                                i64.const 0
+                                local.set 41
+                                local.get 1
+                                local.set 12
+                                i64.const 0
+                                local.set 7
+                                loop  ;; label = @15
+                                  local.get 3
+                                  local.set 8
+                                  local.get 4
+                                  local.set 11
+                                  local.get 2
+                                  local.get 34
+                                  i64.store offset=1200
+                                  local.get 2
+                                  local.get 12
+                                  i64.store offset=1240
+                                  local.get 2
+                                  local.get 10
+                                  i64.store offset=1232
+                                  local.get 2
+                                  local.get 13
+                                  i64.store offset=1224
+                                  local.get 2
+                                  local.get 41
+                                  i64.store offset=1216
+                                  local.get 2
+                                  local.get 15
+                                  i64.store offset=1208
+                                  local.get 2
+                                  local.get 9
+                                  i64.store offset=1304
+                                  local.get 2
+                                  i64.const 80
+                                  i64.add
+                                  local.get 36
+                                  local.get 9
+                                  i64.const 24
+                                  i64.add
+                                  i64.load
+                                  local.tee 6
+                                  local.get 36
+                                  local.get 6
+                                  i64.gt_s
+                                  select
+                                  local.tee 3
+                                  local.get 33
+                                  local.get 9
+                                  i64.const 8
+                                  i64.add
+                                  i64.load
+                                  local.tee 4
+                                  local.get 33
+                                  local.get 4
+                                  i64.lt_s
+                                  select
+                                  local.tee 10
+                                  i64.sub
+                                  local.get 3
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 46
+                                  local.get 10
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 22
+                                  i64.sub
+                                  local.get 3
+                                  local.get 10
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.get 37
+                                  local.get 9
+                                  i64.const 16
+                                  i64.add
+                                  i64.load
+                                  local.tee 12
+                                  local.get 37
+                                  local.get 12
+                                  i64.gt_s
+                                  select
+                                  local.tee 13
+                                  local.get 40
+                                  local.get 9
+                                  i64.load
+                                  local.tee 17
+                                  local.get 40
+                                  local.get 17
+                                  i64.lt_s
+                                  select
+                                  local.tee 14
+                                  i64.sub
+                                  local.get 13
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 23
+                                  local.get 14
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 25
+                                  i64.sub
+                                  local.get 13
+                                  local.get 14
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  call $__multi3
+                                  local.get 2
+                                  i64.const 64
+                                  i64.add
+                                  local.get 35
+                                  local.get 6
+                                  local.get 35
+                                  local.get 6
+                                  i64.gt_s
+                                  select
+                                  local.tee 6
+                                  local.get 47
+                                  local.get 4
+                                  local.get 47
+                                  local.get 4
+                                  i64.lt_s
+                                  select
+                                  local.tee 5
+                                  i64.sub
+                                  local.get 6
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 29
+                                  local.get 5
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 32
+                                  i64.sub
+                                  local.get 6
+                                  local.get 5
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.get 38
+                                  local.get 12
+                                  local.get 38
+                                  local.get 12
+                                  i64.gt_s
+                                  select
+                                  local.tee 12
+                                  local.get 39
+                                  local.get 17
+                                  local.get 39
+                                  local.get 17
+                                  i64.lt_s
+                                  select
+                                  local.tee 17
+                                  i64.sub
+                                  local.get 12
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 28
+                                  local.get 17
+                                  i64.const 63
+                                  i64.shr_s
+                                  local.tee 26
+                                  i64.sub
+                                  local.get 12
+                                  local.get 17
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  call $__multi3
+                                  local.get 2
+                                  local.get 7
+                                  local.tee 71
+                                  i64.const 1
+                                  i64.add
+                                  local.tee 7
+                                  i64.store offset=1296
+                                  local.get 2
+                                  local.get 7
+                                  i64.store offset=1280
+                                  local.get 2
+                                  local.get 2
+                                  i64.load offset=80
+                                  local.tee 18
+                                  local.get 67
+                                  i64.add
+                                  local.tee 4
+                                  local.get 2
+                                  i64.load offset=64
+                                  local.tee 20
+                                  local.get 65
+                                  i64.add
+                                  local.tee 16
+                                  i64.sub
+                                  local.tee 27
+                                  i64.const 0
+                                  local.get 27
+                                  local.get 4
+                                  i64.gt_u
+                                  local.get 2
+                                  i64.load offset=88
+                                  local.get 66
+                                  i64.add
+                                  local.get 4
+                                  local.get 18
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.tee 18
+                                  local.get 2
+                                  i64.load offset=72
+                                  local.get 64
+                                  i64.add
+                                  local.get 16
+                                  local.get 20
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  i64.sub
+                                  local.get 4
+                                  local.get 16
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.tee 16
+                                  local.get 18
+                                  i64.gt_u
+                                  local.get 16
+                                  local.get 18
+                                  i64.eq
+                                  select
+                                  i64.extend_i32_u
+                                  local.tee 18
+                                  i64.sub
+                                  local.tee 20
+                                  i64.xor
+                                  local.tee 27
+                                  local.get 18
+                                  i64.add
+                                  local.tee 4
+                                  i64.store offset=1248
+                                  local.get 2
+                                  local.get 42
+                                  local.get 43
+                                  local.get 14
+                                  i64.add
+                                  local.tee 14
+                                  local.get 10
+                                  i64.add
+                                  local.tee 10
+                                  i64.sub
+                                  local.tee 31
+                                  local.get 13
+                                  i64.add
+                                  local.tee 13
+                                  local.get 3
+                                  i64.add
+                                  local.tee 3
+                                  local.get 44
+                                  local.get 45
+                                  local.get 17
+                                  i64.add
+                                  local.tee 17
+                                  local.get 5
+                                  i64.add
+                                  local.tee 5
+                                  i64.sub
+                                  local.tee 30
+                                  local.get 12
+                                  i64.add
+                                  local.tee 12
+                                  local.get 6
+                                  i64.add
+                                  local.tee 6
+                                  i64.sub
+                                  local.tee 72
+                                  i64.const 0
+                                  local.get 72
+                                  local.get 3
+                                  i64.gt_u
+                                  local.get 62
+                                  local.get 63
+                                  local.get 25
+                                  i64.add
+                                  local.get 14
+                                  local.get 43
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.get 22
+                                  i64.add
+                                  local.get 10
+                                  local.get 14
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  i64.sub
+                                  local.get 42
+                                  local.get 10
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.get 23
+                                  i64.add
+                                  local.get 13
+                                  local.get 31
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.get 46
+                                  i64.add
+                                  local.get 3
+                                  local.get 13
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.tee 10
+                                  local.get 68
+                                  local.get 69
+                                  local.get 26
+                                  i64.add
+                                  local.get 17
+                                  local.get 45
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.get 32
+                                  i64.add
+                                  local.get 5
+                                  local.get 17
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  i64.sub
+                                  local.get 44
+                                  local.get 5
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.get 28
+                                  i64.add
+                                  local.get 12
+                                  local.get 30
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  local.get 29
+                                  i64.add
+                                  local.get 6
+                                  local.get 12
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.add
+                                  i64.sub
+                                  local.get 3
+                                  local.get 6
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.tee 6
+                                  local.get 10
+                                  i64.gt_u
+                                  local.get 6
+                                  local.get 10
+                                  i64.eq
+                                  select
+                                  i64.extend_i32_u
+                                  local.tee 10
+                                  i64.sub
+                                  local.tee 12
+                                  i64.xor
+                                  local.tee 13
+                                  local.get 10
+                                  i64.add
+                                  local.tee 17
+                                  i64.store offset=1264
+                                  local.get 2
+                                  local.get 16
+                                  local.get 20
+                                  i64.xor
+                                  local.get 18
+                                  i64.add
+                                  local.get 27
+                                  local.get 20
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.tee 3
+                                  i64.store offset=1256
+                                  local.get 2
+                                  local.get 6
+                                  local.get 12
+                                  i64.xor
+                                  local.get 10
+                                  i64.add
+                                  local.get 13
+                                  local.get 12
+                                  i64.lt_u
+                                  i64.extend_i32_u
+                                  i64.sub
+                                  local.tee 6
+                                  i64.store offset=1272
+                                  block  ;; label = @16
+                                    block  ;; label = @17
+                                      block  ;; label = @18
+                                        local.get 4
+                                        local.get 11
+                                        i64.xor
+                                        local.get 3
+                                        local.get 8
+                                        i64.xor
+                                        i64.or
+                                        i64.eqz
+                                        br_if 0 (;@18;)
+                                        local.get 51
+                                        local.set 6
+                                        local.get 4
+                                        local.get 11
+                                        i64.lt_u
+                                        local.get 3
+                                        local.get 8
+                                        i64.lt_u
+                                        local.get 3
+                                        local.get 8
+                                        i64.eq
+                                        select
+                                        i32.eqz
+                                        br_if 2 (;@16;)
+                                        br 1 (;@17;)
+                                      end
+                                      block  ;; label = @18
+                                        block  ;; label = @19
+                                          local.get 17
+                                          local.get 34
+                                          i64.xor
+                                          local.get 6
+                                          local.get 15
+                                          i64.xor
+                                          i64.or
+                                          i64.const 0
+                                          i64.ne
+                                          br_if 0 (;@19;)
+                                          local.get 41
+                                          local.get 71
+                                          i64.le_u
+                                          br_if 2 (;@17;)
+                                          br 1 (;@18;)
+                                        end
+                                        local.get 17
+                                        local.get 34
+                                        i64.ge_u
+                                        local.get 6
+                                        local.get 15
+                                        i64.ge_u
+                                        local.get 6
+                                        local.get 15
+                                        i64.eq
+                                        select
+                                        i32.eqz
+                                        br_if 1 (;@17;)
+                                      end
+                                      local.get 11
+                                      local.set 4
+                                      local.get 8
+                                      local.set 3
+                                      local.get 51
+                                      local.set 6
+                                      br 1 (;@16;)
+                                    end
+                                    local.get 2
+                                    i64.const 1184
+                                    i64.add
+                                    local.set 6
+                                    local.get 11
+                                    local.set 4
+                                    local.get 8
+                                    local.set 3
+                                  end
+                                  local.get 9
+                                  i64.const 48
+                                  i64.add
+                                  local.set 9
+                                  local.get 6
+                                  i64.load offset=24
+                                  local.set 15
+                                  local.get 6
+                                  i64.load offset=16
+                                  local.set 34
+                                  local.get 6
+                                  i64.load offset=56
+                                  local.set 12
+                                  local.get 6
+                                  i64.load offset=48
+                                  local.set 10
+                                  local.get 6
+                                  i64.load offset=40
+                                  local.set 13
+                                  local.get 6
+                                  i64.load offset=32
+                                  local.set 41
+                                  local.get 70
+                                  local.get 7
+                                  i64.ne
+                                  br_if 0 (;@15;)
+                                end
+                                block  ;; label = @15
+                                  local.get 12
+                                  i64.eqz
+                                  br_if 0 (;@15;)
+                                  local.get 10
+                                  local.get 49
+                                  i64.lt_u
+                                  br_if 7 (;@8;)
+                                  i64.const 1074603
+                                  i64.const 34
+                                  i64.const 1074640
+                                  call $_RNvNtCskWZPj53a0AE_4core9panicking5panic
+                                  unreachable
+                                end
+                                i64.const 1075112
+                                call $_RNvNtCskWZPj53a0AE_4core6option13unwrap_failed
+                                unreachable
+                              end
+                              i64.const 0
+                              local.get 49
+                              i64.const 9
+                              i64.const 1074808
+                              call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+                              unreachable
+                            end
+                            i64.const 0
+                            local.get 49
+                            i64.const 9
+                            i64.const 1074808
+                            call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+                            unreachable
+                          end
+                          local.get 52
+                          i64.const 4
+                          i64.const 9
+                          i64.const 1074712
+                          call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+                          unreachable
+                        end
+                        i64.const 0
+                        local.get 49
+                        i64.const 9
+                        i64.const 1074808
+                        call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+                        unreachable
+                      end
+                      local.get 53
+                      i64.const 4
+                      i64.const 9
+                      i64.const 1074712
+                      call $_RNvNtNtCskWZPj53a0AE_4core5slice5index16slice_index_fail
+                      unreachable
+                    end
+                    local.get 3
+                    local.get 59
+                    i64.add
+                    local.get 38
+                    local.get 35
+                    i64.add
+                    local.tee 45
+                    local.get 38
+                    i64.lt_u
+                    i64.extend_i32_u
+                    i64.add
+                    local.set 69
+                    local.get 58
+                    local.get 4
+                    i64.add
+                    local.get 47
+                    local.get 39
+                    i64.add
+                    local.tee 44
+                    local.get 47
+                    i64.lt_u
+                    i64.extend_i32_u
+                    i64.add
+                    local.set 68
+                    i64.const 0
+                    local.set 10
+                  end
+                  local.get 1
+                  local.get 10
+                  i64.const 48
+                  i64.mul
+                  i64.add
+                  local.tee 6
+                  i64.load
+                  local.set 9
+                  local.get 1
+                  local.get 49
+                  i64.const -1
+                  i64.add
+                  local.tee 3
+                  i64.store offset=432
+                  local.get 6
+                  v128.load offset=32 align=8
+                  local.set 73
+                  local.get 1
+                  local.get 3
+                  i64.const 48
+                  i64.mul
+                  i64.add
+                  local.tee 3
+                  v128.load align=8
+                  local.set 74
+                  local.get 3
+                  v128.load offset=16 align=8
+                  local.set 75
+                  local.get 6
+                  local.get 3
+                  v128.load offset=32 align=8
+                  v128.store offset=32 align=8
+                  local.get 6
+                  i64.load offset=24
+                  local.set 3
+                  local.get 6
+                  i64.load offset=16
+                  local.set 4
+                  local.get 6
+                  local.get 75
+                  v128.store offset=16 align=8
+                  local.get 6
+                  i64.load offset=8
+                  local.set 7
+                  local.get 6
+                  local.get 74
+                  v128.store align=8
+                  local.get 2
+                  local.get 73
+                  v128.store offset=1184 align=8
+                  local.get 2
+                  i64.const 48
+                  i64.add
+                  local.get 36
+                  local.get 3
+                  local.get 36
+                  local.get 3
+                  i64.gt_s
+                  select
+                  local.tee 6
+                  local.get 33
+                  local.get 7
+                  local.get 33
+                  local.get 7
+                  i64.lt_s
+                  select
+                  local.tee 10
+                  i64.sub
+                  local.get 6
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 20
+                  local.get 10
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 34
+                  i64.sub
+                  local.get 6
+                  local.get 10
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  local.get 37
+                  local.get 4
+                  local.get 37
+                  local.get 4
+                  i64.gt_s
+                  select
+                  local.tee 12
+                  local.get 40
+                  local.get 9
+                  local.get 40
+                  local.get 9
+                  i64.lt_s
+                  select
+                  local.tee 13
+                  i64.sub
+                  local.get 12
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 41
+                  local.get 13
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 46
+                  i64.sub
+                  local.get 12
+                  local.get 13
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  call $__multi3
+                  local.get 2
+                  i64.const 32
+                  i64.add
+                  local.get 36
+                  local.get 33
+                  i64.sub
+                  local.tee 32
+                  local.get 55
+                  local.get 54
+                  i64.sub
+                  local.get 36
+                  local.get 33
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  local.tee 26
+                  local.get 56
+                  local.get 57
+                  call $__multi3
+                  local.get 2
+                  i64.const 16
+                  i64.add
+                  local.get 35
+                  local.get 3
+                  local.get 35
+                  local.get 3
+                  i64.gt_s
+                  select
+                  local.tee 17
+                  local.get 47
+                  local.get 7
+                  local.get 47
+                  local.get 7
+                  i64.lt_s
+                  select
+                  local.tee 14
+                  i64.sub
+                  local.get 17
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 22
+                  local.get 14
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 23
+                  i64.sub
+                  local.get 17
+                  local.get 14
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  local.get 38
+                  local.get 4
+                  local.get 38
+                  local.get 4
+                  i64.gt_s
+                  select
+                  local.tee 5
+                  local.get 39
+                  local.get 9
+                  local.get 39
+                  local.get 9
+                  i64.lt_s
+                  select
+                  local.tee 8
+                  i64.sub
+                  local.get 5
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 25
+                  local.get 8
+                  i64.const 63
+                  i64.shr_s
+                  local.tee 29
+                  i64.sub
+                  local.get 5
+                  local.get 8
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  call $__multi3
+                  local.get 2
+                  local.get 35
+                  local.get 47
+                  i64.sub
+                  local.tee 28
+                  local.get 59
+                  local.get 58
+                  i64.sub
+                  local.get 35
+                  local.get 47
+                  i64.lt_u
+                  i64.extend_i32_u
+                  i64.sub
+                  local.tee 27
+                  local.get 60
+                  local.get 61
+                  call $__multi3
+                  block  ;; label = @8
+                    block  ;; label = @9
+                      block  ;; label = @10
+                        block  ;; label = @11
+                          local.get 2
+                          i64.load offset=48
+                          local.tee 16
+                          local.get 67
+                          i64.add
+                          local.tee 11
+                          local.get 2
+                          i64.load offset=16
+                          local.tee 18
+                          local.get 65
+                          i64.add
+                          local.tee 15
+                          i64.xor
+                          local.get 2
+                          i64.load offset=56
+                          local.get 66
+                          i64.add
+                          local.get 11
+                          local.get 16
+                          i64.lt_u
+                          i64.extend_i32_u
+                          i64.add
+                          local.tee 16
+                          local.get 2
+                          i64.load offset=24
+                          local.get 64
+                          i64.add
+                          local.get 15
+                          local.get 18
+                          i64.lt_u
+                          i64.extend_i32_u
+                          i64.add
+                          local.tee 18
+                          i64.xor
+                          i64.or
+                          i64.eqz
+                          br_if 0 (;@11;)
+                          local.get 11
+                          local.get 15
+                          i64.gt_u
+                          local.get 16
+                          local.get 18
+                          i64.gt_u
+                          local.get 16
+                          local.get 18
+                          i64.eq
+                          select
+                          br_if 2 (;@9;)
+                          br 1 (;@10;)
+                        end
+                        block  ;; label = @11
+                          block  ;; label = @12
+                            local.get 2
+                            i64.load offset=32
+                            local.tee 16
+                            local.get 2
+                            i64.load
+                            local.tee 18
+                            i64.xor
+                            local.get 2
+                            i64.load offset=40
+                            local.tee 11
+                            local.get 2
+                            i64.load offset=8
+                            local.tee 15
+                            i64.xor
+                            i64.or
+                            i64.const 0
+                            i64.ne
+                            br_if 0 (;@12;)
+                            block  ;; label = @13
+                              local.get 42
+                              local.get 43
+                              local.get 13
+                              i64.add
+                              local.tee 11
+                              local.get 10
+                              i64.add
+                              local.tee 15
+                              i64.sub
+                              local.tee 64
+                              local.get 12
+                              i64.add
+                              local.tee 16
+                              local.get 6
+                              i64.add
+                              local.tee 72
+                              local.get 44
+                              local.get 45
+                              local.get 8
+                              i64.add
+                              local.tee 18
+                              local.get 14
+                              i64.add
+                              local.tee 31
+                              i64.sub
+                              local.tee 65
+                              local.get 5
+                              i64.add
+                              local.tee 30
+                              local.get 17
+                              i64.add
+                              local.tee 71
+                              i64.xor
+                              local.get 62
+                              local.get 63
+                              local.get 46
+                              i64.add
+                              local.get 11
+                              local.get 43
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.get 34
+                              i64.add
+                              local.get 15
+                              local.get 11
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              i64.sub
+                              local.get 42
+                              local.get 15
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.sub
+                              local.get 41
+                              i64.add
+                              local.get 16
+                              local.get 64
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.get 20
+                              i64.add
+                              local.get 72
+                              local.get 16
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.tee 11
+                              local.get 68
+                              local.get 69
+                              local.get 29
+                              i64.add
+                              local.get 18
+                              local.get 45
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.get 23
+                              i64.add
+                              local.get 31
+                              local.get 18
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              i64.sub
+                              local.get 44
+                              local.get 31
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.sub
+                              local.get 25
+                              i64.add
+                              local.get 30
+                              local.get 65
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.get 22
+                              i64.add
+                              local.get 71
+                              local.get 30
+                              i64.lt_u
+                              i64.extend_i32_u
+                              i64.add
+                              local.tee 15
+                              i64.xor
+                              i64.or
+                              i64.eqz
+                              br_if 0 (;@13;)
+                              local.get 72
+                              local.get 71
+                              i64.gt_u
+                              local.get 11
+                              local.get 15
+                              i64.gt_u
+                              local.get 11
+                              local.get 15
+                              i64.eq
+                              select
+                              br_if 4 (;@9;)
+                              br 3 (;@10;)
+                            end
+                            local.get 32
+                            local.get 56
+                            i64.add
+                            local.tee 11
+                            local.get 28
+                            local.get 60
+                            i64.add
+                            local.tee 15
+                            i64.xor
+                            local.get 26
+                            local.get 57
+                            i64.add
+                            local.get 11
+                            local.get 32
+                            i64.lt_u
+                            i64.extend_i32_u
+                            i64.add
+                            local.tee 16
+                            local.get 27
+                            local.get 61
+                            i64.add
+                            local.get 15
+                            local.get 28
+                            i64.lt_u
+                            i64.extend_i32_u
+                            i64.add
+                            local.tee 18
+                            i64.xor
+                            i64.or
+                            i64.eqz
+                            br_if 1 (;@11;)
+                            local.get 11
+                            local.get 15
+                            i64.gt_u
+                            local.get 16
+                            local.get 18
+                            i64.gt_u
+                            local.get 16
+                            local.get 18
+                            i64.eq
+                            select
+                            br_if 3 (;@9;)
+                            br 2 (;@10;)
+                          end
+                          local.get 16
+                          local.get 18
+                          i64.gt_u
+                          local.get 11
+                          local.get 15
+                          i64.gt_u
+                          local.get 11
+                          local.get 15
+                          i64.eq
+                          select
+                          i32.eqz
+                          br_if 1 (;@10;)
+                          br 2 (;@9;)
+                        end
+                        local.get 53
+                        local.get 52
+                        i64.gt_u
+                        br_if 1 (;@9;)
+                      end
+                      block  ;; label = @10
+                        local.get 53
+                        i64.const 9
+                        i64.ge_u
+                        br_if 0 (;@10;)
+                        local.get 2
+                        i64.const 288
+                        i64.add
+                        local.get 53
+                        i64.const 48
+                        i64.mul
+                        i64.add
+                        local.tee 17
+                        local.get 9
+                        i64.store
+                        local.get 17
+                        local.get 3
+                        i64.store offset=24
+                        local.get 17
+                        local.get 4
+                        i64.store offset=16
+                        local.get 17
+                        local.get 7
+                        i64.store offset=8
+                        local.get 17
+                        local.get 2
+                        v128.load offset=1184 align=8
+                        v128.store offset=32 align=8
+                        local.get 2
+                        local.get 2
+                        i64.load offset=720
+                        i64.const 1
+                        i64.add
+                        local.tee 53
+                        i64.store offset=720
+                        local.get 13
+                        local.set 40
+                        local.get 10
+                        local.set 33
+                        local.get 12
+                        local.set 37
+                        local.get 6
+                        local.set 36
+                        br 2 (;@8;)
+                      end
+                      local.get 53
+                      i64.const 9
+                      i64.const 1074904
+                      call $_RNvNtCskWZPj53a0AE_4core9panicking18panic_bounds_check
+                      unreachable
+                    end
+                    local.get 52
+                    i64.const 9
+                    i64.ge_u
+                    br_if 3 (;@5;)
+                    local.get 2
+                    i64.const 736
+                    i64.add
+                    local.get 52
+                    i64.const 48
+                    i64.mul
+                    i64.add
+                    local.tee 6
+                    local.get 9
+                    i64.store
+                    local.get 6
+                    local.get 3
+                    i64.store offset=24
+                    local.get 6
+                    local.get 4
+                    i64.store offset=16
+                    local.get 6
+                    local.get 7
+                    i64.store offset=8
+                    local.get 6
+                    local.get 2
+                    v128.load offset=1184 align=8
+                    v128.store offset=32 align=8
+                    local.get 2
+                    local.get 2
+                    i64.load offset=1168
+                    i64.const 1
+                    i64.add
+                    local.tee 52
+                    i64.store offset=1168
+                    local.get 8
+                    local.set 39
+                    local.get 14
+                    local.set 47
+                    local.get 5
+                    local.set 38
+                    local.get 17
+                    local.set 35
+                  end
+                  local.get 1
+                  i64.load offset=432
+                  local.tee 49
+                  i64.eqz
+                  i32.eqz
+                  br_if 0 (;@7;)
+                end
+              end
+              local.get 0
+              local.get 2
+              i64.const 288
+              i64.add
+              i64.const 448
+              memory.copy
+              local.get 0
+              i64.const 448
+              i64.add
+              local.get 2
+              i64.const 736
+              i64.add
+              i64.const 448
+              memory.copy
+              local.get 2
+              i64.const 1312
+              i64.add
+              global.set $__stack_pointer
+              return
+            end
+            local.get 52
+            i64.const 9
+            i64.const 1074904
+            call $_RNvNtCskWZPj53a0AE_4core9panicking18panic_bounds_check
+            unreachable
+          end
+          local.get 2
+          local.get 9
+          i64.store offset=752
+          local.get 2
+          local.get 9
+          i64.store offset=744
+          local.get 2
+          i64.const 0
+          i64.store offset=736
+          local.get 2
+          i64.const 736
+          i64.add
+          i64.const 9
+          i64.const 1074784
+          call $_RNvMsc_NtNtCskWZPj53a0AE_4core5slice5indexNtB5_10RangeError6report
+          unreachable
+        end
+        i64.const 1074603
+        i64.const 34
+        i64.const 1074760
+        call $_RNvNtCskWZPj53a0AE_4core9panicking5panic
+        unreachable
+      end
+      local.get 2
+      local.get 25
+      i64.store offset=752
+      local.get 2
+      local.get 25
+      i64.store offset=744
+      local.get 2
+      i64.const 0
+      i64.store offset=736
+      local.get 2
+      i64.const 736
+      i64.add
+      i64.const 9
+      i64.const 1074784
+      call $_RNvMsc_NtNtCskWZPj53a0AE_4core5slice5indexNtB5_10RangeError6report
+      unreachable
+    end
+    i64.const 1074603
+    i64.const 34
+    i64.const 1074760
+    call $_RNvNtCskWZPj53a0AE_4core9panicking5panic
+    unreachable)

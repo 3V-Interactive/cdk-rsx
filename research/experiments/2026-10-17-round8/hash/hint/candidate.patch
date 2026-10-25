@@ -1,0 +1,525 @@
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -8,7 +8,7 @@
+ use crate::hashing::StableHash;
+ use cdk_rsx_store::codec::{combine_schema, object, reference_depth_max, reference_depth_next};
+ use cdk_rsx_store::storage::{
+-    PrivateWrite, mutation, read_bounded_block_with, read_private_block_with,
++    PrivatePoolRefill, PrivateWrite, mutation, read_bounded_block_with, read_private_block_with,
+ };
+ use cdk_rsx_store::{
+     BlockId, Codec, Error, ResourceId, ResourceMeta, Result, StoreId, StoreRead, StoreWrite,
+@@ -498,12 +498,25 @@
+         }
+     }
+     pub fn new<S: StoreWrite + ?Sized>(store: &mut S) -> Result<Self> {
++        Self::with_expected_len(store, 0)
++    }
++    /// Create an empty map with an estimate for future growth. No entry space
++    /// is reserved until needed; zero selects ordinary single-slab allocation.
++    pub fn with_expected_len<S: StoreWrite + ?Sized>(
++        store: &mut S,
++        expected_len: u64,
++    ) -> Result<Self> {
+         mutation(store, |store| {
+             let () = Self::VALIDATE;
+             let id = match Self::REFERENCE_DEPTH {
+                 Some(depth) => store.create_ranked(KIND, Self::SCHEMA, depth)?,
+                 None => store.create(KIND, Self::SCHEMA)?,
+             };
++            if expected_len != 0 {
++                let mut meta = store.meta(id)?;
++                meta.aux[0] = expected_len;
++                store.set_meta(id, meta)?;
++            }
+             Ok(Self::from_id(id))
+         })
+     }
+@@ -523,6 +536,41 @@
+     }
+     pub fn len<S: StoreRead + ?Sized>(&self, store: &S) -> Result<u64> {
+         Ok(self.meta(store)?.len)
++    }
++    /// The saved growth estimate, independent of the current entry count.
++    pub fn expected_len<S: StoreRead + ?Sized>(&self, store: &S) -> Result<u64> {
++        Ok(self.meta(store)?.aux[0])
++    }
++    /// Change future allocation policy without reserving or moving entries.
++    /// A changed estimate publishes a revision and invalidates existing cursors.
++    pub fn set_expected_len<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        expected_len: u64,
++    ) -> Result<()> {
++        mutation(store, |store| {
++            let mut meta = self.meta(store)?;
++            if meta.aux[0] == expected_len {
++                return Ok(());
++            }
++            meta.aux[0] = expected_len;
++            store.set_meta(self.id, meta)
++        })
++    }
++    fn refill(meta: &ResourceMeta) -> Option<PrivatePoolRefill> {
++        let expected = meta.aux[0];
++        if expected == 0 {
++            return None;
++        }
++        let actual = meta.len;
++        let horizon = expected.max(actual);
++        Some(if actual >= 4_096 && horizon >= 65_536 {
++            PrivatePoolRefill::SixteenSlabs
++        } else if actual >= 256 && horizon >= 4_096 {
++            PrivatePoolRefill::FourSlabs
++        } else {
++            PrivatePoolRefill::Slab
++        })
+     }
+     pub fn is_empty<S: StoreRead + ?Sized>(&self, store: &S) -> Result<bool> {
+         Ok(self.len(store)? == 0)
+@@ -582,8 +630,25 @@
+             },
+         }
+     }
+-    fn alloc_node<S: StoreWrite + ?Sized>(&self, store: &mut S, node: &Node) -> Result<u64> {
+-        store.alloc_private(self.id, NODE_BYTES as u64, &node_bytes(node))
++    fn alloc_private<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        len: u64,
++        bytes: &[u8],
++        refill: Option<PrivatePoolRefill>,
++    ) -> Result<u64> {
++        match refill {
++            Some(refill) => store.alloc_private_with_refill(self.id, len, bytes, refill),
++            None => store.alloc_private(self.id, len, bytes),
++        }
++    }
++    fn alloc_node<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        node: &Node,
++        refill: Option<PrivatePoolRefill>,
++    ) -> Result<u64> {
++        self.alloc_private(store, NODE_BYTES as u64, &node_bytes(node), refill)
+     }
+     fn read_header<S: StoreRead + ?Sized>(&self, store: &S, entry: EntryId) -> Result<EntryHeader> {
+         // SAFETY: entry links are private to admitted nodes/chains. All entry
+@@ -939,18 +1004,20 @@
+         &self,
+         store: &mut S,
+         prepared: Prepared,
++        refill: Option<PrivatePoolRefill>,
+     ) -> Result<GroupData> {
+         match prepared {
+             Prepared::Inline(pair) => Ok(GroupData::Inline(pair)),
+-            Prepared::External(encoded) => {
+-                Ok(GroupData::Chain(self.allocate_entry(store, &encoded)?))
+-            }
++            Prepared::External(encoded) => Ok(GroupData::Chain(
++                self.allocate_entry(store, &encoded, refill)?,
++            )),
+         }
+     }
+     fn allocate_entry<S: StoreWrite + ?Sized>(
+         &self,
+         store: &mut S,
+         prepared: &EncodedEntry,
++        refill: Option<PrivatePoolRefill>,
+     ) -> Result<EntryId> {
+         for id in &prepared.refs {
+             store.retain(self.id, *id)?;
+@@ -958,7 +1025,7 @@
+         let capacity = prepared.bytes.len().max(64).next_power_of_two();
+         if capacity as u64 <= cdk_rsx_store::storage::MAX_PRIVATE_SLOT {
+             Ok(EntryId {
+-                address: store.alloc_private(self.id, capacity as u64, &prepared.bytes)?,
++                address: self.alloc_private(store, capacity as u64, &prepared.bytes, refill)?,
+                 incarnation: 0,
+             })
+         } else {
+@@ -1036,6 +1103,7 @@
+         store: &mut S,
+         mut found: Found<K>,
+         prepared: Prepared,
++        refill: Option<PrivatePoolRefill>,
+     ) -> Result<()> {
+         let (entry, header) = match found.value {
+             EntryValue::Inline(_) => {
+@@ -1072,7 +1140,7 @@
+             }
+             return Ok(());
+         }
+-        let replacement = self.allocate_entry(store, &prepared)?;
++        let replacement = self.allocate_entry(store, &prepared, refill)?;
+         if found.previous.is_none() {
+             found.groups[found.group].data = GroupData::Chain(replacement);
+             self.write_node(store, found.leaf, &Node::Leaf(found.groups))?
+@@ -1086,6 +1154,7 @@
+         store: &mut S,
+         groups: Vec<Group>,
+         depth: usize,
++        refill: Option<PrivatePoolRefill>,
+     ) -> Result<Node> {
+         if groups.len() <= LEAF_CAPACITY {
+             return Ok(Node::Leaf(groups));
+@@ -1101,8 +1170,8 @@
+                 .filter(|group| nibble(group.hash, depth) == index)
+                 .collect();
+             if !subset.is_empty() {
+-                let node = self.split(store, subset, depth + 1)?;
+-                *address = self.alloc_node(store, &node)?
++                let node = self.split(store, subset, depth + 1, refill)?;
++                *address = self.alloc_node(store, &node, refill)?
+             }
+         }
+         Ok(Node::Branch(children))
+@@ -1115,15 +1184,16 @@
+         location: Location<K>,
+         prepared: Prepared,
+     ) -> Result<bool> {
++        let refill = Self::refill(&meta);
+         let inserted = match location {
+             Location::Found(found) => {
+-                self.replace_found(store, found, prepared)?;
++                self.replace_found(store, found, prepared, refill)?;
+                 false
+             }
+             Location::Vacant(vacant) => {
+                 match vacant {
+                     Vacant::Root => {
+-                        let data = self.allocate_group(store, prepared)?;
++                        let data = self.allocate_group(store, prepared, refill)?;
+                         meta.root = Some(store.alloc_initialized(
+                             self.id,
+                             NODE_BYTES as u64,
+@@ -1145,15 +1215,16 @@
+                             // All encoding is complete before the first allocation.
+                             let mut incoming = Self::external(prepared, group.data.chain());
+                             if let Some(old) = old {
+-                                let old_entry = self.allocate_entry(store, &old)?;
++                                let old_entry = self.allocate_entry(store, &old, refill)?;
+                                 old_entry.encode(&mut incoming.bytes[..16]);
+                             }
+-                            group.data = GroupData::Chain(self.allocate_entry(store, &incoming)?);
++                            group.data =
++                                GroupData::Chain(self.allocate_entry(store, &incoming, refill)?);
+                         } else {
+-                            let data = self.allocate_group(store, prepared)?;
++                            let data = self.allocate_group(store, prepared, refill)?;
+                             groups.push(Group { hash, data });
+                         }
+-                        let node = self.split(store, groups, depth)?;
++                        let node = self.split(store, groups, depth, refill)?;
+                         self.write_node(store, link, &node)?;
+                     }
+                     Vacant::Branch {
+@@ -1161,9 +1232,12 @@
+                         mut children,
+                         index,
+                     } => {
+-                        let data = self.allocate_group(store, prepared)?;
+-                        children[index] =
+-                            self.alloc_node(store, &Node::Leaf(vec![Group { hash, data }]))?;
++                        let data = self.allocate_group(store, prepared, refill)?;
++                        children[index] = self.alloc_node(
++                            store,
++                            &Node::Leaf(vec![Group { hash, data }]),
++                            refill,
++                        )?;
+                         self.write_node(store, link, &Node::Branch(children))?;
+                     }
+                 }
+@@ -1238,7 +1312,7 @@
+         let old = self.found_value(store, &found)?;
+         let prepared = Self::prepare(&found.key, &value, found.value.next())?;
+         mutation(store, |store| {
+-            self.replace_found(store, found, prepared)?;
++            self.replace_found(store, found, prepared, Self::refill(&meta))?;
+             store.set_meta(self.id, meta)?;
+             Ok(Some(old))
+         })
+@@ -1258,7 +1332,7 @@
+         let result = edit(&mut value)?;
+         let prepared = Self::prepare(&found.key, &value, found.value.next())?;
+         mutation(store, |store| {
+-            self.replace_found(store, found, prepared)?;
++            self.replace_found(store, found, prepared, Self::refill(&meta))?;
+             store.set_meta(self.id, meta)?;
+             Ok(Some(result))
+         })
+--- a/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+@@ -106,6 +106,12 @@
+ 
+     pub fn len(&self) -> Result<u64> {
+         self.scope.read(|read| self.scope.handle().len(read))
++    }
++
++    /// Saved growth estimate; zero selects ordinary single-slab allocation.
++    pub fn expected_len(&self) -> Result<u64> {
++        self.scope
++            .read(|read| self.scope.handle().expected_len(read))
+     }
+ 
+     pub fn is_empty(&self) -> Result<bool> {
+@@ -177,6 +183,13 @@
+ }
+ 
+ impl<K: StableHash + Eq, V: Codec, A: MutAccess> Collection<HashMap<K, V>, A> {
++    /// Change future allocation policy without moving or reserving entries.
++    /// A changed estimate makes existing cursors stale.
++    pub fn set_expected_len(&self, expected_len: u64) -> Result<()> {
++        self.scope
++            .write(|write| self.scope.handle().set_expected_len(write, expected_len))
++    }
++
+     pub fn put(&self, key: K, value: V) -> Result<()> {
+         self.scope
+             .write(|write| self.scope.handle().put(write, key, value))
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/hash_growth.rs
+@@ -0,0 +1,243 @@
++//! Growth estimates guide later refills without reserving capacity up front.
++use cdk_rsx_collections::{blob::Blob, hash_map::HashMap};
++use cdk_rsx_store::{
++    Error, HybridMemory, OwnerId, Result, Storage, Store, StoreRead, StoreWrite, VecMemory,
++    storage::{Stats, StorageStats},
++};
++use std::collections::BTreeSet;
++
++const OWNER: OwnerId = OwnerId(0x4849_4e54);
++type Image = HybridMemory<VecMemory, VecMemory>;
++type Values = HashMap<u64, [u8; 32]>;
++fn fresh() -> Result<Store<Image>> {
++    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))
++}
++fn counters(store: &Store<Image>) -> Result<(Stats, StorageStats, StorageStats)> {
++    Ok((
++        store.stats()?,
++        store.storage_stats(Storage::Retained)?,
++        store.storage_stats(Storage::Stable)?,
++    ))
++}
++fn payload(key: u64) -> [u8; 32] {
++    let mut bytes = [(key % 251) as u8; 32];
++    bytes[..8].copy_from_slice(&key.to_le_bytes());
++    bytes
++}
++
++#[test]
++fn empty_and_sparse_maps_do_not_reserve_for_large_estimates() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut baseline = None;
++        for estimate in [None, Some(0), Some(100_000), Some(u64::MAX)] {
++            let mut store = fresh()?;
++            let map = store.write(OWNER, |tx| {
++                tx.with_storage(placement, |tx| match estimate {
++                    None => Values::new(tx),
++                    Some(expected) => Values::with_expected_len(tx, expected),
++                })
++            })?;
++            let empty = counters(&store)?;
++            store = Store::open(store.into_memory())?;
++            store.read(OWNER, |read| {
++                assert_eq!(map.expected_len(read)?, estimate.unwrap_or(0));
++                assert_eq!(read.meta(map.id())?.aux[0], estimate.unwrap_or(0));
++                assert!(map.is_empty(read)?);
++                Ok(())
++            })?;
++            store.write(OWNER, |tx| {
++                for key in 0..40 {
++                    map.put(tx, key, payload(key))?;
++                }
++                Ok(())
++            })?;
++            let sparse = counters(&store)?;
++            let snapshot = (empty, sparse.clone());
++            if let Some(expected) = &baseline {
++                assert_eq!(&snapshot, expected);
++            } else {
++                baseline = Some(snapshot);
++            }
++
++            let saved_root = store.read(OWNER, |read| Ok(read.meta(map.id())?.root))?;
++            let mut unchanged = store.read(OWNER, |read| map.cursor(read))?;
++            store.write(OWNER, |tx| map.set_expected_len(tx, estimate.unwrap_or(0)))?;
++            assert!(store.read(OWNER, |read| unchanged.next(read))?.is_some());
++            let mut changed = store.read(OWNER, |read| map.cursor(read))?;
++            store.write(OWNER, |tx| map.set_expected_len(tx, 4_096))?;
++            assert_eq!(
++                store.read(OWNER, |read| changed.next(read)),
++                Err(Error::StaleCursor)
++            );
++            assert_eq!(counters(&store)?, sparse);
++            store = Store::open(store.into_memory())?;
++            assert_eq!(store.read(OWNER, |read| map.expected_len(read))?, 4_096);
++            store.write(OWNER, |tx| map.set_expected_len(tx, 0))?;
++            assert_eq!(counters(&store)?, sparse);
++            let store = Store::open(store.into_memory())?;
++            store.read(OWNER, |read| {
++                assert_eq!(map.expected_len(read)?, 0);
++                assert_eq!(read.meta(map.id())?.root, saved_root);
++                assert_eq!(map.len(read)?, 40);
++                for key in 0..40 {
++                    assert_eq!(map.get(read, &key)?, Some(payload(key)));
++                }
++                Ok(())
++            })?;
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn underestimate_does_not_limit_growth_or_disappear_during_clear_and_reuse() -> Result<()> {
++    const COUNT: u64 = 4_129;
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = fresh()?;
++        let map = store.write(OWNER, |tx| {
++            tx.with_storage(placement, |tx| Values::with_expected_len(tx, 3))
++        })?;
++        store.write(OWNER, |tx| {
++            for key in 0..COUNT {
++                assert!(map.insert(tx, key, payload(key))?);
++            }
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            assert_eq!(map.expected_len(read)?, 3);
++            assert_eq!(map.len(read)?, COUNT);
++            for key in 0..COUNT {
++                assert_eq!(map.get(read, &key)?, Some(payload(key)));
++            }
++            let mut cursor = map.cursor(read)?;
++            let mut seen = BTreeSet::new();
++            while let Some((key, value)) = cursor.next(read)? {
++                assert_eq!(value, payload(key));
++                assert!(seen.insert(key));
++            }
++            assert_eq!(seen, (0..COUNT).collect());
++            Ok(())
++        })?;
++        let mut removed = 0;
++        while removed != COUNT {
++            let count = store.write(OWNER, |tx| map.clear_step(tx, 113))?;
++            assert_eq!(count, 113.min(COUNT - removed));
++            removed += count;
++            assert_eq!(store.read(OWNER, |read| map.expected_len(read))?, 3);
++            if removed == 113 {
++                store = Store::open(store.into_memory())?;
++            }
++        }
++        store = Store::open(store.into_memory())?;
++        assert_eq!(store.read(OWNER, |read| map.expected_len(read))?, 3);
++        assert!(store.read(OWNER, |read| map.is_empty(read))?);
++        store.write(OWNER, |tx| {
++            for key in [0, COUNT - 1, COUNT + 1] {
++                map.put(tx, key, payload(key + 77))?;
++            }
++            Ok(())
++        })?;
++        let store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            assert_eq!(map.expected_len(read)?, 3);
++            assert_eq!(map.len(read)?, 3);
++            for key in [0, COUNT - 1, COUNT + 1] {
++                assert_eq!(map.get(read, &key)?, Some(payload(key + 77)));
++            }
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn hinted_refills_keep_reference_counts_and_release_owned_pools_on_disposal() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = fresh()?;
++        let other = if placement == Storage::Retained {
++            Storage::Stable
++        } else {
++            Storage::Retained
++        };
++        let detached = store.write(OWNER, |tx| {
++            tx.with_storage(other, |tx| Blob::new(tx, b"detached"))
++        })?;
++        let baseline = store.stats()?;
++        let (map, owned) = store.write(OWNER, |tx| {
++            let owned = tx.with_storage(other, |tx| Blob::new(tx, b"owned"))?;
++            let map = tx.with_storage(placement, |tx| {
++                HashMap::<u64, Blob>::with_expected_len(tx, 100_000)
++            })?;
++            for key in 0..512 {
++                map.put(tx, key, owned)?;
++            }
++            Ok((map, owned))
++        })?;
++        store.read(OWNER, |read| {
++            assert_eq!(read.inbound_refs(owned.resource_id())?, 512);
++            assert_eq!(read.inbound_refs(detached.resource_id())?, 0);
++            Ok(())
++        })?;
++        store.write(OWNER, |tx| {
++            for key in 0..128 {
++                map.put(tx, key, detached)?;
++            }
++            for key in 128..192 {
++                assert!(map.remove(tx, &key)?);
++            }
++            assert_eq!(map.take(tx, &0)?, Some(detached));
++            map.put(tx, 1, detached)?;
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            assert_eq!(map.expected_len(read)?, 100_000);
++            assert_eq!(read.inbound_refs(owned.resource_id())?, 320);
++            assert_eq!(read.inbound_refs(detached.resource_id())?, 127);
++            Ok(())
++        })?;
++        store.write(OWNER, |tx| {
++            for key in 1..128 {
++                assert!(map.remove(tx, &key)?);
++            }
++            assert_eq!(map.len(tx)?, 320);
++            assert_eq!(tx.inbound_refs(detached.resource_id())?, 0);
++            map.dispose(tx)
++        })?;
++        for _ in 0..2_000 {
++            if store.stats()?.retired_resources == 0 {
++                break;
++            }
++            assert!(store.write(OWNER, |tx| tx.reclaim_step(32))? > 0);
++        }
++        let final_stats = store.stats()?;
++        assert_eq!(final_stats.retired_resources, 0);
++        assert_eq!(final_stats.live_resources, baseline.live_resources);
++        assert_eq!(final_stats.private_slots, baseline.private_slots);
++        assert_eq!(final_stats.private_slot_bytes, baseline.private_slot_bytes);
++        assert_eq!(
++            final_stats.pool_reserved_bytes,
++            baseline.pool_reserved_bytes
++        );
++        assert_eq!(final_stats.allocation_groups, baseline.allocation_groups);
++        assert_eq!(
++            final_stats.group_reserved_bytes,
++            baseline.group_reserved_bytes
++        );
++        assert!(matches!(
++            store.read(OWNER, |read| map.len(read)),
++            Err(Error::Retired | Error::StaleHandle)
++        ));
++        assert!(matches!(
++            store.read(OWNER, |read| owned.len(read)),
++            Err(Error::Retired | Error::StaleHandle)
++        ));
++        store.read(OWNER, |read| {
++            assert_eq!(detached.len(read)?, 8);
++            assert_eq!(read.inbound_refs(detached.resource_id())?, 0);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}

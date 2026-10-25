@@ -1,0 +1,28 @@
+{
+  "status": "pass",
+  "baseline": "1eadee26811bbee62521ae24abee52154adda695",
+  "selected_sdk": "1c4f90aae6c602d7cf6060ce4b9767a3b799ab2b",
+  "applied_patches": [
+    "01-sdk.patch",
+    "02-nested-test.patch",
+    "04-narrow-rejected.patch",
+    "05-inline-policy.patch",
+    "06-lib-test-helper.patch",
+    "07-private-only.patch",
+    "08-ordinary-target-1c4f90a.patch"
+  ],
+  "optional_benchmark_patch": "03-bench-separate.patch",
+  "reconstructed_git_tree": "9df6f155978e382b1c2682712e1f95cdfe74903d",
+  "all_selected_runtime_files_match": 123,
+  "all_changed_sdk_source_and_test_files_match": [
+    "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+    "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs",
+    "ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs",
+    "ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs",
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+    "ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs"
+  ],
+  "does_not_change_worktree": true
+}

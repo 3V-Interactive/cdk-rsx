@@ -1,0 +1,393 @@
+{
+  "runtime": "5938b76080e0f1c0677ce0974db7b0c8d062dc83",
+  "harness_path_fix": "e9744be6",
+  "control_runtime": "f297780a7911b4e55a5e36f59a5cdda8da340490",
+  "implementation_commits": [
+    "05df3c3d",
+    "6bb9bcb0",
+    "0366bf51",
+    "5938b760"
+  ],
+  "scope": "Matched heavy Four8 only. Explicit user-selected new Wire bytes; no old-format queue or block reader. Archive upgrade follow-up is separate and unmeasured. Broader suites deferred by user.",
+  "packet": {
+    "path": "evidence.tar.gz",
+    "bytes": 1348417,
+    "sha256": "f2fd808f79a690200ad9c93563068fb0799cfb3393c9a00b0039c82de7973266"
+  },
+  "records": [
+    {
+      "stored_as": "canonical/launch.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/launch.json",
+      "bytes": 1581,
+      "sha256": "d06f54a5410ac3ca1c39852ce7a0a884b6407394d7b489aea09a7d6a7e5f867b"
+    },
+    {
+      "stored_as": "canonical/process-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/process-receipt.json",
+      "bytes": 1739,
+      "sha256": "c02291a0ca80723e20d4b4e07e76094866b224979d100671fdcdff9e94cef70c"
+    },
+    {
+      "stored_as": "canonical/frozen-inputs.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/frozen-inputs.json",
+      "bytes": 71493,
+      "sha256": "8a7039b84dcd48d321ea599aa941622a34b72310cbe0aba7b758184e3ce59fb2"
+    },
+    {
+      "stored_as": "canonical/source-before.json.gz",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/source-before.json.gz",
+      "bytes": 1198801,
+      "sha256": "a14519727524bc29efc8689ca4d7b16b9d556f0950316fa395c49fa5ded790be"
+    },
+    {
+      "stored_as": "canonical/source.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/source.json",
+      "bytes": 32807,
+      "sha256": "f69ea255e01d7d3793225c31983a0561ac83c64a8242a28ff43ef04122542419"
+    },
+    {
+      "stored_as": "canonical/source-build-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/source-build-receipt.json",
+      "bytes": 584,
+      "sha256": "54405bae68bb99a23cb0145a1c53987987b495163684437afa6952c65da3be66"
+    },
+    {
+      "stored_as": "canonical/public-interface.diff",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/public-interface.diff",
+      "bytes": 2900,
+      "sha256": "ef5030ed199897068623eaad95362d68be23f0d739c9afbd0cbbf5c7508d09f7"
+    },
+    {
+      "stored_as": "canonical/verifier-build-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/verifier-build-receipt.json",
+      "bytes": 540,
+      "sha256": "756668a63af028bbb21c4c4be6f74cea84ca1e62dc7e75bc6cfe2abca706bbbc"
+    },
+    {
+      "stored_as": "canonical/package-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/package-receipt.json",
+      "bytes": 803,
+      "sha256": "15c73e3375019a47a5476768c247f248f1afe76b8e990cc3343f5f624350567e"
+    },
+    {
+      "stored_as": "canonical/harness-source-review.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/harness-source-review.json",
+      "bytes": 9727,
+      "sha256": "9195371ed80aff2768edfd45636e1c21b3d562ac0b5f3a86deec6e3f4e7ca665"
+    },
+    {
+      "stored_as": "canonical/full8-comparison.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/full8-comparison.json",
+      "bytes": 11432,
+      "sha256": "b1dace8257ed8fcae5bfc682fa1bd04ede177e9da1284cca6b882c5d25c0a45b"
+    },
+    {
+      "stored_as": "stages/events.jsonl",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/stages/events.jsonl",
+      "bytes": 2112,
+      "sha256": "773ed7bfd70a3456731186c77448d4ac7287acc3ec4d91633a446f5991475451"
+    },
+    {
+      "stored_as": "stages/native-success.did",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/stages/native-success.did",
+      "bytes": 13933,
+      "sha256": "e3a00c28d236d7dc499841ad5a11a80a7fa6d7a68f8299360def5f01ba212a78"
+    },
+    {
+      "stored_as": "results/ordinary/launch.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-ordinary-8/launch.json",
+      "bytes": 1032,
+      "sha256": "0543e33b719289c9aee8806defcb0c015b33fbb0b062332a8ef33c2ff15676e7"
+    },
+    {
+      "stored_as": "results/ordinary/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-568553b6.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-568553b6.json",
+      "bytes": 208384,
+      "sha256": "9dbea3b425b1251e34b3675fec6877163e95a0eae3100fe3c6efcd52a9d16707"
+    },
+    {
+      "stored_as": "results/ordinary/process-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-ordinary-8/process-receipt.json",
+      "bytes": 1113,
+      "sha256": "c8a74e4c29284e42ad2e4684d79989ca3e09421040baf5ea25c7fe97da7ba8bd"
+    },
+    {
+      "stored_as": "results/ordinary/run.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-ordinary-8/run.log",
+      "bytes": 4295,
+      "sha256": "3be3e6235a3de692ad66b996f3cbdc0d2b24dfb51d209e2893e23f83532b0cf8"
+    },
+    {
+      "stored_as": "results/observer/launch.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-observer-8/launch.json",
+      "bytes": 1039,
+      "sha256": "a652792394dfac2fb1f24a831067ff228aaa7f14c38b1ba969e29f50b65fb9fc"
+    },
+    {
+      "stored_as": "results/observer/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-16f9d3b5.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-16f9d3b5.json",
+      "bytes": 348563,
+      "sha256": "da857609ee630ca786f8e14a987260938941764b08b824949d8e6cb64729adb3"
+    },
+    {
+      "stored_as": "results/observer/process-receipt.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-observer-8/process-receipt.json",
+      "bytes": 1120,
+      "sha256": "73ebb126cac40c27a8765a1dc63254cdb7c316e7b84ee8ea69ff620a56b6df56"
+    },
+    {
+      "stored_as": "results/observer/run.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-full-observer-8/run.log",
+      "bytes": 4295,
+      "sha256": "3be3e6235a3de692ad66b996f3cbdc0d2b24dfb51d209e2893e23f83532b0cf8"
+    },
+    {
+      "stored_as": "independent/rrt-core-wire-source-independent-review.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/rrt-core-wire-source-independent-review.json",
+      "bytes": 18133,
+      "sha256": "dfb1e56044abe8868aa5d1b6f8b6f529b8d78eb27ca377f04b5b56921905c65d"
+    },
+    {
+      "stored_as": "independent/rrt-wire-artifact-independent-review.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/rrt-wire-artifact-independent-review.json",
+      "bytes": 3593,
+      "sha256": "5b4bb1374f1a982c263bece61d1efb91693c22655b7efcbf1de429b47a94ca9d"
+    },
+    {
+      "stored_as": "independent/rrt-wire-full8-independent-review.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/rrt-wire-full8-independent-review.json",
+      "bytes": 22868,
+      "sha256": "c03ec4e2cce53d49e0be100290e609488109e364fc0fc2e1d18fa13cfd29ddec"
+    },
+    {
+      "stored_as": "native/reactor-rechain-focused-rerun.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/reactor-rechain-focused-rerun.log",
+      "bytes": 10181,
+      "sha256": "e2db687d4bd5abb9703a16bf80b488fc75bc544b623f4883b395e2e1ecb36d0e"
+    },
+    {
+      "stored_as": "native/rechain-examples-focused-rerun.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rechain-examples-focused-rerun.log",
+      "bytes": 5233,
+      "sha256": "77b9b6ba0d66bd0c5969da96224bdecc3851d42bc2a5591d8bff1d71627617af"
+    },
+    {
+      "stored_as": "native/reactor-rechain-focused.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/reactor-rechain-focused.log",
+      "bytes": 3470,
+      "sha256": "a4a09898aac9a6081d2b89bdc0c2683243e79b3867d1c1b13caf911e4088dd39"
+    },
+    {
+      "stored_as": "native/rechain-examples-focused.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rechain-examples-focused.log",
+      "bytes": 5311,
+      "sha256": "5b7ddd0b47639237b0c407fb2d17ca107a4e8cb5cb8430ff7ebbbca82a0bc2f0"
+    },
+    {
+      "stored_as": "drivers/build-canonical.py",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-driver/build-canonical.py",
+      "bytes": 4663,
+      "sha256": "d6788022e414691536e473e39d0b04199f936f1b871f78c38f738315ee266b9e"
+    },
+    {
+      "stored_as": "drivers/package-fourcans.py",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-driver/package-fourcans.py",
+      "bytes": 5574,
+      "sha256": "98c5f5d2455f16e7f5fcc37105f15e7111acd1b61dabb5bf2444229b68ebcce8"
+    },
+    {
+      "stored_as": "drivers/run-full-fourcans.py",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-driver/run-full-fourcans.py",
+      "bytes": 2510,
+      "sha256": "78b05c35f697fa2bd022431571c6cf910c25de24b3d23b5c5ec4e7c5820cb027"
+    },
+    {
+      "stored_as": "drivers/audit-full-fourcans.py",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-driver/audit-full-fourcans.py",
+      "bytes": 5004,
+      "sha256": "f1b7f633c118cef803e3826a6f18cd6c4b5129fb205362a2a82fdf50f156ad11"
+    }
+  ],
+  "external_artifacts_and_controls": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.wasm",
+      "bytes": 5291218,
+      "sha256": "568553b6cd4cb8f5505240d5858eb74172e08d130e2a4f88f5f66676e1cd180d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.did",
+      "bytes": 13933,
+      "sha256": "e3a00c28d236d7dc499841ad5a11a80a7fa6d7a68f8299360def5f01ba212a78"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 795,
+      "sha256": "67f12dfab9fe5e6ca4c1face30b913278ec53877530e397c5797326360ed1041"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "9f39ea8afc0b0eab2cfc44750492a5156ba2d489a35b833997292dfbee12d1c1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 199,
+      "sha256": "b3ec961d0984126bc3a1bf22b3959005a9da86cda347063f3466d150624e96d2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "bytes": 2459,
+      "sha256": "2688804803684e421a7d8696dcc60b266d21ef5c355c3750b2bba25670a1c3ce"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans/manifest.json",
+      "bytes": 7816,
+      "sha256": "3307694dc9c8b0a8efc4509d8d515ebaf4c552c7d554ffba25adc6fdf4e03a04"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans/reactor_cell.idl.mjs",
+      "bytes": 20812,
+      "sha256": "279face4644ce4c5d9d6eb96a6f126b4a52c924abd40263baefe7d7026c51311"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans/rrt-fourcans-wire-verify",
+      "bytes": 1147440,
+      "sha256": "fc704385c89882e3e084a68de963d841862638bd5ba4e2f1ad2a8ecbefec6fcb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans/reactor_cell.wasm",
+      "bytes": 5291218,
+      "sha256": "568553b6cd4cb8f5505240d5858eb74172e08d130e2a4f88f5f66676e1cd180d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans/reactor_cell.did",
+      "bytes": 13933,
+      "sha256": "e3a00c28d236d7dc499841ad5a11a80a7fa6d7a68f8299360def5f01ba212a78"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/manifest.json",
+      "bytes": 27912,
+      "sha256": "5a11a71f5bdb7244dcef62c5eacda590e160406444a56cb97b09a78c4fd729fb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/reactor_cell.idl.mjs",
+      "bytes": 20931,
+      "sha256": "54044957d6f12f4d6d72d534cf945aab5268484a38aeeed6eb2a7fbe69261dd7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/inspect.json",
+      "bytes": 199,
+      "sha256": "43eb28c03da5bb0ae868083ce41ea1fbbddc8871a51bbb50b73a07c3fa34ec20"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/rrt-fourcans-wire-verify",
+      "bytes": 1147440,
+      "sha256": "fc704385c89882e3e084a68de963d841862638bd5ba4e2f1ad2a8ecbefec6fcb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/reactor_cell.wasm",
+      "bytes": 5292801,
+      "sha256": "16f9d3b5821edd00d9b7b8271840d6182331324e157d63c471bb37861f754244"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/check-candid.txt",
+      "bytes": 125,
+      "sha256": "dca3a632ed37fae7f09e2cf38f0887e3a18059ceada6196cc55053b9843ebb27"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/observer-receipt.json",
+      "bytes": 22958,
+      "sha256": "dca404eb381390e646c6aaed62891f6fb75759aa5a45e65d034d637eac9e38f5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/instrument.log",
+      "bytes": 2130,
+      "sha256": "6fe05ca8cfd6ac8d15fc20f419e3c3c3cab52ed3de33019d348a09971cb42141"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rrt-wire-fourcans-outer/reactor_cell.did",
+      "bytes": 13993,
+      "sha256": "9a3ecc9b42eff1b022c0334883d7e645e1f1d6666a75b89f1510df18368d5ccb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-ordinary-8/launch.json",
+      "bytes": 933,
+      "sha256": "4e87b0df8573f1b99904dd61718063fbf57d899477828e3d62d7a96ac09fde46",
+      "role": "unchanged f297 control"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-1a0ad1de.json",
+      "bytes": 212924,
+      "sha256": "780bf0b24d38f641c51f08eedc62186faa6a818d4bd600987b4ccfe84eaecb5e",
+      "role": "unchanged f297 control"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-ordinary-8/process-receipt.json",
+      "bytes": 1014,
+      "sha256": "f81b03be1b1e3c4774b979528a224dc2292c80c5ac7813de1da902a76415ab7d",
+      "role": "unchanged f297 control"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-observer-8/launch.json",
+      "bytes": 940,
+      "sha256": "8f8ecc1dcdc7d6339382dd72171b831671e604decc909ecbf0270fc78cefbaa2",
+      "role": "unchanged f297 control"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-80dd408a.json",
+      "bytes": 355489,
+      "sha256": "cf200d8743411ebeb01da0973621b59d9de8518159d6820ddbbb3a44058f9b77",
+      "role": "unchanged f297 control"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/rrt-combined-full-observer-8/process-receipt.json",
+      "bytes": 1021,
+      "sha256": "b8dc953c1518922383fa6d9219d3d95e79ab688f28f36c040a75c70d589967e4",
+      "role": "unchanged f297 control"
+    }
+  ],
+  "source_inputs": 573,
+  "all_compiled_inputs_unchanged": true,
+  "all_work_and_limits_exact": true,
+  "all_tails_and_errors_zero": true,
+  "canonical_checks": 512,
+  "independent_review": "PASS source, artifacts, full8",
+  "instructions": {
+    "control": 648637181992,
+    "wire": 548096775754,
+    "change_percent": -15.500253304819033
+  },
+  "ordinary_rounds": {
+    "control": 130,
+    "wire": 114
+  },
+  "ordinary_batches": {
+    "control": 2726,
+    "wire": 2518
+  },
+  "ordinary_cycle_change_percent": -14.666011223227127,
+  "latency_ms": {
+    "control": {
+      "p50": 63600,
+      "p95": 72600,
+      "maximum": 73800
+    },
+    "wire": {
+      "p50": 53400,
+      "p95": 60600,
+      "maximum": 63000
+    }
+  },
+  "qualification_limits": [
+    "All block bytes/hashes intentionally differ from Motoko CandidX; hash framing and certification paths remain V2.",
+    "Heavy fixture disables archive fleet; no claim of actual-IC Wire archive upgrade qualification.",
+    "Legacy roots rejected through compiled content contract; no decoder or migration.",
+    "Control certifiedThrough[2]=3291; candidate all3449. Both actual certificate checks pass.",
+    "Wasm memory metric is allocated linear-memory length, not live retained bytes or RSS."
+  ]
+}

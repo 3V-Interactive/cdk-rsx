@@ -1,0 +1,1772 @@
+{
+  "method": "disjoint cohort aggregation; no observation recomputed or averaged",
+  "input_archive_policy": "Plain JSON source bytes are gzip-compressed without reserialization; existing gzip sources are copied exactly. sha256/bytes identify the original source; archive_sha256/archive_bytes identify stored gzip bytes. To replay shards, restore each original relative artifact path in a disposable directory from the shared verified artifacts before merging.",
+  "assembled_unix_ms": 1792264370226,
+  "source_inputs": [
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0001/api.json",
+      "sha256": "8d47e3a53aae8d677ace151fe86a0f3f38b496ad2a38f824d183dc039e9372f5",
+      "bytes": 3328191,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "e3fae609d8c1c09700140e2a4fd8ca169a887c2f7f5d60c672b39654ca9261a4",
+      "archive_bytes": 117034,
+      "role": "shard-01",
+      "archive_path": "inputs/shard-01/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0002/api.json",
+      "sha256": "bde8196599c9e36818c6e19fd4bcf3a37d1aa695b55ec25ccec0d952086b28fa",
+      "bytes": 3346607,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "8c93aa178e03f21218bd92b7bb910538956149c619cdcfdffa384c8abe91925c",
+      "archive_bytes": 116653,
+      "role": "shard-02",
+      "archive_path": "inputs/shard-02/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0003/api.json",
+      "sha256": "c8d14b02e5556bfdf5a64e16c72b4524bb1120cc84f0697e4d4226da4232a454",
+      "bytes": 16179251,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cd97d8b0ebb20fb2048fde0e846f1e9f53f64786d8abb665bc26e4f474a93bd6",
+      "archive_bytes": 4016659,
+      "role": "shard-03",
+      "archive_path": "inputs/shard-03/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0004/api.json",
+      "sha256": "7f6138a6fb30a8715f747673cd1abe7c1c165a0e64374dd4f8d83446989bfa6d",
+      "bytes": 16205930,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "15ab754f2a6439d28b7a1e5edb439a4b16a292deb1163c1959ed77c4b3252ca6",
+      "archive_bytes": 4016337,
+      "role": "shard-04",
+      "archive_path": "inputs/shard-04/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0005/api.json",
+      "sha256": "ab236ad01614034f2ea2c0bb7c374f38db4065b320954bb83dbbbc84649e48ec",
+      "bytes": 1168114,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "d1fb9176894dc1f6c33012f92a54982b687c5bae2428c09a7e5eeeecc3fc546c",
+      "archive_bytes": 53569,
+      "role": "shard-05",
+      "archive_path": "inputs/shard-05/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0006/api.json",
+      "sha256": "b7dd113a4807c8df01cda075ca6c748cd17db242938fd3501c89001e8da47a12",
+      "bytes": 1174076,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "6454f421c84641e5a70ad2fd69e0744167fec02f66bf53c2ea79b2ae5ec38819",
+      "archive_bytes": 53694,
+      "role": "shard-06",
+      "archive_path": "inputs/shard-06/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0007/api.json",
+      "sha256": "32b840bdfcb373988ef20e096e90491238b2f8645bd0732da93c15055e83f549",
+      "bytes": 2860050,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "c985d3916b75666a997682c75c892a1c99b38487a0423504d63aacca5b56b943",
+      "archive_bytes": 738701,
+      "role": "shard-07",
+      "archive_path": "inputs/shard-07/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0008/api.json",
+      "sha256": "a70133c7afa3e0bf860035922cc7b7161c5b3628f1985e17035075fb4637b4fa",
+      "bytes": 2865716,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "d0b28274b352bc8a7c7ea73fc37ace6e5f20d889592a4c2326584a4377cb8763",
+      "archive_bytes": 739314,
+      "role": "shard-08",
+      "archive_path": "inputs/shard-08/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0009/api.json",
+      "sha256": "699d3a58eb4308bf7557651516d9445de70c611cda94ffd1f1a863c90e30a18b",
+      "bytes": 2889253,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "a1abd3de851a1a7e0f941428bbfb3d8c725f1573788e9697de230028396e1817",
+      "archive_bytes": 739858,
+      "role": "shard-09",
+      "archive_path": "inputs/shard-09/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0010/api.json",
+      "sha256": "ecc501a7251bcfd8cfd88dcdbd8433e0e0a464b9d61704fa6fd047ea9e963153",
+      "bytes": 2895027,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "64da117e12fb676aa070ffde3b4fb7bb6a6647f817f79cb05f4735c117f1f478",
+      "archive_bytes": 741176,
+      "role": "shard-10",
+      "archive_path": "inputs/shard-10/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0011/api.json",
+      "sha256": "8ab6ccf8906ab41c5f1c399e7262ea763c20457df056a409ce8af10e004b6484",
+      "bytes": 1274067,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "d935d35f7668a6f6c5619697ad5173e2cb9d0aebcfac29d88f9b0eb20ca43680",
+      "archive_bytes": 80397,
+      "role": "shard-11",
+      "archive_path": "inputs/shard-11/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0012/api.json",
+      "sha256": "720024e84b8409a28d5bd83a5e56ed66a8d183c2117a29af35a77df08006d622",
+      "bytes": 1280683,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "5dd7b8503442fa0f9400da4b6634584c047092e6e9d93e15b75cfa76643937e0",
+      "archive_bytes": 80333,
+      "role": "shard-12",
+      "archive_path": "inputs/shard-12/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0013/api.json",
+      "sha256": "9f43dd2e59fb49128ac17e9fccfc8ac37bb4db3daa9c6b0bf2de5796920d3f79",
+      "bytes": 1032145,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "4c40f735052c2ab9f5fd581e6bc7e9dbbe5e79469cbcb6fb5b2669b30695b53f",
+      "archive_bytes": 50272,
+      "role": "shard-13",
+      "archive_path": "inputs/shard-13/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0014/api.json",
+      "sha256": "cd75d816228a16712956f16fc943021c8b0ea2dbbac5bee91f8cdeb5355cded4",
+      "bytes": 1038431,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "6cdce55e665b8f69c52e758d0e9b75062c2b9f96a52e2e3be7771d7332aac18c",
+      "archive_bytes": 50188,
+      "role": "shard-14",
+      "archive_path": "inputs/shard-14/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0015/api.json",
+      "sha256": "3bfce50a7025dac45b6f8c8ecdeef43c3b0d10f93213e6106e4aec4a979d7503",
+      "bytes": 4952003,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "ff8a46e62a861ded8ece1d94b24d6a312363a9700514752431fe7f73f1355495",
+      "archive_bytes": 54875,
+      "role": "shard-15",
+      "archive_path": "inputs/shard-15/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0016/api.json",
+      "sha256": "fa43fc5fa62f3f761979c152cfd61534d955a8a814110416f6cf4e37ab394685",
+      "bytes": 4952303,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "a7f9c85a1796afbd05ae463b8650668fbc3cee5a452cfae8397895f8c9761c8b",
+      "archive_bytes": 54984,
+      "role": "shard-16",
+      "archive_path": "inputs/shard-16/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0017/api.json",
+      "sha256": "0d525831069b86c046b6c88fc4a34e084750dcffdc976e1328bcddc52b6907eb",
+      "bytes": 447570,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1cc99bac1e268eebbd6f65c60d022172eb548bb649345578afe64473af4e606f",
+      "archive_bytes": 29881,
+      "role": "shard-17",
+      "archive_path": "inputs/shard-17/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0018/api.json",
+      "sha256": "32e81340767d7d73b521d2b14be011b8ffd211787baae78b362dc5ce3873f430",
+      "bytes": 448474,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "79dbb44e4012ea129b3a955e9813e62cdbc65619daa6420bc0346b33687f3753",
+      "archive_bytes": 29943,
+      "role": "shard-18",
+      "archive_path": "inputs/shard-18/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0019/api.json",
+      "sha256": "2020946c94938126903907c2062af1f68f2ce1b3e4185c64a2c7754fdaabe5b7",
+      "bytes": 1879356,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1993490af550e2a0dba0c94817bf77ec792f7e50519c9ccd48b60b3a4d5d4744",
+      "archive_bytes": 82932,
+      "role": "shard-19",
+      "archive_path": "inputs/shard-19/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0020/api.json",
+      "sha256": "2100dcb55bec3b9d8b82f051f16bf8f12abd9255bedb75ad8801d255e46fa6d4",
+      "bytes": 1889304,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "236429c1987f0c90c1d263121b31b01a9ff17b9c4e305e183351ed075e0f3591",
+      "archive_bytes": 83086,
+      "role": "shard-20",
+      "archive_path": "inputs/shard-20/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0021/api.json",
+      "sha256": "f98d3ac5c9d616c189769902b69e9b6b45fe3b34efd30f2708ba192537b5df59",
+      "bytes": 3552479,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "07ed699249ea4f98f137ef22faabfb7741a573fac28cd7e18a71f2cc100b0806",
+      "archive_bytes": 719409,
+      "role": "shard-21",
+      "archive_path": "inputs/shard-21/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0022/api.json",
+      "sha256": "9c6e01c6723599264421e4271bc66dd47dea6aebfffec9778c2521d9eb65b355",
+      "bytes": 3561259,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1d9cb2696b046d529f67ab439da6ac4f84e19f53e79347a28ed7d6099a8e0118",
+      "archive_bytes": 719530,
+      "role": "shard-22",
+      "archive_path": "inputs/shard-22/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0023/api.json",
+      "sha256": "b76abf51408d2b474fac6da7d0e6fd4ee528a4712ddd1d1e2d6d59f36f2eacb5",
+      "bytes": 3971201,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "e9ee0241eca5140e1fda3b3601a3c87a33d624e0a460e663da5c87cc4ba1b17b",
+      "archive_bytes": 718866,
+      "role": "shard-23",
+      "archive_path": "inputs/shard-23/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0024/api.json",
+      "sha256": "25961f5013ec562a24398b81840f5c0d9004cee31025b18e6b258ad3a38b3fb4",
+      "bytes": 3979335,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "48509007b400803031114ab1362d810e4d0bb3b2def0562a5eec7c17281d487d",
+      "archive_bytes": 718792,
+      "role": "shard-24",
+      "archive_path": "inputs/shard-24/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0025/api.json",
+      "sha256": "931b0134430150747dc7a7a4d800774ac1de893f3d97dfe18493b5d91181a2d1",
+      "bytes": 1867433,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "7fed3cde4748ae0b3b79cf31496a3a8ebf79365f52376c8f669e7a92a7502d76",
+      "archive_bytes": 71223,
+      "role": "shard-25",
+      "archive_path": "inputs/shard-25/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "retained",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0026/api.json",
+      "sha256": "435c822fbc687ceebcb976c48ea1c369952c6348e276ea178382f2558f0496d7",
+      "bytes": 1872713,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "5a9a5a0994cd4edae64f88309c9afdfd7c79e62f82146b79f64e0985b013c532",
+      "archive_bytes": 71187,
+      "role": "shard-26",
+      "archive_path": "inputs/shard-26/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "stable",
+          100000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0027/api.json",
+      "sha256": "e12ac2f5cf53c042b02b05124e3542f536232388212e40447ce167d0cc24c28a",
+      "bytes": 1123536,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "71e05d93b7ce604065e5dc2ec89d1c8a9300a14b7d8c5d492481ffa7274c728a",
+      "archive_bytes": 47103,
+      "role": "shard-27",
+      "archive_path": "inputs/shard-27/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0028/api.json",
+      "sha256": "768cb3ff517212ee5c544ce0c3d4b1a7ee21741c42c20dcc2a25d07f5dfac857",
+      "bytes": 1127864,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "36c7dbe55e8ed52ea85db11391f1a3f37677ebef0bdfb65cfd820873a88c72d2",
+      "archive_bytes": 47031,
+      "role": "shard-28",
+      "archive_path": "inputs/shard-28/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0029/api.json",
+      "sha256": "0bfb90255f071da8e50aea83076c2eb5571a5f46b3c8417b28aa04342decc468",
+      "bytes": 1967308,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "a80c8683f6e734b7341e9f7558eecd173b2c32828d5c7cffdd7ac5819405984f",
+      "archive_bytes": 471207,
+      "role": "shard-29",
+      "archive_path": "inputs/shard-29/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0030/api.json",
+      "sha256": "19887e74d4ce72b1e453f6ad7192f848fd6ebaa7cb084cf6218040dbd49cd46c",
+      "bytes": 1971451,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "e593b862e37c2b29b6d859382468ca291d8db695e033bb18c73c1155762ee460",
+      "archive_bytes": 471274,
+      "role": "shard-30",
+      "archive_path": "inputs/shard-30/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0031/api.json",
+      "sha256": "bcf0a421ea8fdb18e847895d090cf5bd9a6ab50084a15ff75c5383e66b8a1aa6",
+      "bytes": 468884,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "5e1d3964b47179ca73b3c8707f88246986d1563ab8bc3a9d762b337a5e371897",
+      "archive_bytes": 31225,
+      "role": "shard-31",
+      "archive_path": "inputs/shard-31/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0032/api.json",
+      "sha256": "3a70b011c72dff5c8c457d6e27de6754af600c71f232e09cf7b68219c3e02737",
+      "bytes": 470658,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "54486676da7746878245a8eee5a640d5c3d0e27bd16243a1758bd12e8c5cd775",
+      "archive_bytes": 31250,
+      "role": "shard-32",
+      "archive_path": "inputs/shard-32/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0033/api.json",
+      "sha256": "0db454173659492defd94200ed73b644462f2279ae4199c4b9c772ec431f44bf",
+      "bytes": 541950,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "3c54097b43d86bba3bfe82cd34a682907669544b462c8c1ca238c92b0857fc60",
+      "archive_bytes": 98429,
+      "role": "shard-33",
+      "archive_path": "inputs/shard-33/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0034/api.json",
+      "sha256": "572680fc0ef29d914134c713a96a5b9c6b358e186a95dfeee23e1da35708ebdc",
+      "bytes": 543428,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "b9165076cd894b25fe7cb4883aad92b22918247745250ac39632ef4eb49c3c6b",
+      "archive_bytes": 98119,
+      "role": "shard-34",
+      "archive_path": "inputs/shard-34/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0035/api.json",
+      "sha256": "b55985952f8e58b39b6bed6725d36b51cd0c389a56d319c2963d0fecd077b04e",
+      "bytes": 570940,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "102eb47a50741f412079a49dd1b86f51b4e6efafc747094ee4ca55f971279a40",
+      "archive_bytes": 99081,
+      "role": "shard-35",
+      "archive_path": "inputs/shard-35/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0036/api.json",
+      "sha256": "521febf4cb1352be662bfe33accd1524d10acaec083cff0815b8394d057359b4",
+      "bytes": 572526,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cf815d99322c2c0aee7688a4ae9348f76160918ae142eebd3192d4437f1059e6",
+      "archive_bytes": 99186,
+      "role": "shard-36",
+      "archive_path": "inputs/shard-36/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0037/api.json",
+      "sha256": "b461a853300131a7c88310d2252b7cbdc10f61a44c4e43164dc0234ecf290db0",
+      "bytes": 530680,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "9b0f7aaca048a6151bccfd217c09f8d2b732304bc0139a90aea4698b5df750e3",
+      "archive_bytes": 36535,
+      "role": "shard-37",
+      "archive_path": "inputs/shard-37/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0038/api.json",
+      "sha256": "75d75f6ed5ee81c15859337885b6ef004fb18c34975ba909d778bc16b787603c",
+      "bytes": 532166,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cdb875d893c3dbe209f1568250b7a0c61b74ce9312d218d60486f665b4481cea",
+      "archive_bytes": 36504,
+      "role": "shard-38",
+      "archive_path": "inputs/shard-38/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0039/api.json",
+      "sha256": "5e851255c1fa816cf0f1724309e981b0c98116002984dfca778b556c613bc3bc",
+      "bytes": 342131,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "bd5932e749bafbf8343c96668c0e515249ed1b8bf0454629eb23c713be5c4a95",
+      "archive_bytes": 29212,
+      "role": "shard-39",
+      "archive_path": "inputs/shard-39/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0040/api.json",
+      "sha256": "f84a43d2a38c904e9ea8dc66ce8d1a4bbab5c126c451842bf3f39bf702be4608",
+      "bytes": 343353,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "9bdcb0a3eab0eced34a06983afb6267cf1f7988ccf98d8421edec92686c6bb36",
+      "archive_bytes": 29204,
+      "role": "shard-40",
+      "archive_path": "inputs/shard-40/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0041/api.json",
+      "sha256": "b3ec789e7dbc082573d006b54a5b494ecfe06d1a62a811bda01e70d9da210399",
+      "bytes": 613712,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "bd856cd8fb34785948169c513e8e42761bbc4931b617c0de988f3f1e071b3fed",
+      "archive_bytes": 31614,
+      "role": "shard-41",
+      "archive_path": "inputs/shard-41/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0042/api.json",
+      "sha256": "8d5a97dc7e89cbc5c89c1b2680eec48f8494b249c7535665cb62292fe282e918",
+      "bytes": 614012,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "562b385f01aa34d738446d93f0fbb9a5ebfc7548cb5fd045438818ea17b9e743",
+      "archive_bytes": 31677,
+      "role": "shard-42",
+      "archive_path": "inputs/shard-42/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0043/api.json",
+      "sha256": "456e768f9d0acf60d3cba7e8ffac3f271f5e59d1af6e85bc92014ad100f734b9",
+      "bytes": 423656,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "35bfe2784ec027a4aa62dfeb50561bcf1de16aa59059652bb37168a59ea93628",
+      "archive_bytes": 29154,
+      "role": "shard-43",
+      "archive_path": "inputs/shard-43/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0044/api.json",
+      "sha256": "9f199694416142dfcea6ced42548db0f2e7c38b4b2664fbc90c8b09c49991ddd",
+      "bytes": 424404,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "aa9223976fb4fb616d911e2c7602623408e27c7868ef745855fdcfed65b68b67",
+      "archive_bytes": 29173,
+      "role": "shard-44",
+      "archive_path": "inputs/shard-44/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0045/api.json",
+      "sha256": "41554217e60757b62b64ed03d231c870aa58752eb89f52148ef827039095f5ae",
+      "bytes": 789330,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "22bab498f7256a8c780e1f43036f45d230c6c2e7bc9737cd003e2625994a5ce6",
+      "archive_bytes": 40652,
+      "role": "shard-45",
+      "archive_path": "inputs/shard-45/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0046/api.json",
+      "sha256": "f2738fd5ef2c07a47e4b7ebae6e34af595b90cefb58628d1778be7fdb73f6e8f",
+      "bytes": 791634,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cfafbd01f8137d63d9f850a0ca26df032f3e20ec1cc81395039657c217ad6347",
+      "archive_bytes": 40794,
+      "role": "shard-46",
+      "archive_path": "inputs/shard-46/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0047/api.json",
+      "sha256": "ecdfb868ff0c7c1f867af1d12a3d07c295e0fe379b5176951d2598ef469f8cf9",
+      "bytes": 811621,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1cde53ae3e3f599743f59ba2fb21bbfde175142b4b579a704a9b68f3c065b972",
+      "archive_bytes": 108732,
+      "role": "shard-47",
+      "archive_path": "inputs/shard-47/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0048/api.json",
+      "sha256": "4e0151719c5311cc2faf338d8ee13020b4016d53910bc9f06734968a876473a7",
+      "bytes": 814047,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "f521cc66b1a5ddd37afd7b33bf25c046fffb1ad2bc2764e40457cf85671d0611",
+      "archive_bytes": 108765,
+      "role": "shard-48",
+      "archive_path": "inputs/shard-48/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0049/api.json",
+      "sha256": "3f1ad0bbcb07978e3fdbce2c60acc2b150f816d4571ca4fceeb4aee156e0b6bd",
+      "bytes": 691833,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "78a5fe24e51d569181b2e3692452c8607a0516de744408bc4f2b71e62a12a516",
+      "archive_bytes": 105663,
+      "role": "shard-49",
+      "archive_path": "inputs/shard-49/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0050/api.json",
+      "sha256": "26dcd858f953e1a7f8c914b5a7f92c105d69da99567c900e87cdb6763c297063",
+      "bytes": 693607,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "56673182a6d370a06201015798d16c7c4cdbb1d0603d48f6cadf129559419736",
+      "archive_bytes": 105670,
+      "role": "shard-50",
+      "archive_path": "inputs/shard-50/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0051/api.json",
+      "sha256": "3052a80a046623222039a4a4187ceb02999b2f6c90a9db9d8c7cf7cfbe147c00",
+      "bytes": 490392,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "7e9f719eb3ccfabc8c4eae91fd2f684ed6b30ae252c7e433a012e244e8c690d5",
+      "archive_bytes": 55952,
+      "role": "shard-51",
+      "archive_path": "inputs/shard-51/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "retained",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0052/api.json",
+      "sha256": "579679bf69d7e3de83f0fe14ffdec26ac25d07bf8a26aa34f32fed53144b8949",
+      "bytes": 491502,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "a416b847a8d7ad6e40d7e5ef333f040a6b38f3c5397edfa0661c8de28ba3dc0d",
+      "archive_bytes": 55978,
+      "role": "shard-52",
+      "archive_path": "inputs/shard-52/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "stable",
+          10000
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0053/api.json",
+      "sha256": "97ca3013784e661e7a84e73424db1e88c154bcc42da4511608022c8b8bfff0c7",
+      "bytes": 888306,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "fc99aace02f50e238494e60f5ff4722e3016a4e9b12ae683ed6a9df2fe527105",
+      "archive_bytes": 39082,
+      "role": "shard-53",
+      "archive_path": "inputs/shard-53/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0054/api.json",
+      "sha256": "54ba9f022dd1db6d9492187390d9c5a24f69a1a3ab59ab99050afde4b2094a72",
+      "bytes": 891758,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "fc29fd15fb3e08a19b3fd7e1d2be2d0a6622a3fbfd5dfb053b0e828589a9e1fa",
+      "archive_bytes": 39127,
+      "role": "shard-54",
+      "archive_path": "inputs/shard-54/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "map",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 276
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0055/api.json",
+      "sha256": "8c002f316a681a3021b4d9628555918e1d53b1b02d7a0509c748b22f940f9e1b",
+      "bytes": 617504,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "8c2ca7239fc9333d139a83b23e4d1193e82e49c386ec7c9d2057b399f4b237a1",
+      "archive_bytes": 34035,
+      "role": "shard-55",
+      "archive_path": "inputs/shard-55/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0056/api.json",
+      "sha256": "c9e2680f01d558154825025a05f9a61a7b05699b64bd386295aaeb361650dd3e",
+      "bytes": 619694,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "ba8b8d227641ecec8f974cfba281b9d70d1643a70330250cb8329a7dbed2b595",
+      "archive_bytes": 34102,
+      "role": "shard-56",
+      "archive_path": "inputs/shard-56/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "set",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 180
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0057/api.json",
+      "sha256": "254716917c7f2f44046138fbe3c4354739e4cc295825287e3f167c2b99726a4e",
+      "bytes": 389089,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "7f21ee2e185f1ed92257d5a96c9aba16e9d98b7075683f2c0397afbcc9a114e5",
+      "archive_bytes": 28141,
+      "role": "shard-57",
+      "archive_path": "inputs/shard-57/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0058/api.json",
+      "sha256": "60be331e00c57ac4a92c8f6816c42f27f064c0d7bc6717cef63c5824b661ee68",
+      "bytes": 390479,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "ec851769097a5eb809ee120066ad9d439207ae97c8dbc59b99234169f5e25d59",
+      "archive_bytes": 28162,
+      "role": "shard-58",
+      "archive_path": "inputs/shard-58/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "deque",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 111
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0059/api.json",
+      "sha256": "f6f9b8dcbf6f693968d32f09bf0f2160a20f07cae34eed3a2cd056d0fb1c00aa",
+      "bytes": 317364,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cf36105e98320e2cabe23617b91a27ebb8df6de86082b2abd4f9ef14be0feab1",
+      "archive_bytes": 26884,
+      "role": "shard-59",
+      "archive_path": "inputs/shard-59/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0060/api.json",
+      "sha256": "04e4f60c2822e64f78751dd589bc4e73fdf4e77919557a2017bde6f2368cccf2",
+      "bytes": 318446,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "7d407139ab1b8645d75dbd198aeb30ea56c4484cd53636405a33abf523bf80c5",
+      "archive_bytes": 26888,
+      "role": "shard-60",
+      "archive_path": "inputs/shard-60/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "history-ring",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 87
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0061/api.json",
+      "sha256": "4811a50c57de241c0177c351f53cda39eca9b87e225daa44527b42e53863cdd8",
+      "bytes": 346006,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "2a5ed2447befea762caab11b14825cdd530539735782375b1848cc079b8370bd",
+      "archive_bytes": 27578,
+      "role": "shard-61",
+      "archive_path": "inputs/shard-61/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0062/api.json",
+      "sha256": "a181204563375a54706c478146b0d1b6f97ba3cc573ecbac69964bfd0f157fc3",
+      "bytes": 347202,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "758a46b472ff5eefa92fe671269c21a09bd9ea68846fbaf04439bd42a3055b42",
+      "archive_bytes": 27598,
+      "role": "shard-62",
+      "archive_path": "inputs/shard-62/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "append-log",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 96
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0063/api.json",
+      "sha256": "8a29e2d558d85b22542b2605b171191d2cb6f069acf7336eb261d95c4d9773be",
+      "bytes": 445173,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "9cc9d6fbd08b2fea1322fe442bfeafc1948d9b2cea616d091a16dd08c9fd54de",
+      "archive_bytes": 29855,
+      "role": "shard-63",
+      "archive_path": "inputs/shard-63/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0064/api.json",
+      "sha256": "0c19a4d90d734df94903f7008bda08843de0870c303007e64fb51747128576fd",
+      "bytes": 446269,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "cb99c8c830e1e44a0ae74ae966bf718e8bb8d24f11bfacc97c6f2d9cbce8bc77",
+      "archive_bytes": 29882,
+      "role": "shard-64",
+      "archive_path": "inputs/shard-64/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "node-store",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 93
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0065/api.json",
+      "sha256": "2ac3ac9b2c2ae773616c3bbc461bf09e14d5a07b9450c31fe2a8a1907f1d222c",
+      "bytes": 265435,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "252e7b03f12f734e93e205994f011fbcc8b68adec965be6a3b6ca1d85d45b778",
+      "archive_bytes": 26375,
+      "role": "shard-65",
+      "archive_path": "inputs/shard-65/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0066/api.json",
+      "sha256": "74ad151f130186378fa914d0a13154d4c7b35ecd1bbc59efe2a2fe126c913fe8",
+      "bytes": 266243,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "49daa5ebc42d2d39be4dea52d6adc38183075fad27c1b01c86bd7348eaab759e",
+      "archive_bytes": 26417,
+      "role": "shard-66",
+      "archive_path": "inputs/shard-66/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "rtree",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0067/api.json",
+      "sha256": "e0cdf7d29670a194ce26d8b88c3a1aff1eeb8abe6bcb374989a7828b9be67871",
+      "bytes": 136163,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1d7790bf56c0073031604fb1ca7d513e800dfc233a253022bb117d3f95d4ec04",
+      "archive_bytes": 21678,
+      "role": "shard-67",
+      "archive_path": "inputs/shard-67/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0068/api.json",
+      "sha256": "7bde1219aa99e58ca4d46a4a426a4a47d674e968e42b3f9d4d75df1af48eb642",
+      "bytes": 136511,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "9d2626eb52c0c867512bba4fbcadde2d500eab4cd8a9d03dd1850dba2884f6f3",
+      "archive_bytes": 21689,
+      "role": "shard-68",
+      "archive_path": "inputs/shard-68/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "cell",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 27
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0069/api.json",
+      "sha256": "5ccfdeb68f6786e1d31b17f31954d7fc736d96bfae0fb137c7636fb414dc6dbf",
+      "bytes": 422754,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "b9f9f90cdf9c41a16e1cc8eeb53a7dd22cf34891cc9c6b8228fcd9818e172803",
+      "archive_bytes": 29083,
+      "role": "shard-69",
+      "archive_path": "inputs/shard-69/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0070/api.json",
+      "sha256": "88541c21ba023a1abb7901dc399db735c3270eb4694b84ebe65f7e0fe3d8f4ab",
+      "bytes": 423520,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "bc54fefc00db88b7fe15b61ca02f8e58f7c7ab4cc6f8cf2718dbb6090369f453",
+      "archive_bytes": 29119,
+      "role": "shard-70",
+      "archive_path": "inputs/shard-70/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "blob",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 66
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0071/api.json",
+      "sha256": "d9decd8f17a7a418b45ac28f87c7b7c7f0569efda3868005c98c6e3063343238",
+      "bytes": 665949,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "e3bc1bb06688ccc4622d057cd8c272acd6c12be22a83f4584130af3e71234388",
+      "archive_bytes": 34840,
+      "role": "shard-71",
+      "archive_path": "inputs/shard-71/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0072/api.json",
+      "sha256": "7b0e4fe549447404bc3e844cb4d3eaa42a8e5ad35c69a679c62210dd34a07364",
+      "bytes": 667659,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "a0ad2a920f498f6bd042663bba5cbf4aeeef812651e37e92c88fd618de19940c",
+      "archive_bytes": 34847,
+      "role": "shard-72",
+      "archive_path": "inputs/shard-72/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "radix-map",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 153
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0073/api.json",
+      "sha256": "9a7664a2914b77b380cffc76ebc61cd906266c08bd058830963bf37f8dd16556",
+      "bytes": 537461,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "9f037143a353530c20f02689d6b3c0fa51d1187c7e481c21011a78c4cc86d813",
+      "archive_bytes": 31765,
+      "role": "shard-73",
+      "archive_path": "inputs/shard-73/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0074/api.json",
+      "sha256": "f4d3f5278fe48da82a324d930ee8c5f393f9616166af7c7bf9727d36d0307a70",
+      "bytes": 539419,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "1657b427fcbdb8fb9686832a428e2563be6056379a066ed274b9a6c1c6d4cfc9",
+      "archive_bytes": 31794,
+      "role": "shard-74",
+      "archive_path": "inputs/shard-74/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-map",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 159
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0075/api.json",
+      "sha256": "28fc54a35f6d4d1e8827791be4a628d4d8fd9ad04d549a900abc604cdd1d74c3",
+      "bytes": 361976,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "52694cc27737f54c440b0057e1f737cc1202085e2dbd1f3116c88397a83162bd",
+      "archive_bytes": 28224,
+      "role": "shard-75",
+      "archive_path": "inputs/shard-75/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0076/api.json",
+      "sha256": "c136924cc12d30cbf2dfcbac15ba63d800f75935053d580b91f3313150d1acfa",
+      "bytes": 363216,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "0731ae80c2039d9163454afcb704aeac9e77540e2565c0da17dd44bd69f7b96c",
+      "archive_bytes": 28271,
+      "role": "shard-76",
+      "archive_path": "inputs/shard-76/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "hash-set",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 102
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0077/api.json",
+      "sha256": "2b29f2ae7251ae1efbf1d53353701895e033ac23c8bcc675f5b00f67739fe843",
+      "bytes": 324347,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "6236b26a1957281e9f157cce0f9da410e4bba98afcdef45c107cf1e674ec17cf",
+      "archive_bytes": 53163,
+      "role": "shard-77",
+      "archive_path": "inputs/shard-77/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "retained",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/workers/worker-0078/api.json",
+      "sha256": "8adcb81418f41b87a0f0a477645e5d839a614edf97ab64e88ac88552e76748ba",
+      "bytes": 325001,
+      "source_encoding": "json",
+      "archive_encoding": "gzip",
+      "archive_sha256": "05cb024ca4b94c7cfa99d22894a797ce3a051715f29c09f83637be0f86a41364",
+      "archive_bytes": 53196,
+      "role": "shard-78",
+      "archive_path": "inputs/shard-78/api.json.gz",
+      "original_status": "complete",
+      "selected_cohorts": [
+        [
+          "bloom-filter",
+          "stable",
+          100
+        ]
+      ],
+      "discarded_incomplete_cohorts": [],
+      "selected_samples": 54
+    }
+  ],
+  "host_orchestration_inputs": [
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/tools/merge-api-shards.py",
+      "sha256": "18d6e1c8404ddb7658fb7a5e4c5019e62568a17ed10aca93b99ea1e736ef29cc",
+      "bytes": 29845,
+      "archive_path": "orchestration/00-merge-api-shards.py"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/tools/json_io.py",
+      "sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c",
+      "bytes": 1723,
+      "archive_path": "orchestration/01-json_io.py"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/launcher.py",
+      "sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "bytes": 18488,
+      "archive_path": "orchestration/02-launcher.py"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/execution.json",
+      "sha256": "a8a64863583930e1a2501d2fbe4a0baf6407d49a0f8842da8b1a77287cd2a1bd",
+      "bytes": 90506,
+      "archive_path": "orchestration/03-execution.json"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/source-inputs.tar.gz",
+      "sha256": "a7d00e6b8725abab881dfce9c0e3ff842d7c6bdd6d5e898c3b29cede930b6b80",
+      "bytes": 785841,
+      "archive_path": "orchestration/04-source-inputs.tar.gz"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/source-before-build.json",
+      "sha256": "b7ecf672353096f43f4530daf905f84f30cf36870be4cac92bf99aa32e24130f",
+      "bytes": 49258,
+      "archive_path": "orchestration/05-source-before-build.json"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/compiler-input-audit.json",
+      "sha256": "ae4998460f2b1eca892c4008c11ae8dca5d9ffaabfea89b5b57747fb7a4773b9",
+      "bytes": 153061,
+      "archive_path": "orchestration/06-compiler-input-audit.json"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/build.log",
+      "sha256": "3985fdf8a88fefdaf6f6e7b736fbbd66a8db9d23e1acfb2aee97aa95026b7be2",
+      "bytes": 14793,
+      "archive_path": "orchestration/07-build.log"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/phase-started.txt",
+      "sha256": "70eea8822b91e27a28bd4a51ba0602cb951876212d27e4ab100d0fd5beabda24",
+      "bytes": 21,
+      "archive_path": "orchestration/08-phase-started.txt"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/phase-built.txt",
+      "sha256": "32cf460cb68566a57fb872058c6621a4bd9380fddfe2cbd96892bcb4eae99f77",
+      "bytes": 21,
+      "archive_path": "orchestration/09-phase-built.txt"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/phase-measured.txt",
+      "sha256": "56ba2f6c79c276b448cb28e1ef7ea37fa08726f5491778d79c4368a19ba8766f",
+      "bytes": 21,
+      "archive_path": "orchestration/10-phase-measured.txt"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/performance/run-suite.py",
+      "sha256": "17ef9a557bd1a792acdc6b2123cca15ee39ca3d814a43e335a8756bc25a20be5",
+      "bytes": 5773,
+      "archive_path": "orchestration/11-run-suite.py"
+    },
+    {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/parallel-plan.json",
+      "sha256": "c6e0d51e72df08928c53ce50856496863636f3c0a040aab96b5fcafdb50a6a47",
+      "bytes": 21586,
+      "archive_path": "orchestration/12-parallel-plan.json"
+    }
+  ],
+  "selected_cohorts": 78,
+  "selected_samples": 8820,
+  "requested_matrix": {
+    "configuration": {
+      "kinds": [
+        "map",
+        "set",
+        "deque",
+        "history-ring",
+        "append-log",
+        "node-store",
+        "rtree",
+        "cell",
+        "blob",
+        "radix-map",
+        "hash-map",
+        "hash-set",
+        "bloom-filter"
+      ],
+      "placements": [
+        "retained",
+        "stable"
+      ],
+      "sizes": [
+        100,
+        10000,
+        100000
+      ],
+      "trials": 3
+    },
+    "full_default_matrix": true,
+    "allow_subset": false,
+    "plan": {
+      "source_path": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539/parallel-plan.json",
+      "sha256": "c6e0d51e72df08928c53ce50856496863636f3c0a040aab96b5fcafdb50a6a47",
+      "bytes": 21586,
+      "archive_path": "orchestration/12-parallel-plan.json"
+    }
+  },
+  "parallel_control": null,
+  "interrupted_baseline_policy": "original checkpoint and complete journal preserved; retain only all-trial catalog-complete cohorts; explicitly discard only final incomplete cohort",
+  "mandatory_publication_gate": {
+    "path": "bench/tools/report-api.py",
+    "sha256": "ec15e21db73668b52a57f87ae168e629854009901a250d8892f8797aef0c172f",
+    "mode": "--check-only"
+  },
+  "aggregate_sha256": "fad63b7fdbbe37ff4e3a9ffa0168c6b5542509107f97da49abce063a9a7e1c82"
+}

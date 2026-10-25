@@ -1,0 +1,56 @@
+{
+  "reason": "reviewed test-only correction after initial native failure",
+  "old_source_manifest_sha256": "d70ce45eb7826dfc359472987412ca0609fa0e342b532e21ecb256388f952e74",
+  "new_source_manifest_sha256": "3c2958079c5c31af2cd9348313a856bdf7eea2349098817c994bab708f8ae4ad",
+  "changed_source_inputs": [
+    "ver1/crates/cdk-rsx-collections/tests/tree_access.rs"
+  ],
+  "unchanged_other_inputs": 303,
+  "point_evidence": {
+    "old-retained": {
+      "path": "research/artifacts/2026-10-16-compact-private-access/points-candidate/new-retained/results.json",
+      "sha256": "981d51e763e661c8ec420162c77b81a5022d69a7a66afd4f6bba9e5cf241c815"
+    },
+    "new-retained": {
+      "path": "research/artifacts/2026-10-17-optimized-store/points/new-retained/results.json",
+      "sha256": "7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05"
+    },
+    "old-stable": {
+      "path": "research/artifacts/2026-10-16-compact-private-access/points-candidate/new-stable/results.json",
+      "sha256": "332b05bc23df136599b2b610c879fa2e75591f4093ce5f34cbbd6b30ac5a1e59"
+    },
+    "new-stable": {
+      "path": "research/artifacts/2026-10-17-optimized-store/points/new-stable/results.json",
+      "sha256": "290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d"
+    }
+  },
+  "compiled_runtime_changed": false,
+  "final_benchmark_compiler_and_Wasm_identity_check": {
+    "status": "PASS",
+    "old_run": "bench/results/2026-10-17-004522",
+    "new_run": "bench/results/2026-10-17-005041",
+    "all_artifacts_equal": true,
+    "artifacts": {
+      "artifacts/api/map-retained.wasm": "4ef2b2d9de6ff1871639ec4d5e18f66ca623d0ded118759cdc5ec94d5a83d0d2",
+      "artifacts/api/map-stable.wasm": "cd8cf14d3b36b3bf7d5302ad0c9007d76c4394e69fc604aa3b5546778ffea930",
+      "artifacts/api/set-retained.wasm": "e951486615cee5c5352ab91d560441b96310eb863209f2768aa8dbf29592ef49",
+      "artifacts/api/set-stable.wasm": "145b9dde39eddcb040d96eb6c9976fd5d1ba08dbde8ee2dbbe183969e248f082",
+      "artifacts/api/deque-retained.wasm": "c7e47dcf6dec1d21045ec68785a4a75b3412af2559698f1a5287db3743ef5622",
+      "artifacts/api/deque-stable.wasm": "9dbcf3918bb637047bc65b501d4a1ce5521faabd7f04b535a4487b59140ccb94",
+      "artifacts/api/history-ring-retained.wasm": "1705b369df57af6b88775148ac0f9b155e4e0a365bbbbd18f1ffe9f6079f54a8",
+      "artifacts/api/history-ring-stable.wasm": "ea448cbbd5b9ae2e400bbf5a37478810dfb629f77984567982c5a3ba39c4516e",
+      "artifacts/api/append-log-retained.wasm": "6d312fc5cf3c779d5c8ae6cb81ae028d0c0976e0646dc2f98bfec908961ca7e8",
+      "artifacts/api/append-log-stable.wasm": "690c7f9a4e5fc718d2abfdc5b4a0977301060cb18bf0986f83359626fa7ba2e6",
+      "artifacts/api/node-store-retained.wasm": "6c7e2a0459b626ecacc377f2c601c5d7ec583e5461f81a0d81aa2f2b4f328528",
+      "artifacts/api/node-store-stable.wasm": "9b5f2f86f758f8798b09dea43f26bc4f3ebce9b997d5de21b7d9b0f51c75d38f",
+      "artifacts/api/rtree-retained.wasm": "cc1143c34ce6534f6994ec41ac6e002fe6d5f626989412b4b972db0f8330c656",
+      "artifacts/api/rtree-stable.wasm": "d6e59191d3eb4ff2ec76b98dbeb42e5cae90e5f57c964d6a1d4a463bfc427982",
+      "artifacts/api/cell-retained.wasm": "a32640e0c552fdc1b253e100111564465d0a1f6e9f63fe2e46fe2ad33708c0b0",
+      "artifacts/api/cell-stable.wasm": "fe75c30bb2caad1d3527a32f6f2561793610ff0163b2218bdabb91ee1eaeb65e",
+      "artifacts/api/blob-retained.wasm": "c08396430ccc929202474edac5b68ea533321e7cfe099a811e0e437d163ae7b5",
+      "artifacts/api/blob-stable.wasm": "fa7b5ed862f09efe2ddbbc835825b894b779e861e6cfa230cdfde8fa14013f6f"
+    },
+    "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "compiler_input_audit_sha256": "79e217d6536794ff234c6f1c854d68ff065dcb4a99b02976c594583480bbe9da"
+  }
+}

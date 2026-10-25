@@ -1,0 +1,22 @@
+{
+  "status": "shortlisted",
+  "acceptance": "Conditional on combined full-matrix and correctness qualification",
+  "baseline": "accepted234007",
+  "screen": "bench/results/2026-10-17-allocator-handoff/comparison/summary.json",
+  "scope": "Standalone allocator change; API screening has one trial, Map points have three",
+  "api_rows": 548,
+  "api_improved": 80,
+  "api_unchanged": 462,
+  "api_regressed": 6,
+  "regression_note": "Six empty constructors cost128 more body instructions each",
+  "point_rows": 104,
+  "point_improved": 8,
+  "point_unchanged": 96,
+  "point_regressed": 0,
+  "native_execution_counts": {
+    "candidate_store_lib": 45,
+    "candidate_focused": 47,
+    "baseline_group_fixture": 2
+  },
+  "backend_diagnostic": "research/experiments/2026-10-17-allocator/native-comparison.json"
+}

@@ -1,0 +1,1 @@
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase2-fourcans-outer/reactor_cell.wasm

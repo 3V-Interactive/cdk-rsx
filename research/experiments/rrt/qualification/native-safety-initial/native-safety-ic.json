@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "bytes": 989237,
+      "path": "rrt/tmp/native-safety/v1/rrt-native-safety-canister.wasm",
+      "sha256": "fe79445fbf077e6ef41a0cba87a93265cd48b90119fd9e61bcd43979325bd3e5"
+    },
+    {
+      "bytes": 989228,
+      "path": "rrt/tmp/native-safety/incompatible/rrt-native-safety-canister.wasm",
+      "sha256": "4987376302c5deeebf974627eb13f9cb19f2301f9cd80d465eb43e45bf134b95"
+    },
+    {
+      "bytes": 1263994,
+      "path": "rrt/tmp/native-safety/v2/rrt-native-safety-canister.wasm",
+      "sha256": "75320de064e682eada5acdf833043898d9a0ceefd5b11fea76f0c5e4d6688e06"
+    }
+  ],
+  "checks": {
+    "bool_option_enum": true,
+    "empty_vector_and_inline_bytes": true,
+    "explicit_root_and_child_v1_v2_conversion_preserves_aliases": true,
+    "late_endpoint_trap_restores_values_identities_memory_size": true,
+    "move_and_partial_detach": true,
+    "opaque_child_aliases_in_native_map_cell_deque": true,
+    "post_conversion_mutation_and_second_keep": true,
+    "same_contract_keep_and_post_keep_write": true,
+    "same_size_nested_abi_rejected_atomically": true,
+    "segmented_bytes_and_bounded_vectors": true
+  },
+  "converted_amount": "4",
+  "incompatible_upgrade": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1306\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+  "initial_payload_bytes": 1100001,
+  "layout_incompatible": [
+    8,
+    184
+  ],
+  "layout_v1": [
+    8,
+    184
+  ],
+  "layout_v2": [
+    16,
+    208
+  ],
+  "pocketic": {
+    "binary": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "version": "16.0.0"
+  },
+  "scope": "Actual wasm64 IC native-rich-value and ownership lifecycle qualification; not a performance benchmark",
+  "shared_identity": 8,
+  "trap": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional native publication rollback'\\nCanister Backtrace:\\ncdk_rsx::api::trap::<&str>\\ncdk_rsx_executor::machinery::enter_current_method::<(), cdk_rsx_executor::machinery::in_tracking_executor_context<(), rrt_native_safety_canister::__canister_method_populate::{closure#0}>::{closure#1}>\\ncanister_update populate\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+  "source_guard": {
+    "path": "rrt/research/qualification/native-safety-source-guard.json",
+    "sha256": "9e97b2325e145bb2dfbddfde8193f2563377e1f933877b2c65c9329da09080aa",
+    "status": "built_with_unchanged_sources"
+  },
+  "runner": {
+    "path": "rrt/bench/native-safety/runner/src/main.rs",
+    "sha256": "f408527f8fc74a64cb50963738ee6cb94512576f50d43879069439e424e00236",
+    "binary_sha256": "7b08732a75af69c91b7107eb3162b32ee616d14f40ebf7aa9b909bf92a6a5d67",
+    "note": "Runner-only tuple result decoding and path rendering corrected after the three unchanged-source canister builds, matching the canonical DID multi-result signature. Canister/SDK code unchanged; qualification documentation updated afterwards."
+  },
+  "canonical_build_receipts": {
+    "path": "rrt/research/qualification/native-safety-build-receipts.json",
+    "sha256": "cf01e9526553f45d417fa1bd37ef4d4d6b9971c776f35c8b5ab2c3fc29d65a8d"
+  }
+}

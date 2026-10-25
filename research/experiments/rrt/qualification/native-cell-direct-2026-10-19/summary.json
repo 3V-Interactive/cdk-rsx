@@ -1,0 +1,282 @@
+[
+  {
+    "case": "1632",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 990665,
+    "direct_median_ns": 1109225,
+    "ratio": 1.1196771865363164,
+    "control_backend_read_bytes": 6529696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "1632",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 9185530,
+    "direct_median_ns": 10951008,
+    "ratio": 1.192202083058898,
+    "control_backend_read_bytes": 104449696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "1632",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 499112,
+    "direct_median_ns": 611003,
+    "ratio": 1.2241801439356297,
+    "control_backend_read_bytes": 1696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "1632",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 2544541,
+    "direct_median_ns": 4032468,
+    "ratio": 1.5847526135361938,
+    "control_backend_read_bytes": 1696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "304",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 828014,
+    "direct_median_ns": 908774,
+    "ratio": 1.097534582748601,
+    "control_backend_read_bytes": 1216368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "304",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 7037571,
+    "direct_median_ns": 7640383,
+    "ratio": 1.085656258388015,
+    "control_backend_read_bytes": 19456368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "304",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 453372,
+    "direct_median_ns": 568352,
+    "ratio": 1.2536107214384655,
+    "control_backend_read_bytes": 368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "304",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 1908789,
+    "direct_median_ns": 2818543,
+    "ratio": 1.476613182494241,
+    "control_backend_read_bytes": 368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "64",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 745293,
+    "direct_median_ns": 808524,
+    "ratio": 1.08484045871892,
+    "control_backend_read_bytes": 256128,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "64",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 5091653,
+    "direct_median_ns": 6220497,
+    "ratio": 1.2217048176692324,
+    "control_backend_read_bytes": 4096128,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "64",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 378331,
+    "direct_median_ns": 506582,
+    "ratio": 1.3389915180093621,
+    "control_backend_read_bytes": 128,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "64",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 1539736,
+    "direct_median_ns": 2228860,
+    "ratio": 1.4475598414273616,
+    "control_backend_read_bytes": 128,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "65536",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 13199527,
+    "direct_median_ns": 21963706,
+    "ratio": 1.663976747045557,
+    "control_backend_read_bytes": 64,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "65536",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 199756542,
+    "direct_median_ns": 343841960,
+    "ratio": 1.7213051275186773,
+    "control_backend_read_bytes": 64,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "65536",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 4898272,
+    "direct_median_ns": 10230485,
+    "ratio": 2.088590629511795,
+    "control_backend_read_bytes": 64,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "65536",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 69693144,
+    "direct_median_ns": 146378478,
+    "ratio": 2.100328233147295,
+    "control_backend_read_bytes": 64,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "8",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 717853,
+    "direct_median_ns": 720673,
+    "ratio": 1.003928380880208,
+    "control_backend_read_bytes": 32072,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "8",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 4777870,
+    "direct_median_ns": 5433104,
+    "ratio": 1.1371393528915605,
+    "control_backend_read_bytes": 512072,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "8",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 365512,
+    "direct_median_ns": 478982,
+    "ratio": 1.3104412440631223,
+    "control_backend_read_bytes": 72,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "8",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 1526117,
+    "direct_median_ns": 1895479,
+    "ratio": 1.2420273150747945,
+    "control_backend_read_bytes": 72,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own1632",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 1389006,
+    "direct_median_ns": 1498386,
+    "ratio": 1.078746960056328,
+    "control_backend_read_bytes": 6529696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own1632",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 14457702,
+    "direct_median_ns": 17585257,
+    "ratio": 1.2163244891892224,
+    "control_backend_read_bytes": 104449696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own1632",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 455962,
+    "direct_median_ns": 634983,
+    "ratio": 1.3926226308332712,
+    "control_backend_read_bytes": 1696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own1632",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 2539911,
+    "direct_median_ns": 4010328,
+    "ratio": 1.5789246158625243,
+    "control_backend_read_bytes": 1696,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own304",
+    "mode": "edit",
+    "repeats": 1,
+    "control_median_ns": 1036735,
+    "direct_median_ns": 1266745,
+    "ratio": 1.221859973860244,
+    "control_backend_read_bytes": 1216368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own304",
+    "mode": "edit",
+    "repeats": 16,
+    "control_median_ns": 10849317,
+    "direct_median_ns": 13144007,
+    "ratio": 1.211505480022383,
+    "control_backend_read_bytes": 19456368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own304",
+    "mode": "read",
+    "repeats": 1,
+    "control_median_ns": 469792,
+    "direct_median_ns": 578232,
+    "ratio": 1.2308255568421769,
+    "control_backend_read_bytes": 368,
+    "direct_backend_read_bytes": 64
+  },
+  {
+    "case": "own304",
+    "mode": "read",
+    "repeats": 16,
+    "control_median_ns": 1941769,
+    "direct_median_ns": 2756052,
+    "ratio": 1.4193511174604188,
+    "control_backend_read_bytes": 368,
+    "direct_backend_read_bytes": 64
+  }
+]

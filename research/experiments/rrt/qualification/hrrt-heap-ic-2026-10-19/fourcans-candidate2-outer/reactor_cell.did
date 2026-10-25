@@ -1,0 +1,593 @@
+type Acknowledgement = variant { Rejected : Rejection; Accepted : vec Prefix };
+type Admission = variant { ok : nat; err : Problem };
+type ArchiveInfo = record { end : nat; canister_id : principal; start : nat };
+type ArchiveKey = record { version : nat; execution : nat };
+type ArchivePage = record {
+  limit : nat;
+  items : vec ArchiveSummary;
+  nextFrom : opt ArchiveKey;
+};
+type ArchiveQuery = record { from : opt ArchiveKey; limit : nat };
+type ArchiveSummary = record {
+  id : nat;
+  status : Status;
+  createdAt : int;
+  boundary : Boundary;
+  version : nat;
+  updatedAt : int;
+  finishedAt : opt int;
+  workflowId : text;
+};
+type ArchivedBlocks = record {
+  args : vec TransactionRange;
+  chain : nat8;
+  callback : func (vec TransactionRange, opt nat8) -> (Result) query;
+};
+type Attempt = record {
+  startedAt : int;
+  certainty : Certainty;
+  metrics : opt Metrics;
+  attempt : nat;
+  error : opt ErrorSummary;
+  finishedAt : opt int;
+};
+type AttemptFinished = record { certainty : Certainty; attempt : nat };
+type AttemptStarted = record { attempt : nat };
+type Backoff = record {
+  intervalMillis : nat;
+  maxDelayMillis : nat;
+  maxRetries : nat;
+  backoff : nat;
+};
+type Batch = record { segments : vec Segment; version : nat };
+type Block = record { phash : opt blob; payload : blob };
+type BlockReason = variant { Timeout; Unknown; StorageLimit; RetryExhausted };
+type Boundary = record { toVersion : nat; migratedAt : int };
+type BranchProgress = record {
+  total : nat;
+  completed : nat;
+  children : vec nat;
+};
+type Bundle = record {
+  status : opt Status_1;
+  snapshot : SnapshotView;
+  boundary : opt Boundary;
+  history : opt HistoryPage;
+};
+type Bundle_1 = record {
+  status : opt Status_2;
+  snapshot : SnapshotView;
+  boundary : opt Boundary;
+  history : opt HistoryPage;
+};
+type CatalogEntry = record { tag : text; version : nat; workflowId : text };
+type Category = variant { App; Capacity; Timeout; Unknown };
+type Certainty = variant {
+  ConfirmedRejection;
+  ConfirmedSuccess;
+  ReportedFailure;
+  Unknown;
+  Pending;
+  NotStarted;
+};
+type CertifiedTip = record { tip : Tip; chain : nat8 };
+type ChainError = variant { UnknownChain : nat8 };
+type ChainInfo = record {
+  local_records : nat;
+  local_bytes : nat;
+  chain : ChainMetadata;
+  first_index : nat;
+  next_archive : opt principal;
+  log_length : nat;
+  chains : vec ChainMetadata;
+  archives : vec ArchiveInfo;
+  format : Format;
+};
+type ChainMetadata = record {
+  id : nat8;
+  name : text;
+  description : text;
+  settings : ChainSettings;
+};
+type ChainSettings = record {
+  maxRecordsToArchive : nat;
+  maxTransactionBytes : nat;
+  archiveAfterSeconds : opt nat;
+  maxActiveBytes : opt nat;
+  maxLocalPayloadBytes : nat;
+  settleToRecords : nat;
+  archiveDelayNanos : nat;
+  archiveEnabled : bool;
+  archiveDelaySeconds : nat;
+  settleToBytes : opt nat;
+  maxLocalRecords : nat;
+  maxActiveRecords : nat;
+  archiveAfterNanos : opt nat;
+  recordTransactions : bool;
+};
+type Completed = record { ok : bool };
+type Context = record { id : nat; kind : ContextKind; epoch : nat };
+type ContextKind = variant { Run; Upgrade; Remote; Reply; Recovery; Update };
+type Counts = record {
+  deliver : nat;
+  audit : nat;
+  close : nat;
+  open : nat;
+  reserve : nat;
+};
+type CreationReconciliationError = variant {
+  KnownCanister : principal;
+  InFlight;
+  NotRunning;
+  NotPending;
+};
+type Current = record {
+  key : Key;
+  status : VisitStatus;
+  nodeId : opt nat;
+  certainty : Certainty;
+  branchProgress : opt BranchProgress;
+  operationKey : opt Key;
+  error : opt ErrorSummary;
+  attemptCount : nat;
+  details : vec Field;
+  wakeAt : opt int;
+  parent : opt Parent;
+  retryAt : opt int;
+};
+type DataCertificate = record {
+  certificate : blob;
+  tips : vec CertifiedTip;
+  hash_tree : blob;
+};
+type Done = record { blocks : vec nat; caller : principal };
+type Done_1 = record {
+  observedTotal : nat;
+  blocks : vec nat;
+  caller : principal;
+  observations : nat;
+};
+type Edge = record {
+  to : nat;
+  order : nat;
+  from : nat;
+  kind : EdgeKind;
+  label_ : text;
+};
+type EdgeKind = variant { Join; Branch; Success; Recovery; Catch; Choice };
+type ErrorSummary = record { "text" : text; category : Category };
+type Event = record {
+  at : int;
+  key : opt Key;
+  context : opt Context;
+  nodeId : opt nat;
+  visit : opt nat;
+  kind : EventKind;
+  operationKey : opt Key;
+  error : opt ErrorSummary;
+  sequence : nat;
+};
+type EventKind = variant {
+  Blocked : BlockReason;
+  Fork : Fork;
+  Join : Join;
+  Resumed : ResumeSource;
+  Entered;
+  Transition : Transition;
+  DefinitionChanged;
+  HandlerStarted : AttemptStarted;
+  AttemptFinished : AttemptFinished;
+  RetryScheduled : RetryScheduled;
+  Waiting : Waiting;
+  ExecutionFinished : Completed;
+  AttemptStarted : AttemptStarted;
+  Restored;
+  HandlerFinished : AttemptStarted;
+  Completed : Completed;
+  Observed;
+};
+type Execution = record {
+  id : nat;
+  status : Status;
+  activeVisitIds : vec nat;
+  createdAt : int;
+  history : HistorySummary;
+  error : opt ErrorSummary;
+  version : nat;
+  updatedAt : int;
+  visitsTruncated : bool;
+  progress : vec Progress;
+  tracing : Tracing;
+  details : vec Field;
+  current : vec Current;
+  finishedAt : opt int;
+  visits : vec Visit;
+  workflowId : text;
+};
+type ExecutionMode = variant { Local; Remote };
+type ExecutionQuery = record { from : opt nat; limit : nat };
+type Exhausted = variant { Fail; Pause };
+type Field = record { name : text; "text" : text };
+type Fork = record { children : vec nat };
+type Format = record {
+  block_hash : text;
+  version : nat;
+  payload_encoding : text;
+  payload_profile : text;
+};
+type Frame = record {
+  origin : Origin;
+  sequence : nat;
+  payload : Payload;
+  requiredReader : nat;
+};
+type GetBlocksResult = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : Vec;
+};
+type GetBlocksResult_1 = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : vec ArchivedBlocks;
+};
+type GetChainInfoArgs = record { from : opt principal };
+type GraphView = record {
+  states : vec StateView;
+  edges : vec Edge;
+  version : nat;
+  start : nat;
+  workflowId : text;
+};
+type HistoryPage = record {
+  truncated : bool;
+  limit : nat;
+  nextSequence : nat;
+  session : opt nat;
+  events : vec Event;
+  firstSequence : nat;
+  nextFrom : opt nat;
+};
+type HistoryQuery = record { id : nat; page : PageRequest; version : nat };
+type HistorySummary = record {
+  truncated : bool;
+  retained : nat;
+  limit : nat;
+  nextSequence : nat;
+  firstSequence : nat;
+};
+type InspectionRequest = variant {
+  Local : Request;
+  Fanout : Request;
+  Parallel : Request;
+  Relay : Request;
+  Scheduled : Request;
+  Catalog;
+  Sequence : Request;
+  Child : Request;
+};
+type InspectionResponse = variant {
+  Local : Response;
+  Fanout : Response_1;
+  Parallel : Response;
+  Relay : Response;
+  Scheduled : Response;
+  Catalog : vec CatalogEntry;
+  Sequence : Response;
+  Child : Response;
+};
+type Join = record { total : nat; completed : nat };
+type Key = record {
+  visit : nat;
+  node : nat;
+  version : nat;
+  execution : nat;
+  namespace : nat;
+};
+type Kind = variant {
+  Fail;
+  Pass : Pass;
+  Task : Task;
+  Wait : Pass;
+  Parallel : Parallel;
+  Succeed;
+  Select : Select;
+  Choice;
+};
+type Metrics = record {
+  remote : opt RemoteMetrics;
+  startedAt : int;
+  instructions : nat64;
+  scope : Scope;
+  finishedAt : opt int;
+};
+type Next = variant { End; Next : nat };
+type Origin = record {
+  issuer : principal;
+  operation : blob;
+  caller : principal;
+};
+type Outcome = variant { Reply : blob; Expired };
+type Page = record { limit : nat; items : vec Summary; nextFrom : opt nat };
+type PageRequest = record { from : nat; limit : nat };
+type Parallel = record { next : Next; catch_ : vec nat; branches : vec nat };
+type Parent = record { branch : nat; node : nat };
+type Pass = record { next : Next };
+type Payload = variant {
+  Event : record { id : nat; body : blob };
+  Request : record { id : nat; expiresAt : opt int; body : blob; route : text };
+  Notify : record { body : blob; route : text };
+  Response : record { id : nat; outcome : Outcome; route : text };
+};
+type Prefix = record { priority : Priority; accepted : nat };
+type Priority = variant { Interactive; Maintenance; Control };
+type Problem = variant {
+  Missing;
+  NotBlocked;
+  Busy;
+  UnsafeRetry;
+  PayloadTooLarge;
+  DefinitionChanged;
+  StaleKey;
+  PendingCalls;
+  PendingAddress;
+  InvalidEvent;
+  Pending;
+};
+type Progress = record {
+  nodeId : nat;
+  completed : nat;
+  entered : nat;
+  lastVisit : nat;
+  failed : nat;
+};
+type Rejection = variant { TooLarge; Version; Unauthorized };
+type RemoteMetrics = record { instructions : nat64; elapsedNanos : nat64 };
+type Request = variant {
+  History : HistoryQuery;
+  Executions : ExecutionQuery;
+  Status : nat;
+  Revisions : nat;
+  Archives : ArchiveQuery;
+  Definition;
+  Snapshot : SnapshotQuery;
+};
+type Response = variant {
+  History : opt HistoryPage;
+  Executions : Page;
+  Status : opt Status_1;
+  Revisions : opt Revisions;
+  Archives : ArchivePage;
+  Definition : opt GraphView;
+  Snapshot : opt Bundle;
+};
+type Response_1 = variant {
+  History : opt HistoryPage;
+  Executions : Page;
+  Status : opt Status_2;
+  Revisions : opt Revisions;
+  Archives : ArchivePage;
+  Definition : opt GraphView;
+  Snapshot : opt Bundle_1;
+};
+type Result = variant { Ok : GetBlocksResult; Err : ChainError };
+type Result_1 = variant { Ok : GetBlocksResult_1; Err : ChainError };
+type Result_2 = variant { Ok : ChainInfo; Err : ChainError };
+type Result_3 = variant { Ok : opt DataCertificate; Err : ChainError };
+type Result_4 = variant { Ok; Err : CreationReconciliationError };
+type ResumeSource = variant { Upgrade; Reply; Resolved; Manual };
+type RetryScheduled = record { at : int; attempt : nat };
+type Revisions = record {
+  activeVersion : opt nat;
+  truncated : bool;
+  versions : vec nat;
+};
+type Route = record { next : nat; label_ : text };
+type Safety = variant { Reconcile; ReadOnly; Idempotent };
+type Scheduler = record {
+  instructionYields : nat;
+  turns : nat;
+  permits : nat;
+  steps : nat;
+  drivers : nat;
+  immediateArmed : nat;
+  callbackUnits : nat;
+  ready : nat;
+};
+type Scope = variant { Handler; Message };
+type Segment = record { frames : vec Frame; priority : Priority };
+type Select = record { routes : vec Route };
+type ServiceBlock = record { id : nat; block : Block };
+type SnapshotQuery = record {
+  id : nat;
+  history : opt PageRequest;
+  version : opt nat;
+};
+type SnapshotView = record { graph : opt GraphView; execution : Execution };
+type Start = record {
+  job : nat;
+  run : nat;
+  delayMillis : nat;
+  child : principal;
+  left : principal;
+  units : nat;
+  right : principal;
+};
+type StateView = record {
+  id : nat;
+  stableId : text;
+  internal : bool;
+  kind : Kind;
+  label_ : text;
+  callTimeoutMillis : opt nat;
+  execution : opt ExecutionMode;
+};
+type Stats = record {
+  scheduler : Scheduler;
+  workflow : Workflow_1;
+  total : nat;
+  retryBytesMatch : bool;
+  pending : nat;
+  metrics : TransportMetrics;
+  eventWaits : nat;
+  admitted : nat;
+  transport : Transport;
+  fingerprints : nat;
+  lastCaller : opt principal;
+  rejected : nat;
+  counts : Counts;
+};
+type Status = variant {
+  Blocked;
+  Failed;
+  DefinitionChanged;
+  Succeeded;
+  Running;
+};
+type Status_1 = variant { Failed; Done : Done; Changed; Pending };
+type Status_2 = variant { Failed; Done : Done_1; Changed; Pending };
+type Summary = record {
+  id : nat;
+  status : Status;
+  createdAt : int;
+  version : nat;
+  updatedAt : int;
+  finishedAt : opt int;
+  workflowId : text;
+};
+type Task = record {
+  safety : Safety;
+  timeoutMillis : nat;
+  next : Next;
+  onExhausted : Exhausted;
+  catch_ : vec nat;
+  retry : vec Backoff;
+};
+type Tip = variant {
+  Tip : record { hash : blob; index : nat };
+  Empty;
+  Unrecorded;
+};
+type Trace = record { since : int; session : nat; partial : bool };
+type Tracing = variant { On : Trace; Off };
+type TransactionRange = record { start : nat; length : nat };
+type Transition = record {
+  to : opt nat;
+  order : nat;
+  from : opt nat;
+  kind : EdgeKind;
+  label_ : text;
+};
+type Transport = record {
+  completions : nat;
+  incoming : nat;
+  peakActiveCalls : nat;
+  activeCalls : nat;
+  outgoing : nat;
+};
+type TransportMetrics = record {
+  sentNotifications : nat;
+  sentRequests : nat;
+  processedNotifications : nat;
+  callFailures : nat;
+  acceptedFrames : nat;
+  sentResults : nat;
+  processedRequests : nat;
+  acknowledgements : nat;
+  receivedBatches : nat;
+  duplicateFrames : nat;
+  sentEvents : nat;
+  sentBatches : nat;
+};
+type Vec = vec record {
+  args : vec record { start : nat; length : nat };
+  chain : nat8;
+  callback : func (vec record { start : nat; length : nat }, opt nat8) -> (
+      variant {
+        Ok : record {
+          chain : nat8;
+          log_length : nat;
+          blocks : vec record {
+            id : nat;
+            block : record { phash : opt blob; payload : blob };
+          };
+          archived_blocks : Vec;
+        };
+        Err : variant { UnknownChain : nat8 };
+      },
+    ) query;
+};
+type Visit = record {
+  id : nat;
+  key : Key;
+  status : VisitStatus;
+  nodeId : opt nat;
+  certainty : Certainty;
+  branchProgress : opt BranchProgress;
+  attempts : vec Attempt;
+  attemptsTruncated : bool;
+  operationKey : opt Key;
+  instructions : opt nat64;
+  error : opt ErrorSummary;
+  attemptCount : nat;
+  updatedAt : int;
+  details : vec Field;
+  wakeAt : opt int;
+  finishedAt : opt int;
+  enteredAt : int;
+  parent : opt VisitParent;
+  retryAt : opt int;
+};
+type VisitParent = record { branch : nat; visit : nat };
+type VisitStatus = variant {
+  Queued;
+  Retrying;
+  Blocked : BlockReason;
+  Failed;
+  Joining;
+  Ready;
+  Waiting;
+  Running;
+  Received;
+  Completed;
+};
+type Waiting = record { until : int };
+type Workflow = variant {
+  Local;
+  Fanout;
+  Parallel;
+  Relay;
+  Scheduled;
+  Sequence;
+  Child;
+};
+type Workflow_1 = record {
+  admitted : nat;
+  completed : nat;
+  attempts : nat;
+  entered : nat;
+  failedExecutions : nat;
+  failed : nat;
+  succeeded : nat;
+};
+service : (principal, nat, nat64, nat, nat, nat) -> {
+  addPeer : (principal) -> (bool);
+  get_blocks : (vec TransactionRange, opt nat8) -> (Result_1) query;
+  get_chain_info : (GetChainInfoArgs, opt nat8) -> (Result_2) query;
+  get_format : () -> (Format) query;
+  get_tip_certificate : (opt nat8) -> (Result_3) query;
+  reactor_receive : (Batch) -> (Acknowledgement);
+  reactor_turn : () -> (bool);
+  rechain_maintenance_error : () -> (opt text) query;
+  rechain_reconcile_no_archive_created : () -> (Result_4);
+  rechain_retry_maintenance : () -> ();
+  setEndpointTelemetry : (bool) -> (bool);
+  setWorkflowTracing : (Workflow, bool) -> (bool);
+  start : (Workflow, Start) -> (Admission);
+  state : () -> (Stats) query;
+  takt_inspect : (InspectionRequest) -> (InspectionResponse) query;
+  test_reject_next : (nat) -> (bool);
+  benchmark_message_instructions : () -> (vec nat64) query;
+}

@@ -1,0 +1,2450 @@
+{
+  "label": "candidate-nyxus-map-write",
+  "profile": false,
+  "expectedCalls": 64,
+  "hostMillis": 1497.6541700000016,
+  "rawSha256": "94f71b36620ca297b612675c0bf03608594a5d2a824686ab78dd7e5b772027e8",
+  "gzipSha256": "70f32294e4a16c07ba3bfc1853ccf67f06a8b39d7038e71e72d450cad3b79a76",
+  "rawBytes": 856873,
+  "gzipBytes": 76149,
+  "beforeCycles": "999984752103029",
+  "afterCycles": "999984231537163",
+  "cycleDebit": "520565866",
+  "callError": null,
+  "summary": {
+    "formatVersion": 2,
+    "serverGeneration": "fecdffe9-9a3d-42a5-bde7-5eb4685bfcff",
+    "serverBinaryHash": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "traceGeneration": "21",
+    "truncated": false,
+    "droppedExecutions": "0",
+    "droppedInstructions": "0",
+    "droppedInstructionsIncomplete": false,
+    "recordedBytes": "1788420",
+    "instructionTotalsComplete": true,
+    "memoryDetailsComplete": true,
+    "expectedCalls": 64,
+    "observedExecutions": 64,
+    "missingExecutionRows": 0,
+    "cacheOrNoWasmExecution": false,
+    "runtimeCostsTruncated": false,
+    "subnetRuntimeCostsTruncated": false,
+    "runtimeCostTotalsIncomplete": false,
+    "subnetRuntimeCostTotalsIncomplete": false,
+    "groups": {
+      "replicated": {
+        "executions": 64,
+        "instructions": "52869933",
+        "pageAccessInstructions": "52000000",
+        "accessedPages": "395",
+        "dirtyPages": "255",
+        "roundInstructions": "52869933",
+        "completed": 64,
+        "aborted": 0,
+        "committed": 64,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "query": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "inspection": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      }
+    },
+    "rows": [
+      {
+        "sequence": "448",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893542",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "449",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893542",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893542",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "449",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "449",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813508",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "450",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813508",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813508",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "450",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "450",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733504",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "451",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733504",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733504",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "451",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "451",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813674",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "452",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813674",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813674",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "452",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "452",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893393",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "453",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893393",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893393",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "453",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "453",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733629",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "454",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733629",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733629",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "454",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "454",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893595",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "455",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893595",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893595",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "455",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "455",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733765",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "456",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733765",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733765",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "456",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "456",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813708",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "457",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813708",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813708",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "457",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "457",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893855",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "458",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893855",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893855",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "458",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "458",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893436",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "459",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893436",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893436",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "459",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "459",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813540",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "460",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813540",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813540",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "460",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "460",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813429",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "461",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813429",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813429",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "461",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "461",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893599",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "462",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893599",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893599",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "462",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "462",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733595",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "463",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733595",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733595",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "463",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "463",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813538",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "464",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813538",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813538",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "464",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "464",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813685",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "465",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813685",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813685",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "465",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "465",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813427",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "466",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813427",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813427",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "466",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "466",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893255",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "467",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893255",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893255",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "467",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "467",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893629",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "468",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893629",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893629",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "468",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "468",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893776",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "469",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893776",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893776",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "469",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "469",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813538",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "470",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813538",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813538",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "470",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "470",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893708",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "471",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893708",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893708",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "471",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "471",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893674",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "472",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893674",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893674",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "472",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "472",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733755",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "473",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733755",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733755",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "473",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "473",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813463",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "474",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813463",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813463",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "474",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "474",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813633",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "475",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813633",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813633",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "475",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "475",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813402",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "476",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813402",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813402",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "476",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "476",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733595",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "477",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733595",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733595",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "477",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "477",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813561",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "478",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813561",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813561",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "478",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "478",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813642",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "479",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813642",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813642",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "479",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "479",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893493",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "480",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893493",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893493",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "480",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "480",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893844",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "481",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893844",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893844",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "481",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "481",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813810",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "482",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813810",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813810",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "482",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "482",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893391",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "483",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893391",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893391",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "483",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "483",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813538",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "484",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813538",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813538",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "484",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "484",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813708",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "485",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813708",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813708",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "485",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "485",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "653327",
+        "pageAccessInstructions": "640000",
+        "accessedPages": "5",
+        "dirtyPages": "3",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "486",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "653327",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "653327",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "486",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "486",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813701",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "487",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813701",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813701",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "487",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "487",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813832",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "488",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813832",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813832",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "488",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "488",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813255",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "489",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813255",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813255",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "489",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "489",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813606",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "490",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813606",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813606",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "490",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "490",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813572",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "491",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813572",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813572",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "491",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "491",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813472",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "492",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813472",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813472",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "492",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "492",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813527",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "493",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813527",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813527",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "493",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "493",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733697",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "494",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733697",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733697",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "494",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "494",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893663",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "495",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893663",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893663",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "495",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "495",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813629",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "496",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813629",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813629",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "496",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "496",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813753",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "497",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813753",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813753",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "497",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "497",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813923",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "498",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813923",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813923",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "498",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "498",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813361",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "499",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813361",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813361",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "499",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "499",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813689",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "500",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813689",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813689",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "500",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "500",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813527",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "501",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813527",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813527",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "501",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "501",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733493",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "502",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733493",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733493",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "502",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "502",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813663",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "503",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813663",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813663",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "503",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "503",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893629",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "504",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893629",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893629",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "504",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "504",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893259",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "505",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893259",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893259",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "505",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "505",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813742",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "506",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813742",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813742",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "506",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "506",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "973323",
+        "pageAccessInstructions": "960000",
+        "accessedPages": "8",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "507",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "973323",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "973323",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "507",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "507",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893697",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "508",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893697",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893697",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "508",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "508",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "893640",
+        "pageAccessInstructions": "880000",
+        "accessedPages": "7",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "509",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "893640",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "893640",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "509",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "509",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813583",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "510",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813583",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813583",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "510",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "510",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "733957",
+        "pageAccessInstructions": "720000",
+        "accessedPages": "5",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "511",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "733957",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "733957",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "511",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      },
+      {
+        "sequence": "511",
+        "api": "update",
+        "function": "canister_update modify",
+        "category": "replicated",
+        "instructions": "813576",
+        "pageAccessInstructions": "800000",
+        "accessedPages": "6",
+        "dirtyPages": "4",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "512",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "813576",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "813576",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "512",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "eef4dc3f817396402d0d5f705060bc12345f48f7d07c45b2b4d0d35e40ecd1c4",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      }
+    ]
+  },
+  "scope": "Complete guest execution charges including the selected public codec wrappers, reply/cleanup and page charges. Scheduler round work and cycles remain separate."
+}

@@ -1,0 +1,11 @@
+{
+  "base": "1f0076f4e40a2863da31446490a54646f12af445",
+  "baseline_benchmark": "022339",
+  "source_sha256": "dc69c36a6863861dd7cd1b84fd636b6872c68cb8729649766d2878fe14c641fb",
+  "patch_sha256": "0b4e80cd36b96ba28bf4657b78ef048b3c6ee575f0b573c8bcf143918400336e",
+  "composition_from_layout_sha256": "64fd00bd30b23d9e6e0d5cf4c0d3b32af4d8663ae0b00170cf601540838ffb5f",
+  "layout_source_sha256": "ce56253c8a44c0da15005f77e891e4800b1be81ec644ff23ee67b86ff2dcf3cf",
+  "reads_source_sha256": "cfce9bf2ad2edc40992e884bf308675921e9af0cecb444b24c0668fb79024ea3",
+  "status": "source review passed; native and IC measurements pending",
+  "changes": "adaptive private nodes plus borrowed point routing and bounded fixed entry read fusion; exact tagged extents retained"
+}

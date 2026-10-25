@@ -1,0 +1,209 @@
+{
+  "status": "passed",
+  "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "verified_source_files": 404,
+  "store_format": 10,
+  "source_changes_from_first_93e": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "first_source_sha256": "81f0a3427c434ebc94fc04f256825f8151f01c2a37a83d3cca0127bbfce8f8ab",
+      "final_format10_sha256": "ca140c6479e77de6cc3a9800b6b38880c7337fd76bf4920c073e3882f7227e55"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage/free_head_tests.rs": {
+      "first_source_sha256": null,
+      "final_format10_sha256": "874f7851d150906785235f18f494438f6efa616dfa148371b3965388959d6b73"
+    }
+  },
+  "earlier_qualification": {
+    "source_id": "93e8e12466f1ec91d4397434691ce5668051f4033f50984914ea0bc6c4f158ac",
+    "store_format": 9,
+    "qualification_sha256": "8c9449f0feccce35c3c5b8665bbbfed6d8eeb30d840f0295d136ce171f764646",
+    "preserved": true
+  },
+  "scope": "14 freshly prepared FORMAT10 wasm64 artifacts and actual PocketIC16 lifecycle behavior; same-format10-to10 KEEP only; no full-matrix performance claim",
+  "native": {
+    "status": "all_required_components_passed_across_two_batches",
+    "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "rust_test_executions": 1329,
+    "ignored": 3,
+    "rust_suites": 249,
+    "initial_execution_receipt": "native-execution.json",
+    "initial_exit_code": 1,
+    "retry_execution_receipt": "native-retry-execution.json",
+    "retry_exit_code": 0,
+    "reason_for_retry": "Empty inherited CARGO_ENCODED_RUSTFLAGS masked the unchanged Wasm checker's explicit RUSTFLAGS; unset both in the artifact wrapper, no SDK/oracle edits",
+    "first_log_sha256": "6c38e4884a7796b761fb5bb85e7062194c42c9e2bc94e988bfc8d2f6dcef4dcb",
+    "retry_log_sha256": "e111e56798343f8688005b37398c6780c2e704dbcccd15911cf7d04ff8f19b81",
+    "retry_tail": [
+      "test folder::tests::maximum_depth_admission_and_move_leave_every_folder_addressable ... ok",
+      "test folder::tests::pure_admission_limits_precede_construction ... ok",
+      "",
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+      "",
+      "     Running tests/contracts.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/recursive-folders-app/9e8fa508b84bb5ee/out/contracts-9e8fa508b84bb5ee)",
+      "",
+      "running 8 tests",
+      "test canonical_child_changes_propagate_through_recursive_handles_to_the_root ... ok",
+      "test child_changes_cross_a_mutual_recursion_edge_before_reaching_the_root ... ok",
+      "test mutually_recursive_contracts_are_finite_and_structural ... ok",
+      "test object_only_child_changes_propagate_through_recursive_handles_to_the_root ... ok",
+      "test recursive_opaque_handles_forward_the_exact_module_ref_contract ... ok",
+      "test self_recursive_contracts_are_finite_and_ignore_rust_names_and_source_order ... ok",
+      "test semantic_child_revisions_propagate_without_changing_the_child_representation ... ok",
+      "test canonical_only_changes_preserve_fixed_objects_and_actual_module_access ... ok",
+      "",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "   Doc-tests recursive_folders_canister",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  "artifact_groups": {
+    "canonical": {
+      "artifact_count": 10,
+      "source_manifest_sha256": "c5e34d5ff845f3350ec751c88107fe88508b606deeecb296db59824aaa544f27",
+      "report_sha256": "b04a657a71d541eef5c92344c32b3800c93b9aff425becba1215e86511e54b35",
+      "artifacts": {
+        "quickstart-v1": {
+          "wasm_sha256": "a1791bd58041fd5e371657c7fa75a0883b182b388ed5ff8495516571808db8cd",
+          "wasm_bytes": 826983,
+          "candid_sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "shop-v1": {
+          "wasm_sha256": "50694e3b1f87f0b785559b73051801a44bd5ca3a61e98721f7bba594b566d897",
+          "wasm_bytes": 1131006,
+          "candid_sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "workflow-v1": {
+          "wasm_sha256": "f29c0f4f729e56d2bcf8c8f8fa1494d3640477a6dc4d9d2669bc9c78def3408f",
+          "wasm_bytes": 975212,
+          "candid_sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "world-v1": {
+          "wasm_sha256": "35f311037161a49091c3ab6ff3adc25eeaba3ca5ed320a37c26a83e2ef9fd8ee",
+          "wasm_bytes": 1038228,
+          "candid_sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "async-probe-v1": {
+          "wasm_sha256": "26d6170dfa810703bf75d6393f668c74dbd16515fa675e65538258ec8189e56e",
+          "wasm_bytes": 1066929,
+          "candid_sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "quickstart-v2": {
+          "wasm_sha256": "7656da80cd1b17772e90801427f7aaf5fe3711b34d1c507fa7b10ebc0d33899d",
+          "wasm_bytes": 826983,
+          "candid_sha256": "a32a06c551cd0db5bb249477188e8c54e78670630c2cde91fc2d55c1cc11ca80",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "shop-v2": {
+          "wasm_sha256": "56dfc743f7dcd6d948aafd59eff44203e6b4a433729c9559f8bc2eabfc76a133",
+          "wasm_bytes": 1556723,
+          "candid_sha256": "d85cabfc1fb75158caff95b39491898612b9e4241c25b7d9c3e1ea38cb1721a8",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "workflow-v2": {
+          "wasm_sha256": "903b1a5b9648f746280995c24d995f46f28b8f78c53330888c4d450894e20793",
+          "wasm_bytes": 974860,
+          "candid_sha256": "396cea305a7038bc036715474b5720342b9b1c764e8b9ed3c8dd91689fbe7a65",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "world-v2": {
+          "wasm_sha256": "b60e4f43447f6287cfe7297c0fc960135dc8b45ef363346ce2ee604b132a11f3",
+          "wasm_bytes": 1038228,
+          "candid_sha256": "e0ca65898bc96b147f793727345c50f228e6ec85fa98c0f918789c0057d5de5b",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "async-probe-v2": {
+          "wasm_sha256": "02216c124adba8d14dcc8ed8cb914e1b5a1e5d6bc3deec693682b8bb8ead4cc8",
+          "wasm_bytes": 1066929,
+          "candid_sha256": "e55ce4c70061a3e6c3b087ba294793e12dca5b2ddfe05f1758262fdf79a652f0",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        }
+      }
+    },
+    "standalone": {
+      "artifact_count": 4,
+      "source_manifest_sha256": "3b592b8f1f114c754ebdb25b16ee9357474a5b7d705b4290ef7c1874888a2b4a",
+      "report_sha256": "459317f3effd71c27aa6aa5882b98aa0d80e259a249b79c6078f6f18c946a117",
+      "artifacts": {
+        "standalone-v1": {
+          "wasm_sha256": "57dee6aae6ae7a463c4d83c57ec5af155c7177ffe9cb7126f0e29096cf8dc69b",
+          "wasm_bytes": 731196,
+          "candid_sha256": "1d2bc209fabd15957a1d8a18fde5866323bb20b0bb83ab4552eb5538290f02fe",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "recursive-v1": {
+          "wasm_sha256": "25cf8ff92a5b5e8971b2d114253a6d0df28109316cff7c2f71387db09c4894ba",
+          "wasm_bytes": 989558,
+          "candid_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "standalone-v2": {
+          "wasm_sha256": "edc1e26c69c7f05b2077964ff98b6c8dd69a91cb503f34828fb36bff4d3b08b4",
+          "wasm_bytes": 935430,
+          "candid_sha256": "2819f0c140d24540ffc448cc2d1ebecf2a25ded9c5ca89f63b9cb76bdbc044ae",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        },
+        "recursive-v2": {
+          "wasm_sha256": "eeb17796ea64a8a3b7300ee801c94d981768e2b14e9d484fd0c0c454a0a4e48e",
+          "wasm_bytes": 1302511,
+          "candid_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+          "store_format": 10,
+          "differs_from_preserved_format9": true
+        }
+      }
+    }
+  },
+  "processes": {
+    "canonical": {
+      "receipt_sha256": "99b93f4b2879b3753378c8f7cbd259e236ea736aefb225d7bbb3de504f9ed289",
+      "returncode": 0,
+      "elapsed_seconds": 17.53231453895569,
+      "remaining_owned_descendants": []
+    },
+    "standalone": {
+      "receipt_sha256": "16271d6e46b2338019be2160a7f423a2436e194576bf0db74d4f14e2af97cb40",
+      "returncode": 0,
+      "elapsed_seconds": 2.6938910484313965,
+      "remaining_owned_descendants": []
+    }
+  },
+  "canonical_calls": {
+    "successful_update_calls": 76,
+    "successful_query_calls": 159,
+    "expected_rejections": 65
+  },
+  "artifact_count": 14,
+  "generated_report_sync": {
+    "tracked_path": "ver1/tests/apps/report.json",
+    "tracked_sha256": "b04a657a71d541eef5c92344c32b3800c93b9aff425becba1215e86511e54b35",
+    "archived_path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/report.json",
+    "archived_sha256": "b04a657a71d541eef5c92344c32b3800c93b9aff425becba1215e86511e54b35",
+    "written_by": "successful existing canonical PocketIC runner",
+    "copied_by": "qualify.sh cp after successful runner exit",
+    "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "old_format9_report_path": "research/experiments/2026-10-17-trial-fixes/cleanup/artifacts/canonical/report.json",
+    "old_format9_report_sha256": "a6e78f1d7f754bf1ff2bf6ee73f68fffe5e965bfadfdea85e8230f7895290364"
+  }
+}

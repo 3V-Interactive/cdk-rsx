@@ -1,0 +1,442 @@
+--- current-motoko/checks/support/harness.mjs
++++ measured-host/checks/support/harness.mjs
+@@ -5,7 +5,8 @@
+ import {pathToFileURL} from 'node:url';
+ import {IDL} from '@icp-sdk/core/candid';
+ import {Principal} from '@icp-sdk/core/principal';
+-import {createPocketIcInstance} from '../../../ash/src/pocketic';
++import {session} from '../../examples/reactor/fourcans/test/session.mjs';
++const createPocketIcInstance = options => session(options, {binary: process.env.POCKET_IC_BIN});
+ 
+ export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
+ export const day = 86_400_000;
+--- current-motoko/examples/reactor/fourcans/test/benchmark.mjs
++++ measured-host/examples/reactor/fourcans/test/benchmark.mjs
+@@ -13,6 +13,9 @@
+ import {chattyCapacity, verifyChattyCounters} from './chatty-metrics.mjs';
+ import {installSingleSubmissionTick} from './strict-tick.mjs';
+ import {report} from './report.mjs';
++import {startNativeMemoryTrace} from './native-memory-trace.mjs';
++import {measureMaintenanceTail} from './maintenance-tail.mjs';
++import {resources} from './resources.mjs';
+ import {session as createSession} from './session.mjs';
+ import {summarizeProfile} from './profile.mjs';
+ import {buildDirectory} from '../../../../checks/support/harness.mjs';
+@@ -88,7 +91,7 @@
+ const wasmSha256 = await hashFile(new URL('reactor_cell.wasm', buildDirectory));
+ if (build) assert.equal(build.wasmSha256, wasmSha256, 'Build provenance must match the measured Wasm');
+ const manifest = {
+-  measuredAt: new Date().toISOString(), pocketIc: exec(binary, ['--version']), pocketIcBinary: binary, pocketIcSha256: await hashFile(binary),
++  measuredAt: new Date().toISOString(), pocketIcServerUrl:process.env.RRT_PIC_SERVER_URL, nativeTraceScope:'Complete primary workload plus normal publication tail; exact native host trace, no Wasm probes', pocketIc: exec(binary, ['--version']), pocketIcBinary: binary, pocketIcSha256: await hashFile(binary),
+   wasmSha256, artifactDirectory: buildDirectory.pathname,
+   compiler: build?.compiler ?? exec(join(root, 'helpers/moc.sh'), ['--version']),
+   ...(build ? {build} : {}),
+@@ -117,11 +120,12 @@
+   : loads.map(cycles => ({cyclesPerRound: cycles, arrivalRounds: 1}));
+ const directory = get('results-dir', '') ? pathToFileURL(resolve(get('results-dir')) + '/')
+   : new URL(chatty ? `./results/heavy-chatty/${new Date().toISOString().replaceAll(':', '-')}-${process.pid}/` : './results/', import.meta.url);
+-await mkdir(directory, {recursive: true});
++await mkdir(directory, {recursive: false});
+ const stem = `${workloadName}-${chatty ? `${deliveries}deliveries-windows${windows.join('-')}-ingress${ingressPerRound}-` : mode === 'sustained' ? `sustained-${arrivalRounds}rounds-${rates.join('-')}rps-` : `burst-${loads.join('-')}mixes-`}${canisters}can-${crossSubnet ? 'cross' : 'same'}-${roundMillis}ms-${budget}-concurrency${concurrency}-batches${batchSizes.join('-')}-bytes${batchBytes}-callbacks${callbacks}-${manifest.wasmSha256.slice(0, 8)}${profilingBinary ? `-pic${manifest.pocketIcSha256.slice(0, 8)}-round${replicaRoundInstructions || 'default'}-nd${replicaNonDtsInstructions || 'default'}` : ''}`;
+ for (const workload of workloads) for (const batchItems of batchSizes) {
+   const session = await createSession(options(crossSubnet, canisters), {binary: profilingBinary ? binary : null,
+     roundInstructions: replicaRoundInstructions, nonDtsInstructions: replicaNonDtsInstructions});
++  let nativeTrace = null;
+   try {
+     const pic = session.pic;
+     const cells = await group(pic, {canisters, batchItems, budget, concurrency, batchBytes, callbacks, crossSubnet});
+@@ -136,6 +140,8 @@
+     await mkdir(diagnosticsDirectory, {recursive: true});
+     const tickEvents = [];
+     if (profilingBinary) installSingleSubmissionTick(pic, event => tickEvents.push(event));
++    nativeTrace = await startNativeMemoryTrace(pic, cells, directory, runKey);
++    console.log(JSON.stringify({nativeTraceStarted:true,instancePath:pic.client.instancePath,canisters:cells.map(c=>c.canisterId.toText())}));
+     const wallStart = performance.now();
+     let previousInstructions = instructions(initial);
+     const result = await (chatty ? loadChatty : load)(pic, cells, {...workload, selectedKinds, roundMillis, maxRounds, returnPartial: true,
+@@ -160,6 +166,7 @@
+       },
+     });
+     const wallMillis = performance.now() - wallStart;
++    const nativePrimary = await nativeTrace.capture('primary');
+     // Finishing alone does not prove trap-free progress: another deadline can
+     // wake a scheduler whose earlier turn rolled back. Query controller logs
+     // without ticking so completed runs also detect that failure.
+@@ -415,6 +422,18 @@
+         pending: total(s.rows, 'pending'), sentBatches: sum(s.rows, 'sentBatches'),
+         backlog: s.rows.reduce((n, r) => n + Number(r.transport.outgoing + r.transport.incoming), 0)})),
+     };
++    assert.equal(BigInt(latencies.length), workflowSum(rows, 'succeeded'), 'Every completed execution contributes to latency');
++    assert.equal(admissionLatencies.length, roots, 'Every admitted root contributes to queue latency');
++    const tail = await measureMaintenanceTail(pic,cells,{primary:run,balancesBefore:balancesAfter,timeBefore:finalTime,roundMillis});
++    await writeFile(new URL('maintenance-tail.json',diagnosticsDirectory),JSON.stringify(tail,json,2)+'\n');
++    await nativeTrace.stop();
++    const nativeComplete = await nativeTrace.capture('complete');
++    run.nativeMemoryTrace={primary:nativePrimary,completedWithMaintenance:nativeComplete,tail:Object.fromEntries(Object.keys(nativeComplete.replicated).map(k=>[k,nativeComplete.replicated[k]-nativePrimary.replicated[k]]))};
++    run.maintenanceTail=tail;
++    run.completedWithMaintenance={rounds:run.rounds+tail.rounds,simulatedMillis:run.simulatedMillis+tail.simulatedMillis,cyclesCharged:run.cyclesCharged+tail.cyclesCharged,instructions:nativeComplete.replicated.instructions,pageAccessInstructions:nativeComplete.replicated.pageAccessInstructions};
++    assert.ok(tail.finished,'Normal publication did not complete');
++    assert.equal(nativeComplete.replicated.errors,0,'Replicated trace contains failures');
++    run.resourcesAfterDrain=await resources(pic,cells); 
+     runs.push(run);
+     console.log(JSON.stringify({canisters, rate: workload.rate, window: workload.window, batchItems, roots, rounds: run.rounds, calls: physicalCalls, saved: run.callsSaved,
+       packing: run.packingFactor.toFixed(2), workflowsPerSimulatedSecond: run.workflowsPerSimulatedSecond.toFixed(2),
+@@ -423,5 +442,5 @@
+       ...(chatty ? {peakTenRoundEndpointMessagesPerSecond: capacity.peakTenRounds?.endpointMessagesPerSecond ?? null} : {})}, json));
+     await writeFile(new URL(`${stem}.json`, directory), JSON.stringify({manifest, runs}, json, 2) + '\n');
+     await writeFile(new URL(`${stem}.md`, directory), report({manifest, runs}));
+-  } finally {await session.shutdown()}
++  } finally {if(nativeTrace){await nativeTrace.stop();if(!nativeTrace.has('complete'))await nativeTrace.capture('failed');}await session.shutdown()}
+ }
+--- current-motoko/examples/reactor/fourcans/test/maintenance-tail.mjs
++++ measured-host/examples/reactor/fourcans/test/maintenance-tail.mjs
+@@ -0,0 +1,33 @@
++import assert from 'node:assert/strict';
++import {states, drained, canisterLogs} from './support.mjs';
++import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../../../../checks/support/rechain-client.mjs';
++const quiet = row => drained(row) && row.scheduler.permits === 0n && row.scheduler.callbackUnits === 0n;
++const instructions = rows => rows.reduce((n,r) => n+r.rts.lifetimeInstructions,0n);
++export async function measureMaintenanceTail(pic,cells,{primary,balancesBefore,timeBefore,roundMillis,maxRounds=100}) {
++  assert.equal(roundMillis,600);
++  assert.equal(await pic.getTime(),timeBefore);
++  assert.deepEqual(await Promise.all(cells.map(c=>pic.getCyclesBalance(c.canisterId))),balancesBefore);
++  const expected=primary.perCanister.map(r=>r.total), samples=[];
++  let rows=await states(cells), proofs, published, rounds=0;
++  const observe=async()=>{
++    proofs=await Promise.all(cells.map(async c=>(await getTipCertificate(c.actor))[0]));
++    published=proofs.map(p=>p?.tips.find(t=>t.chain===0)?.tip.Tip?.index??null);
++    for(let i=0;i<cells.length;i++) {
++      for(const f of ['counts','admitted','rejected','total','fingerprints']) assert.deepEqual(rows[i][f],primary.perCanister[i][f]);
++      for(const f of ['admitted','succeeded','failedExecutions','entered','completed','failed','attempts']) assert.equal(rows[i].workflow[f],primary.perCanister[i].workflow[f]);
++      for(const f of ['processedRequests','processedNotifications','callFailures']) assert.equal(rows[i].metrics[f],primary.perCanister[i].metrics[f]);
++      assert.ok(published[i]===null || (published[i]>=0n && published[i]<expected[i]));
++    }
++  };
++  await observe(); const before=published.slice();
++  const done=()=>rows.every(quiet)&&expected.every((n,i)=>n===0n?published[i]===null:published[i]===n-1n);
++  while(!done()&&rounds<maxRounds){await pic.advanceTime(roundMillis);await pic.tick(1);rounds++;rows=await states(cells);await observe();samples.push({round:rounds,rows,certifiedThrough:published.slice()});}
++  const timeAfter=await pic.getTime();assert.equal(timeAfter-timeBefore,rounds*roundMillis);
++  const balancesAfter=await Promise.all(cells.map(c=>pic.getCyclesBalance(c.canisterId)));
++  const logs=await Promise.all(cells.map(c=>canisterLogs(pic,c)));
++  assert.ok(logs.every(entries=>entries.every(e=>!e.text.includes('[TRAP]'))));
++  const result={scope:'Normal scheduled publication; no forced flush/collector/application calls. Motoko GC debt is not exposed.',finished:done(),rounds,simulatedMillis:rounds*roundMillis,maxRounds,expectedLogLengths:expected,certifiedThroughBefore:before,certifiedThrough:published,perCanister:rows,samples,timeBefore,timeAfter,balancesBefore,balancesAfter,cyclesCharged:balancesBefore.reduce((n,x,i)=>n+x-balancesAfter[i],0),rtsInstructions:instructions(rows)-instructions(primary.perCanister),logs};
++  if(!result.finished)return result;
++  for(let i=0;i<cells.length;i++) {assert.equal((await cells[i].actor.get_chain_info({from:[]},[])).Ok.log_length,expected[i]);if(!expected[i])continue;await verifyTipCertificate(pic,cells[i].canisterId,proofs[i]);const b=(await getBlocks(cells[i].actor,[{start:published[i],length:1n}])).blocks[0];assert.equal(b.id,expected[i]-1n);assert.deepEqual(hashBlock(b.block),Uint8Array.from(proofs[i].tips.find(t=>t.chain===0).tip.Tip.hash));}
++  return result;
++}
+--- current-motoko/examples/reactor/fourcans/test/native-memory-trace.mjs
++++ measured-host/examples/reactor/fourcans/test/native-memory-trace.mjs
+@@ -0,0 +1,115 @@
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {mkdir, writeFile} from 'node:fs/promises';
++import {gzipSync} from 'node:zlib';
++import {fileURLToPath} from 'node:url';
++
++const body = canisterId => ({canister_id: Buffer.from(canisterId.toUint8Array()).toString('base64')});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++const fields = ['executions', 'instructions', 'pageAccessInstructions', 'access64', 'dirty64', 'errors'];
++const empty = () => Object.fromEntries(fields.map(name => [name, 0]));
++
++export function rangeCount(ranges) {
++  let count = 0, previous = -1;
++  for (const [start, end] of ranges) {
++    assert.ok(Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 0 && end > start);
++    assert.ok(start >= previous, 'Trace ranges must be sorted and disjoint');
++    count += end - start;
++    previous = end;
++  }
++  return count;
++}
++
++export function summarizeTrace(trace) {
++  assert.equal(trace.wasm_page_size, 65536);
++  const replicated = empty(), discarded = empty(), byApi = {};
++  let previous = -1;
++  for (const row of trace.executions) {
++    assert.ok(Number.isSafeInteger(row.sequence_number) && row.sequence_number > previous);
++    previous = row.sequence_number;
++    const api = row.api_type.toLowerCase();
++    const measured = row.dirty_pages_tracked && !api.includes('query') && !api.includes('inspect')
++      && !api.startsWith('composite ');
++    const values = {executions: 1, instructions: row.instructions,
++      pageAccessInstructions: row.page_access_instructions,
++      access64: rangeCount(row.accessed_pages), dirty64: rangeCount(row.dirty_pages),
++      errors: row.outcome === 'error' ? 1 : 0};
++    for (const value of Object.values(values)) assert.ok(Number.isSafeInteger(value) && value >= 0);
++    const target = measured ? replicated : discarded;
++    const group = byApi[row.api_type] ??= {...empty(), measured};
++    assert.equal(group.measured, measured);
++    for (const name of fields) {target[name] += values[name]; group[name] += values[name]}
++  }
++  return {replicated, discarded, byApi, firstSequence: trace.executions[0]?.sequence_number ?? null,
++    lastSequence: trace.executions.at(-1)?.sequence_number ?? null};
++}
++
++// Keep the SDK's existing 202/busy polling, but archive the exact HTTP payload.
++// JSON.parse rounds u64 time_nanos; archival must happen before that conversion.
++// The caller serializes exports, so no other request can overlap this hook.
++export async function readRawTrace(pic, canisterId) {
++  const server = pic.client.serverClient, original = server.request;
++  let raw;
++  server.request = async function(init) {
++    const response = await original.call(this, init);
++    if (response.ok) {
++      const text = await response.clone().text();
++      if (/"wasm_page_size"\s*:/.test(text) && /"executions"\s*:/.test(text)) raw = text;
++    }
++    return response;
++  };
++  try {
++    const trace = await pic.client.post('/read/get_memory_access_trace', body(canisterId));
++    assert.equal(typeof raw, 'string', 'Exact trace HTTP payload was not captured');
++    return {trace, raw};
++  } finally {server.request = original}
++}
++
++export async function startNativeMemoryTrace(pic, cells, directory, prefix) {
++  for (const cell of cells) await pic.client.post('/update/start_memory_access_tracing', body(cell.canisterId));
++  const root = new URL(`memory-trace/${prefix}/`, directory);
++  let stopped = false;
++  const saved = new Map();
++  return {
++    async capture(phase, {archive = true} = {}) {
++      assert.ok(!saved.has(phase), 'Trace phase already exported');
++      const destination = new URL(`${phase}/`, root);
++      await mkdir(destination, {recursive: true});
++      const files = [], replicated = empty(), discarded = empty(), byApi = {};
++      for (const [index, cell] of cells.entries()) {
++        const {trace, raw} = await readRawTrace(pic, cell.canisterId);
++        const compressed = archive ? gzipSync(Buffer.from(raw)) : null;
++        const path = new URL(`${cell.canisterId.toText()}.json.gz`, destination);
++        if (archive) await writeFile(path, compressed, {flag: 'wx'});
++        let summary;
++        try {summary = summarizeTrace(trace)} catch (error) {
++          // Totals-only snapshots still retain malformed evidence before failing.
++          if (!archive) await writeFile(path, gzipSync(Buffer.from(raw)), {flag: 'wx'});
++          throw error;
++        }
++        files.push({cell: index, canisterId: cell.canisterId.toText(), path: archive ? fileURLToPath(path) : null,
++          rawBytes: Buffer.byteLength(raw), rawSha256: sha(raw), gzipSha256: compressed ? sha(compressed) : null, ...summary});
++        for (const name of fields) {
++          replicated[name] += summary.replicated[name];
++          discarded[name] += summary.discarded[name];
++        }
++        for (const [api, values] of Object.entries(summary.byApi)) {
++          const combined = byApi[api] ??= {...empty(), measured: values.measured};
++          assert.equal(combined.measured, values.measured);
++          for (const name of fields) combined[name] += values[name];
++        }
++      }
++      const result = {phase, rawArchived: archive, replicated, discarded, byApi, files,
++        scope: 'Native host heap tracking of complete finished entries; aborted DTS attempts are not emitted. Replicated totals exclude all query/inspect APIs; query/error rows remain in exact raw JSON. Page access is a component of complete instructions, not an additional fee.'};
++      await writeFile(new URL('index.json', destination), JSON.stringify(result, null, 2) + '\n', {flag: 'wx'});
++      saved.set(phase, result);
++      return result;
++    },
++    async stop() {
++      if (stopped) return;
++      for (const cell of cells) await pic.client.post('/update/stop_memory_access_tracing', body(cell.canisterId));
++      stopped = true;
++    },
++    has(phase) {return saved.has(phase)},
++  };
++}
+--- current-motoko/examples/reactor/fourcans/test/resources.mjs
++++ measured-host/examples/reactor/fourcans/test/resources.mjs
+@@ -0,0 +1,31 @@
++// Management calls execute replica rounds: use only outside measured load.
++import {IDL} from '@icp-sdk/core/candid';
++import {Principal} from '@icp-sdk/core/principal';
++import {owner} from './support.mjs';
++
++const request = IDL.Record({canister_id: IDL.Principal});
++const memory = IDL.Record({
++  wasm_memory_size: IDL.Nat, stable_memory_size: IDL.Nat,
++  global_memory_size: IDL.Nat, wasm_binary_size: IDL.Nat,
++  custom_sections_size: IDL.Nat, canister_history_size: IDL.Nat,
++  wasm_chunk_store_size: IDL.Nat,
++});
++const settings = IDL.Record({wasm_memory_limit: IDL.Nat, memory_allocation: IDL.Nat});
++const response = IDL.Record({memory_size: IDL.Nat, memory_metrics: memory, settings});
++
++export async function resources(pic, cells, sender = Principal.anonymous()) {
++  const rows = [];
++  for (const cell of cells) {
++    const reply = await pic.client.updateCall({
++      canisterId: Principal.managementCanister(), sender,
++      effectivePrincipal: {canisterId: cell.canisterId}, method: 'canister_status',
++      payload: new Uint8Array(IDL.encode([request], [{canister_id: cell.canisterId}])),
++    });
++    rows.push({canister: cell.canisterId.toText(), index: cell.index,
++      ...IDL.decode([response], reply.body)[0]});
++  }
++  return {
++    scope: 'Management canister_status outside measured load; calls may execute replica rounds. Wasm/stable memory sizes are logical allocated lengths, not live payload or physically resident bytes.',
++    rows,
++  };
++}
+--- current-motoko/examples/reactor/fourcans/test/session.mjs
++++ measured-host/examples/reactor/fourcans/test/session.mjs
+@@ -1,54 +1,9 @@
+-import {spawn} from 'node:child_process';
+-import {once} from 'node:events';
+-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+-import {tmpdir} from 'node:os';
+-import {join} from 'node:path';
+-import {setTimeout as delay} from 'node:timers/promises';
+-import {PocketIc} from '../../../../../ash/node_modules/@dfinity/pic/dist/pocket-ic.js';
+-import {createPocketIcInstance} from '../../../../../ash/src/pocketic';
+-
+-// Ordinary runs retain Ash's installed stdio server. A separately built
+-// profiling binary runs over loopback HTTP, without replacing shared tooling.
++import assert from 'node:assert/strict';
++import {createSession} from './shared-session.mjs';
+ export async function session(options, {binary, roundInstructions, nonDtsInstructions} = {}) {
+-  if (!binary) return createPocketIcInstance(options);
+-  const directory = await mkdtemp(join(tmpdir(), 'takt-replica-'));
+-  const portFile = join(directory, 'port');
+-  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
+-    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
+-    stdio: ['ignore', 'ignore', 'pipe'],
+-    env: {...process.env,
+-      ...(roundInstructions ? {REACTOR_PROFILE_ROUND_INSTRUCTIONS: String(roundInstructions)} : {}),
+-      ...(nonDtsInstructions ? {REACTOR_PROFILE_NON_DTS_INSTRUCTIONS: String(nonDtsInstructions)} : {})},
+-  });
+-  let failure, diagnostics = '', closed = false;
+-  child.on('error', error => {failure = error});
+-  child.stderr.on('data', bytes => {diagnostics = (diagnostics + bytes.toString()).slice(-32_768)});
+-  async function shutdown() {
+-    if (closed) return;
+-    closed = true;
+-    if (child.exitCode === null && child.signalCode === null && child.pid) {
+-      const exited = once(child, 'exit');
+-      child.kill('SIGTERM');
+-      const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
+-      try {await exited} finally {clearTimeout(force)}
+-    }
+-    await rm(directory, {recursive: true, force: true});
+-  }
+-  try {
+-    let port;
+-    const deadline = Date.now() + 90_000;
+-    while (!port) {
+-      if (failure || child.exitCode !== null || child.signalCode !== null) {
+-        throw new Error(`Profiling PocketIC failed to start: ${failure ?? diagnostics}`);
+-      }
+-      try {port = Number(await readFile(portFile, 'utf8'))} catch (error) {
+-        if (error.code !== 'ENOENT') throw error;
+-      }
+-      if (port) break;
+-      if (Date.now() >= deadline) throw new Error(`Profiling PocketIC startup timed out: ${diagnostics}`);
+-      await delay(100);
+-    }
+-    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, options);
+-    return {pic, shutdown, profile: () => pic.client.get('/read/reactor_profile')};
+-  } catch (error) {await shutdown(); throw error}
++  assert.ok(!roundInstructions && !nonDtsInstructions, 'Ordinary replica limits required');
++  assert.equal(process.env.RRT_PIC_SERVER_URL, 'http://127.0.0.1:42653');
++  const {pic, shutdown, diagnostics} = await createSession({binary, subnets: options.application.length, processingTimeoutMs: options.processingTimeoutMs});
++  // This server exposes native memory traces, not the old scheduler profile.
++  return {pic, shutdown, diagnostics};
+ }
+--- current-motoko/examples/reactor/fourcans/test/shared-session.mjs
++++ measured-host/examples/reactor/fourcans/test/shared-session.mjs
+@@ -0,0 +1,86 @@
++import {spawn} from 'node:child_process';
++import {once} from 'node:events';
++import {mkdtemp, readFile, rm, mkdir} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import assert from 'node:assert/strict';
++import {join, resolve} from 'node:path';
++import {setTimeout as delay} from 'node:timers/promises';
++import {PocketIc} from '@dfinity/pic';
++import {installSingleSubmissionTick} from './strict-tick.mjs';
++
++export function instanceOptions(subnets = 8, processingTimeoutMs = 120_000) {
++  return {application: Array.from({length: subnets}, () => ({state: {type: 'new'},
++    enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false})), processingTimeoutMs};
++}
++
++export async function createSession({binary, subnets = 8, processingTimeoutMs = 120_000, observeTick} = {}) {
++  if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
++  const serverUrl = process.env.RRT_PIC_SERVER_URL;
++  if (serverUrl) {
++    const pic = await PocketIc.create(serverUrl, instanceOptions(subnets, processingTimeoutMs));
++    // The caller owns this server (and its viewer). Delete only our instance;
++    // the server retains its bounded trace for inspection after the run.
++    return configureSession(pic, () => pic.tearDown(), () => '', observeTick);
++  }
++  const stateRoot = process.env.RRT_PIC_STATE_DIR
++    ? resolve(process.env.RRT_PIC_STATE_DIR)
++    : fileURLToPath(new URL('../../../tmp/chat-rsx-state/', import.meta.url));
++  await mkdir(stateRoot, {recursive: true});
++  const directory = await mkdtemp(join(stateRoot, 'pic-'));
++  const portFile = join(directory, 'port');
++  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
++    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
++    stdio: ['ignore', 'ignore', 'pipe'], env: {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory},
++  });
++  let failure, diagnostics = '', closed = false;
++  child.on('error', error => {failure = error});
++  child.stderr.on('data', bytes => {diagnostics = (diagnostics + bytes.toString()).slice(-65_536)});
++  async function shutdown() {
++    if (closed) return;
++    closed = true;
++    if (child.exitCode === null && child.signalCode === null && child.pid) {
++      const exited = once(child, 'exit');
++      child.kill('SIGTERM');
++      const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
++      try {await exited} finally {clearTimeout(force)}
++    }
++    await rm(directory, {recursive: true, force: true});
++  }
++  try {
++    let port;
++    const deadline = Date.now() + 90_000;
++    while (!port) {
++      if (failure || child.exitCode !== null || child.signalCode !== null) {
++        throw new Error(`PocketIC failed to start: ${failure ?? diagnostics}`);
++      }
++      try {port = Number(await readFile(portFile, 'utf8'))} catch (error) {
++        if (error.code !== 'ENOENT') throw error;
++      }
++      if (port) break;
++      if (Date.now() >= deadline) throw new Error(`PocketIC startup timed out: ${diagnostics}`);
++      await delay(100);
++    }
++    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, instanceOptions(subnets, processingTimeoutMs));
++    return configureSession(pic, shutdown, () => diagnostics, observeTick);
++  } catch (error) {await shutdown(); throw error}
++}
++
++function configureSession(pic, shutdown, diagnostics, observeTick) {
++  installSingleSubmissionTick(pic, observeTick);
++  const getTime = pic.getTime.bind(pic);
++  pic.getTime = async () => {
++    const raw = await getTime(), millis = Math.round(raw);
++    assert.ok(Math.abs(raw - millis) < 0.001, 'Unexpected nonintegral benchmark clock');
++    return millis;
++  };
++  // Unsupported scheduler profiling stays absent; heap tracing is independent.
++  let profileSupported = true;
++  const profile = async () => {
++    if (!profileSupported) return null;
++    const response = await pic.client.serverClient.request({method: 'GET', path: `${pic.client.instancePath}/read/reactor_profile`});
++    if (response.status === 404) {profileSupported = false; return null}
++    if (!response.ok) throw new Error(`PocketIC profiling returned HTTP ${response.status}`);
++    return response.json();
++  };
++  return {pic, shutdown, profile, diagnostics};
++}
+--- current-motoko/examples/reactor/fourcans/test/support.mjs
++++ measured-host/examples/reactor/fourcans/test/support.mjs
+@@ -2,7 +2,7 @@
+ import {mkdir, writeFile} from 'node:fs/promises';
+ import {IDL} from '@icp-sdk/core/candid';
+ import {Principal} from '@icp-sdk/core/principal';
+-import {encodeAwaitCanisterCallRequest} from '../../../../../ash/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js';
++import {encodeAwaitCanisterCallRequest} from '@dfinity/pic/dist/pocket-ic-client-types.js';
+ import {artifact, install, owner} from '../../../../checks/support/harness.mjs';
+ export {owner, upgrade, withPocketIc} from '../../../../checks/support/harness.mjs';
+ export const kinds = ['Local', 'Parallel', 'Sequence', 'Scheduled', 'Child'];

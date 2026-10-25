@@ -1,0 +1,131 @@
+From 2de2c8ad9ee166ebf8cd7eb0a27e191578a8911f Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 00:40:09 +0000
+Subject: [PATCH] Pack private moderation report records into 64 bytes
+
+---
+ .../src/moderation/memory/v1.rs               | 22 +++++++---------
+ bench/forum-analytics/src/moderation/mod.rs   | 25 +++++++++----------
+ 2 files changed, 21 insertions(+), 26 deletions(-)
+
+diff --git a/bench/forum-analytics/src/moderation/memory/v1.rs b/bench/forum-analytics/src/moderation/memory/v1.rs
+index a1aaba61..1ca0227f 100644
+--- a/bench/forum-analytics/src/moderation/memory/v1.rs
++++ b/bench/forum-analytics/src/moderation/memory/v1.rs
+@@ -22,15 +22,6 @@ pub(in crate::moderation) type Frequencies = CountMinSketch<(u64, u64)>;
+ pub(in crate::moderation) type Reporters = MinimaHll<u64, 12>;
+ pub(in crate::moderation) type ResolutionTimes = DDSketch<2048>;
+ 
+-#[repr(C)]
+-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, NyxusData)]
+-pub(in crate::moderation) struct Resolution {
+-    pub(in crate::moderation) moderator_id: u64,
+-    // Frozen indices: 0 = Dismissed, 1 = ActionTaken.
+-    pub(in crate::moderation) outcome: u8,
+-    pub(in crate::moderation) resolved_ns: u64,
+-}
+-
+ #[repr(C)]
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, NyxusData)]
+ pub(in crate::moderation) struct Report {
+@@ -38,14 +29,19 @@ pub(in crate::moderation) struct Report {
+     pub(in crate::moderation) post_id: u64,
+     pub(in crate::moderation) category_id: u64,
+     pub(in crate::moderation) author_id: u64,
++    pub(in crate::moderation) submitted_ns: u64,
++    pub(in crate::moderation) moderator_id: u64,
++    pub(in crate::moderation) resolved_ns: u64,
+     // Frozen indices: Spam, Harassment, HateSpeech, IllegalContent, Other.
+     pub(in crate::moderation) reason: u8,
+-    pub(in crate::moderation) submitted_ns: u64,
+-    // Explicit inline representation: native Option<Resolution> has no stable
+-    // tagged ABI admitted by Nyxus. An unresolved row keeps a zero payload.
++    // Frozen indices: 0 = Dismissed, 1 = ActionTaken.
++    pub(in crate::moderation) outcome: u8,
++    // Explicit inline representation: native Option payloads without a niche
++    // need a tagged ABI. Unresolved review fields remain zero.
++    // Keeping the seven u64 values before the three flags avoids internal gaps.
+     pub(in crate::moderation) resolved: bool,
+-    pub(in crate::moderation) resolution: Resolution,
+ }
++const _: () = assert!(core::mem::size_of::<Report>() == 64);
+ 
+ #[repr(C)]
+ #[derive(NyxusData)]
+diff --git a/bench/forum-analytics/src/moderation/mod.rs b/bench/forum-analytics/src/moderation/mod.rs
+index e314b2f6..e3887d09 100644
+--- a/bench/forum-analytics/src/moderation/mod.rs
++++ b/bench/forum-analytics/src/moderation/mod.rs
+@@ -71,7 +71,7 @@ fn outcome_index(outcome: ResolutionOutcome) -> u8 {
+     }
+ }
+ 
+-fn resolution(id: u64, value: &Mem::Resolution) -> ReportResolution {
++fn resolution(id: u64, value: &Mem::Report) -> ReportResolution {
+     ReportResolution {
+         report_id: id,
+         moderator_id: value.moderator_id,
+@@ -119,7 +119,7 @@ impl<A: Access> View<'_, A> {
+         let value = d.reports.get(&id).expect("report identity points to log");
+         Some(ReportRecord {
+             report: receipt(id, value),
+-            resolution: value.resolved.then(|| resolution(id, &value.resolution)),
++            resolution: value.resolved.then(|| resolution(id, value)),
+         })
+     }
+ 
+@@ -284,8 +284,10 @@ impl View<'_, Scope<'_>> {
+             author_id,
+             reason,
+             submitted_ns: at_ns,
++            moderator_id: 0,
++            resolved_ns: 0,
++            outcome: 0,
+             resolved: false,
+-            resolution: Mem::Resolution::default(),
+         };
+         let mut provider = self.service.storage.provider.borrow_mut();
+         let mut scratch = self.service.storage.scratch.borrow_mut();
+@@ -334,9 +336,8 @@ impl View<'_, Scope<'_>> {
+         let old = d.reports.get(&report_id).copied().ok_or(Error::NotFound)?;
+         let outcome = outcome_index(outcome);
+         if old.resolved {
+-            let existing = old.resolution;
+-            return if existing.outcome == outcome {
+-                Ok(resolution(report_id, &existing))
++            return if old.outcome == outcome {
++                Ok(resolution(report_id, &old))
+             } else {
+                 Err(Error::Conflict)
+             };
+@@ -361,14 +362,12 @@ impl View<'_, Scope<'_>> {
+                 )
+                 .expect("moderation resolution observation or IC traps");
+         }
+-        let value = Mem::Resolution {
+-            moderator_id,
+-            outcome,
+-            resolved_ns: at_ns,
+-        };
+         let report = d.reports.get_mut(&report_id).expect("reviewed report");
+-        report.resolution = value;
++        report.moderator_id = moderator_id;
++        report.outcome = outcome;
++        report.resolved_ns = at_ns;
+         report.resolved = true;
++        let value = resolution(report_id, report);
+         assert!(
+             d.pending.remove(&report_id),
+             "resolved ID leaves pending index"
+@@ -376,7 +375,7 @@ impl View<'_, Scope<'_>> {
+         d.dismissed = next_dismissed;
+         d.action_taken = next_action_taken;
+         d.resolution_out_of_range = out_of_range;
+-        Ok(resolution(report_id, &value))
++        Ok(value)
+     }
+ }
+ 
+-- 
+2.50.1
+

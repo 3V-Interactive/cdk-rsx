@@ -1,0 +1,39 @@
+{
+  "candid_metadata": "original bytes unchanged; added observer query intentionally absent",
+  "counter_globals": [
+    "__benchmark_measure_sum",
+    "__benchmark_measure_count",
+    "__benchmark_measure_last",
+    "__benchmark_noop_sum",
+    "__benchmark_noop_count",
+    "__benchmark_noop_last"
+  ],
+  "counter_order": "measure_sum,measure_count,measure_last,noop_sum,noop_count,noop_last",
+  "format": "four-way-whole-instructions-v1",
+  "import_data_memory_table_custom_sections_unchanged": true,
+  "input": "/srv/shared/code/icrustmem/tmp/2026-10-18-four-way-comparison/worktrees/bench/research/experiments/2026-10-18-four-way-comparison/final-2026-10-18-130710/inputs/rsx-stable-v1.wasm",
+  "input_bytes": 1073065,
+  "input_sha256": "0eed6365c297cf7eead9d852cfa43d5ef3e271e9f5d868552d13866104a39a1d",
+  "measured_linear_memory_writes": false,
+  "memory64": true,
+  "metric": "metered original generated wrapper through return, including tiny observer call/counter/basic-block overhead; excludes later bookkeeping except IC block precharging",
+  "original_function_bodies_unchanged": true,
+  "original_function_indices": [
+    457,
+    455
+  ],
+  "original_functions": 1367,
+  "output": "/srv/shared/code/icrustmem/tmp/2026-10-18-whole-instructions/worktrees/bench/research/experiments/2026-10-18-whole-instructions/final-2026-10-18-133650/inputs/rsx-stable-v1.wasm",
+  "output_bytes": 1073455,
+  "output_sha256": "c8f77b76a86de5201db978bb9fec6d9fd86fd3d9e5b2d59e18fc41f99f706a03",
+  "query": "grows one temporary page, encodes six nat64 on it, replies; query memory changes discarded",
+  "query_export": "canister_query benchmark_instruction_totals",
+  "redirected_exports": [
+    "canister_update measure",
+    "canister_update benchmark_warmup"
+  ],
+  "wrapper_function_indices": [
+    1378,
+    1379
+  ]
+}

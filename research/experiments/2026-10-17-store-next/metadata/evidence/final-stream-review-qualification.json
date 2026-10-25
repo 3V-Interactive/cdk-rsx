@@ -1,0 +1,110 @@
+{
+  "kind": "independent read-only source review; no build or SDK mutation",
+  "baseline_commit": "28a1d8dcd7bceddf49a771ad3f322eb59994a35c",
+  "fallback_component_commit": "788e7bab6f7e5c21552ec64c6074b75e7ddd00e6",
+  "integrated_commit": "00fd490426f612f3987d1d3580110691a30a2f5f",
+  "sdk_freeze_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+  "sdk_inputs_checked": 356,
+  "sdk_input_mismatches": [],
+  "sorted_builder_absent": true,
+  "peer_native_receipt": {
+    "source": "tmp/2026-10-17-store-next/worktrees/upgrade/research/experiments/2026-10-17-store-next/upgrade/evidence/stream128-replay-tests.log",
+    "original_sha256": "244e170a6977d47e7e77a26d3bdc2783fb3da251dc38ee679b8714f96e565bfa",
+    "passing_groups": [
+      10,
+      6,
+      2,
+      13
+    ],
+    "tests": 31,
+    "normalization": "Only trailing blank lines removed from copied text."
+  },
+  "finding": "No source correctness blocker; parent owns final build and performance qualification.",
+  "files": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map.rs",
+      "sha256": "6f714b551f7b4b013b8e2cf3c51fcf3a135465c9c83e7a7e8ddd3b19fee26444",
+      "bytes": 89670
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/map/upgrade_scan.rs",
+      "sha256": "561a69e50062c07be0b37adaa30b79f9a34c43173d9180449ae20cc161e46c6f",
+      "bytes": 1398
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+      "sha256": "76d649dccadeb1f08f42a963e06c68f403f838e135cbf7985f57aa14306419a0",
+      "bytes": 13791
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade.rs",
+      "sha256": "07d1a91e5e478d7c458f255feaf9e78674a4eefcaa72953c8a54ef9ad7061542",
+      "bytes": 31891
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs",
+      "sha256": "273d1c193e9d3302ef97a237abdc0cd7291090fdd07793a3e4562418650d6245",
+      "bytes": 7232
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs",
+      "sha256": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde",
+      "bytes": 19962
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/upgrade/atomic.rs",
+      "sha256": "6e9f0816fb071ebc38a95b8c06ce6eee9dce7a98479a47c72f7a6b18a5f2ec72",
+      "bytes": 2234
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/actor.rs",
+      "sha256": "8e42d53916179dbfeff8fe9b58f80acfb0e65ef6b4e77c619df7be01da66dafa",
+      "bytes": 4702
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration.rs",
+      "sha256": "e6b6921bcf2aab63ed925110080c866c5eabe7d4f792a979e9f359cfbb88fae9",
+      "bytes": 47553
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/migration/atomic.rs",
+      "sha256": "2b331291e646b6d141586e888a585586cf5aa24ba3cfbb2063e6b07532bdf089",
+      "bytes": 4450
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "sha256": "37e7d974d4c5be435228458ad5cf38f6e664f7184195486e996f837ad440b2df",
+      "bytes": 144017
+    },
+    {
+      "path": "ver1/examples/custom-collections/src/lib.rs",
+      "sha256": "baa0beea5ac484e2b53820c9230a44ac7db68a868550db9f01e1bcac09bb099b",
+      "bytes": 15492
+    },
+    {
+      "path": "ver1/examples/custom-collections/tests/actor_large_upgrade.rs",
+      "sha256": "f8a06ce3894a4e2777fe406866cc73b2ce641a92de0dc9aa96feed19805a812f",
+      "bytes": 3497
+    },
+    {
+      "path": "ver1/tools/check-codec-contracts.py",
+      "sha256": "74d716b0c6b4b8bb934a867d4a09451f9a0bed4ebd9e0bb18643ba6b1520b1de",
+      "bytes": 35099
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/final-stream-sdk.sha256",
+      "sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
+      "bytes": 38584
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/evidence/final-stream-replay-tests.txt",
+      "sha256": "19ac230a41dbc92b04b937628cbe2957d0df7490223c55cc0046731acc5d3919",
+      "bytes": 3895
+    },
+    {
+      "path": "research/experiments/2026-10-17-store-next/metadata/final-stream-review.md",
+      "sha256": "f5d0fb940efc016706fe2fba709d02868b37a1f12b0019b1f99421d48c19b6d0",
+      "bytes": 5308
+    }
+  ]
+}

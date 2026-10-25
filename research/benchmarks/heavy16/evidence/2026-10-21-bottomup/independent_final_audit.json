@@ -1,0 +1,173 @@
+{
+  "status": "PASS",
+  "utc": "2026-10-21T10:49:27.874425+00:00",
+  "runtime_commit": "691ea2f97451e722b040b532943c5626390214fb",
+  "selected_candidate": "5a9cee406aaa42f1b8d6df55988f4b3c2c6789f4",
+  "qualification_sha256": "05f7dac84e8c0ce26821b31b09e74e7074af4cc818af44ae09dd3e6133c1a2b8",
+  "actual_main_source_review_sha256": "43d30f0efa95ede7a62e489f0fdbd1b51547d2c64c076a6af2ad69d524e8ee91",
+  "actual_main_native_review_sha256": "924ec24b1915ac8025782c8c7bf888bcafd1fbf05df21296cc357877324e400d",
+  "native_checks": {
+    "native": 310,
+    "doctests": 35,
+    "total": 345,
+    "guarded_sources": 958,
+    "failures_ignored_filtered": 0
+  },
+  "engines": {
+    "hylix": {
+      "artifact_sha256": "4698ffea3dd709e4191303e06c4e2cd36c3407815e0cd825b252d6aa7d7291e6",
+      "manifest_sha256": "eda7f365cd74e3e98313df9820de9e68bb415483477c27783dcb6bc5a7eff2a8",
+      "source_archive_sha256": "7e05967c5dedadc52c295027e1a824583488a4655005fb088d55a97f2a42105d",
+      "guarded_sources_verified": 606,
+      "outputs_verified": 18,
+      "raw_rows_verified": 43428,
+      "complete_replicated": {
+        "executions": 24007,
+        "instructions": 382011879541,
+        "pageAccessInstructions": 61634880000,
+        "access64": 421183,
+        "dirty64": 349253,
+        "errors": 0
+      },
+      "complete_rounds": 66,
+      "admission_latency": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 21000,
+        "p95": 29400,
+        "maximum": 33000
+      },
+      "receipt_latency": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 22200,
+        "p95": 30000,
+        "maximum": 34800
+      },
+      "physical_calls": 1995,
+      "memory": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 285736960
+      },
+      "audit_sha256": "a9341bbdf4a543beec91007b263f5b32a992855a8e0563de8ea455cde6f90675",
+      "result_sha256": "10e469eedd6d1b9d405ed68485f76c566d044fd76efbe7d83a891eed9a82f0b6",
+      "life5": {
+        "checks": {
+          "heavy_graphs_and_typed_block_bytes": true,
+          "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+          "fresh_heavy_work_after_keep": true,
+          "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+          "original_wait_continues_then_drained_keep_succeeds": true
+        },
+        "result_sha256": "f75581a178f00fccc8a89eb49a9a50a2a973566046be78ce317671c7ed4be0b3",
+        "receipt_sha256": "59d9c6828225c1f487321629f6f78fa1cd57c063f80c1cab95eed0a13660f24b",
+        "build_files_checked": 626,
+        "outer_current_hashes_verified": 680,
+        "rounds": [
+          13,
+          13,
+          101
+        ],
+        "all_four_final_states_and_rejection_verified": true
+      },
+      "selected_control_comparison": {
+        "protected_vectors_equal": 13,
+        "checked_raw_row_count_equal_separately": 43428,
+        "workflow_graphs_byte_identical": 7,
+        "cycles_delta": 670,
+        "comparison_sha256": "8d042863f488c920ab823ac0382ec0049f3fe7998b7697a294cabe3313b1471c"
+      }
+    },
+    "nyxus": {
+      "artifact_sha256": "43e09f4f66bd20c63bb0e25d5882026f2baed27fb824ac3cd4f67483eab15353",
+      "manifest_sha256": "6fdecb752ec7912b95fac30f25f16ba162a12a07c39b101d115741dd303fa9cb",
+      "source_archive_sha256": "ec6b1fe77699fce90b69f5931831abd18d162c06abd1c335266d2a45346b7719",
+      "guarded_sources_verified": 674,
+      "outputs_verified": 18,
+      "raw_rows_verified": 44272,
+      "complete_replicated": {
+        "executions": 25091,
+        "instructions": 105264785076,
+        "pageAccessInstructions": 61367040000,
+        "access64": 404295,
+        "dirty64": 362793,
+        "errors": 0
+      },
+      "complete_rounds": 49,
+      "admission_latency": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "receipt_latency": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 4800,
+        "p95": 12600,
+        "maximum": 19200
+      },
+      "physical_calls": 2434,
+      "memory": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "audit_sha256": "43195654ee222869c0984c25178e68c6e8ec0c099f2f7bf0242cc088637e404e",
+      "result_sha256": "8ab889cf61c2f3d11e695b27b2aa38e2f29ec296d9d157f4f05602637dd65327",
+      "life5": {
+        "checks": {
+          "heavy_graphs_and_typed_block_bytes": true,
+          "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+          "fresh_heavy_work_after_keep": true,
+          "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+          "original_wait_continues_then_drained_keep_succeeds": true
+        },
+        "result_sha256": "5b350f0ceebabd6612659983aba8dd839c7fc88d51a0165c7c82298d916092c0",
+        "receipt_sha256": "1583f7be8f0e6f0e7a01959592813c37f40c5c8ddc025067e9f2b3c977e52a0d",
+        "build_files_checked": 694,
+        "outer_current_hashes_verified": 748,
+        "rounds": [
+          13,
+          13,
+          101
+        ],
+        "all_four_final_states_and_rejection_verified": true
+      },
+      "protection": {
+        "audit_vectors_equal": 14,
+        "run_vectors_equal": 67,
+        "raw_groups_equal": 48,
+        "complete_replicated_rows_equal_except_sequence": 25091,
+        "lifecycle_vectors_equal": 7,
+        "queries_raw_equality_claimed": false,
+        "protection_sha256": "b18fafab9f244204297fb3819903195945d4a03fdb99e549ffa394d3d5cb42ff"
+      }
+    }
+  },
+  "hylix_vs_previous_selected_main": {
+    "instruction_delta": -9393370959,
+    "instruction_delta_percent": -2.3999092876246464,
+    "rounds_unchanged": 66,
+    "admission_latency_delta_millis": [
+      600,
+      600,
+      1200
+    ],
+    "stable_capacity_delta_bytes": 6225920,
+    "heap_capacity_unchanged": 269484032
+  },
+  "release": "Source/native, both canonical artifact/full/life5 and protected Nyxus evidence all PASS. Cleared for final outside-source documentation reconciliation and commit, then stop.",
+  "limits": [
+    "Complete finished replicated entries include ordinary maintenance tail; discarded queries, aborted DTS attempts and scheduler-only accounting are excluded from instruction-performance comparisons.",
+    "Hylix matches13 declared comparison vectors; total observed cycles differ+670. Do not describe total cycles as exact.",
+    "Nyxus exact protection covers14 audit/67 run vectors,25091 replicated raw rows and7 lifecycle vectors. Raw query equality, absolute balances and binary-size equality are not claimed.",
+    "Hylix gains prioritize complete Heavy16 instructions; median/p95/maximum admission latency rise0.6/0.6/1.2s and stable capacity rises5.9375MiB versus391B MAIN. Ordinary-map scales remain separate measured tradeoffs, never additive savings.",
+    "Both actual artifacts were built on frozen MAIN691ea2f9. All606/674 guarded package source files still match; package README bytes remain frozen. Final documentation changes are outside these guarded source sets.",
+    "No new benchmark, build, capture, child agent or tracked edit was performed by this reviewer."
+  ]
+}

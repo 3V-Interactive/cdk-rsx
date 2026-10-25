@@ -1,0 +1,1439 @@
+{
+  "scope": "Matched159-row complete endpoints; aggregate is only this deliberately weighted matrix, not a workload forecast.",
+  "rows": [
+    {
+      "label": "noop-32-fresh",
+      "beforeMean": "483273",
+      "afterMean": "483273",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "480000",
+      "heapMeanAfter": "480000"
+    },
+    {
+      "label": "fixed-vec-repeat-1-scalar",
+      "beforeMean": "976922.375",
+      "afterMean": "976924.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020472455654421876,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-neighbor-1-scalar",
+      "beforeMean": "976928.375",
+      "afterMean": "976930.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020472329918761956,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-distant-1-scalar",
+      "beforeMean": "976930.375",
+      "afterMean": "976932.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020472288007218528,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-repeat-32-scalar",
+      "beforeMean": "1072615.375",
+      "afterMean": "1072617.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00018646012789067098,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-neighbor-32-scalar",
+      "beforeMean": "1073148.375",
+      "afterMean": "1073150.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00018636751884379456,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-distant-32-scalar",
+      "beforeMean": "993228.375",
+      "afterMean": "993230.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002013635585068741,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-repeat-1-scalar",
+      "beforeMean": "977093.375",
+      "afterMean": "977095.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020468872793247625,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-neighbor-1-scalar",
+      "beforeMean": "977099.375",
+      "afterMean": "977101.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002046874710159343,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-distant-1-scalar",
+      "beforeMean": "977101.375",
+      "afterMean": "977103.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020468705204718395,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-repeat-32-scalar",
+      "beforeMean": "1078273.375",
+      "afterMean": "1078275.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00018548171979114296,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-neighbor-32-scalar",
+      "beforeMean": "1081306.375",
+      "afterMean": "1081308.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00018496145461086364,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-distant-32-scalar",
+      "beforeMean": "998886.375",
+      "afterMean": "998888.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020022297330865083,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "bitmap-repeat-1-scalar",
+      "beforeMean": "896544.375",
+      "afterMean": "896546.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022307875167919044,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-neighbor-1-scalar",
+      "beforeMean": "896550.375",
+      "afterMean": "896552.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022307725876529805,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-distant-1-scalar",
+      "beforeMean": "896552.375",
+      "afterMean": "896554.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022307676113177436,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-missing-1-scalar",
+      "beforeMean": "896542.375",
+      "afterMean": "896544.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022307924932159508,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-repeat-32-scalar",
+      "beforeMean": "999429.375",
+      "afterMean": "999431.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020011419015975992,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-neighbor-32-scalar",
+      "beforeMean": "999962.375",
+      "afterMean": "999964.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020000752528313877,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-distant-32-scalar",
+      "beforeMean": "1000042.375",
+      "afterMean": "1000044.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001999915253591129,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-missing-32-scalar",
+      "beforeMean": "999722.375",
+      "afterMean": "999724.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020005554041940894,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-repeat-1-scalar",
+      "beforeMean": "901546.65625",
+      "afterMean": "901548.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002218409869455938,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-neighbor-1-scalar",
+      "beforeMean": "901552.65625",
+      "afterMean": "901554.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022183951055271487,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-distant-1-scalar",
+      "beforeMean": "901554.65625",
+      "afterMean": "901556.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002218390184261222,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-missing-1-scalar",
+      "beforeMean": "905917.3125",
+      "afterMean": "905919.3125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022077070085797703,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-repeat-32-scalar",
+      "beforeMean": "1140778.375",
+      "afterMean": "1140780.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00017531889136660747,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-neighbor-32-scalar",
+      "beforeMean": "1136048.03125",
+      "afterMean": "1136050.03125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001760488944995916,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-distant-32-scalar",
+      "beforeMean": "1141146.40625",
+      "afterMean": "1141148.40625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00017526234925212955,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-missing-32-scalar",
+      "beforeMean": "1497350.5625",
+      "afterMean": "1497352.5625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00013356925559641615,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-repeat-1-scalar",
+      "beforeMean": "911124.375",
+      "afterMean": "911126.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00021950899952599776,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-neighbor-1-scalar",
+      "beforeMean": "911130.375",
+      "afterMean": "911132.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00021950755400949068,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-distant-1-scalar",
+      "beforeMean": "911132.375",
+      "afterMean": "911134.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00021950707217488567,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-missing-1-scalar",
+      "beforeMean": "910496.375",
+      "afterMean": "910498.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00021966040227233195,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-repeat-32-scalar",
+      "beforeMean": "1524765.375",
+      "afterMean": "1524767.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00013116772146009678,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-neighbor-32-scalar",
+      "beforeMean": "1525298.375",
+      "afterMean": "1525300.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00013112188623422614,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-distant-32-scalar",
+      "beforeMean": "1447818.375",
+      "afterMean": "1447820.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00013813887394542842,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-missing-32-scalar",
+      "beforeMean": "1446405.875",
+      "afterMean": "1446407.875",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00013827377464157493,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hylix-map-repeat-1-scalar",
+      "beforeMean": "1205417.96875",
+      "afterMean": "1205419.96875",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016591755323458213,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-neighbor-1-scalar",
+      "beforeMean": "1205423.96875",
+      "afterMean": "1205425.96875",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016591672737965873,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-distant-1-scalar",
+      "beforeMean": "1205425.96875",
+      "afterMean": "1205427.96875",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016591645209651122,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-missing-1-scalar",
+      "beforeMean": "1205618.59375",
+      "afterMean": "1205620.59375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001658899431684383,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-repeat-32-scalar",
+      "beforeMean": "1365541.84375",
+      "afterMean": "1365543.84375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00014646200767511267,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-neighbor-32-scalar",
+      "beforeMean": "1373916.59375",
+      "afterMean": "1373918.59375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00014556924409371558,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-distant-32-scalar",
+      "beforeMean": "2902740.9375",
+      "afterMean": "2902742.9375",
+      "deltaTotal": 64,
+      "deltaPercent": 6.890039597272879e-05,
+      "heapMeanBefore": "1845000",
+      "heapMeanAfter": "1845000"
+    },
+    {
+      "label": "hylix-map-missing-32-scalar",
+      "beforeMean": "2969221.875",
+      "afterMean": "2969223.875",
+      "deltaTotal": 64,
+      "deltaPercent": 6.73577147211338e-05,
+      "heapMeanBefore": "1890000",
+      "heapMeanAfter": "1890000"
+    },
+    {
+      "label": "hylix-vec-repeat-1-scalar",
+      "beforeMean": "1179422.3125",
+      "afterMean": "1179424.3125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016957454329998527,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-neighbor-1-scalar",
+      "beforeMean": "1179428.3125",
+      "afterMean": "1179430.3125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016957368063860175,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-distant-1-scalar",
+      "beforeMean": "1179430.3125",
+      "afterMean": "1179432.3125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016957339308675774,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-repeat-32-scalar",
+      "beforeMean": "1238816.34375",
+      "afterMean": "1238818.34375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016144443121777309,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-neighbor-32-scalar",
+      "beforeMean": "1240489.625",
+      "afterMean": "1240491.625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016122666080339043,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-distant-32-scalar",
+      "beforeMean": "1898924.8125",
+      "afterMean": "1898926.8125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00010532275879669669,
+      "heapMeanBefore": "1440000",
+      "heapMeanAfter": "1440000"
+    },
+    {
+      "label": "hylix-set-repeat-1-scalar",
+      "beforeMean": "1203607.75",
+      "afterMean": "1203609.75",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001661670922275135,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-neighbor-1-scalar",
+      "beforeMean": "1203613.75",
+      "afterMean": "1203615.75",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001661662638865666,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-distant-1-scalar",
+      "beforeMean": "1203615.75",
+      "afterMean": "1203617.75",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016616598777475285,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-missing-1-scalar",
+      "beforeMean": "1204472.4375",
+      "afterMean": "1204474.4375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016604780132214525,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-repeat-32-scalar",
+      "beforeMean": "1360662.625",
+      "afterMean": "1360664.625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001469872077951726,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-neighbor-32-scalar",
+      "beforeMean": "1364349.28125",
+      "afterMean": "1364351.28125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00014659002848358777,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-set-distant-32-scalar",
+      "beforeMean": "2792275.46875",
+      "afterMean": "2792277.46875",
+      "deltaTotal": 64,
+      "deltaPercent": 7.162617092701556e-05,
+      "heapMeanBefore": "1765000",
+      "heapMeanAfter": "1765000"
+    },
+    {
+      "label": "hylix-set-missing-32-scalar",
+      "beforeMean": "2859512.75",
+      "afterMean": "2859514.75",
+      "deltaTotal": 64,
+      "deltaPercent": 6.994198574564845e-05,
+      "heapMeanBefore": "1810000",
+      "heapMeanAfter": "1810000"
+    },
+    {
+      "label": "nyxus-map-repeat-1-scalar",
+      "beforeMean": "1002352.125",
+      "afterMean": "1002354.125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001995306789018879,
+      "heapMeanBefore": "985000",
+      "heapMeanAfter": "985000"
+    },
+    {
+      "label": "nyxus-map-neighbor-1-scalar",
+      "beforeMean": "1002358.125",
+      "afterMean": "1002360.125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001995294845342826,
+      "heapMeanBefore": "985000",
+      "heapMeanAfter": "985000"
+    },
+    {
+      "label": "nyxus-map-distant-1-scalar",
+      "beforeMean": "1002360.125",
+      "afterMean": "1002362.125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.000199529086414925,
+      "heapMeanBefore": "985000",
+      "heapMeanAfter": "985000"
+    },
+    {
+      "label": "nyxus-map-missing-1-scalar",
+      "beforeMean": "1001779.4375",
+      "afterMean": "1001781.4375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00019964474465468353,
+      "heapMeanBefore": "985000",
+      "heapMeanAfter": "985000"
+    },
+    {
+      "label": "nyxus-map-repeat-32-scalar",
+      "beforeMean": "1031553.375",
+      "afterMean": "1031555.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001938823572750174,
+      "heapMeanBefore": "985000",
+      "heapMeanAfter": "985000"
+    },
+    {
+      "label": "nyxus-map-neighbor-32-scalar",
+      "beforeMean": "1034532.3125",
+      "afterMean": "1034534.3125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00019332407270749216,
+      "heapMeanBefore": "987500",
+      "heapMeanAfter": "987500"
+    },
+    {
+      "label": "nyxus-map-distant-32-scalar",
+      "beforeMean": "3992214.9375",
+      "afterMean": "3992216.9375",
+      "deltaTotal": 64,
+      "deltaPercent": 5.009750304808081e-05,
+      "heapMeanBefore": "3945000",
+      "heapMeanAfter": "3945000"
+    },
+    {
+      "label": "nyxus-map-missing-32-scalar",
+      "beforeMean": "3995108.1875",
+      "afterMean": "3995110.1875",
+      "deltaTotal": 64,
+      "deltaPercent": 5.006122252853259e-05,
+      "heapMeanBefore": "3947500",
+      "heapMeanAfter": "3947500"
+    },
+    {
+      "label": "prefix-sums-repeat-1-scalar",
+      "beforeMean": "897240.09375",
+      "afterMean": "897242.09375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022290577671813945,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "prefix-sums-neighbor-1-scalar",
+      "beforeMean": "897246.09375",
+      "afterMean": "897248.09375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002229042861185485,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "prefix-sums-distant-1-scalar",
+      "beforeMean": "897248.09375",
+      "afterMean": "897250.09375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00022290378925644833,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "prefix-sums-repeat-32-scalar",
+      "beforeMean": "1067569.375",
+      "afterMean": "1067571.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00018734145497570123,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "prefix-sums-neighbor-32-scalar",
+      "beforeMean": "1068102.375",
+      "afterMean": "1068104.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001872479686228579,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "prefix-sums-distant-32-scalar",
+      "beforeMean": "1393061.40625",
+      "afterMean": "1393063.40625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001435686891494486,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-hash-set-repeat-1-scalar",
+      "beforeMean": "980879.65625",
+      "afterMean": "980881.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020389861154284695,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-neighbor-1-scalar",
+      "beforeMean": "980885.65625",
+      "afterMean": "980887.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00020389736431116254,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-distant-1-scalar",
+      "beforeMean": "980887.65625",
+      "afterMean": "980889.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002038969485706585,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-missing-1-scalar",
+      "beforeMean": "985977.0625",
+      "afterMean": "985979.0625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0002028444754007652,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-repeat-32-scalar",
+      "beforeMean": "1218375.375",
+      "afterMean": "1218377.375",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00016415302221616223,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-neighbor-32-scalar",
+      "beforeMean": "1277134.65625",
+      "afterMean": "1277136.65625",
+      "deltaTotal": 64,
+      "deltaPercent": 0.0001566005581488581,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-distant-32-scalar",
+      "beforeMean": "1304754.21875",
+      "afterMean": "1304756.21875",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00015328557449816637,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-hash-set-missing-32-scalar",
+      "beforeMean": "1779387.78125",
+      "afterMean": "1779389.78125",
+      "deltaTotal": 64,
+      "deltaPercent": 0.00011239820915230869,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-repeat-32-grouped",
+      "beforeMean": "983989.375",
+      "afterMean": "980864.375",
+      "deltaTotal": -100000,
+      "deltaPercent": -0.31758473001804516,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-neighbor-32-grouped",
+      "beforeMean": "984947.8125",
+      "afterMean": "981695.15625",
+      "deltaTotal": -104085,
+      "deltaPercent": -0.33023640529177783,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-distant-32-grouped",
+      "beforeMean": "1128942.71875",
+      "afterMean": "1001844.71875",
+      "deltaTotal": -4067136,
+      "deltaPercent": -11.258144269775423,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "bitmap-repeat-32-grouped",
+      "beforeMean": "906743.375",
+      "afterMean": "903138.375",
+      "deltaTotal": -115360,
+      "deltaPercent": -0.39757665723226265,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-neighbor-32-grouped",
+      "beforeMean": "907276.375",
+      "afterMean": "903679.125",
+      "deltaTotal": -115112,
+      "deltaPercent": -0.39648888686206557,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-distant-32-grouped",
+      "beforeMean": "935068.40625",
+      "afterMean": "928623.03125",
+      "deltaTotal": -206252,
+      "deltaPercent": -0.6892944897848216,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bitmap-missing-32-grouped",
+      "beforeMean": "935068.40625",
+      "afterMean": "928623.03125",
+      "deltaTotal": -206252,
+      "deltaPercent": -0.6892944897848216,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-1-baseline",
+      "beforeMean": "901732.65625",
+      "afterMean": "901732.65625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-1-scalar",
+      "beforeMean": "902526.65625",
+      "afterMean": "902526.65625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-1-grouped",
+      "beforeMean": "909010.65625",
+      "afterMean": "905064.65625",
+      "deltaTotal": -126272,
+      "deltaPercent": -0.4340983213858776,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-1-baseline",
+      "beforeMean": "903928.25",
+      "afterMean": "903928.25",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-1-scalar",
+      "beforeMean": "899945.90625",
+      "afterMean": "899945.90625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-1-grouped",
+      "beforeMean": "906425.6875",
+      "afterMean": "902479.6875",
+      "deltaTotal": -126272,
+      "deltaPercent": -0.43533629446043254,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-1-baseline",
+      "beforeMean": "905696.4375",
+      "afterMean": "905696.4375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-1-scalar",
+      "beforeMean": "897579.125",
+      "afterMean": "897579.125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-1-grouped",
+      "beforeMean": "904055.25",
+      "afterMean": "900109.25",
+      "deltaTotal": -126272,
+      "deltaPercent": -0.43647774845619225,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-1-baseline",
+      "beforeMean": "906103.3125",
+      "afterMean": "906103.3125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-1-scalar",
+      "beforeMean": "897033.59375",
+      "afterMean": "897033.59375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-1-grouped",
+      "beforeMean": "903508.875",
+      "afterMean": "899562.875",
+      "deltaTotal": -126272,
+      "deltaPercent": -0.43674169775034033,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-100-baseline",
+      "beforeMean": "2066981.78125",
+      "afterMean": "2066981.78125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-100-scalar",
+      "beforeMean": "2306183.78125",
+      "afterMean": "2306183.78125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-0miss-100-grouped",
+      "beforeMean": "2309239.15625",
+      "afterMean": "2247624.96875",
+      "deltaTotal": -1971654,
+      "deltaPercent": -2.668159654804052,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-100-baseline",
+      "beforeMean": "2851120.90625",
+      "afterMean": "2851120.90625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-100-scalar",
+      "beforeMean": "1593340.3125",
+      "afterMean": "1593340.3125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-50miss-100-grouped",
+      "beforeMean": "1595894.65625",
+      "afterMean": "1534663",
+      "deltaTotal": -1959413,
+      "deltaPercent": -3.8368231894378835,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-100-baseline",
+      "beforeMean": "3315410.75",
+      "afterMean": "3315410.75",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-100-scalar",
+      "beforeMean": "1205934.53125",
+      "afterMean": "1205934.53125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-90miss-100-grouped",
+      "beforeMean": "1208245.5",
+      "afterMean": "1146158.8125",
+      "deltaTotal": -1986774,
+      "deltaPercent": -5.138582142453665,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-100-baseline",
+      "beforeMean": "3455371.21875",
+      "afterMean": "3455371.21875",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-100-scalar",
+      "beforeMean": "1150492.5",
+      "afterMean": "1150492.5",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "bloom-99miss-100-grouped",
+      "beforeMean": "1152279.5625",
+      "afterMean": "1090898.71875",
+      "deltaTotal": -1964187,
+      "deltaPercent": -5.326905531226065,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-duplicate-1-scalar",
+      "beforeMean": "896498.375",
+      "afterMean": "896300.375",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.022085929603609153,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-duplicate-1-batch",
+      "beforeMean": "901510.375",
+      "afterMean": "897270.375",
+      "deltaTotal": -135680,
+      "deltaPercent": -0.4703218196462797,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-new-1-scalar",
+      "beforeMean": "896504",
+      "afterMean": "896306",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.02208579102826089,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-new-1-batch",
+      "beforeMean": "901516",
+      "afterMean": "897276",
+      "deltaTotal": -135680,
+      "deltaPercent": -0.4703188850780241,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-duplicate-1000-scalar",
+      "beforeMean": "1976896.375",
+      "afterMean": "1788886.375",
+      "deltaTotal": -6016320,
+      "deltaPercent": -9.510361917680182,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-duplicate-1000-batch",
+      "beforeMean": "1548192.4375",
+      "afterMean": "1548040.40625",
+      "deltaTotal": -4865,
+      "deltaPercent": -0.009819919431042951,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-new-1000-scalar",
+      "beforeMean": "2068491.75",
+      "afterMean": "1880481.75",
+      "deltaTotal": -6016320,
+      "deltaPercent": -9.089231320356971,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p12-new-1000-batch",
+      "beforeMean": "1713789.6875",
+      "afterMean": "1713648.125",
+      "deltaTotal": -4530,
+      "deltaPercent": -0.008260202581012439,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-duplicate-1-scalar",
+      "beforeMean": "896498.375",
+      "afterMean": "896300.375",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.022085929603609153,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-duplicate-1-batch",
+      "beforeMean": "901512.375",
+      "afterMean": "897308.375",
+      "deltaTotal": -134528,
+      "deltaPercent": -0.46632748663045254,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-new-1-scalar",
+      "beforeMean": "911547.03125",
+      "afterMean": "911349.03125",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.021721314777196254,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-new-1-batch",
+      "beforeMean": "916939.5",
+      "afterMean": "912359.5625",
+      "deltaTotal": -146558,
+      "deltaPercent": -0.4994808817811862,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-duplicate-1000-scalar",
+      "beforeMean": "1976896.375",
+      "afterMean": "1788886.375",
+      "deltaTotal": -6016320,
+      "deltaPercent": -9.510361917680182,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-duplicate-1000-batch",
+      "beforeMean": "1565336.84375",
+      "afterMean": "1577083.0625",
+      "deltaTotal": 375879,
+      "deltaPercent": 0.7503955967624301,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-new-1000-scalar",
+      "beforeMean": "2104295.9375",
+      "afterMean": "1916285.9375",
+      "deltaTotal": -6016320,
+      "deltaPercent": -8.93457981121061,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-new-1000-batch",
+      "beforeMean": "1745998.46875",
+      "afterMean": "1757669",
+      "deltaTotal": 373457,
+      "deltaPercent": 0.6684158926184626,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-duplicate-1-scalar",
+      "beforeMean": "896498.375",
+      "afterMean": "896300.375",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.022085929603609153,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-duplicate-1-batch",
+      "beforeMean": "901510.375",
+      "afterMean": "897308.375",
+      "deltaTotal": -134464,
+      "deltaPercent": -0.4661066712626574,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-new-1-scalar",
+      "beforeMean": "981747.84375",
+      "afterMean": "981549.84375",
+      "deltaTotal": -6336,
+      "deltaPercent": -0.020168111522781227,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-new-1-batch",
+      "beforeMean": "988904.5",
+      "afterMean": "982572.1875",
+      "deltaTotal": -202634,
+      "deltaPercent": -0.6403360991885465,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-duplicate-1000-scalar",
+      "beforeMean": "1976896.375",
+      "afterMean": "1788886.375",
+      "deltaTotal": -6016320,
+      "deltaPercent": -9.510361917680182,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-duplicate-1000-batch",
+      "beforeMean": "1621051.3125",
+      "afterMean": "1634527.53125",
+      "deltaTotal": 431239,
+      "deltaPercent": 0.8313258590942969,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-new-1000-scalar",
+      "beforeMean": "2231191.1875",
+      "afterMean": "2043181.1875",
+      "deltaTotal": -6016320,
+      "deltaPercent": -8.426440596095263,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-new-1000-batch",
+      "beforeMean": "1858029.96875",
+      "afterMean": "1870904.21875",
+      "deltaTotal": 411976,
+      "deltaPercent": 0.6928978658326606,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "fixed-vec-scan-32",
+      "beforeMean": "980263.53125",
+      "afterMean": "976101.875",
+      "deltaTotal": -133173,
+      "deltaPercent": -0.424544636960348,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-scan-1024",
+      "beforeMean": "998114.375",
+      "afterMean": "994134.375",
+      "deltaTotal": -127360,
+      "deltaPercent": -0.39875189654492255,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "fixed-vec-scan-4096",
+      "beforeMean": "1052429.25",
+      "afterMean": "1048451",
+      "deltaTotal": -127304,
+      "deltaPercent": -0.37800640755661247,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "frozen-sorted-scan-32",
+      "beforeMean": "911614.25",
+      "afterMean": "911614.25",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-scan-1024",
+      "beforeMean": "983291.375",
+      "afterMean": "983291.375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "frozen-sorted-scan-4096",
+      "beforeMean": "1199543.59375",
+      "afterMean": "1199543.59375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hylix-map-scan-32",
+      "beforeMean": "1234869.84375",
+      "afterMean": "1234869.84375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-map-scan-1024",
+      "beforeMean": "2306585.40625",
+      "afterMean": "2306585.40625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1440000",
+      "heapMeanAfter": "1440000"
+    },
+    {
+      "label": "hylix-map-scan-4096",
+      "beforeMean": "5504755.96875",
+      "afterMean": "5504755.96875",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "2380000",
+      "heapMeanAfter": "2380000"
+    },
+    {
+      "label": "hylix-vec-scan-32",
+      "beforeMean": "1224008.9375",
+      "afterMean": "1224008.9375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-scan-1024",
+      "beforeMean": "2683248.15625",
+      "afterMean": "2683248.15625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "hylix-vec-scan-4096",
+      "beforeMean": "7100120.71875",
+      "afterMean": "7100120.71875",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1120000",
+      "heapMeanAfter": "1120000"
+    },
+    {
+      "label": "nyxus-map-scan-32",
+      "beforeMean": "1155248.53125",
+      "afterMean": "1155248.53125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1137500",
+      "heapMeanAfter": "1137500"
+    },
+    {
+      "label": "nyxus-map-scan-1024",
+      "beforeMean": "1279229.0625",
+      "afterMean": "1279229.0625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1202500",
+      "heapMeanAfter": "1202500"
+    },
+    {
+      "label": "nyxus-map-scan-4096",
+      "beforeMean": "1652698.03125",
+      "afterMean": "1652698.03125",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1397500",
+      "heapMeanAfter": "1397500"
+    },
+    {
+      "label": "hll-p12-estimate",
+      "beforeMean": "1022017",
+      "afterMean": "1022017",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p14-estimate",
+      "beforeMean": "1402249",
+      "afterMean": "1402249",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "hll-p16-estimate",
+      "beforeMean": "2902032",
+      "afterMean": "2902032",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "880000",
+      "heapMeanAfter": "880000"
+    },
+    {
+      "label": "fixed-vec-modify-1",
+      "beforeMean": "1135378.375",
+      "afterMean": "1135378.375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "slot-arena-modify-1",
+      "beforeMean": "1135990.375",
+      "afterMean": "1135990.375",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "960000",
+      "heapMeanAfter": "960000"
+    },
+    {
+      "label": "hylix-map-modify-1",
+      "beforeMean": "1521107.46875",
+      "afterMean": "1521107.46875",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1147500",
+      "heapMeanAfter": "1147500"
+    },
+    {
+      "label": "hylix-vec-modify-1",
+      "beforeMean": "1416181.625",
+      "afterMean": "1416181.625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1060000",
+      "heapMeanAfter": "1060000"
+    },
+    {
+      "label": "nyxus-map-modify-1",
+      "beforeMean": "1078343.5625",
+      "afterMean": "1078343.5625",
+      "deltaTotal": 0,
+      "deltaPercent": 0.0,
+      "heapMeanBefore": "1062500",
+      "heapMeanAfter": "1062500"
+    }
+  ],
+  "totalBefore": 7032409852,
+  "totalAfter": 6983283498,
+  "deltaPercent": -0.6985706896196983
+}

@@ -1,0 +1,23 @@
+   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/crates/cdk-rsx-takt)
+    Finished `release` profile [optimized] target(s) in 47.90s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/1d95fb9ff2a6a359/out/cdk_rsx_takt-1d95fb9ff2a6a359)
+
+running 1 test
+test migration::tests::terminal_execution_with_live_nodes_rejects_before_destination_allocation ... FAILED
+
+failures:
+
+---- migration::tests::terminal_execution_with_live_nodes_rejects_before_destination_allocation stdout ----
+
+thread 'migration::tests::terminal_execution_with_live_nodes_rejects_before_destination_allocation' (1556711) panicked at crates/cdk-rsx-takt/src/migration.rs:1125:13:
+assertion failed: matches!(result, Err(Problem::Input { execution: 0, ref message }) if message
+    == "Terminal execution still contains unfinished nodes")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    migration::tests::terminal_execution_with_live_nodes_rejects_before_destination_allocation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p cdk-rsx-takt --lib`

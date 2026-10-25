@@ -1,0 +1,1535 @@
+{
+  "status": "passed_behavior",
+  "runtime_source": "e757e4888d525c2a10c6cbcee656bab5cf6ca0c4",
+  "source_commit": "3682130103852182854e24103c117d3abcc02874",
+  "control_source": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "sizes": [
+    100,
+    100000
+  ],
+  "trials": 3,
+  "rows": 96,
+  "counts": {
+    "measured_calls": 2568,
+    "intervals": 288
+  },
+  "exact_actions_outcomes_inspections": true,
+  "reported_memory_identical": true,
+  "memory_differences": [],
+  "controls": {
+    "rsx-heap": {
+      "sum_control_instructions": 294784414,
+      "sum_candidate_instructions": 294784414,
+      "sum_change_percent": 0.0,
+      "case_min_percent": 0.0,
+      "case_max_percent": 0.0,
+      "regressions": []
+    },
+    "rsx-retained": {
+      "sum_control_instructions": 329326068,
+      "sum_candidate_instructions": 329327856,
+      "sum_change_percent": 0.0005429269571255446,
+      "case_min_percent": 0.0,
+      "case_max_percent": 0.0012853907230381267,
+      "regressions": [
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "checkout-distributed32",
+          "control_instructions": 29293987,
+          "candidate_instructions": 29294307,
+          "delta_instructions": 320,
+          "change_percent": 0.0010923743497315286,
+          "control_cycles": 268635974,
+          "candidate_cycles": 268636614
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "checkout-success",
+          "control_instructions": 908294,
+          "candidate_instructions": 908304,
+          "delta_instructions": 10,
+          "change_percent": 0.00110096510601565,
+          "control_cycles": 8380588,
+          "candidate_cycles": 8380608
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "mixed-sequence",
+          "control_instructions": 2548802,
+          "candidate_instructions": 2548828,
+          "delta_instructions": 26,
+          "change_percent": 0.0010200870840471055,
+          "control_cycles": 24767604,
+          "candidate_cycles": 24767656
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "preview-available",
+          "control_instructions": 781443,
+          "candidate_instructions": 781453,
+          "delta_instructions": 10,
+          "change_percent": 0.0012796838668949206,
+          "control_cycles": 8124886,
+          "candidate_cycles": 8124906
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "preview-distributed32",
+          "control_instructions": 24895154,
+          "candidate_instructions": 24895474,
+          "delta_instructions": 320,
+          "change_percent": 0.0012853907230381267,
+          "control_cycles": 259774308,
+          "candidate_cycles": 259774948
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "preview-missing",
+          "control_instructions": 780987,
+          "candidate_instructions": 780997,
+          "delta_instructions": 10,
+          "change_percent": 0.0012804310443037537,
+          "control_cycles": 8123974,
+          "candidate_cycles": 8123994
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "transfer-distributed32",
+          "control_instructions": 27846348,
+          "candidate_instructions": 27846540,
+          "delta_instructions": 192,
+          "change_percent": 0.0006894979549976199,
+          "control_cycles": 265100696,
+          "candidate_cycles": 265101080
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100,
+          "case": "transfer-success",
+          "control_instructions": 860426,
+          "candidate_instructions": 860432,
+          "delta_instructions": 6,
+          "change_percent": 0.0006973289975009678,
+          "control_cycles": 8264852,
+          "candidate_cycles": 8264864
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "checkout-distributed32",
+          "control_instructions": 91799811,
+          "candidate_instructions": 91800131,
+          "delta_instructions": 320,
+          "change_percent": 0.00034858459567743694,
+          "control_cycles": 393647622,
+          "candidate_cycles": 393648262
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "checkout-success",
+          "control_instructions": 2925650,
+          "candidate_instructions": 2925660,
+          "delta_instructions": 10,
+          "change_percent": 0.00034180438535091895,
+          "control_cycles": 12415300,
+          "candidate_cycles": 12415320
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "mixed-sequence",
+          "control_instructions": 6764655,
+          "candidate_instructions": 6764681,
+          "delta_instructions": 26,
+          "change_percent": 0.0003843507170753213,
+          "control_cycles": 33199310,
+          "candidate_cycles": 33199362
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "preview-available",
+          "control_instructions": 1826285,
+          "candidate_instructions": 1826295,
+          "delta_instructions": 10,
+          "change_percent": 0.0005475596634774149,
+          "control_cycles": 10214570,
+          "candidate_cycles": 10214590
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "preview-distributed32",
+          "control_instructions": 61539913,
+          "candidate_instructions": 61540233,
+          "delta_instructions": 320,
+          "change_percent": 0.0005199877354478133,
+          "control_cycles": 333063826,
+          "candidate_cycles": 333064466
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "preview-missing",
+          "control_instructions": 1825821,
+          "candidate_instructions": 1825831,
+          "delta_instructions": 10,
+          "change_percent": 0.0005476988160335594,
+          "control_cycles": 10213642,
+          "candidate_cycles": 10213662
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "transfer-distributed32",
+          "control_instructions": 64339815,
+          "candidate_instructions": 64340007,
+          "delta_instructions": 192,
+          "change_percent": 0.00029841553010889754,
+          "control_cycles": 338087630,
+          "candidate_cycles": 338088014
+        },
+        {
+          "control": "rsx-retained",
+          "size": 100000,
+          "case": "transfer-success",
+          "control_instructions": 1993655,
+          "candidate_instructions": 1993661,
+          "delta_instructions": 6,
+          "change_percent": 0.0003009547790311373,
+          "control_cycles": 10531310,
+          "candidate_cycles": 10531322
+        }
+      ]
+    },
+    "rsx-stable": {
+      "sum_control_instructions": 323152144,
+      "sum_candidate_instructions": 323152144,
+      "sum_change_percent": 0.0,
+      "case_min_percent": 0.0,
+      "case_max_percent": 0.0,
+      "regressions": []
+    },
+    "upstream-stable": {
+      "sum_control_instructions": 426188970,
+      "sum_candidate_instructions": 426188970,
+      "sum_change_percent": 0.0,
+      "case_min_percent": 0.0,
+      "case_max_percent": 0.0,
+      "regressions": []
+    }
+  },
+  "rows_data": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 21797309,
+      "candidate_instructions": 21797309,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 253642618,
+      "candidate_cycles": 253642618
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 668014,
+      "candidate_instructions": 668014,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7900028,
+      "candidate_cycles": 7900028
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 671605,
+      "candidate_instructions": 671605,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7907210,
+      "candidate_cycles": 7907210
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 675950,
+      "candidate_instructions": 675950,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7915900,
+      "candidate_cycles": 7915900
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 1995341,
+      "candidate_instructions": 1995341,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 23660682,
+      "candidate_cycles": 23660682
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 665091,
+      "candidate_instructions": 665091,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7892182,
+      "candidate_cycles": 7892182
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 21160451,
+      "candidate_instructions": 21160451,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 252304902,
+      "candidate_cycles": 252304902
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 664649,
+      "candidate_instructions": 664649,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7891298,
+      "candidate_cycles": 7891298
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 21224258,
+      "candidate_instructions": 21224258,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 251856516,
+      "candidate_cycles": 251856516
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 652874,
+      "candidate_instructions": 652874,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7849748,
+      "candidate_cycles": 7849748
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 651780,
+      "candidate_instructions": 651780,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7847560,
+      "candidate_cycles": 7847560
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 654803,
+      "candidate_instructions": 654803,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7853606,
+      "candidate_cycles": 7853606
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 80840873,
+      "candidate_instructions": 80840873,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 371729746,
+      "candidate_cycles": 371729746
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 762715,
+      "candidate_instructions": 762715,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8089430,
+      "candidate_cycles": 8089430
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1959903,
+      "candidate_instructions": 1959903,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10483806,
+      "candidate_cycles": 10483806
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2366462,
+      "candidate_instructions": 2366462,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 11296924,
+      "candidate_cycles": 11296924
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 5799949,
+      "candidate_instructions": 5799949,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 31269898,
+      "candidate_cycles": 31269898
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 2109908,
+      "candidate_instructions": 2109908,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10781816,
+      "candidate_cycles": 10781816
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 69643262,
+      "candidate_instructions": 69643262,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 349270524,
+      "candidate_cycles": 349270524
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 2109458,
+      "candidate_instructions": 2109458,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10780916,
+      "candidate_cycles": 10780916
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 54521548,
+      "candidate_instructions": 54521548,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 318451096,
+      "candidate_cycles": 318451096
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 744168,
+      "candidate_instructions": 744168,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8032336,
+      "candidate_cycles": 8032336
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1139737,
+      "candidate_instructions": 1139737,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8823474,
+      "candidate_cycles": 8823474
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1304306,
+      "candidate_instructions": 1304306,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9152612,
+      "candidate_cycles": 9152612
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 29293987,
+      "candidate_instructions": 29294307,
+      "delta_instructions": 320,
+      "change_percent": 0.0010923743497315286,
+      "control_cycles": 268635974,
+      "candidate_cycles": 268636614
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 763199,
+      "candidate_instructions": 763199,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8090398,
+      "candidate_cycles": 8090398
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 788263,
+      "candidate_instructions": 788263,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8140526,
+      "candidate_cycles": 8140526
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 908294,
+      "candidate_instructions": 908304,
+      "delta_instructions": 10,
+      "change_percent": 0.00110096510601565,
+      "control_cycles": 8380588,
+      "candidate_cycles": 8380608
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 2548802,
+      "candidate_instructions": 2548828,
+      "delta_instructions": 26,
+      "change_percent": 0.0010200870840471055,
+      "control_cycles": 24767604,
+      "candidate_cycles": 24767656
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 781443,
+      "candidate_instructions": 781453,
+      "delta_instructions": 10,
+      "change_percent": 0.0012796838668949206,
+      "control_cycles": 8124886,
+      "candidate_cycles": 8124906
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 24895154,
+      "candidate_instructions": 24895474,
+      "delta_instructions": 320,
+      "change_percent": 0.0012853907230381267,
+      "control_cycles": 259774308,
+      "candidate_cycles": 259774948
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 780987,
+      "candidate_instructions": 780997,
+      "delta_instructions": 10,
+      "change_percent": 0.0012804310443037537,
+      "control_cycles": 8123974,
+      "candidate_cycles": 8123994
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 27846348,
+      "candidate_instructions": 27846540,
+      "delta_instructions": 192,
+      "change_percent": 0.0006894979549976199,
+      "control_cycles": 265100696,
+      "candidate_cycles": 265101080
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 748053,
+      "candidate_instructions": 748053,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8040106,
+      "candidate_cycles": 8040106
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 757262,
+      "candidate_instructions": 757262,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8058524,
+      "candidate_cycles": 8058524
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 860426,
+      "candidate_instructions": 860432,
+      "delta_instructions": 6,
+      "change_percent": 0.0006973289975009678,
+      "control_cycles": 8264852,
+      "candidate_cycles": 8264864
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 91799811,
+      "candidate_instructions": 91800131,
+      "delta_instructions": 320,
+      "change_percent": 0.00034858459567743694,
+      "control_cycles": 393647622,
+      "candidate_cycles": 393648262
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 1017688,
+      "candidate_instructions": 1017688,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8599376,
+      "candidate_cycles": 8599376
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1916407,
+      "candidate_instructions": 1916407,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10396814,
+      "candidate_cycles": 10396814
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2925650,
+      "candidate_instructions": 2925660,
+      "delta_instructions": 10,
+      "change_percent": 0.00034180438535091895,
+      "control_cycles": 12415300,
+      "candidate_cycles": 12415320
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 6764655,
+      "candidate_instructions": 6764681,
+      "delta_instructions": 26,
+      "change_percent": 0.0003843507170753213,
+      "control_cycles": 33199310,
+      "candidate_cycles": 33199362
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 1826285,
+      "candidate_instructions": 1826295,
+      "delta_instructions": 10,
+      "change_percent": 0.0005475596634774149,
+      "control_cycles": 10214570,
+      "candidate_cycles": 10214590
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 61539913,
+      "candidate_instructions": 61540233,
+      "delta_instructions": 320,
+      "change_percent": 0.0005199877354478133,
+      "control_cycles": 333063826,
+      "candidate_cycles": 333064466
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 1825821,
+      "candidate_instructions": 1825831,
+      "delta_instructions": 10,
+      "change_percent": 0.0005476988160335594,
+      "control_cycles": 10213642,
+      "candidate_cycles": 10213662
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 64339815,
+      "candidate_instructions": 64340007,
+      "delta_instructions": 192,
+      "change_percent": 0.00029841553010889754,
+      "control_cycles": 338087630,
+      "candidate_cycles": 338088014
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 999131,
+      "candidate_instructions": 999131,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8542262,
+      "candidate_cycles": 8542262
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1405019,
+      "candidate_instructions": 1405019,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9354038,
+      "candidate_cycles": 9354038
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1993655,
+      "candidate_instructions": 1993661,
+      "delta_instructions": 6,
+      "change_percent": 0.0003009547790311373,
+      "control_cycles": 10531310,
+      "candidate_cycles": 10531322
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 37202849,
+      "candidate_instructions": 37202849,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 284453698,
+      "candidate_cycles": 284453698
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 850907,
+      "candidate_instructions": 850907,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8265814,
+      "candidate_cycles": 8265814
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 897227,
+      "candidate_instructions": 897227,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8358454,
+      "candidate_cycles": 8358454
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 1145387,
+      "candidate_instructions": 1145387,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8854774,
+      "candidate_cycles": 8854774
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 3020877,
+      "candidate_instructions": 3020877,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 25711754,
+      "candidate_cycles": 25711754
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 811218,
+      "candidate_instructions": 811218,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8184436,
+      "candidate_cycles": 8184436
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 25845712,
+      "candidate_instructions": 25845712,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 261675424,
+      "candidate_cycles": 261675424
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 810158,
+      "candidate_instructions": 810158,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8182316,
+      "candidate_cycles": 8182316
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 34740529,
+      "candidate_instructions": 34740529,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 278889058,
+      "candidate_cycles": 278889058
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 835761,
+      "candidate_instructions": 835761,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8215522,
+      "candidate_cycles": 8215522
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 855597,
+      "candidate_instructions": 855597,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8255194,
+      "candidate_cycles": 8255194
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 1065632,
+      "candidate_instructions": 1065632,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8675264,
+      "candidate_cycles": 8675264
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 101352137,
+      "candidate_instructions": 101352137,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 412752274,
+      "candidate_cycles": 412752274
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 791096,
+      "candidate_instructions": 791096,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8146192,
+      "candidate_cycles": 8146192
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 1008190,
+      "candidate_instructions": 1008190,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8580380,
+      "candidate_cycles": 8580380
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 2971630,
+      "candidate_instructions": 2971630,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 12507260,
+      "candidate_cycles": 12507260
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 5820109,
+      "candidate_instructions": 5820109,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 31310218,
+      "candidate_cycles": 31310218
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 918692,
+      "candidate_instructions": 918692,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8399384,
+      "candidate_cycles": 8399384
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 27119127,
+      "candidate_instructions": 27119127,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 264222254,
+      "candidate_cycles": 264222254
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 917624,
+      "candidate_instructions": 917624,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8397248,
+      "candidate_cycles": 8397248
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 70531445,
+      "candidate_instructions": 70531445,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 350470890,
+      "candidate_cycles": 350470890
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 772539,
+      "candidate_instructions": 772539,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8089078,
+      "candidate_cycles": 8089078
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 957141,
+      "candidate_instructions": 957141,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8458282,
+      "candidate_cycles": 8458282
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 1910560,
+      "candidate_instructions": 1910560,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 10365120,
+      "candidate_cycles": 10365120
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "control_instructions": 43216109,
+      "candidate_instructions": 43216109,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 253264109,
+      "candidate_cycles": 253264109
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-duplicate",
+      "control_instructions": 722182,
+      "candidate_instructions": 722182,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7286182,
+      "candidate_cycles": 7286182
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-rejected",
+      "control_instructions": 934267,
+      "candidate_instructions": 934267,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7498267,
+      "candidate_cycles": 7498267
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "checkout-success",
+      "control_instructions": 1321920,
+      "candidate_instructions": 1321920,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7885920,
+      "candidate_cycles": 7885920
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "mixed-sequence",
+      "control_instructions": 3366144,
+      "candidate_instructions": 3366144,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 23036144,
+      "candidate_cycles": 23036144
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-available",
+      "control_instructions": 931553,
+      "candidate_instructions": 931553,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7493553,
+      "candidate_cycles": 7493553
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-distributed32",
+      "control_instructions": 29938084,
+      "candidate_instructions": 29938084,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 239922084,
+      "candidate_cycles": 239922084
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "preview-missing",
+      "control_instructions": 930438,
+      "candidate_instructions": 930438,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7492438,
+      "candidate_cycles": 7492438
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "control_instructions": 34828977,
+      "candidate_instructions": 34828977,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 244236977,
+      "candidate_cycles": 244236977
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-duplicate",
+      "control_instructions": 712097,
+      "candidate_instructions": 712097,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7256097,
+      "candidate_cycles": 7256097
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-rejected",
+      "control_instructions": 815653,
+      "candidate_instructions": 815653,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7359653,
+      "candidate_cycles": 7359653
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "case": "transfer-success",
+      "control_instructions": 1067839,
+      "candidate_instructions": 1067839,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7611839,
+      "candidate_cycles": 7611839
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "control_instructions": 116873044,
+      "candidate_instructions": 116873044,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 326921044,
+      "candidate_cycles": 326921044
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-duplicate",
+      "control_instructions": 985872,
+      "candidate_instructions": 985872,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7549872,
+      "candidate_cycles": 7549872
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-rejected",
+      "control_instructions": 2470839,
+      "candidate_instructions": 2470839,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9034839,
+      "candidate_cycles": 9034839
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-success",
+      "control_instructions": 3272807,
+      "candidate_instructions": 3272807,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9836807,
+      "candidate_cycles": 9836807
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "control_instructions": 7994781,
+      "candidate_instructions": 7994781,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 27664781,
+      "candidate_cycles": 27664781
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-available",
+      "control_instructions": 2470556,
+      "candidate_instructions": 2470556,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9032556,
+      "candidate_cycles": 9032556
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "control_instructions": 86397104,
+      "candidate_instructions": 86397104,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 296381104,
+      "candidate_cycles": 296381104
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-missing",
+      "control_instructions": 2468136,
+      "candidate_instructions": 2468136,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 9030136,
+      "candidate_cycles": 9030136
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "control_instructions": 79598369,
+      "candidate_instructions": 79598369,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 289006369,
+      "candidate_cycles": 289006369
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-duplicate",
+      "control_instructions": 974806,
+      "candidate_instructions": 974806,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 7518806,
+      "candidate_cycles": 7518806
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-rejected",
+      "control_instructions": 1675466,
+      "candidate_instructions": 1675466,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8219466,
+      "candidate_cycles": 8219466
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-success",
+      "control_instructions": 2221927,
+      "candidate_instructions": 2221927,
+      "delta_instructions": 0,
+      "change_percent": 0.0,
+      "control_cycles": 8765927,
+      "candidate_cycles": 8765927
+    }
+  ],
+  "memory": [
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1085603840,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1085603840,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 1376256
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 1376256
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 16056320
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 16056320
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1077215232,
+        "stable_bytes": 65536
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "stage": "memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "stage": "empty_memory",
+      "control_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate_bytes": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      }
+    }
+  ],
+  "all_sources_unchanged": true,
+  "input_sha256": {
+    "control_results": "89322ab406fc9208a56cd5efc82ae18ffa19e033e4cf662c0fcbcdc76f8595c3",
+    "candidate_results": "da5c58e37e7052301b75a134d1c04898519769463b094c96d58fd4e0007a1524"
+  }
+}

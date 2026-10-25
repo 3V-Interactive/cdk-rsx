@@ -1,0 +1,35 @@
+{
+  "base_commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round7/baseline.json",
+    "sha256": "c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e"
+  },
+  "trials": 1,
+  "label": "rtree-caller",
+  "patches": {
+    "research/experiments/2026-10-17-round7/rtree/caller.patch": "123ef1514fab638f91bc9ecf77c5a68c887c09ecea08529a5dade8735976c5ed"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/spatial.rs": "fb4efc247b93ffd33ef13edd37324fcdfa7120aae12d32091ab83d5fadcd08c5"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round7/profiles/rtree.json",
+  "scope": "Caller-owned transient bounded RTree node, no large Node return through callback; complete132-case catalog all sizes/banks. Followup to rejected inline-array candidate; persisted format unchanged.",
+  "native": {
+    "status": "complete",
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/spatial.rs": "fb4efc247b93ffd33ef13edd37324fcdfa7120aae12d32091ab83d5fadcd08c5"
+    },
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test spatial --test spatial_condense --test spatial_private --test tree_access && cargo test --locked -p cdk-rsx-collections --lib spatial"
+    ],
+    "cwd": "ver1",
+    "started_unix_ms": 1792236580662,
+    "exit_code": 0,
+    "finished_unix_ms": 1792236590325,
+    "log_sha256": "9cccfad203ffc5f63b2b0aa39203541fe8188d6de5f68f2317446fa2cdf8196a",
+    "passing_executions": 25
+  }
+}
