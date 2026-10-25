@@ -1,0 +1,24 @@
+{
+  "copied_source": "PORT-SOURCE.json",
+  "original_upstream_patch": "exact.patch",
+  "additional_patch": "newstack.patch",
+  "additional_patch_sha256": "d3c3f2cb2fb0c9e050a361117893e21d8f593abadd5e83e861d725d0c615adb7",
+  "changed_since_copy": [
+    {
+      "path": "Cargo.toml",
+      "original_sha256": "6c2479ee9660c565f655108786758dd627374a5f23d1a203c3aa71e7976c37ca",
+      "current_sha256": "adc9a4a8793ef3dc4d24671846a8df702a1cf0ca5378c46d4a8439b8afb59785"
+    },
+    {
+      "path": "build.rs",
+      "original_sha256": "c479ea95fa9cac8b3374564261c15cfcb110738ddcaa5e0852644b6083bd9189",
+      "current_sha256": "63da24dcea0de4a26623da4932e2e45fefc3b54f85a81e88d66e23531c792cca"
+    },
+    {
+      "path": "src/montgomery.rs",
+      "original_sha256": "49a75524b05076d053c67b49f9e9f082fb0c5ec9c723acc8e73611f3c955a812",
+      "current_sha256": "ae0cdbd920b8e2fc25c2620d0a8f1cb0a55362d9087a6b6d461b249dd61bec11"
+    }
+  ],
+  "note": "Workspace markers removed for embedding. Wasm64 defaults to32bit with explicit cfg overrides retained. Experimental Montgomery batch postpones affine conversion and uses caller scratch; ordinary ladder formulas are unchanged."
+}

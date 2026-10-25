@@ -1,0 +1,261 @@
+{
+  "vendor_source": "/srv/shared/code/showtime/crypto/ecdsa/vendor/k256",
+  "plugin_source_revision": "d0c568136ddcdcb14dd6746020156508572498f1",
+  "source_notice": "Imported vendor identity and hashes are preserved separately from the exact integration patch and integrated hashes. Apache-2.0 API wrappers adapt the listed sources; neighboring source repositories remain read only.",
+  "wrapper_inputs": {
+    "/srv/shared/code/showtime/crypto/ecdsa/src/k256_core.rs": "7f4d3ac08bd1a04342b29f28741e31dcd158f503abf64753bd5cc82626e7b576",
+    "/srv/shared/code/motoko_experiments/plugins/plugins/secp256k1/runtime/src/lib.rs": "e032ba31855f748be8063f631d64f90f54364807f128fd1fcfe14e3a2940a901",
+    "/srv/shared/code/motoko_experiments/plugins/plugins/secp256k1/runtime/src/prepared_sign.rs": "52a32059d7d10c81d8ae2878738c7a7958ddd26126f706f61c2d3a7b39210a72"
+  },
+  "vectors": {
+    "tests/vectors/independent-ecdsa.csv": "da01376295cb0453d3a18942279432f904de4931393dc7bf590091f800ff6ee5",
+    "tests/vectors/bip340.csv": "01c8cabba63b4c9b2f44c975902990086a4fe56eee9d265b187d1e2c1d98ccfb",
+    "tests/vectors/ecdsa-rfc6979.csv": "e1180030bdd9c8c6d2877e8424f62b15d6d002816a4794e35c3dc3d032b7c41e"
+  },
+  "independent_ecdsa_source": {
+    "path": "/srv/shared/code/showtime/crypto/ecdsa/optimization/audit/correctness-results/corpus.json",
+    "sha256": "ff7c3212e07834a8f535c5903302f2eb5d6cf5ed4df6b915f2fe7d1165e6050f",
+    "note": "Exact rows from saved Python integer/affine oracle corpus, rendered as CSV without changing bytes of each hex input or expected verdict."
+  },
+  "imported_vendor_files": {
+    "vendor/k256/upstream-source.json": "1a9acf9e67def47cd9dc5a849078f8ff146a98b1090192cf04c76a4afbd0beb7",
+    "vendor/k256/Cargo.toml": "b4d3685f7f8709cef1142cd6c4205e84e5c587ec08fa4d79773d6aa0585d6189",
+    "vendor/k256/Cargo.toml.orig": "5c94694671e13b5c1b61dc583aa5582c288f5b96c4da9d8bb4ac929dd35d4048",
+    "vendor/k256/README.md": "156dc2ef2a3a805297b902caff3712b23801653d1fbb39f05589575605e2bed0",
+    "vendor/k256/LICENSE-MIT": "3b4f73047906835fba5005acdf68f25a460b9ee298dae710f22b435d335a6f7b",
+    "vendor/k256/CHANGELOG.md": "cc6d71c54060de664b74db7a0e4280ac4dcfcbfa4f1ba2cfd03351e18bdbe734",
+    "vendor/k256/VENDOR.md": "8e9f24938835252a97b9fe70c76e3e6ec5cd4b3cdeec38237ab06a36dbf06d52",
+    "vendor/k256/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+    "vendor/k256/.cargo_vcs_info.json": "06b8d0486964a6b5ab3c7b1571ff9aafc2ec9822d0bbbd2f3e1abf5eb774a86f",
+    "vendor/k256/exact.patch": "f7a7d254a0315cb8c27bbc2c959d5b179433efd35b5cc0f81072d40c0ced3625",
+    "vendor/k256/benches/field.rs": "7696d2dde28d1d076942d7a983ba7f7ef1bab7f09c1e778748ad78326483b9ec",
+    "vendor/k256/benches/ecdsa.rs": "0ba38e42dd1c3ad19a3fb73ad6b2c828e799c66310d3786c8d19d926e485037c",
+    "vendor/k256/benches/scalar.rs": "25090471b62204a796067b4479203031e99c3233835f036bdb8cc493a22bd890",
+    "vendor/k256/src/arithmetic.rs": "70d1085789a30e0fae740f7fda42f6edbecd6cef96eb946774ccde533938147a",
+    "vendor/k256/src/schnorr.rs": "d9ef527fbfea2d8024fa337c677accaf244b3fc11d10f6fda95700d46cd6a0f0",
+    "vendor/k256/src/test_vectors.rs": "f008fd640b7a43cb1d8a5074b99f09e69e80d32a98c340b9b9bc778996eecb14",
+    "vendor/k256/src/ecdh.rs": "a33e597d94dd35b577f1773c0267eb1cc74246654a7aa3ef9ca8080f76ffe032",
+    "vendor/k256/src/lib.rs": "39703b0cfe286f69e06561e4f2e12cc60dd916b87279ee66e25235f9f69ccbd9",
+    "vendor/k256/src/ecdsa.rs": "62e7037addef7d2eb97896e6ba41143e5b1608f28ac3eb6aec64c102e0be64dc",
+    "vendor/k256/src/schnorr/signing.rs": "157668c561c68d8fd89aca1903046291887a897f9598270a5f2a974fab6a3e2f",
+    "vendor/k256/src/schnorr/verifying.rs": "5c5df52c2f1373012ff600d7987682bfc263c1bd83dc2ef10bd94aec84147da4",
+    "vendor/k256/src/test_vectors/field.rs": "439673420ae61d475b0776e7563dfe37006e230d5808e0639a47fcfaa5fbabdb",
+    "vendor/k256/src/test_vectors/ecdsa.rs": "e13b3c22dbfaa4092f208d00e8aea03c1af27c24c403fb69089258aea3f264d1",
+    "vendor/k256/src/test_vectors/group.rs": "b385cdd2546a769becb73db6f67ee7d1bbfc5adc30d62784b4b86f2363b0b1b0",
+    "vendor/k256/src/arithmetic/mul.rs": "09fdd69f62fc8fc8b9b5823fe16c9daf448966f121b539d44a2e6ad1b1728570",
+    "vendor/k256/src/arithmetic/field.rs": "9a79b3e7d5012224022da576d616476134610981b5fde1575d79f4ac5f3a48b7",
+    "vendor/k256/src/arithmetic/fixed_base.rs": "8c5538d07901b214fefa0557cbfd3dd986ed60d6096250bb0b67e65e1f3f7757",
+    "vendor/k256/src/arithmetic/dev.rs": "233ae6d7691db70116762f13cff4e2d838d740cae4da86c4ee97a4dd2b4116ab",
+    "vendor/k256/src/arithmetic/projective.rs": "bd029fa6203050858d554da98427b32e5197f4a27a66e54fb5e9f83848360e78",
+    "vendor/k256/src/arithmetic/affine.rs": "9c7ee4306cbf87e1d4cf205a7be54c58d72aa5ab358688cb40db6c85e728dd51",
+    "vendor/k256/src/arithmetic/prepared.rs": "3ad58c4a0dfd36c0d5ade0b1c41dbeaa17601d0ddc1f9d6bac16073a3acc4a3c",
+    "vendor/k256/src/arithmetic/fixed_base_table.rs": "9cd99ff0fda9857e5f5d1ac96d6bd593d9b0302e012cde2111680666c723c97c",
+    "vendor/k256/src/arithmetic/hash2curve.rs": "1da166a4c7b228cc0e64d2404a38bd5e82a33f4053473a4fd2b4e4a38404d95e",
+    "vendor/k256/src/arithmetic/scalar.rs": "6fd5bf6f2019fc30c5e239d2b52373bca17c839600637be225ef9f7a738ee685",
+    "vendor/k256/src/test_vectors/data/wycheproof.blb": "f792890e209ec78626385c6ebf35b61687b1ca8dfe0e65403e4d8290efc3e223",
+    "vendor/k256/src/arithmetic/field/field_5x52.rs": "4b66af61536fc0fba7847c39aac0c238729afcf14b3bd94593550ce6d8df63d9",
+    "vendor/k256/src/arithmetic/field/field_10x26.rs": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
+    "vendor/k256/src/arithmetic/field/field_impl.rs": "02daf1b4b534d07745c642d2c3ae6e391f679007dee8af241f57129957e1cb40",
+    "vendor/k256/src/arithmetic/scalar/wide32.rs": "c974ce602f97bd8753699aa624d7dab0c19369d85719da50b40259b80c40d32a",
+    "vendor/k256/src/arithmetic/scalar/wide64.rs": "baac98db7cfb7eb2c871598797332ff9e9417c3fc2bf024b2b1d2018416e7803",
+    "vendor/k256/audit/comparator/original-run-provenance.json": "7ff35c27693ab14764e6c632db7a808a3c7bcbf723b664598cd4fa83d6548b5f",
+    "vendor/k256/audit/comparator/Cargo.toml": "1ae13bf707d244d2dda1323abcb7aa1f6388fe0e65630b210aa5cbe8ac6b0a4c",
+    "vendor/k256/audit/comparator/bip340.csv": "01c8cabba63b4c9b2f44c975902990086a4fe56eee9d265b187d1e2c1d98ccfb",
+    "vendor/k256/audit/comparator/provenance.json": "18d2e4a73194ac92df6ff124c92fb912ed1771ab217fd4a128c9b18996708047",
+    "vendor/k256/audit/comparator/Cargo.lock": "ec3a38bfdd8b40fc0b498c3377b2699dafb8316699664492eee6bf389a4c6bd6",
+    "vendor/k256/audit/comparator/result.json": "8780d739072fcb847f1c373651cbe9b40ecf629cdcc8a65dce89d4f18c0c549a",
+    "vendor/k256/audit/comparator/src/main.rs": "ba26434da5741d437e45212a8273de8ff893afbe67bb73b2b6b8c7131b8df4b1"
+  },
+  "integration_changes": {
+    "vendor/k256/Cargo.toml": {
+      "imported_sha256": "b4d3685f7f8709cef1142cd6c4205e84e5c587ec08fa4d79773d6aa0585d6189",
+      "integrated_sha256": "40a7922904b93e95d91012872e0db1a01cf00198a64942eaaab2c2ef25f5ef5a"
+    },
+    "vendor/k256/src/arithmetic/mul.rs": {
+      "imported_sha256": "09fdd69f62fc8fc8b9b5823fe16c9daf448966f121b539d44a2e6ad1b1728570",
+      "integrated_sha256": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d"
+    },
+    "vendor/k256/src/arithmetic/prepared/pipeline.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "65d6d1a63092e7705a26d3f2613887b9141e83dd1f708771c3f444f12da7ca5a"
+    },
+    "vendor/k256/src/arithmetic/prepared/window8.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "96da2162084a0479d2f8d052fd1c8baa57a5326821c12da1e4a0d005b42eae44"
+    },
+    "vendor/k256/src/arithmetic/prepared/window8_recode.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea"
+    },
+    "vendor/k256/src/arithmetic/prepared/window8_table.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13"
+    },
+    "vendor/k256/src/arithmetic/prepared.rs": {
+      "imported_sha256": "3ad58c4a0dfd36c0d5ade0b1c41dbeaa17601d0ddc1f9d6bac16073a3acc4a3c",
+      "integrated_sha256": "252246f3fb531670f56f9b0e47df2d08102e780fdc62027167691b3da8e42ade"
+    },
+    "vendor/k256/src/arithmetic/public_jacobian.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "ed2b9691b168c8f210d8b334f3a0774f28f89bbb927d0c762328815f24098fb1"
+    },
+    "vendor/k256/src/arithmetic.rs": {
+      "imported_sha256": "70d1085789a30e0fae740f7fda42f6edbecd6cef96eb946774ccde533938147a",
+      "integrated_sha256": "9356a5b3c88967906d43594d8dfa9a0b41e92450ccc869b2ef8a13bac711a0d2"
+    },
+    "vendor/k256/src/lib.rs": {
+      "imported_sha256": "39703b0cfe286f69e06561e4f2e12cc60dd916b87279ee66e25235f9f69ccbd9",
+      "integrated_sha256": "60d43ec9bb68a348daab69b3c1446f18d4dd9fbbfe509eda7a86ed7aa41af717"
+    }
+  },
+  "vendored_files": {
+    "vendor/k256/.cargo_vcs_info.json": "06b8d0486964a6b5ab3c7b1571ff9aafc2ec9822d0bbbd2f3e1abf5eb774a86f",
+    "vendor/k256/CHANGELOG.md": "cc6d71c54060de664b74db7a0e4280ac4dcfcbfa4f1ba2cfd03351e18bdbe734",
+    "vendor/k256/Cargo.toml": "40a7922904b93e95d91012872e0db1a01cf00198a64942eaaab2c2ef25f5ef5a",
+    "vendor/k256/Cargo.toml.orig": "5c94694671e13b5c1b61dc583aa5582c288f5b96c4da9d8bb4ac929dd35d4048",
+    "vendor/k256/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+    "vendor/k256/LICENSE-MIT": "3b4f73047906835fba5005acdf68f25a460b9ee298dae710f22b435d335a6f7b",
+    "vendor/k256/README.md": "156dc2ef2a3a805297b902caff3712b23801653d1fbb39f05589575605e2bed0",
+    "vendor/k256/VENDOR.md": "8e9f24938835252a97b9fe70c76e3e6ec5cd4b3cdeec38237ab06a36dbf06d52",
+    "vendor/k256/audit/comparator/Cargo.lock": "ec3a38bfdd8b40fc0b498c3377b2699dafb8316699664492eee6bf389a4c6bd6",
+    "vendor/k256/audit/comparator/Cargo.toml": "1ae13bf707d244d2dda1323abcb7aa1f6388fe0e65630b210aa5cbe8ac6b0a4c",
+    "vendor/k256/audit/comparator/bip340.csv": "01c8cabba63b4c9b2f44c975902990086a4fe56eee9d265b187d1e2c1d98ccfb",
+    "vendor/k256/audit/comparator/original-run-provenance.json": "7ff35c27693ab14764e6c632db7a808a3c7bcbf723b664598cd4fa83d6548b5f",
+    "vendor/k256/audit/comparator/provenance.json": "18d2e4a73194ac92df6ff124c92fb912ed1771ab217fd4a128c9b18996708047",
+    "vendor/k256/audit/comparator/result.json": "8780d739072fcb847f1c373651cbe9b40ecf629cdcc8a65dce89d4f18c0c549a",
+    "vendor/k256/audit/comparator/src/main.rs": "ba26434da5741d437e45212a8273de8ff893afbe67bb73b2b6b8c7131b8df4b1",
+    "vendor/k256/benches/ecdsa.rs": "0ba38e42dd1c3ad19a3fb73ad6b2c828e799c66310d3786c8d19d926e485037c",
+    "vendor/k256/benches/field.rs": "7696d2dde28d1d076942d7a983ba7f7ef1bab7f09c1e778748ad78326483b9ec",
+    "vendor/k256/benches/scalar.rs": "25090471b62204a796067b4479203031e99c3233835f036bdb8cc493a22bd890",
+    "vendor/k256/exact.patch": "f7a7d254a0315cb8c27bbc2c959d5b179433efd35b5cc0f81072d40c0ced3625",
+    "vendor/k256/src/arithmetic/affine.rs": "9c7ee4306cbf87e1d4cf205a7be54c58d72aa5ab358688cb40db6c85e728dd51",
+    "vendor/k256/src/arithmetic/dev.rs": "233ae6d7691db70116762f13cff4e2d838d740cae4da86c4ee97a4dd2b4116ab",
+    "vendor/k256/src/arithmetic/field/field_10x26.rs": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
+    "vendor/k256/src/arithmetic/field/field_5x52.rs": "4b66af61536fc0fba7847c39aac0c238729afcf14b3bd94593550ce6d8df63d9",
+    "vendor/k256/src/arithmetic/field/field_impl.rs": "02daf1b4b534d07745c642d2c3ae6e391f679007dee8af241f57129957e1cb40",
+    "vendor/k256/src/arithmetic/field.rs": "9a79b3e7d5012224022da576d616476134610981b5fde1575d79f4ac5f3a48b7",
+    "vendor/k256/src/arithmetic/fixed_base.rs": "8c5538d07901b214fefa0557cbfd3dd986ed60d6096250bb0b67e65e1f3f7757",
+    "vendor/k256/src/arithmetic/fixed_base_table.rs": "9cd99ff0fda9857e5f5d1ac96d6bd593d9b0302e012cde2111680666c723c97c",
+    "vendor/k256/src/arithmetic/hash2curve.rs": "1da166a4c7b228cc0e64d2404a38bd5e82a33f4053473a4fd2b4e4a38404d95e",
+    "vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "vendor/k256/src/arithmetic/prepared/pipeline.rs": "65d6d1a63092e7705a26d3f2613887b9141e83dd1f708771c3f444f12da7ca5a",
+    "vendor/k256/src/arithmetic/prepared/window8.rs": "96da2162084a0479d2f8d052fd1c8baa57a5326821c12da1e4a0d005b42eae44",
+    "vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
+    "vendor/k256/src/arithmetic/prepared/window8_table.rs": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
+    "vendor/k256/src/arithmetic/prepared.rs": "252246f3fb531670f56f9b0e47df2d08102e780fdc62027167691b3da8e42ade",
+    "vendor/k256/src/arithmetic/projective.rs": "bd029fa6203050858d554da98427b32e5197f4a27a66e54fb5e9f83848360e78",
+    "vendor/k256/src/arithmetic/public_jacobian.rs": "ed2b9691b168c8f210d8b334f3a0774f28f89bbb927d0c762328815f24098fb1",
+    "vendor/k256/src/arithmetic/scalar/wide32.rs": "c974ce602f97bd8753699aa624d7dab0c19369d85719da50b40259b80c40d32a",
+    "vendor/k256/src/arithmetic/scalar/wide64.rs": "baac98db7cfb7eb2c871598797332ff9e9417c3fc2bf024b2b1d2018416e7803",
+    "vendor/k256/src/arithmetic/scalar.rs": "6fd5bf6f2019fc30c5e239d2b52373bca17c839600637be225ef9f7a738ee685",
+    "vendor/k256/src/arithmetic.rs": "9356a5b3c88967906d43594d8dfa9a0b41e92450ccc869b2ef8a13bac711a0d2",
+    "vendor/k256/src/ecdh.rs": "a33e597d94dd35b577f1773c0267eb1cc74246654a7aa3ef9ca8080f76ffe032",
+    "vendor/k256/src/ecdsa.rs": "62e7037addef7d2eb97896e6ba41143e5b1608f28ac3eb6aec64c102e0be64dc",
+    "vendor/k256/src/lib.rs": "60d43ec9bb68a348daab69b3c1446f18d4dd9fbbfe509eda7a86ed7aa41af717",
+    "vendor/k256/src/schnorr/signing.rs": "157668c561c68d8fd89aca1903046291887a897f9598270a5f2a974fab6a3e2f",
+    "vendor/k256/src/schnorr/verifying.rs": "5c5df52c2f1373012ff600d7987682bfc263c1bd83dc2ef10bd94aec84147da4",
+    "vendor/k256/src/schnorr.rs": "d9ef527fbfea2d8024fa337c677accaf244b3fc11d10f6fda95700d46cd6a0f0",
+    "vendor/k256/src/test_vectors/data/wycheproof.blb": "f792890e209ec78626385c6ebf35b61687b1ca8dfe0e65403e4d8290efc3e223",
+    "vendor/k256/src/test_vectors/ecdsa.rs": "e13b3c22dbfaa4092f208d00e8aea03c1af27c24c403fb69089258aea3f264d1",
+    "vendor/k256/src/test_vectors/field.rs": "439673420ae61d475b0776e7563dfe37006e230d5808e0639a47fcfaa5fbabdb",
+    "vendor/k256/src/test_vectors/group.rs": "b385cdd2546a769becb73db6f67ee7d1bbfc5adc30d62784b4b86f2363b0b1b0",
+    "vendor/k256/src/test_vectors.rs": "f008fd640b7a43cb1d8a5074b99f09e69e80d32a98c340b9b9bc778996eecb14",
+    "vendor/k256/upstream-source.json": "1a9acf9e67def47cd9dc5a849078f8ff146a98b1090192cf04c76a4afbd0beb7"
+  },
+  "integration_note": "Remove empty nested workspace table; retain opaque native-affine control; add independent public-only Jacobian and G-width-eight candidates, decode-once/direct-signed-recoding pipeline candidates, and caller-owned immutable verifier constants. Existing baseline arithmetic bodies, secret operations and signing paths remain unchanged. All seven grouped hinted arms share one fixture/constant-pool allocation and complete cohort loop; no default promotion.",
+  "public_jacobian_candidate": {
+    "module": "vendor/k256/src/arithmetic/public_jacobian.rs",
+    "implementation": "Independently authored local Apache-2.0 OR MIT code from mathematical EFD dbl-2009-l and madd-2004-hmv formulas. Explicit public infinity/equal/opposite branches, inversion-free final X/Z^2 compare and lazy magnitude bounds. No libsecp256k1 C source copied. Not independently audited.",
+    "references": [
+      "https://www.hyperelliptic.org/EFD/g1p/auto-shortw-jacobian-0.html"
+    ],
+    "sha256": "ed2b9691b168c8f210d8b334f3a0774f28f89bbb927d0c762328815f24098fb1"
+  },
+  "public_window8_candidate": {
+    "module": "vendor/k256/src/arithmetic/prepared/window8.rs",
+    "implementation": "Local Apache-2.0 OR MIT public-only G width-eight recoder and frozen shared 128-affine table; unchanged per-key table, existing GLV split, Q width-five digits and separate public Jacobian accumulator. No secret paths use this candidate.",
+    "generator": {
+      "path": "tools/generate_public_window8.py",
+      "sha256": "ebc32ead5aac6974e17065961c0c90ca1e7cfb0d90fc3493625b427ec3cebcf8",
+      "checks": [
+        "All points on secp256k1 and canonical",
+        "N*G = infinity",
+        "beta^3 = 1 and beta != 1",
+        "lambda*G = beta(G)",
+        "All64 odd multiples match independent affine multiplication",
+        "Byte-exact checked-in Rust table reproduction"
+      ],
+      "read_only_command": "python3 tools/generate_public_window8.py --check"
+    },
+    "table": {
+      "path": "vendor/k256/src/arithmetic/prepared/window8_table.rs",
+      "sha256": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
+      "entries": 128
+    },
+    "recode": {
+      "path": "vendor/k256/src/arithmetic/prepared/window8_recode.rs",
+      "sha256": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
+      "test_note": "Exact private Rust source is compiled by wrapper native tests; checks152 signed reconstruction/spacing cases including255+1 carry to bit128."
+    }
+  },
+  "pipeline_experiment": {
+    "wrapper": "src/ecdsa/pipeline.rs",
+    "vendor_adaptation": "vendor/k256/src/arithmetic/prepared/pipeline.rs",
+    "adapted_from": "vendor/k256/src/arithmetic/mul.rs::wnaf_128_vartime",
+    "source_sha256": "09fdd69f62fc8fc8b9b5823fe16c9daf448966f121b539d44a2e6ad1b1728570",
+    "license": "Apache-2.0 OR MIT",
+    "qualification": "Native correctness only; no IC performance qualification yet."
+  },
+  "placement_experiment": {
+    "reviewed_commit": "3a0d76f2c1c7c37cb696f5194d9900c8ec732ad4",
+    "shared_wasm_payload_bytes": 1624,
+    "pool_per_cohort": 1,
+    "sdk_modified": false,
+    "scope": "G16, identity and five existing GLV constants only; no signature-specific preparation. One identical pool allocated in every grouped hinted arm. Scalar pool controls retain identical48-byte case names.",
+    "qualification": "Integrated native correctness passed:17 algorithm and8 secp adapter tests; IC measurement pending."
+  },
+  "integration_patch": {
+    "path": "VENDOR-INTEGRATION.patch",
+    "sha256": "5062437d803ced37f792fe37873fefc70556b9acc1afa075e2a5eabd44fb0a89",
+    "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
+    "original_files_verified": 47,
+    "integrated_files_verified": 52
+  },
+  "merged_experiments": {
+    "integration_base_factory_commit": "b21ab0d2",
+    "reviewed_commits": [
+      "f22c7a65",
+      "4a3a961f",
+      "a8a5ecf9",
+      "3a0d76f2"
+    ],
+    "variants": [
+      "Control",
+      "DecodeOnce",
+      "Pipeline",
+      "Jacobian",
+      "JacobianW8",
+      "PoolBaseline",
+      "PoolBorrowed"
+    ],
+    "common_cohort": "../../bench/cases/src/secp256k1/pipeline.rs",
+    "input_topologies": [
+      "same tuple repeated N times",
+      "one key with N distinct signatures",
+      "N keys with N distinct signatures"
+    ],
+    "primary_logical_batch": 100,
+    "default_promoted": false,
+    "sdk_modified": false,
+    "native_checks": {
+      "secp_algorithm_tests": 17,
+      "secp_adapter_tests": 8,
+      "status": "PASS",
+      "offline": true,
+      "locked_after_local_workspace_resolution": true,
+      "primary_cohort": 100,
+      "all_variants_all_three_topologies_all_patterns": true,
+      "wasm_or_ic_qualification": false
+    }
+  }
+}

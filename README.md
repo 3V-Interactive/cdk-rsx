@@ -11,6 +11,7 @@ and client-generation tools.
 | [RRT](rrt/README.md) | Primary persistent orchestration libraries, examples and workload | Nyxus persistent heap |
 | [RRts](rrts/README.md) | Stable-storage implementation of the orchestration workload | Hylix, with retained kernel anchors |
 | [HRRT](hrrt/README.md) | Heap-only runtime comparison | Ordinary Rust heap; no supported upgrades |
+| [Crypto](crypto/README.md) | Reusable algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 
 The orchestration workspaces were extracted from cdk-rsx revision `f5efb53c` on
 25 October 2026. Historical research and artifact receipts retain their original
@@ -73,6 +74,7 @@ cdk-rsx-harness/
   rrt/        # Nyxus orchestration workspace
   rrts/       # Hylix orchestration workspace
   hrrt/       # ordinary-heap orchestration workspace
+  crypto/     # algorithm crates, vectors and crypto benchmark
   tests/      # standalone fixtures, PocketIC host package and test-only tools
   bench/      # collection, graph and allocator fixtures, controls and publishers
   research/   # current catalogs and preserved evidence

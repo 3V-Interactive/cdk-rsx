@@ -1,0 +1,8 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -226,5 +226,3 @@
+ version = "2"
+ features = ["static_secrets"]
+ default-features = false
+-
+-[workspace]

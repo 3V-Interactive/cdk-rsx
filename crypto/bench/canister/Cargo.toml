@@ -1,0 +1,18 @@
+[package]
+name = "cdk-rsx-crypto-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-crypto-bench-api = { path = "../api" }
+cdk-rsx-crypto-bench-cases = { path = "../cases" }
+cdk-rsx-crypto-secp256k1 = { path = "../../algo/secp256k1" }

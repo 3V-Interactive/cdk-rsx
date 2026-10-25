@@ -1,0 +1,14 @@
+{
+  "copied_source": "PORT-SOURCE.json",
+  "original_upstream_patch": "exact.patch",
+  "additional_patch": "newstack.patch",
+  "additional_patch_sha256": "f8d56ea0bcb4a3f3b697e0a44a751a32d77cd6a0d6266ecac0a5a89ecdf049a4",
+  "changed_since_copy": [
+    {
+      "path": "Cargo.toml",
+      "original_sha256": "cc3ba664158e3cfdd9ac1c2d08bb1635fd1c972e8ba2f9601ca2c16248fa018d",
+      "current_sha256": "abeef06cd565c79a66775fcc908fcb8a3cc4592355ccf8e5ac1aa98b72e3b39f"
+    }
+  ],
+  "note": "Workspace markers removed for embedding. Wasm64 defaults to32bit with explicit cfg overrides retained. Experimental Montgomery batch postpones affine conversion and uses caller scratch; ordinary ladder formulas are unchanged."
+}

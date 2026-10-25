@@ -1,0 +1,91 @@
+# Crypto implementation and qualification
+
+Status belongs here; measured numbers belong to dated benchmark receipts.
+Native vectors and driver fixtures are tested separately from actual
+installed-Wasm qualification, which is tracked below. A
+checked implementation is not a claim that every listed variant is optimized.
+
+## Foundation
+
+- [x] Inventory existing SDK, Showtime and Motoko implementations read-only.
+- [x] Research specifications, source pins, licenses and IC measurement rules.
+- [x] Record copied-source identities and licenses in each algorithm family.
+- [x] Build reusable crates, shared known-answer tests and bounded Wire benchmark.
+- [ ] Separate fixture setup, cold/fresh contexts, reused contexts, kernel timing,
+      complete endpoint instructions and heap/stable page charges.
+- [ ] Preserve before/after results; profile representative calls with PocketIC.
+
+## Core algorithms
+
+- [x] SHA-256: whole hash, compression, rolling-schedule optimized/reference.
+- [x] SHA-512: whole hash and compression; borrowed streaming blocks.
+- [x] BLAKE3: hash, keyed MAC, derive-key; portable and wasm64 SIMD controls.
+- [x] HMAC-SHA256: MAC, constant-time verification, prepared-key state.
+- [x] HKDF-SHA256: Extract, Expand, complete derivation, reused PRK/context.
+- [x] ChaCha20: block and in-place bulk; HChaCha20 subkey derivation.
+- [x] Poly1305: tag and constant-time checking.
+- [x] ChaCha20-Poly1305 and XChaCha20-Poly1305: seal/open, detached in-place.
+- [x] X25519: public-key generation and shared secret, zero-output rejection.
+- [x] DHKEM(X25519, HKDF-SHA256): encap/decap, cached recipient public key.
+- [x] HPKE Base: setup sender/receiver, seal/open/export, established contexts.
+- [x] ECDSA-secp256k1: key generation, sign, verify, SEC1 parsing/preparation.
+- [x] Ed25519: key generation, sign, verify, explicit batch-validation policy.
+
+## Arithmetic and composition experiments
+
+- [x] ECDSA ordinary, checked inverse hint, distinct inverse-encoded format.
+- [x] Scalar batch inversion, safegcd versus existing inversion/addition chain.
+- [x] Public projective final comparison, joint multiplication and GLV candidates.
+- [ ] Qualify Jacobian/window/table candidates on fresh 100-signer calls.
+- [x] Cached validated public keys and per-signer prepared tables.
+- [ ] Explicit 32/64-bit and Fiat/handwritten curve arithmetic controls.
+- [x] X25519 batched final inversions with caller-owned scratch.
+- [ ] Fixed-generator precomputation: preparation, first use and reused use.
+- [x] HPKE fresh-message versus session/exported independent-record protocol.
+- [x] Allocation/in-place/workspace variants and bounded scratch reuse.
+- [ ] Exact-success verification cache, separately labeled repeated/distinct.
+
+## Alternative group
+
+- [x] BIP340 Schnorr individual/direct/prepared verification.
+- [x] BIP340 transcript-weighted batch implementation and native/vector checks.
+- [x] Measure fresh 100-signer Pippenger against fresh individual verification.
+- [ ] Independent cryptographic review before treating experimental batching as production-ready.
+- [x] Ed25519 batch verification with matching individual acceptance policy.
+- [x] Explicit-R ECDSA experimental individual verification.
+- [x] Classical explicit-R independent-weight batch construction and native checks.
+- [ ] IC qualification of explicit-R batching and failure fallback.
+- [ ] HSS-rand: resolve paper assumptions before promoting an implementation.
+- [x] RSA-PSS-3072/e65537 verification, parse and prepared-key controls.
+- [x] AES-128/256-GCM: key setup, seal/open and reused keys.
+- [x] AES-128/256-GCM-SIV: key setup, seal/open and reused keys.
+- [x] Final-standard Ascon-AEAD128 (not old Ascon v1.2).
+- [x] BLAKE2s hash and keyed MAC, including short messages.
+- [x] ML-KEM-512/768: keygen/encap/decap and encoded sizes.
+- [x] FourQ research-only ECDH: explicit portability/security qualification.
+
+## Current workload priority
+
+- [x] Fresh SEC1 parsing and checked hints measured for 100 different signers.
+- [ ] Full uncached Wire ingress: keys, signatures and hints in the same call.
+- [ ] Compare 33-byte compressed and 65-byte uncompressed SEC1 inputs.
+- [ ] Share temporary key preparation within that call; include its full cost.
+- [x] Initial 100-operation IC screen of all208 registered cases.
+- [ ] Complete the remaining size, error-pattern and capacity sweeps.
+
+Prior-call prepared keys and exact-batch reuse remain explicitly labeled
+controls. No verification-result cache contributes to the primary result.
+
+## Qualification matrix
+
+- [x] Published vectors plus independent reference comparisons pass.
+- [ ] Lengths 32/128/512/2048 bytes and whole-block/boundary cases.
+- [ ] Batches 1/8/32/128/500, with per-case limit failures recorded honestly.
+- [ ] Valid, malformed, expensive invalid, mixed, repeated/distinct signers.
+- [ ] Counter/noop controls; every output observed and checked after timing.
+- [ ] Authoritative whole-call traces reconcile computation/API/page charges.
+- [ ] Report Wasm size, scratch/live/peak memory and exact source/binary pins.
+- [ ] Keep only measured winners as defaults; preserve rejected experiments.
+
+Runtime changes to the shared SDK require matched RRT/RRts regression checks.
+Algorithm-local work must not silently change the SDK allocator or runtime.

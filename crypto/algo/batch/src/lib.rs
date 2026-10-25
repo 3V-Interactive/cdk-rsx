@@ -1,0 +1,333 @@
+//! Prototype public-input weighted aggregate verification for BIP340 and the
+//! separate experimental explicit-R ECDSA format. No signing API, secret scalar
+//! multiplication, allocator, ambient randomness or IC cost claim.
+#![no_std]
+#![forbid(unsafe_code)]
+
+pub mod ecdsa_explicit;
+pub mod msm;
+
+use chacha20::{
+    ChaCha20,
+    cipher::{KeyIvInit, StreamCipher},
+};
+use k256::elliptic_curve::{PrimeField, bigint::U256, group::Group, ops::Reduce};
+use k256::sha2::{Digest, Sha256};
+use k256::{ProjectivePoint, PublicKey, Scalar};
+use msm::{Algorithm, Term};
+pub use rand_core::{CryptoRng, RngCore};
+
+pub const MAX_BATCH: usize = 500;
+pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+pub const MAX_TOTAL_MESSAGE_BYTES: usize = 16 * 1024 * 1024;
+const MAX_SAMPLING_ATTEMPTS: usize = 16;
+const FIELD_P: U256 =
+    U256::from_be_hex("fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f");
+
+#[derive(Clone, Copy)]
+pub struct Item<'a> {
+    pub public_key: &'a [u8],
+    pub message: &'a [u8],
+    pub signature: &'a [u8],
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Error {
+    BatchSize,
+    MessageBounds,
+    Workspace,
+    PublicKey(usize),
+    Signature(usize),
+    Randomness,
+    Sampling,
+}
+
+pub struct Workspace<'a> {
+    pub terms: &'a mut [Term],
+    pub msm: msm::Workspace<'a>,
+}
+
+/// Work performed when aggregate verification is followed by complete individual
+/// verification on failure. An accepted aggregate has its normal probabilistic
+/// soundness; the fallback's per-record verdicts are exact single verification.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BatchReport {
+    pub aggregate_accepted: bool,
+    pub aggregate_attempts: usize,
+    pub individual_checks: usize,
+    pub invalid: usize,
+}
+
+fn tagged(tag: &[u8]) -> Sha256 {
+    let hash = Sha256::digest(tag);
+    Sha256::new().chain_update(hash).chain_update(hash)
+}
+
+fn validate_shape(items: &[Item<'_>]) -> Result<(), Error> {
+    if items.is_empty() || items.len() > MAX_BATCH {
+        return Err(Error::BatchSize);
+    }
+    let mut total = 0usize;
+    for (i, item) in items.iter().enumerate() {
+        if item.public_key.len() != 32 {
+            return Err(Error::PublicKey(i));
+        }
+        if item.signature.len() != 64 {
+            return Err(Error::Signature(i));
+        }
+        total = total
+            .checked_add(item.message.len())
+            .ok_or(Error::MessageBounds)?;
+        if item.message.len() > MAX_MESSAGE_BYTES || total > MAX_TOTAL_MESSAGE_BYTES {
+            return Err(Error::MessageBounds);
+        }
+    }
+    Ok(())
+}
+
+/// Complete ordered, length-framed input commitment for coefficient generation.
+/// This is a local seed_hash definition, not a signature or persisted wire format.
+pub fn transcript_hash(items: &[Item<'_>]) -> Result<[u8; 32], Error> {
+    validate_shape(items)?;
+    Ok(hash_validated_transcript(items))
+}
+
+fn hash_validated_transcript(items: &[Item<'_>]) -> [u8; 32] {
+    let mut hash = tagged(b"newstack/BIP340/batch-transcript/v1");
+    hash.update((items.len() as u32).to_le_bytes());
+    for item in items {
+        hash.update(item.public_key);
+        hash.update((item.message.len() as u64).to_le_bytes());
+        hash.update(item.message);
+        hash.update(item.signature);
+    }
+    hash.finalize().into()
+}
+
+fn lift_x(bytes: &[u8; 32]) -> Option<ProjectivePoint> {
+    if U256::from_be_slice(bytes) >= FIELD_P {
+        return None;
+    }
+    let mut compressed = [0; 33];
+    compressed[0] = 2;
+    compressed[1..].copy_from_slice(bytes);
+    PublicKey::from_sec1_bytes(&compressed)
+        .ok()
+        .map(|p| ProjectivePoint::from(*p.as_affine()))
+}
+
+fn prepare(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+) -> Result<[u8; 32], Error> {
+    validate_shape(items)?;
+    let count = 2 * items.len() + 1;
+    if workspace.terms.len() < count || !workspace.msm.supports(count, algorithm) {
+        return Err(Error::Workspace);
+    }
+    let transcript = hash_validated_transcript(items);
+    for (i, item) in items.iter().enumerate() {
+        let public: &[u8; 32] = item
+            .public_key
+            .try_into()
+            .map_err(|_| Error::PublicKey(i))?;
+        let p = lift_x(public).ok_or(Error::PublicKey(i))?;
+        let r: &[u8; 32] = item.signature[..32]
+            .try_into()
+            .map_err(|_| Error::Signature(i))?;
+        let r_point = lift_x(r).ok_or(Error::Signature(i))?;
+        let s_bytes: [u8; 32] = item.signature[32..]
+            .try_into()
+            .map_err(|_| Error::Signature(i))?;
+        let s =
+            Option::<Scalar>::from(Scalar::from_repr(s_bytes.into())).ok_or(Error::Signature(i))?;
+        let challenge = tagged(b"BIP0340/challenge")
+            .chain_update(r)
+            .chain_update(public)
+            .chain_update(item.message)
+            .finalize();
+        let e = <Scalar as Reduce<U256>>::reduce_bytes(&challenge);
+        // Temporary scalar slots hold s/e until all parsing succeeds.
+        workspace.terms[2 * i] = Term {
+            point: r_point,
+            scalar: s,
+        };
+        workspace.terms[2 * i + 1] = Term {
+            point: p,
+            scalar: e,
+        };
+    }
+    Ok(transcript)
+}
+
+struct Coefficients(ChaCha20);
+fn sample_nonzero(
+    mut fill: impl FnMut(&mut [u8; 32]) -> Result<(), Error>,
+) -> Result<Scalar, Error> {
+    for _ in 0..MAX_SAMPLING_ATTEMPTS {
+        let mut bytes = [0; 32];
+        fill(&mut bytes)?;
+        if let Some(value) = Option::<Scalar>::from(Scalar::from_repr(bytes.into())) {
+            if !bool::from(value.is_zero()) {
+                return Ok(value);
+            }
+        }
+    }
+    Err(Error::Sampling)
+}
+impl Coefficients {
+    fn new(seed: &[u8; 32]) -> Self {
+        Self(ChaCha20::new(seed.into(), (&[0u8; 12]).into()))
+    }
+    fn next(&mut self) -> Result<Scalar, Error> {
+        sample_nonzero(|bytes| {
+            self.0
+                .try_apply_keystream(bytes)
+                .map_err(|_| Error::Sampling)
+        })
+    }
+}
+
+fn aggregate(
+    workspace: &mut Workspace<'_>,
+    count: usize,
+    seed: &[u8; 32],
+    algorithm: Algorithm,
+) -> Result<bool, Error> {
+    let mut coefficients = Coefficients::new(seed);
+    let mut generator_scalar = Scalar::ZERO;
+    for i in 0..count {
+        let a = if i == 0 {
+            Scalar::ONE
+        } else {
+            coefficients.next()?
+        };
+        generator_scalar += a * workspace.terms[2 * i].scalar;
+        workspace.terms[2 * i].scalar = -a;
+        workspace.terms[2 * i + 1].scalar *= -a;
+    }
+    workspace.terms[2 * count] = Term {
+        point: ProjectivePoint::GENERATOR,
+        scalar: generator_scalar,
+    };
+    let point = msm::weighted_msm_vartime(
+        &workspace.terms[..2 * count + 1],
+        &mut workspace.msm,
+        algorithm,
+    )
+    .map_err(|_| Error::Workspace)?;
+    Ok(bool::from(point.is_identity()))
+}
+
+/// BIP340's aggregate equation and prescribed transcript-seeded CSPRNG pattern.
+/// seed_hash uses the complete framed transcript; ChaCha20's nonce/counter start
+/// at zero. Coefficients use rejection sampling, a1=1 and ai in1..n-1.
+pub fn verify_bip340_batch(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+) -> Result<bool, Error> {
+    let transcript = prepare(items, workspace, algorithm)?;
+    aggregate(workspace, items.len(), &transcript, algorithm)
+}
+
+/// Explicit randomized coefficient variant of the same BIP340 equation.
+/// Parse and commit every input before drawing32 fresh caller-CSPRNG bytes.
+/// The entropy is mixed with the full transcript, never used as signing material.
+/// This augmentation differs from BIP340's deterministic seed_hash procedure.
+pub fn verify_bip340_batch_randomized<R: CryptoRng + RngCore>(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+    rng: &mut R,
+) -> Result<bool, Error> {
+    let transcript = prepare(items, workspace, algorithm)?;
+    let mut entropy = [0; 32];
+    rng.try_fill_bytes(&mut entropy)
+        .map_err(|_| Error::Randomness)?;
+    let seed = tagged(b"newstack/BIP340/batch-coefficients/randomized/v1")
+        .chain_update(transcript)
+        .chain_update(entropy)
+        .finalize();
+    aggregate(workspace, items.len(), &seed.into(), algorithm)
+}
+
+fn identify_after_aggregate(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+    verdicts: &mut [bool],
+    aggregate: Result<bool, Error>,
+) -> Result<BatchReport, Error> {
+    match aggregate {
+        Ok(true) => {
+            verdicts[..items.len()].fill(true);
+            Ok(BatchReport {
+                aggregate_accepted: true,
+                aggregate_attempts: 1,
+                individual_checks: 0,
+                invalid: 0,
+            })
+        }
+        Ok(false) | Err(Error::PublicKey(_) | Error::Signature(_)) => {
+            let mut invalid = 0;
+            for (i, item) in items.iter().enumerate() {
+                let valid =
+                    match verify_bip340_batch(core::slice::from_ref(item), workspace, algorithm) {
+                        Ok(valid) => valid,
+                        Err(Error::PublicKey(_) | Error::Signature(_)) => false,
+                        Err(error) => return Err(error),
+                    };
+                verdicts[i] = valid;
+                invalid += usize::from(!valid);
+            }
+            Ok(BatchReport {
+                aggregate_accepted: false,
+                aggregate_attempts: 1,
+                individual_checks: items.len(),
+                invalid,
+            })
+        }
+        Err(error) => Err(error),
+    }
+}
+
+/// Verify the whole batch, then check every record individually if it fails or
+/// contains a malformed key/signature. There is no sampling or early exit after
+/// finding a bad record. Worst case is one aggregate plus N single checks.
+/// On Err, callers must disregard the output buffer.
+pub fn verify_bip340_batch_with_fallback(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+    verdicts: &mut [bool],
+) -> Result<BatchReport, Error> {
+    if verdicts.len() < items.len() {
+        return Err(Error::Workspace);
+    }
+    let aggregate = verify_bip340_batch(items, workspace, algorithm);
+    identify_after_aggregate(items, workspace, algorithm, verdicts, aggregate)
+}
+
+/// Fresh caller-CSPRNG aggregate policy with the same bounded complete fallback.
+pub fn verify_bip340_batch_randomized_with_fallback<R: CryptoRng + RngCore>(
+    items: &[Item<'_>],
+    workspace: &mut Workspace<'_>,
+    algorithm: Algorithm,
+    rng: &mut R,
+    verdicts: &mut [bool],
+) -> Result<BatchReport, Error> {
+    if verdicts.len() < items.len() {
+        return Err(Error::Workspace);
+    }
+    let aggregate = verify_bip340_batch_randomized(items, workspace, algorithm, rng);
+    identify_after_aggregate(items, workspace, algorithm, verdicts, aggregate)
+}
+
+#[cfg(test)]
+extern crate std;
+#[cfg(test)]
+mod ecdsa_tests;
+#[cfg(test)]
+mod tests;

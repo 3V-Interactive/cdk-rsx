@@ -1,0 +1,24 @@
+[package]
+name = "cdk-rsx-crypto-bench-cases"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)"
+publish = false
+
+[dependencies]
+cdk-rsx-crypto-hash = { path = "../../algo/hash" }
+cdk-rsx-crypto-symmetric = { path = "../../algo/symmetric" }
+cdk-rsx-crypto-secp256k1 = { path = "../../algo/secp256k1" }
+cdk-rsx-crypto-curves = { path = "../../algo/curves" }
+cdk-rsx-crypto-hpke = { path = "../../algo/hpke" }
+cdk-rsx-crypto-rsa = { path = "../../algo/rsa" }
+cdk-rsx-crypto-mlkem = { path = "../../algo/mlkem" }
+cdk-rsx-crypto-bench-api = { path = "../api" }
+rand_core = "=0.6.4"
+cdk-rsx-crypto-fourq = { path = "../../algo/fourq" }
+cdk-rsx-crypto-batch = { path = "../../algo/batch" }
+
+[features]
+default = ["experimental-batch-inversion"]
+experimental-batch-inversion = ["cdk-rsx-crypto-curves/experimental-batch-inversion"]

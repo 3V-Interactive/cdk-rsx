@@ -1,0 +1,234 @@
+{
+  "upstream": "https://www.bearssl.org/git/BearSSL",
+  "upstream_commit": "7bea48e5e850ab4cafbe68d3765cdaba13a86d6f",
+  "source_receipts": {
+    "vendor/bearssl/LICENSE.txt": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/LICENSE.txt",
+      "sha256": "771bf18c8633ea69ec9b07d2e604c4b99b7bef41b0f5ce6385d24df4448f61ca"
+    },
+    "vendor/bearssl/UPSTREAM.json": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/UPSTREAM.json",
+      "sha256": "45b3bb4097d9c17abf323994975d3af448f97f82c7e1d3ea4360c28a81ab32a1"
+    },
+    "vendor/bearssl/LOCAL_CHANGES.md": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/LOCAL_CHANGES.md",
+      "sha256": "400088eb0ae00663d808786a9e0e5dd9e87dea6d44e248e91d9ee95cea054826"
+    },
+    "vendor/bearssl/inc/bearssl.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl.h",
+      "sha256": "8543ceb43850a5121782ebb0cff767a610ea7d215b1ad57ff9866deca214e92f"
+    },
+    "vendor/bearssl/inc/bearssl_block.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_block.h",
+      "sha256": "a00b4a48c42c824f2ec4ee775672df9cec86ad455b08cb8ae7eb8c89e63d082a"
+    },
+    "vendor/bearssl/inc/bearssl_prf.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_prf.h",
+      "sha256": "0162e674d6c49425bfa0e8e9c79b3d850530e7928288930284fb7ac940a12b17"
+    },
+    "vendor/bearssl/inc/bearssl_x509.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_x509.h",
+      "sha256": "a0680ddf9d1ba6d3bbf3e9436ed295c208d022a1a2d73cd51c520a4f93c11699"
+    },
+    "vendor/bearssl/inc/bearssl_hmac.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_hmac.h",
+      "sha256": "a40c14a7a71d5b4fa21f8485d7ad3975d3a37b9cd8b9f72cd0fa032af8105614"
+    },
+    "vendor/bearssl/inc/bearssl_kdf.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_kdf.h",
+      "sha256": "e4cf36cab1c4692e4bba034c9e257c630e8e370c8e40d38b8fa106c7b4dbf8d5"
+    },
+    "vendor/bearssl/inc/bearssl_pem.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_pem.h",
+      "sha256": "ef36260e8568e5927178e92c2aab849be71bc07414c01baeb1d12a3a51a82c3e"
+    },
+    "vendor/bearssl/inc/bearssl_ec.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_ec.h",
+      "sha256": "6e9eb7490b5b256f9a98bea86906e008bd0d5f2bf1423c9c2eeb7af29ad1e9df"
+    },
+    "vendor/bearssl/inc/bearssl_aead.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_aead.h",
+      "sha256": "9d90afbc65535335517c028817ac0704af6b58971f2c262a65eb26e0b4099201"
+    },
+    "vendor/bearssl/inc/bearssl_rsa.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_rsa.h",
+      "sha256": "2d4ee476ce67c6361c0e3792e192a12297dd29c039272c03dd0ab4225ed534c1"
+    },
+    "vendor/bearssl/inc/bearssl_rand.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_rand.h",
+      "sha256": "968335e8a2957e5bf64cb0b6b1f916e53bc330e8c66d5f2d2f658f415a56dd44"
+    },
+    "vendor/bearssl/inc/bearssl_hash.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_hash.h",
+      "sha256": "d31186fcdfe224965d1028592d1df78e1a10cb61fb8830fdafac847921e26572"
+    },
+    "vendor/bearssl/inc/bearssl_ssl.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/inc/bearssl_ssl.h",
+      "sha256": "1d11c6ca7563f974d6f6d847ed435900c66e4e9d7b8b88ce88be402db5727414"
+    },
+    "vendor/bearssl/src/inner.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/inner.h",
+      "sha256": "b63fec8b61524fb595675d31f1cd2657eb7ef37c13aad5e89670f4feb7bca697"
+    },
+    "vendor/bearssl/src/config.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/config.h",
+      "sha256": "7fcf78414405f4f747758dd9c4aaa2c4993dfd123bb2e5240e943b3b9e1eae56"
+    },
+    "vendor/bearssl/src/hash/sha2small.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/hash/sha2small.c",
+      "sha256": "dacd7298562d38410687fd1ce9ef59acfccb78dbc15d3aa5b24a36ab52a4bf32"
+    },
+    "vendor/bearssl/src/codec/dec32be.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/codec/dec32be.c",
+      "sha256": "ebd7bf469655a9e4de4b3d1d01d4c54f19117def3e3b918242629c150979bd9c"
+    },
+    "vendor/bearssl/src/codec/enc32be.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/codec/enc32be.c",
+      "sha256": "8090b5bd6959586e769814e9d3698ac1c454e31ee4dfd5a2b2eb95a805063ae4"
+    },
+    "vendor/bearssl/src/int/i31_decode.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_decode.c",
+      "sha256": "93690aeb61b5986c2bed451e6fb9dadd893b7caf132d21dd10d980ae6c47eb92"
+    },
+    "vendor/bearssl/src/int/i31_bitlen.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_bitlen.c",
+      "sha256": "c0bb679941783edf36ef941e11258ffa9261255ec1095e916f3b43c87b28a044"
+    },
+    "vendor/bearssl/src/int/i31_decmod.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_decmod.c",
+      "sha256": "654e982c3fefbd874effb816646159f08340291c4805df9a28aba29f1c8eb12c"
+    },
+    "vendor/bearssl/src/int/i31_tmont.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_tmont.c",
+      "sha256": "a16cd1f0b8a1658b6db2b4ea3d6423dab0da9294ce2a146fa7bc46de5dd84798"
+    },
+    "vendor/bearssl/src/int/i31_fmont.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_fmont.c",
+      "sha256": "2d327ab832882c41ebd7be305883e48d7b7c1ddc25a84ae1894914ec7429201d"
+    },
+    "vendor/bearssl/src/int/i31_montmul.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_montmul.c",
+      "sha256": "57638becdd9d31a911685383efbfb9c93fef88e36f5e7f203fc1cb38d0e1393c"
+    },
+    "vendor/bearssl/src/int/i31_sub.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_sub.c",
+      "sha256": "08e82e7fbb042081b6b37e882f05e4611e8c9502f0acb19234520a6f8b8e22c8"
+    },
+    "vendor/bearssl/src/int/i31_muladd.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_muladd.c",
+      "sha256": "243f4587f7eb443e2844d7e3ccd7b5177187a7c4d1707344d085599ba28fe192"
+    },
+    "vendor/bearssl/src/int/i31_ninv31.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_ninv31.c",
+      "sha256": "6e8cb090af5052252253597338b7b1c3b5f1c34a31b7b9668cfb512b9c5854eb"
+    },
+    "vendor/bearssl/src/int/i31_add.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_add.c",
+      "sha256": "d8b364d686757e2ea87e900930f84cc1ed6991e67ee454c3c4edbede745762dc"
+    },
+    "vendor/bearssl/src/int/i32_div32.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i32_div32.c",
+      "sha256": "f0ade1999953e879c5cdb2ae66fd00438d09cab3099ed1143288cbeaaad40295"
+    },
+    "src/montmul.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/variants/i31-outer4/src/montmul.c",
+      "source_sha256": "2d170d2e1419c056a4a25fc390450143f0bf0e312601e4a6fd6de6603b9112ed",
+      "change": "rename exported function only"
+    },
+    "src/adapter.h": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/src/rsa.c",
+      "source_sha256": "d2efdaaab0cefbe04e67e33e9939ec400a482de4ba66bbaa9e25e794b788d19f",
+      "change": "public-only function subset; export-prefix macros; same function bodies"
+    },
+    "tests/vectors/openssl3072-public.json": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/fixtures/openssl3072-public.json",
+      "sha256": "dbe4ec1f32beaa2ca8bc663bd42111ec10d3d55746bef7f315ab817392d4559f"
+    },
+    "tests/vectors/wycheproof.json": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/audit/fixtures/wycheproof.json",
+      "sha256": "cca48433e6d1accb57f65b3396c4f4dd93c776467101c3f0948e74c283fd4749"
+    },
+    "tests/vectors/LICENSE.wycheproof": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/audit/fixtures/LICENSE.wycheproof",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    "tests/vectors/corpus.json": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/audit/results/corpus.json",
+      "sha256": "6f6cbcf7ebc87f8b3bf116a896405f9a9bea89f7b47a45dfe5f79973767c7e70"
+    },
+    "fixtures/cohort.bin": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/fixtures/cohort.bin",
+      "sha256": "73b55ac31d71f4b64a2b8df72009bf8bfc63d4e9946b2237115f50e5e7331c51"
+    },
+    "fixtures/repeated-32.bin": {
+      "generator": "Python hashlib + integer CRT; RFC8017 emBits3071 salt32",
+      "public_test_key_source": "motoko_experiments/plugins/plugins/rsa/vectors/openssl3072.json",
+      "sha256": "fac2917841bb280160a901d786fce3f7fea5e68beda03da24e25e68e05400bb5"
+    },
+    "fixtures/repeated-128.bin": {
+      "generator": "Python hashlib + integer CRT; RFC8017 emBits3071 salt32",
+      "public_test_key_source": "motoko_experiments/plugins/plugins/rsa/vectors/openssl3072.json",
+      "sha256": "771f908bde1f03e680cfd1ebd1a0ae5c49e4a448b4bdb17f2e1df8b49e54b19d"
+    },
+    "fixtures/repeated-256.bin": {
+      "generator": "Python hashlib + integer CRT; RFC8017 emBits3071 salt32",
+      "public_test_key_source": "motoko_experiments/plugins/plugins/rsa/vectors/openssl3072.json",
+      "sha256": "db7f7319fe95a0b9d880e1fb709860e0f56a6992e521dab09a8e11caa7f71fae"
+    },
+    "fixtures/repeated-512.bin": {
+      "generator": "Python hashlib + integer CRT; RFC8017 emBits3071 salt32",
+      "public_test_key_source": "motoko_experiments/plugins/plugins/rsa/vectors/openssl3072.json",
+      "sha256": "05dce45f71af666acdec5fbfd2fba2b94520183a858ef25d0ca7b463e9cee3b8"
+    },
+    "fixtures/repeated-2048.bin": {
+      "generator": "Python hashlib + integer CRT; RFC8017 emBits3071 salt32",
+      "public_test_key_source": "motoko_experiments/plugins/plugins/rsa/vectors/openssl3072.json",
+      "sha256": "bc0ca7fcb2df7629fd7bdf5498ac617db323bb4e5cf7692c198b864faa5fbd0d"
+    },
+    "vendor/bearssl/src/int/i31_encode.c": {
+      "source": "/srv/shared/code/showtime/crypto/rsa3072/vendor/bearssl/src/int/i31_encode.c",
+      "sha256": "4235d5bb38695e8296603682c84a1b1959fd3e6a44fe9d26f6c1e320c110f923"
+    }
+  },
+  "local_source_sha256": {
+    "src/optimized.c": "f32e1cc68546d8e3b2c8d9b99f2000639c7e7a7d8cc7a8d3147507588ceb23f4",
+    "src/baseline.c": "684f11fc52a295b129978774341d7855b70393c8c892cea03328bbb821e0760d",
+    "src/montmul.c": "6d66c5ea50d359b6e82616eab00e012f8184963362018c473fef0938f2e3f7e0",
+    "src/lib.rs": "247a07a8306e329e56a1702489fd377fee1ca95595eaebbd90b976ac54537309",
+    "src/adapter.h": "92cee0afcec9cb10c05abe8140057fe83169e1e9f8227fc60347e2c8621d13ae",
+    "vendor/bearssl/UPSTREAM.json": "45b3bb4097d9c17abf323994975d3af448f97f82c7e1d3ea4360c28a81ab32a1",
+    "vendor/bearssl/LICENSE.txt": "771bf18c8633ea69ec9b07d2e604c4b99b7bef41b0f5ce6385d24df4448f61ca",
+    "vendor/bearssl/LOCAL_CHANGES.md": "400088eb0ae00663d808786a9e0e5dd9e87dea6d44e248e91d9ee95cea054826",
+    "vendor/bearssl/src/config.h": "7fcf78414405f4f747758dd9c4aaa2c4993dfd123bb2e5240e943b3b9e1eae56",
+    "vendor/bearssl/src/inner.h": "b63fec8b61524fb595675d31f1cd2657eb7ef37c13aad5e89670f4feb7bca697",
+    "vendor/bearssl/inc/bearssl.h": "8543ceb43850a5121782ebb0cff767a610ea7d215b1ad57ff9866deca214e92f",
+    "vendor/bearssl/inc/bearssl_block.h": "a00b4a48c42c824f2ec4ee775672df9cec86ad455b08cb8ae7eb8c89e63d082a",
+    "vendor/bearssl/inc/bearssl_prf.h": "0162e674d6c49425bfa0e8e9c79b3d850530e7928288930284fb7ac940a12b17",
+    "vendor/bearssl/inc/bearssl_x509.h": "a0680ddf9d1ba6d3bbf3e9436ed295c208d022a1a2d73cd51c520a4f93c11699",
+    "vendor/bearssl/inc/bearssl_hmac.h": "a40c14a7a71d5b4fa21f8485d7ad3975d3a37b9cd8b9f72cd0fa032af8105614",
+    "vendor/bearssl/inc/bearssl_kdf.h": "e4cf36cab1c4692e4bba034c9e257c630e8e370c8e40d38b8fa106c7b4dbf8d5",
+    "vendor/bearssl/inc/bearssl_pem.h": "ef36260e8568e5927178e92c2aab849be71bc07414c01baeb1d12a3a51a82c3e",
+    "vendor/bearssl/inc/bearssl_ec.h": "6e9eb7490b5b256f9a98bea86906e008bd0d5f2bf1423c9c2eeb7af29ad1e9df",
+    "vendor/bearssl/inc/bearssl_aead.h": "9d90afbc65535335517c028817ac0704af6b58971f2c262a65eb26e0b4099201",
+    "vendor/bearssl/inc/bearssl_rsa.h": "2d4ee476ce67c6361c0e3792e192a12297dd29c039272c03dd0ab4225ed534c1",
+    "vendor/bearssl/inc/bearssl_rand.h": "968335e8a2957e5bf64cb0b6b1f916e53bc330e8c66d5f2d2f658f415a56dd44",
+    "vendor/bearssl/inc/bearssl_hash.h": "d31186fcdfe224965d1028592d1df78e1a10cb61fb8830fdafac847921e26572",
+    "vendor/bearssl/inc/bearssl_ssl.h": "1d11c6ca7563f974d6f6d847ed435900c66e4e9d7b8b88ce88be402db5727414",
+    "vendor/bearssl/src/codec/dec32be.c": "ebd7bf469655a9e4de4b3d1d01d4c54f19117def3e3b918242629c150979bd9c",
+    "vendor/bearssl/src/codec/enc32be.c": "8090b5bd6959586e769814e9d3698ac1c454e31ee4dfd5a2b2eb95a805063ae4",
+    "vendor/bearssl/src/int/i32_div32.c": "f0ade1999953e879c5cdb2ae66fd00438d09cab3099ed1143288cbeaaad40295",
+    "vendor/bearssl/src/int/i31_encode.c": "4235d5bb38695e8296603682c84a1b1959fd3e6a44fe9d26f6c1e320c110f923",
+    "vendor/bearssl/src/int/i31_decmod.c": "654e982c3fefbd874effb816646159f08340291c4805df9a28aba29f1c8eb12c",
+    "vendor/bearssl/src/int/i31_fmont.c": "2d327ab832882c41ebd7be305883e48d7b7c1ddc25a84ae1894914ec7429201d",
+    "vendor/bearssl/src/int/i31_add.c": "d8b364d686757e2ea87e900930f84cc1ed6991e67ee454c3c4edbede745762dc",
+    "vendor/bearssl/src/int/i31_muladd.c": "243f4587f7eb443e2844d7e3ccd7b5177187a7c4d1707344d085599ba28fe192",
+    "vendor/bearssl/src/int/i31_ninv31.c": "6e8cb090af5052252253597338b7b1c3b5f1c34a31b7b9668cfb512b9c5854eb",
+    "vendor/bearssl/src/int/i31_bitlen.c": "c0bb679941783edf36ef941e11258ffa9261255ec1095e916f3b43c87b28a044",
+    "vendor/bearssl/src/int/i31_decode.c": "93690aeb61b5986c2bed451e6fb9dadd893b7caf132d21dd10d980ae6c47eb92",
+    "vendor/bearssl/src/int/i31_montmul.c": "57638becdd9d31a911685383efbfb9c93fef88e36f5e7f203fc1cb38d0e1393c",
+    "vendor/bearssl/src/int/i31_sub.c": "08e82e7fbb042081b6b37e882f05e4611e8c9502f0acb19234520a6f8b8e22c8",
+    "vendor/bearssl/src/int/i31_tmont.c": "a16cd1f0b8a1658b6db2b4ea3d6423dab0da9294ce2a146fa7bc46de5dd84798",
+    "vendor/bearssl/src/hash/sha2small.c": "dacd7298562d38410687fd1ce9ef59acfccb78dbc15d3aa5b24a36ab52a4bf32",
+    "shim/string.h": "1cf184fb36d705632c73c94897acf9ff22362a4624825205f24728ad5d435463"
+  }
+}

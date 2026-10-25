@@ -1,0 +1,64 @@
+{
+  "repository": "https://github.com/microsoft/FourQlib",
+  "commit": "1031567f23278e1135b35cc04e5d74c2ac88c029",
+  "archive_sha256": "7417c829d7933facda568c7a08924dfefb0c83dd1dab411e597af4c0cc0417f0",
+  "status": "unmaintained upstream; research-only portable64 ECDH port; no production constant-time qualification",
+  "files": {
+    "FourQ.h": {
+      "source_sha256": "23977826cf38247f2715de5b9026b58049118423c59a60fd496e9d3709f5519c",
+      "change": "replaceOS/compiler/architecture selection with explicit portable64 config"
+    },
+    "FourQ_api.h": {
+      "source_sha256": "80e583437b86e4a198c8128867c9c57f2e433b12b5cf095455ff1a1405f49d76"
+    },
+    "FourQ_internal.h": {
+      "source_sha256": "0fa7b881f8b3972182f64b3531832dc582795a4186814357b62399ffb0079de5",
+      "change": "enable upstream TEMP_ZEROING; byte-counted volatile clearing with sizeof actual local objects, replacing unsigned-int word counts"
+    },
+    "FourQ_params.h": {
+      "source_sha256": "acdacadd94bcf23c57a9080030c366c902e7673174b6b9e72a9edb0eff2d2b73",
+      "change": "omit unused mutable hash-to-curve-only constants from ECDH subset"
+    },
+    "FourQ_tables.h": {
+      "source_sha256": "358c90d51a216aaca0d5528bb1f0114f98bb4cf61d848487a8fcac2f0b73199f"
+    },
+    "table_lookup.h": {
+      "source_sha256": "cf295e96a5f0a6c19735a4e07f6e2f739938a9ba7391a63c62c4ffea3d5fe5fd"
+    },
+    "generic/fp.h": {
+      "source_sha256": "f750e713b4fca29452150c7b86514bc8ef0e8afbefab727151660b4f5524803d"
+    },
+    "eccp2.c": {
+      "source_sha256": "010036444c0d183f7f4bff75c9b61a9e769766755ff48283a59352ef4c8f9234",
+      "change": "; byte-counted volatile clearing with sizeof actual local objects, replacing unsigned-int word counts"
+    },
+    "eccp2_core.c": {
+      "source_sha256": "732bb7140c0d1c5fbb83b426fd9bf26abb8a96ae98422f1262387266eff20f90",
+      "change": "; byte-counted volatile clearing with sizeof actual local objects, replacing unsigned-int word counts"
+    },
+    "eccp2_no_endo.c": {
+      "source_sha256": "fb525af41812e602a73e80d5e6728b3348ad0118232333e275e041be71f8c2d3",
+      "change": "; byte-counted volatile clearing with sizeof actual local objects, replacing unsigned-int word counts"
+    },
+    "crypto_util.c": {
+      "source_sha256": "b7488ba146eaded4a380a71d15420d18592e61b0274051a41259148aac676070",
+      "change": "make immutable encoding masks const; spell fp2neg1271(P->x) as identical two component negations to remove GCC nested-array extent ambiguity"
+    }
+  },
+  "local_source_sha256": {
+    "src/lib.rs": "ecb3a301527e8b53a159e421b76ef512b15d8fc669b3306a5598ee8cd54add93",
+    "src/adapter.c": "0b533108eb007826f5e25d38928b6cdc12ea457f5567291c8513c8448acf785f",
+    "vendor/fourq/FourQ_params.h": "9c196f186c2be3e8187cca281bd4f4a25bc8ba86408f59b0eddeb095e7cac410",
+    "vendor/fourq/eccp2.c": "12bb369400781195f7eb9011b3d5a7da007eb6106a3c9ba4f1abc96408556ef3",
+    "vendor/fourq/crypto_util.c": "871ee0a7be1944e4fe8571f288cb7c5bbbf75d05d01480581a285e9bb0f94d08",
+    "vendor/fourq/FourQ_api.h": "80e583437b86e4a198c8128867c9c57f2e433b12b5cf095455ff1a1405f49d76",
+    "vendor/fourq/eccp2_core.c": "7a596daf40417d21ba693f8e14cf96fb5ec7e9c66261fbc079b8ac2d1e36248e",
+    "vendor/fourq/FourQ.h": "5c16b91d91c76ea31592ba5bcc14970e0db8383d24eb1f3b15749a64359f5dc0",
+    "vendor/fourq/FourQ_internal.h": "5dac2af0a7bac163df9dec1d803400e35111ddbb5fbc02e287190afd7bc6fbb5",
+    "vendor/fourq/FourQ_tables.h": "358c90d51a216aaca0d5528bb1f0114f98bb4cf61d848487a8fcac2f0b73199f",
+    "vendor/fourq/table_lookup.h": "cf295e96a5f0a6c19735a4e07f6e2f739938a9ba7391a63c62c4ffea3d5fe5fd",
+    "vendor/fourq/eccp2_no_endo.c": "c3af9383c1dcbd89b7a33571fc656ea5a8bcc74bacece8ec7f35c1161cf545a9",
+    "vendor/fourq/generic/fp.h": "f750e713b4fca29452150c7b86514bc8ef0e8afbefab727151660b4f5524803d",
+    "shim/string.h": "538d3d32d15983c20b2cba058febdd14a3ea8e54ae90996221e835d2ffe775a4"
+  }
+}

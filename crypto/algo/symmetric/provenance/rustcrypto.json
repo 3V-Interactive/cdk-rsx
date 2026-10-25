@@ -1,0 +1,168 @@
+{
+  "selection": "Existing qualified source pins reused; latest versions separately documented. No algorithm redesign.",
+  "packages": {
+    "chacha20-0.9.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "ed1dc396afc4669bcefbd7b6b0fdb77db889e745be889454a10670c14c1a50d6",
+        "src/lib.rs": "4112893bb7a5eb6cdb269200c816befaeadecf7e932ab2612c0941b7f7d7c6c3",
+        "LICENSE-MIT": "b6f6f01b03ee7e93c0ae96d62ed39527e98a120fb951afc9de456a741ef3f204",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "src/backends/soft.rs": "c6d6fbf33f80262eb77a5a171ade2b06365cd84501479aec97a4e932046f0a14",
+        "src/xchacha.rs": "f1599eedd6b2db835939d96bb65b647e9279c045592858f270ead3a4a77b360a"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "b5d39c45c45df97335f4b6effb853cde97810de1"
+        },
+        "path_in_vcs": "chacha20"
+      }
+    },
+    "poly1305-0.8.0": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "520a3d1c97ba2b3ce028a4f95615052f0f69622c00642bed52de3b8fc3eb2c31",
+        "src/lib.rs": "e693562b539dc9a080041692c1300782b8ca0b671aa50367c177573ab91286d8",
+        "LICENSE-MIT": "6d99fffea918d1f7dfe567029c7bd21d6fcaf310ad28c44e6511a0e1f68c79ea",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "src/backend/soft.rs": "fd77a8c9b0b35bb1514d8ce812caa2c89b8a1ccccb2394558e8471fb3201bf74"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "47a72962e8898fc70ab79d4ab40949efe61a23d2"
+        },
+        "path_in_vcs": "poly1305"
+      }
+    },
+    "chacha20poly1305-0.10.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "30017fe65d213d042250021badd66f323b8cbadbf95e693ef0c5e250799a0dd0",
+        "src/lib.rs": "e454914d6e98c3889cebc92c2eb9a1a43d23f60ca028df0954b55041bfed0d30",
+        "LICENSE-MIT": "3c0dfa33fd2e6976038555b52095699452653b1fcabe113074f14e0848a6b11e",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "746f70a5f6c7371e723dc64e04f2115b56f24d27"
+        },
+        "path_in_vcs": "chacha20poly1305"
+      }
+    },
+    "aes-0.8.4": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "0e3a91948ceb119a3f36209a8c5a6a7627cd7a09de903b5e606f563276376fed",
+        "src/lib.rs": "8904ed0f1da5d3c6ca6cfb61add4a957054a9f95ce573c3ab198b59ba9ab06cd",
+        "LICENSE-MIT": "f7e8ab639afef15573680c97f796166835cbeb3865175882fea41c60d106b733",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "src/soft/fixslice64.rs": "b071d85916e4e09da703168eb7cebc2ba4c4ab2b783713b8caf9541742b741e3"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b"
+        },
+        "path_in_vcs": "aes"
+      }
+    },
+    "aes-gcm-0.10.3": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "cc58c8b539bdfdfa7f665340209afcf428962b8368c6b0beef3809dac3559506",
+        "src/lib.rs": "9261306cb6e8ce08a3559d69b2c301b9c0474234b3ff4b92e3e3c8cd7937f479",
+        "LICENSE-MIT": "3c0dfa33fd2e6976038555b52095699452653b1fcabe113074f14e0848a6b11e",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "fa8197f11d79a079fcb1f6ef67fa9119ce6939b9"
+        },
+        "path_in_vcs": "aes-gcm"
+      }
+    },
+    "aes-gcm-siv-0.11.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "1ce2d58f2833dc63e7b94f3aa9784c3e587d3a528b5854e930a1f49b1a203bea",
+        "src/lib.rs": "f6d6d5657c950071d9509099045eb30ab502aaf947e265ca90a9afad76896799",
+        "LICENSE-MIT": "3c0dfa33fd2e6976038555b52095699452653b1fcabe113074f14e0848a6b11e",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "fb4a73b49e3a7fb5856c3648d0e3d4ca8e420d68"
+        },
+        "path_in_vcs": "aes-gcm-siv"
+      }
+    },
+    "polyval-0.6.2": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "1534ecf7ee687cf5da5e98f89973c00b614d05f3c74ae5b093ff2e3a703c34c0",
+        "src/lib.rs": "65b3f5d05c9e8f05c639f89209657fcb1d7c23a557d25cd130527853b298055c",
+        "LICENSE-MIT": "a291b6910744d262a9e953c3b5868d74510e20161359f649a11e1791fde84fcd",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "src/backend/soft64.rs": "c51a6ebea44e3a74da58094b622266983ad21debd3974f2b9e0b2bd5bb5def91"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "4e7d04f7c8e44f634ada8c673c8cb1672a64d374"
+        },
+        "path_in_vcs": "polyval"
+      }
+    },
+    "ghash-0.5.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "0be50951cbe38cf7669bc8943ab4f11577fe7015f454a17566ddac9df39bcfd5",
+        "src/lib.rs": "df449412b068a1d66fad81b814347980b04ea724e0642fb10a84b53806d6c302",
+        "LICENSE-MIT": "c0fabcc308b450cb6fe62c9f56fae6abbeb9768eb80d992484c857d744846c2e",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "655c6cbef85b0faa7ff24c0686986cf2c27b2c6d"
+        },
+        "path_in_vcs": "ghash"
+      }
+    },
+    "subtle-2.6.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "a3b9aefa358b0cd742de62e880ea080414ead838847a95892acaa58575dfc4cf",
+        "src/lib.rs": "ced6ebd3622af527cbbbb09feb57a2894751ff07e7ca8f97f22bad89401e5c8d"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "5457b5448b021d1da101ababbb854e6657233943"
+        },
+        "path_in_vcs": ""
+      }
+    },
+    "zeroize-1.9.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "71dd9b47dcf1ea92e55517d3543d1524448c76582a0a49d1d4c16c24a09f7cb0",
+        "src/lib.rs": "0ec1dcf0d7c33b0bab02f85d79d37f29bbb8f034f648513797859a7b37bca637",
+        "LICENSE-MIT": "8c7516d4b27b1e495be5e38b612298b63de48d05f49cdac94f70f3cd70f8864b",
+        "LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "34a6ebcb9b920ec7ae5809e470fce94fe7c0cb55"
+        },
+        "path_in_vcs": "zeroize"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "repository": "https://github.com/ascon/ascon-c",
+  "commit": "446347f21b209f3921c65ece70027c366cbe1693",
+  "license": "CC0-1.0",
+  "files": {
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/LICENSE",
+      "sha256": "5537d4d10b76b81b6e8dfd8b644480a4b1efa332fbb0cdb61126c5be781ef7b4"
+    },
+    "crypto_aead/asconaead128/ref/aead.c": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_aead/asconaead128/ref/aead.c",
+      "sha256": "44814f4f207cc22dcd335b4b07d46a8932e944d0f0cffd4cfb85b2309c9aa53c"
+    },
+    "crypto_aead/asconaead128/ref/round.h": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_aead/asconaead128/ref/round.h",
+      "sha256": "3ed06f5c6330b085952f6626e5df4a9ca598911f33b15b3ebc5d58dddb8fda11"
+    },
+    "crypto_aead/asconaead128/ref/word.h": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_aead/asconaead128/ref/word.h",
+      "sha256": "7418003e426a80197c74d9eca2fa7099c0ec6593bd4522c4a2f1edc4141e4e75"
+    },
+    "src/constants.h": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/src/constants.h",
+      "sha256": "fa70ea82e1644c8266cd06246a0c5ae13ccfe74a79665a150d4f94d241df8d2e"
+    },
+    "crypto_aead/asconaead128/LWC_AEAD_KAT_128_128.txt": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_aead/asconaead128/LWC_AEAD_KAT_128_128.txt",
+      "sha256": "bbbc34692fe05e5fda0a3b025585622ab3e3747495e5e3655b29aae8c2a4bd33",
+      "selected_sha256": "f44e273edd60d6d124244e8b4365384ba215832629e24452cb34ea19ed41e444",
+      "selected_cases": 100
+    },
+    "crypto_cxof/asconcxof128/LWC_CXOF_KAT_128_512.txt": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_cxof/asconcxof128/LWC_CXOF_KAT_128_512.txt",
+      "sha256": "abcbb0cc851a7f9cfc5ea2bcaf3eba5b2056e37fcb8ce541ceda1d1b960fc9dc",
+      "selected_sha256": "54dae49e2c4db4d99456e13446c43daa1189973fcf5b771c5c63071f2d87e8f2",
+      "selected_cases": 330
+    },
+    "crypto_hash/asconhash256/LWC_HASH_KAT_128_256.txt": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_hash/asconhash256/LWC_HASH_KAT_128_256.txt",
+      "sha256": "b7d6fbc51362f0d62bc7e57b21f3e83242983434a7c92320a4956d915749df17",
+      "selected_sha256": "071a98f1c79595ae779f4c0811de64e032d0319bfaf811b7f20847cf0325a4a4",
+      "selected_cases": 24
+    },
+    "crypto_hash/asconxof128/LWC_XOF_KAT_128_512.txt": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_hash/asconxof128/LWC_XOF_KAT_128_512.txt",
+      "sha256": "d7f5a23f37fc969896e48246700bc859fa324f2d309164043361376068e30852",
+      "selected_sha256": "3b76b078a4373a26be75a2562adc80eebf423678102392bd632ced2db7f1e21f",
+      "selected_cases": 24
+    },
+    "crypto_hash/asconhash256/ref/hash.c": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_hash/asconhash256/ref/hash.c",
+      "sha256": "336045b5329f52f48807390c0e8ac2f0b0fb8fae3b92715ffcae74fb919cd5a8"
+    },
+    "crypto_hash/asconxof128/ref/hash.c": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_hash/asconxof128/ref/hash.c",
+      "sha256": "c8b25baa31a9ce41638086383e5d8b255765095a8c5b2f630a590bd11b5afd24"
+    },
+    "crypto_cxof/asconcxof128/ref/hash.c": {
+      "url": "https://raw.githubusercontent.com/ascon/ascon-c/446347f21b209f3921c65ece70027c366cbe1693/crypto_cxof/asconcxof128/ref/hash.c",
+      "sha256": "532e9379bda9e7c36b18e2e2079c79e4675fdf63b3bc64214aee53a572efb824"
+    }
+  }
+}
